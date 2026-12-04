@@ -1,0 +1,125 @@
+{
+  "created_at": "2026-11-24T10:00:00+09:00",
+  "owner": "together",
+  "facts": {
+    "total_value": 1000,
+    "known_cost": 900,
+    "known_pnl": -100,
+    "positions": [
+      {
+        "name": "Amazon",
+        "ticker": "AMZN",
+        "value": 800,
+        "known_value": 800,
+        "cost": 900,
+        "rows": 2,
+        "cost_known": 2,
+        "id": "position_0",
+        "weight": 80.0,
+        "pnl": -100,
+        "return_rate": -11.11
+      },
+      {
+        "name": "Coca Cola",
+        "ticker": "KO",
+        "value": 200,
+        "known_value": 0,
+        "cost": 0,
+        "rows": 1,
+        "cost_known": 0,
+        "id": "position_1",
+        "weight": 20.0,
+        "pnl": null,
+        "return_rate": null
+      }
+    ],
+    "classifications": [
+      {
+        "name": "미국",
+        "value": 1000,
+        "weight": 100.0
+      }
+    ],
+    "loss_drivers": [
+      "position_0"
+    ],
+    "gain_drivers": [],
+    "scenario_amount": -80,
+    "evidence": {
+      "coverage": {
+        "rows": 3,
+        "cost_known": 2,
+        "cost_coverage_pct": 80.0
+      },
+      "concentration": {
+        "top_name": "Amazon",
+        "top_weight": 80.0,
+        "top_three_weight": 100.0,
+        "positions": 2
+      },
+      "performance": {
+        "known_cost_return_rate": -11.11,
+        "complete": false
+      },
+      "positions": [
+        {
+          "name": "Amazon",
+          "weight": 80.0,
+          "return_rate": -11.11,
+          "cost_complete": true
+        },
+        {
+          "name": "Coca Cola",
+          "weight": 20.0,
+          "return_rate": null,
+          "cost_complete": false
+        }
+      ],
+      "classification": [
+        {
+          "name": "미국",
+          "weight": 100.0
+        }
+      ],
+      "scenario": {
+        "name": "Amazon",
+        "assumed_drop_pct": 10,
+        "portfolio_change_pct": -8.0,
+        "assumption": "다른 종목·환율·보유수량 불변. 전망 아님."
+      },
+      "basis": {
+        "dates": [
+          "2026-11-20"
+        ],
+        "undated_accounts": 0,
+        "stale_accounts": 0,
+        "price_basis": "등록 잔고 · 시세 미반영"
+      },
+      "missing": [
+        "가격·입출금 이력이 없어 연환산 수익률·최대 낙폭·지수 대비 성과 계산 불가",
+        "업종·환노출 데이터 없음. 등록 분류를 실제 업종·통화 비중으로 해석하지 않음",
+        "목표 비중·투자 기간·감내 손실 미설정. 재배분·적합성 판단 보류",
+        "예수금·연금·실현손익·배당·수수료·세금 제외"
+      ]
+    }
+  },
+  "analysis": {
+    "headline": "큰 보유 종목의 영향을 먼저 확인하세요",
+    "summary": "매입 정보가 일부 빠져 있어 전체 손익 판단에는 보완이 필요해요.",
+    "findings": [
+      {
+        "title": "매입 정보 확인",
+        "kind": "missing",
+        "explanation": "일부 매입금액이 비어 있어요.",
+        "evidence_ids": [
+          "coverage"
+        ],
+        "next_step": "증권사 매입 내역을 확인하세요."
+      }
+    ],
+    "questions": [
+      "투자 기간은 어느 정도인가요?"
+    ]
+  },
+  "ai_error": null
+}

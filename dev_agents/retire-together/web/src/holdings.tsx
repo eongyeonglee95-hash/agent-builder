@@ -1,7 +1,7 @@
 import { Input } from './components/ui/input'
 import { NativeSelect } from './components/ui/native-select'
 import { Button } from './components/ui/button'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Info, RefreshCw, Sheet, X } from 'lucide-react'
 import { AssetSheet } from './sheet'
 import { api } from './local-data'
@@ -35,13 +35,19 @@ export function HoldingsPanel({ owner, hidden, stockOnly = false, compactSummary
   const [sort, setSort] = useState<Sort>('value')
   const [grouped, setGrouped] = useState(!stockOnly)
   const [search, setSearch] = useState('')
+  const pending = useRef<AbortController | null>(null)
   const load = useCallback(async () => {
-    setLoading(true); setError('')
-    try { const next = await api<HoldingsData>(`/holdings?owner=${owner}${live ? '&live=1' : ''}${stockOnly ? '&asset_class=stock&pocket=cash' : ''}`); setData(next); onData?.(next) }
-    catch (e) { onData?.(null); setError(e instanceof Error ? e.message : '종목 잔고를 불러오지 못했어요.') }
-    finally { setLoading(false) }
+    pending.current?.abort()
+    const controller = new AbortController(); pending.current = controller
+    setLoading(true); setError(''); setData(null); onData?.(null)
+    try {
+      const next = await api<HoldingsData>(`/holdings?owner=${owner}${live ? '&live=1' : ''}${stockOnly ? '&asset_class=stock&pocket=cash' : ''}`, 'GET', undefined, controller.signal)
+      if (!controller.signal.aborted) { setData(next); onData?.(next) }
+    } catch (e) {
+      if (!controller.signal.aborted) { onData?.(null); setError(e instanceof Error ? e.message : '종목 잔고를 불러오지 못했어요.') }
+    } finally { if (!controller.signal.aborted) setLoading(false) }
   }, [owner, live, stockOnly, onData])
-  useEffect(() => { load() }, [load])
+  useEffect(() => { load(); return () => { pending.current?.abort() } }, [load])
   useEffect(() => { const h = () => { load() }; window.addEventListener('retire:holdings-changed', h); return () => window.removeEventListener('retire:holdings-changed', h) }, [load])
 
   const m = (n: number) => hidden ? '••••••' : won(n)

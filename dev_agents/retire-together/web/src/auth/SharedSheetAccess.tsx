@@ -10,7 +10,7 @@ import SharedDataPanel, { type MigrationPreview } from './SharedDataPanel'
 import './shared-sheet-access.css'
 
 export type AccessStatus = {
-  connected: boolean; active: boolean; health: string; detail?: string; data_started?: boolean
+  connected: boolean; active: boolean; health: string; detail?: string; data_started?: boolean; reauthorization_required?: boolean
   spreadsheet: { spreadsheet_id: string | null; url: string | null; ready: boolean } | null
 }
 const callbackErrors: Record<string, string> = {
@@ -54,7 +54,7 @@ export default function SharedSheetAccess({ onChanged = () => {}, initialTab = '
     if (owner) await api('/google/shared/spreadsheet', 'PUT', { spreadsheet_id: id })
     await refresh(); onChanged(); setNotice('공통 시트 접근을 다시 확인했어요.')
   }
-  const step = !status?.connected ? 0 : !status.active ? 1 : 2
+  const step = !status?.connected || status.reauthorization_required ? 0 : !status.active ? 1 : 2
   const linked = !!status?.spreadsheet?.spreadsheet_id
   return <section className="shared-sheet-access" aria-label="Google 시트 접근 권한" aria-busy={loading || busy}>
     <p className="share-account">{session?.email}</p>
@@ -63,7 +63,12 @@ export default function SharedSheetAccess({ onChanged = () => {}, initialTab = '
       {tab === 'file' && status && <>
         {!status.data_started && <ol className="share-steps" aria-label="자료 연결 순서">{['Google 연결', '시트 선택', '내 자료 확인'].map((label, index) => <li key={label} className={index < step ? 'is-done' : index === step ? 'is-current' : ''} aria-current={index === step ? 'step' : undefined}><span aria-hidden="true">{index < step ? <Check size={14}/> : index + 1}</span>{label}</li>)}</ol>}
         <div className="share-next-step">
-          {!status.connected ? <>
+          {status.reauthorization_required ? <>
+            <h3>Google 시트 접근 권한을 다시 승인해 주세요</h3>
+            <p>이전에 승인한 권한이 만료되었거나 해제되어 자료를 불러올 수 없어요. 연결 상태를 다시 확인하는 것만으로는 해결되지 않아요.</p>
+            <p>아래 버튼을 눌러 {session?.email} 계정으로 Google에서 다시 승인해 주세요. 기존 시트와 자료는 그대로 유지돼요.</p>
+            <Button variant="default" className="primary-button" disabled={busy} onClick={() => void run(connect)}>접근 권한 다시 승인<ArrowRight size={16}/></Button>
+          </> : !status.connected ? <>
             <h3>{linked ? '사용하던 시트를 다시 연결해 주세요' : '구글 시트로 우리 자산을 관리해요'}</h3>
             <p>{linked ? '연결된 파일은 기억하고 있어요. Google에서 접근만 다시 허용하면 같은 파일을 사용해요.' : 'Google 로그인은 완료됐어요. 가계 노트를 저장할 시트에 접근하도록 한 번 더 허용해 주세요.'}</p>
             <Button variant="default" className="primary-button" disabled={busy} onClick={() => void run(connect)}>Google에서 접근 허용<ArrowRight size={16}/></Button>
@@ -86,7 +91,7 @@ export default function SharedSheetAccess({ onChanged = () => {}, initialTab = '
             <h3>진행하던 연결을 마칠게요</h3><p>이전에 시작한 파일 설정을 이어서 확인해요. 새 파일을 또 만들지 않아요.</p>
             <Button variant="default" className="primary-button" disabled={busy} onClick={() => void run(create)}>진행 중인 파일 설정 이어가기<ArrowRight size={16}/></Button>
           </> : <><h3>공통 시트를 준비하고 있어요</h3><p>오너가 파일 연결을 마치면 같은 자료를 불러올 수 있어요.</p></>}
-          {status.detail && <p role="alert" className="form-error">{status.detail}</p>}
+          {status.detail && !status.reauthorization_required && <p role="alert" className="form-error">{status.detail}</p>}
         </div>
         {status.spreadsheet?.url && <a className="share-file-link" href={status.spreadsheet.url} target="_blank" rel="noreferrer">연결된 Google 시트 열기 <ExternalLink size={15}/></a>}
         <details className="share-connection-tools"><summary>연결 관리</summary>
@@ -97,7 +102,7 @@ export default function SharedSheetAccess({ onChanged = () => {}, initialTab = '
             <button className="text-link" disabled={busy} onClick={() => setDisconnect(true)}>내 파일 접근 동의 해제</button>
           </>}
           {disconnect && <div className="share-confirm"><p>내 파일 접근 동의만 해제할까요? 로그인·연결된 파일과 자료는 그대로 남아요.</p><Button variant="destructive" className="danger-button" disabled={busy} onClick={() => void run(async () => { await api('/google/shared/connection', 'DELETE'); setDisconnect(false); await refresh(); onChanged(); setNotice('내 파일 접근 동의를 해제했어요. 다시 동의하면 같은 파일을 사용해요.') })}>동의 해제 확인</Button><Button variant="outline" className="secondary-button" disabled={busy} onClick={() => setDisconnect(false)}>취소</Button></div>}
-          {status.health !== 'attention' && <Button variant="outline" className="secondary-button" disabled={busy} onClick={() => void run(async () => { await refresh(); onChanged() })}><RefreshCw size={15}/>연결 상태 다시 확인</Button>}
+          {(status.health !== 'attention' || status.reauthorization_required) && <Button variant="outline" className="secondary-button" disabled={busy} onClick={() => void run(async () => { await refresh(); onChanged() })}><RefreshCw size={15}/>연결 상태 다시 확인</Button>}
         </details>
       </>}
       {tab !== 'file' && !status?.active && <p>공통 시트의 연결 상태를 먼저 확인해 주세요.<button className="text-link" onClick={() => setTab('file')}>공통 시트 확인</button></p>}

@@ -17,6 +17,13 @@ FIELDS = "id,name,mimeType,trashed,ownedByMe,capabilities(canEdit),appProperties
 ID_RE = re.compile(r"[A-Za-z0-9_-]{20,200}")
 
 
+class ReauthorizationRequired(HTTPException):
+    """The saved grant cannot be refreshed; retrying needs user consent."""
+
+    def __init__(self):
+        super().__init__(409, "Google 시트 접근 권한이 만료되었거나 해제됐어요. 접근 권한을 다시 승인해 주세요.")
+
+
 class CreateRejected(HTTPException):
     """Google definitively rejected this create; a later explicit retry is safe."""
 
@@ -57,12 +64,14 @@ class GoogleFiles:
             if grant["expires_at"] > time.time() + 60:
                 return grant["access_token"]
             if not grant["refresh_token"]:
-                raise HTTPException(409, "Google 시트 연결이 만료되었습니다. 다시 동의해 주세요.")
+                raise ReauthorizationRequired()
             try:
                 response = requests.post(TOKEN_URL, data={"client_id": self.config.client_id,
                     "client_secret": self.config.client_secret, "grant_type": "refresh_token",
                     "refresh_token": grant["refresh_token"]}, timeout=10, allow_redirects=False)
                 if response.status_code != 200:
+                    if response.status_code == 400 and response.json().get("error") == "invalid_grant":
+                        raise ReauthorizationRequired()
                     raise HTTPException(503 if response.status_code >= 500 or response.status_code == 429 else 409,
                                         "Google 시트 연결을 갱신할 수 없습니다. 잠시 후 재시도하거나 다시 동의해 주세요.")
                 access, refresh, expires = token_values(response.json(), require_scope=False)

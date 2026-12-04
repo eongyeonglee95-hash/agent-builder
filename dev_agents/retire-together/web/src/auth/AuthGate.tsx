@@ -8,8 +8,8 @@ import './auth.css'
 import './account-menu.css'
 
 type Session = { email: string; role: string; csrf_token: string }
-type Status = { mode: 'local' | 'web'; login_enabled: boolean; initialized?: boolean }
-const AuthContext = createContext<{ mode: 'local' | 'web'; session: Session | null }>({ mode: 'local', session: null })
+type Status = { presentation?: boolean; mode: 'local' | 'web'; login_enabled: boolean; initialized?: boolean }
+const AuthContext = createContext<{ mode: 'local' | 'web'; session: Session | null; presentation: boolean }>({ mode: 'local', session: null, presentation: false })
 export const useAuth = () => useContext(AuthContext)
 
 export function AuthGate({ children }: { children: ReactNode }) {
@@ -89,7 +89,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const canEnter = ready && status && (status.mode === 'local' || session)
   if (ready && status?.mode === 'web' && invitation) return <InvitationEntry key={invitationVisit}/>
   if (canEnter && !welcomePreview) {
-    return <AuthContext.Provider value={{ mode: status.mode, session }}>{children}</AuthContext.Provider>
+    return <AuthContext.Provider value={{ mode: status.mode, session, presentation: status.presentation === true }}>{children}</AuthContext.Provider>
   }
   return <main className="auth-page">
     <img className="auth-scenery" src="/retirement-coast-login-v1.png" alt="" fetchPriority="high"/>

@@ -11,7 +11,7 @@ from pydantic import Field
 from backend import auth_google
 from backend.auth_config import ConfigurationError, load_picker_config
 from backend.auth_store import FLOW_SECONDS
-from backend.shared_sheets_google import CreateRejected, GoogleFiles, file_id, token_values
+from backend.shared_sheets_google import CreateRejected, ReauthorizationRequired, GoogleFiles, file_id, token_values
 from backend.shared_sheets_store import SheetStore
 from backend.storage import InputModel
 
@@ -63,7 +63,7 @@ def status(request: Request):
             current(Service(config, identity))
             result.update(health="ok", active=True, read_only=False)
         except HTTPException as exc:
-            result.update(health="attention", detail=exc.detail)
+            result.update(health="attention", detail=exc.detail, reauthorization_required=isinstance(exc, ReauthorizationRequired))
         return result
     if binding:
         result["health"] = "create_rejected" if binding["retryable"] else "setup_pending"
@@ -79,7 +79,7 @@ def status(request: Request):
                     api.validate(binding["spreadsheet_id"])
                     result.update(health="ok", active=True)
             except HTTPException as exc:
-                result.update(health="attention", detail=exc.detail)
+                result.update(health="attention", detail=exc.detail, reauthorization_required=isinstance(exc, ReauthorizationRequired))
     return result
 
 

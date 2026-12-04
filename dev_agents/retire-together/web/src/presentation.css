@@ -1,0 +1,2 @@
+.presentation-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 20px;background:var(--muted);border-bottom:1px solid var(--border);font-size:var(--text-xs);color:var(--foreground)}
+.presentation-bar>strong{white-space:nowrap}.presentation-bar>span{color:var(--muted-foreground)}.presentation-bar>a{margin-left:auto;text-decoration:underline}.presentation-launch{display:block;padding:10px;font-size:var(--text-xs);color:inherit;border:1px solid currentColor;border-radius:8px;text-align:center;margin:10px 0}

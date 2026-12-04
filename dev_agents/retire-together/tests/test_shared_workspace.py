@@ -132,3 +132,63 @@ def test_household_book_month_is_saved_in_sheet_not_local(client, data_env):
     stale = client.put('/api/household-book/2026-10', json=entry() | {'version': 0}, headers=headers(data_env, view))
     assert stale.status_code == 409
     assert storage.DB_PATH.read_bytes() == original
+
+
+def test_stock_market_and_briefing_work_after_sheet_cutover(client, data_env, monkeypatch):
+    from backend import stock_market, stock_briefing
+    migrate(client, data_env)
+    monkeypatch.setattr(stock_market, '_cached', {'items': []})
+    monkeypatch.setattr(stock_market, '_expires', float('inf'))
+    response = client.get('/api/stock-market')
+    assert response.status_code == 200, response.text
+    assert 'x-retire-revision' in response.headers
+    monkeypatch.setattr(stock_briefing, 'holdings', lambda **kw: {'holdings': [{'ticker': 'AMZN', 'ticker_name': 'Amazon'}]})
+    monkeypatch.setattr(stock_briefing, 'research', lambda *a, **kw: {'text': '{"articles": []}', 'sources': []})
+    before = data_env.fake.writes
+    response = client.post('/api/stock-briefing?owner=me', headers=data_env.headers)
+    assert response.status_code == 200, response.text
+    assert data_env.fake.writes == before
+
+
+def test_stock_account_report_reads_shared_snapshot_without_writing(client, data_env, monkeypatch):
+    from backend import stock_account_report
+    from tests.test_stock_account_report import data, ai_response
+    from tools.data_context import workspace
+    import json
+    migrate(client, data_env)
+    def holdings(**kwargs):
+        assert workspace.get() is not None
+        assert kwargs == dict(owner='me', live=False, asset_class='stock', pocket='cash')
+        return data()
+    monkeypatch.setattr(stock_account_report, 'holdings', holdings)
+    monkeypatch.setattr(stock_account_report, 'generate', lambda *a, **kw: json.dumps(ai_response()))
+    before = data_env.fake.writes
+    response = client.get('/api/stock-account-report?owner=me&shock_pct=20')
+    assert response.status_code == 200, response.text
+    assert response.json()['facts']['scenario_amount'] == -160
+    response = client.post('/api/stock-account-report/analyze?owner=me', headers=data_env.headers)
+    assert response.status_code == 200, response.text
+    assert response.json()['analysis']
+    assert client.get('/api/stock-account-report?shock_pct=101').status_code == 422
+    assert client.get('/api/stock-account-report?owner=unknown').status_code == 422
+    assert data_env.fake.writes == before
+
+
+def test_saved_stock_brief_survives_shared_workspace_cleanup(client, data_env, monkeypatch):
+    from backend import stock_account_report, stock_brief_report
+    from tests.test_stock_account_report import data
+    import json
+    migrate(client, data_env)
+    monkeypatch.setattr(stock_account_report, 'holdings', lambda **kw: data())
+    monkeypatch.setattr(stock_brief_report, 'research', lambda *a, **kw: {'text': 'No public evidence', 'sources': []})
+    analysis = {'headline': '자료 확인이 필요합니다', 'summary': '공개 근거를 더 확인하세요.', 'findings': [{'topic': topic, 'title': '자료 미확인', 'explanation': '확인할 공개 자료가 필요합니다.', 'counterpoint': '판단을 보류합니다.', 'status': '판단 보류', 'source_ids': [], 'as_of': None} for topic in ['계좌 핵심', '가치 점검', '기관 수급']], 'next_checks': ['기업 공시를 확인하세요.']}
+    monkeypatch.setattr(stock_brief_report, 'generate', lambda *a, **kw: json.dumps(analysis))
+    before = data_env.fake.writes
+    response = client.post('/api/stock-brief-report?owner=me', headers=data_env.headers)
+    assert response.status_code == 200, response.text
+    stored = response.json()['report']
+    response = client.get('/api/stock-brief-report?owner=me')
+    assert response.status_code == 200, response.text
+    assert response.json()['report'] == stored
+    assert client.get('/api/stock-brief-report?owner=partner').json()['report'] is None
+    assert data_env.fake.writes == before

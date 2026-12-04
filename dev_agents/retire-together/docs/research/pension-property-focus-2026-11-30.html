@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>둘이서은퇴 — 연금 리밸런싱·부동산 집중 조사</title>
+<style>
+@page{size:A4;margin:17mm}*{box-sizing:border-box}body{font:14px/1.65 'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#202824;background:#ecefeb;margin:0}main{max-width:900px;margin:auto}section{background:white;padding:42px;margin:24px 0}h1{font-size:32px;line-height:1.3;margin:18px 0}h2{font-size:23px;line-height:1.4;margin:12px 0 20px}h3{font-size:16px;margin:21px 0 6px}p{margin:9px 0}table{border-collapse:collapse;width:100%;font-size:12px;margin:16px 0}td,th{border-bottom:1px solid #dce2dd;text-align:left;vertical-align:top;padding:9px}th{background:#edf2ee}a{color:#245944;overflow-wrap:anywhere}small,.meta{font-size:11px;color:#59675e}.lead{font-size:19px;font-weight:650}.callout{padding:16px 20px;background:#edf2ee;border-left:3px solid #345a46;margin:18px 0}.flow{display:flex;gap:10px;margin:18px 0}.flow div{flex:1;border:1px solid #cdd8cf;padding:14px}li{margin:7px 0}code{font-size:11px;overflow-wrap:anywhere}footer{font-size:11px;color:#59675e;margin-top:24px}@media print{body{background:white;font-size:12px;line-height:1.55}main{max-width:none}section{padding:0;margin:0;break-after:page}section:last-child{break-after:auto}h1{font-size:29px}h2{font-size:22px}h3{font-size:15px}table{font-size:11px}td,th{padding:7px}.lead{font-size:17px}.callout{padding:13px 16px}tr{break-inside:avoid}a{color:inherit}footer{margin-top:18px}}
+</style></head><body><main>
+<section>
+<div class="meta">둘이서은퇴 · 제품 집중 조사 · 2026.11.30 · 제안, 구현 전</div>
+<h1>기존 모습을 지키면서<br>연금과 부동산에 힘을 주는 방법</h1>
+<p class="lead">연금은 “이번에 어떻게 조정할까”,<br>부동산은 “다음 집까지 얼마나 남았을까”에 답한다.</p>
+<p>사용자 요청은 기능을 크게 바꾸기보다 연금 리밸런싱과 부동산에 집중할 방안을 먼저 조사하는 것이다. 현재 코드·기존 기획·공식 서비스 소개·공공 데이터 안내를 비교했다. 앱 코드, 메뉴, 금융 규칙, 계좌 자료는 변경하지 않았다.</p>
+<div class="callout"><b>내 판단</b><br>두 분야의 기초 기능은 이미 상당 부분 있다. 지금 투자할 곳은 판단에 쓰는 숫자의 신뢰성, 실행 후 확인, 지난번과의 차이다. 기존 계좌 카드·부동산 목록·관심 단지·시황 화면 안에서 이 세 가지를 보강하는 편이 적합하다.</div>
+<div class="flow"><div><b>연금 리밸런싱</b><br>자료 확인 → 규칙 점검 → 계좌별 주문표 → 실제 거래 → 잔고 재확인</div><div><b>부동산</b><br>우리 집 평가 → 매각 후 재원 → 관심 집 부족액 → 변화 추적 → 부부 결정</div></div>
+<table><tr><th>유지할 것</th><th>힘을 줄 것</th><th>후순위로 둘 것</th></tr><tr><td>현재 대시보드 골격, 계좌별 카드, 부동산 화면 구분, 부부 공유, 직접 정한 투자 원칙</td><td>계산 가능 여부, 계좌별 실행 정보, 비용을 반영한 부족액, 비교 기준과 날짜, 결정 이력</td><td>신규 주식 분석 확장, 전략·ETF 수 늘리기, 전국 단지 탐색 확장, 자동주문, 새로운 대시보드</td></tr></table>
+<p>기존 주식·가계부·자산 기능은 유지하되, 당분간 새 개발의 목적을 두 분야에 연결한다. 주식은 집을 옮길 재원, 가계부는 실제 저축 가능액, 자산은 공통 입력으로 활용한다.</p>
+<h3>가장 먼저 할 세 가지</h3>
+<ol><li>리밸런싱의 “계산 못 함”과 “범위 안”을 확실히 구분한다.</li><li>연금 주문표에 계좌를 표시하고 거래 후 잔고 갱신으로 이어 준다.</li><li>관심 집의 “추가 필요” 옆에 세금·비용 포함 여부와 가격 기준을 바로 표시한다.</li></ol>
+<footer>이 문서의 우선순위와 제품 방향은 조사자의 제안이다. 외부 서비스의 공개 기능을 실제 가입·거래로 검증한 것은 아니며, 개인별 투자·세금 판단을 내리지 않았다.</footer>
+</section>
+<section>
+<div class="meta">01 · 외부 조사에서 얻은 것</div><h2>경쟁 서비스의 장점 중 우리 목적에 맞는 부분</h2>
+<table><tr><th>출처 / 확인한 공개 기능</th><th>가져올 원칙</th><th>우리 서비스에 적용</th></tr>
+<tr><td><a href="https://www.fint.co.kr/products?tab=ai">핀트 상품 안내</a>: 자문 계약에서는 고객 요청에 따라 리밸런싱 진행. <a href="https://www.fint.co.kr/">공식 소개</a>에는 리밸런싱 알림·월간 설명·분기 보고서 안내.</td><td>변경 사유와 실행 상태를 구분해서 알려 준다.</td><td>규칙 위반 근거 → 주문 계획 → 실제 거래 → 재점검을 연결한다. 공식 소개의 계약 유형별 차이를 우리 기능과 동일시하지 않는다.</td></tr>
+<tr><td><a href="https://www.quantec.co.kr/about/company">콴텍 회사 소개</a>: 개인화 알고리즘, 주식 전략과 자산배분 기반 ETF·펀드 전략을 설명.</td><td>어떤 투자 방식을 따르는지 명확히 보여 준다.</td><td>사용자가 선택한 원칙과 변경 이유를 중심에 둔다. AI 전략 엔진을 새로 만드는 것은 우선순위가 낮다.</td></tr>
+<tr><td><a href="https://play.google.com/store/apps/details?hl=ko&amp;id=com.hogangnono.hogangnono">호갱노노 개발사 앱 소개</a>: 실거래·관심 매물 가격 변화, 우리집 관리, 중개사 가격 제안, 조건 검색, AI중개사.</td><td>관심 대상을 저장하고 변화가 생겼을 때 다시 확인한다.</td><td>우리 집과 관심 집의 격차를 같은 조건으로 누적한다. 단지 검색과 AI 설명만으로 차별화된다고 보기 어렵다.</td></tr>
+<tr><td><a href="https://play.google.com/store/apps/details?hl=ko&amp;id=com.kbstar.land">KB부동산 개발사 앱 소개</a>: 단지·매물·시세·분양 정보 제공.</td><td>서로 다른 가격 정보의 용도를 구분한다.</td><td>실거래·KB 기록·호가·계획 가격을 섞지 않고 출처와 기준일을 함께 표시한다.</td></tr>
+<tr><td><a href="https://investor.vanguard.com/investor-resources-education/portfolio-management/rebalancing-your-portfolio">Vanguard 리밸런싱 안내</a>: 목표 배분 유지, 목표 시점과 상황 재검토, 현금흐름 활용.</td><td>시장 뉴스보다 본인의 목표와 규칙이 점검의 기준이다.</td><td>현재 정한 편차 기준을 유지하고, 신규 납입으로 조정하는 경로를 쉽게 쓴다. 특정 임계치의 최적성을 주장하지 않는다.</td></tr></table>
+<h3>우리 쪽에서 밀어볼 가설</h3>
+<p><b>부부가 연금 원칙을 유지하면서 다음 집을 준비하는 과정을 한곳에서 기억해 주는 것.</b> 이 연결은 현재 자산 구조와 잘 맞는다. 다만 경쟁 서비스 전체에 없는 기능이라고 확인한 것은 아니다. 공개 소개 비교에서 도출한 제품 가설이다.</p>
+<h3>서비스 소개와 실제 사용성은 구분</h3>
+<p>이번에는 공개 소개와 개발사 앱 설명을 조사했다. 호갱노노 본문은 직접 열기에서 403 응답, KB 웹은 JavaScript 안내, 핀트 본문은 일부 검색 색인만 읽을 수 있었다. 로그인 뒤 화면, 실제 주문·알림 품질, 유료 기능 범위, 장기 유지율은 확인하지 않았다. 검색 결과의 이용자 리뷰를 대표적인 고객 요구로 일반화하지 않았다.</p>
+<footer>외부 사실은 각 행의 링크로 확인할 수 있다. 공개 기능 확인일: 2026.11.30. 미국 투자 안내는 관리 원칙 참고이며 한국 계좌 제도 근거로 사용하지 않았다.</footer>
+</section>
+<section>
+<div class="meta">02 · 현재 구현과 맞춰 본 연금</div><h2>리밸런싱은 “실행하고 확인하는 일”까지</h2>
+<p>현재 <code>RebalancePlan.tsx</code>에는 계좌 묶음 카드, 자산군 현재/목표 비중, 조정 금액, 전략 비교, 주문표가 있다. <code>TradeJournal.tsx</code>에는 실제 체결·보류 기록과 부분 거래 입력이 있다. 핵심 기능을 새로 만들 필요는 적다.</p>
+<table><tr><th>코드에서 확인한 상태</th><th>개선안</th><th>완료 판단</th></tr>
+<tr><td><code>backend/workbook.py:summary</code>는 오류·자산군 없는 묶음을 건너뛴 뒤 조정 대상이 없으면 “모두 범위 안”으로 요약한다.</td><td>범위 안 / 조정 필요 / 계산 못 함 / 묶음 없는 계좌를 분리한다. 전체 계좌 중 확인한 수를 함께 보여 준다.</td><td>계산 실패가 하나라도 있으면 전체 정상으로 요약하지 않는다. 미등록·비활성 계좌도 계약대로 처리한다.</td></tr>
+<tr><td>주문 데이터에는 <code>account_id</code>가 있지만 펼친 주문 목록은 종목·수량·금액 위주다.</td><td>계좌별로 주문을 묶고 매도·매수 순서와 가격 기준시각을 표시한다.</td><td>같은 ETF를 두 계좌에 보유해도 어느 계좌에서 거래할지 알 수 있다.</td></tr>
+<tr><td>실제 거래를 기록할 수 있지만 잔고는 별도로 갱신하라는 안내로 끝난다.</td><td>기록 저장 뒤 “잔고 갱신하고 다시 확인”으로 연결한다. 미완료 거래와 갱신 대기를 구분한다.</td><td>일부 체결·거래 보류·갱신 실패가 전체 완료로 바뀌지 않는다.</td></tr>
+<tr><td>일반 카드의 전략 선택은 이미 미리보기 후 적용이다. 빈 묶음 경로는 선택 즉시 <code>/portfolio/follow</code> 호출이 남아 있다.</td><td>이미 있는 비교 화면을 살리고, 빈 묶음의 적용 의도만 명확히 한다.</td><td>사용자가 비교 중인지 저장 중인지 모든 경로에서 알 수 있다.</td></tr></table>
+<h3>카드 한 장에서 읽혀야 할 순서</h3>
+<p><b>점검 결과 → 이유 → 이번 납입금 → 필요한 거래 → 갱신 상태.</b> 기존 계좌 카드의 위치와 색을 유지하면서 정보 순서·문구·버튼 연결만 정리한다. 화면 예시 문구는 “계좌 3개 중 2개 확인 · 1개 잔고 갱신 필요”처럼 누락이 드러나는 형태다. 실제 계좌 수를 뜻하는 예시는 아니다.</p>
+<h3>“왜 지금?” 설명은 짧고 재현 가능하게</h3>
+<p>선택한 원칙, 현재 편차, 정한 임계치, 납입금 반영 전후를 코드 결과로 보여 준다. AI는 그 근거와 지난 보류 이유를 설명한다. 시장 전망으로 거래 이유를 덧붙이거나 전략을 자동 변경하지 않는다. 이 방향은 목표 배분과 현금흐름을 강조하는 <a href="https://investor.vanguard.com/investor-resources-education/portfolio-management/rebalancing-your-portfolio">Vanguard 안내</a>와도 맞는다.</p>
+<footer>기존 BACKLOG의 RB-STATUS·RB-ORDER-ACCOUNT·RB-FLOW·RB-APPLY와 연결. 백로그 일부는 오래되어 현재 코드로 재확인했다. 이번 조사는 정적 코드 검토이며 오류를 실행 테스트로 재현하지는 않았다.</footer>
+</section>
+<section>
+<div class="meta">03 · 현재 구현과 맞춰 본 부동산</div><h2>“좋은 집 찾기”에서 “우리 집에서 이동하기”까지</h2>
+<p>현재 우리 집 평가, 관심 후보, 실거래 비교, 가격 기록, 자금 계산, 시황이 있다. <code>backend/property_move.py:_capital</code>은 전체 주택 순자산과 현금·투자자산을 합치고 연금을 제외한다. 이 원칙을 그대로 살린다.</p>
+<table><tr><th>강화할 지점</th><th>기존 구조에서의 변경</th><th>중요한 구분</th></tr>
+<tr><td>관심 집까지 부족한 돈</td><td>후보 카드의 “추가 필요” 옆에 비용 포함 여부, 평가 기준일, 전체 주택 매각 가정을 표시한다.</td><td><code>capital_shortfall</code>은 세금·비용을 제외한다. 현재 설명은 펼치는 조회 기준 안에 있어 금액만 보면 오해할 수 있다.</td></tr>
+<tr><td>지난번과의 격차</td><td>기존 추적 기록을 이용해 같은 단지·면적·가격 기준으로 변화와 원인을 보여 준다.</td><td>우리 집 가격 변화 / 목표 집 가격 변화 / 모은 돈 변화 / 비용 수정. 기준이 바뀌면 순수 가격 변화로 표시하지 않는다.</td></tr>
+<tr><td>집을 팔고 남는 돈</td><td>매도 순서·시점별 비용 입력과 세후 재원 비교를 기존 자금 영역에서 연다.</td><td>미입력 세금은 0원과 다르다. 검증 전에는 “세금 미반영”으로 표시하고 사용자가 확인한 세액을 입력받는다.</td></tr>
+<tr><td>관심 집의 새 소식</td><td>새 거래·취소·가격 기준 변경 중 등록 후보에 영향을 주는 것부터 기존 시황·리서치에 요약한다.</td><td>지역 지수 변화와 특정 단지 실거래 변화는 별개. 거래 없음과 수집 실패도 구분한다.</td></tr></table>
+<h3>데이터가 믿을 만해야 격차 비교가 의미 있다</h3>
+<p>국토부는 계약일 기준 자료이며 신고 시차가 있고, 신고 내용이 변경·해제되어 조회 시점에 따라 달라질 수 있다고 안내한다. 따라서 최근 거래가 적다는 이유만으로 시장이 식었다고 판단하면 안 된다. <a href="https://rt.molit.go.kr/pt/xls/xls.do">국토부 자료제공 안내</a></p>
+<p>후보별로 계약일·확인일·가격 유형·전용면적·층·거래 건수를 남기고, 비교 조건이 다르면 표시한다. 최근 기간 재조회와 과거 자료 정정 대응을 함께 설계한다. 국토부 <a href="https://www.data.go.kr/data/15126468/openapi.do">상세 실거래 API</a>는 지역·계약년월 조회의 공식 공급원이다. API 호출 성공률이나 취소 처리 전체를 이번에 재검증한 것은 아니다.</p>
+<h3>양도세는 단계적으로</h3>
+<p>먼저 사용자가 확인한 세액과 비용을 비교에 반영한다. 자동 계산은 별도 법령 조사·기준일·시행일·적용 조건·공식 사례 검산을 거친 뒤 추가한다. 국세청은 <a href="https://b.nts.go.kr/gumi/na/ntt/selectNttInfo.do?mi=2201&amp;nttSn=1349339">홈택스 양도세 모의계산 경로</a>를 안내한다. 이 조사에서는 개인별 세율이나 다주택 중과 적용을 판정하지 않았다.</p>
+<footer>기존 PROP-SALE-TAX·PROPERTY-TAB-REDESIGN 및 REPORT_COLLECTION_PLAN과 연결. 신규 대출을 재원에 포함하지 않는 기존 제품 결정을 유지한다.</footer>
+</section>
+<section>
+<div class="meta">04 · 두 분야를 연결하는 한 가지 확장</div><h2>이번 달 여유자금을 어디에 둘지 비교하기</h2>
+<p>두 분야를 연결할 후속 기능으로는 “이번 달 저축 배분 비교”가 적합하다. 사용자가 연금 납입과 집 마련 저축의 금액을 바꿔 보고, 연금 계획과 주택 자금 부족액이 함께 어떻게 바뀌는지 본다. 기존 연금을 집 마련 자금으로 옮기는 기능은 아니다.</p>
+<div class="flow"><div><b>현재 계획</b><br>현재 연금 납입<br>현재 집 마련 저축<br>현재 목표 시점</div><div><b>바꿔본 계획</b><br>사용자가 입력한 납입액<br>사용자가 입력한 저축액<br>동일 가정으로 계산</div></div>
+<p>계산에는 목표 생활비, 납입 계획, 부부 저축 여력, 비용 완전성이 필요하다. 아직 확정하지 않은 가정은 따로 표시하고, 비교만으로 저장하지 않는다. 초기에는 수익률 가정을 고정해 납입 차이만 비교하는 편이 검증하기 쉽다.</p>
+<h3>현재 화면을 거의 그대로 두는 적용 방식</h3>
+<table><tr><th>현재 영역</th><th>역할을 선명하게 만드는 방식</th></tr><tr><td>홈 알림·전략 영역</td><td>기존 자리에서 연금 점검 상태와 관심 집 부족액으로 이동하는 안내를 우선 표시. 새 홈 구조는 만들지 않는다.</td></tr><tr><td>연금 리밸런싱 카드</td><td>계산 상태와 다음 행동을 앞에 두고, 상세 근거·주문표·기록은 기존 펼침 구조 활용.</td></tr><tr><td>우리 집·관심 집</td><td>기존 숫자 바로 옆에 기준·비용 포함 여부를 보강하고 추적 기록을 연결.</td></tr><tr><td>시황·리서치</td><td>관심 단지 변화 → 우리 자금 계획에 미치는 영향 → 더 읽을 원문 순서로 설명.</td></tr><tr><td>주식·가계부</td><td>기능을 보존하며 현금 주머니와 실제 저축 가능액을 두 핵심 화면에 제공.</td></tr></table>
+<h3>리포트는 읽은 뒤 할 일이 분명해야 한다</h3>
+<p>연금 점검은 잔고·가격·규칙 변경 때 계산하고, 월간에는 거래·보류·미확인 자료를 돌아본다. 부동산 주간 보고는 관심 후보의 새 사실과 이전 호 대비 변화를, 월간은 격차 추이와 계획 재검토를 담는다. 보고 주기가 리밸런싱 거래 주기가 되는 것은 아니다.</p>
+<p>AI 입력은 계산 결과와 출처가 있는 관측값으로 고정한다. 설명은 “바뀐 사실 / 우리 계획과의 관계 / 확인할 점” 세 부분이면 충분하다. 데이터가 비었으면 빈 이유를 보여 준다. 이 기능의 가치는 보고서 분량보다 사용자가 결정한 내용을 다음 점검 때 다시 꺼내는 데 있다.</p>
+<footer>이 연결 기능은 새 제안이다. 연금과 부동산 각각의 계산·갱신 흐름이 안정된 뒤 검토하는 순서가 적절하다.</footer>
+</section>
+<section>
+<div class="meta">05 · 개발 우선순위와 검증</div><h2>작은 변경으로 효과를 확인하는 순서</h2>
+<table><tr><th>순서</th><th>작업 묶음</th><th>상대 규모 / 선행 조건</th><th>사용자가 확인할 결과</th></tr>
+<tr><td>1</td><td>연금 계산 상태 정정 + 부동산 비용·가격 기준 노출</td><td>작음~중간. 기존 응답 계약 확인</td><td>모르는 숫자가 정상으로 보이지 않는다.</td></tr>
+<tr><td>2</td><td>계좌별 주문표 + 실제 거래 후 잔고 재확인</td><td>중간. 기록·등록 흐름 연결</td><td>계좌를 헷갈리지 않고 점검을 끝낸다.</td></tr>
+<tr><td>3</td><td>관심 집 격차 추적 + 기준 변경 표시 + 비용 수동 반영</td><td>중간. 비교 이력의 저장 필드 확인</td><td>지난번보다 가까워졌는지, 왜 달라졌는지 안다.</td></tr>
+<tr><td>4</td><td>공식 데이터 갱신 안정화 + 변경 요약</td><td>중간~큼. 공급원·캐시·실패 복구 검증</td><td>오래된 자료와 새 사실을 구분한다.</td></tr>
+<tr><td>5</td><td>매도 순서별 세금 자동화, 월 저축 배분 비교</td><td>큼. 제도 조사·계산 검산·가정 분리</td><td>동일 조건으로 선택지를 비교한다.</td></tr></table>
+<p>규모는 작업 범위에 대한 추정이며 일정 약속은 아니다. 1~3을 먼저 사용해 본 뒤 4~5의 필요성을 판단하는 것이 좋다. 자동주문·전국 데이터 확대·고급 수익률 분석은 이 묶음에 포함하지 않는다.</p>
+<h3>실제 부부 사용으로 확인할 네 가지</h3>
+<ol><li><b>연금:</b> 설명 없이 어느 계좌를 갱신해야 하는지 찾고, 거래할 계좌·종목·수량을 구분하는가.</li><li><b>거래 후:</b> 일부 거래와 전체 완료를 혼동하지 않고 재점검까지 도달하는가.</li><li><b>부동산:</b> 관심 집 부족액에 세금이 포함됐는지, 어떤 가격을 썼는지 바로 답할 수 있는가.</li><li><b>다음 점검:</b> 지난번 선택·보류 이유와 숫자가 달라진 원인을 다시 찾을 수 있는가.</li></ol>
+<p>첫 사용의 소요 시간·되돌아간 화면·잘못 이해한 숫자를 기록하고, 같은 일을 다음 달에 다시 해 본다. 사용자 두 명의 사용 결과는 개인 도구 개선 근거로 활용하며 일반 시장 수요로 확대 해석하지 않는다.</p>
+<h3>근거와 확인 범위</h3>
+<p>내부: <code>docs/MASTER_CONTEXT.md</code>, <code>docs/REBALANCING_RULES.md</code>, <code>docs/BACKLOG.md</code>, <code>docs/research/real_estate/REPORT_COLLECTION_PLAN.md</code>, <code>backend/workbook.py</code>, <code>backend/property_move.py</code>, <code>tools/property_move.py</code>, <code>web/src/workbook/RebalancePlan.tsx</code>, <code>TradeJournal.tsx</code>, <code>web/src/property-move/PropertyMove.tsx</code>, <code>Discovery.tsx</code>를 검토했다.</p>
+<p>외부: 앞쪽 링크의 핀트·콴텍·호갱노노·KB부동산 공식 소개, Vanguard, 국토부 데이터 제공 안내·API, 국세청 모의계산 안내를 확인했다. 경쟁 앱 실제 거래, 개인 계좌 잔고, 최신 세법 전체, 모든 화면의 런타임 동작은 조사 범위에 포함하지 않았다.</p>
+<div class="callout"><b>권하는 첫 실행 범위</b><br>기존 화면을 보존하면서 “잘못 안심시키지 않기 → 계좌별 실행을 마치기 → 관심 집까지의 차이를 추적하기”에 집중한다. 이 세 가지가 안정되면 두 분야를 연결하는 저축 배분 비교가 자연스러운 다음 단계다.</div>
+</section></main></body></html>

@@ -1,3 +1,4 @@
+import { CapitalStrip } from './ResearchBoard'
 import { NativeSelect } from '../components/ui/native-select'
 import { Input } from '../components/ui/input'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
@@ -15,7 +16,6 @@ import { AnalysisHero } from './AnalysisHero'
 import { HomeListingSummary, usePublicListings } from './HomeListings'
 import { dateToday, emptyLiving, type Budget, type Candidate, type Living, type MovePlan, type MoveState, type TrackEntry } from './types'
 import './property-move.css'
-import { CapitalStrip } from './ResearchBoard'
 import { Discovery, type DiscoveryResult } from './Discovery'
 import { PirForm } from './Pir'
 
@@ -43,16 +43,18 @@ function HomeLine({ home: h, hidden, family, owner, onEdit, onMarket, baseline, 
   const stale = h.basis ? h.basis.needs_review : (Date.now() - Date.parse(h.asset.as_of)) / 86_400_000 > 90
   const latest = market.trades[0]
   return <ObservationRow
-    title={<div><label className="home-baseline-choice"><input type="radio" name="discovery-baseline" aria-label={`${h.asset.name} 비교 기준`} checked={baseline} disabled={discoveryBusy} onChange={onBaseline}/>비교 기준</label><button className="flex w-full items-center justify-between gap-2 text-left" aria-label={`${h.asset.name} 상세 ${expanded ? '접기' : '보기'}`} aria-expanded={expanded} aria-controls={`home-detail-${h.asset.id}`} onClick={() => setExpanded(v => !v)}>{h.asset.name}<ChevronDown className={`size-4 shrink-0 ${expanded ? 'rotate-180' : ''}`}/></button></div>}
+    title={<div className="home-title-compact"><label className="home-baseline-choice"><input type="radio" name="discovery-baseline" aria-label={`${h.asset.name} 비교 기준`} checked={baseline} disabled={discoveryBusy} onChange={onBaseline}/>비교 기준</label><button className="flex w-full items-center justify-between gap-2 text-left" aria-label={`${h.asset.name} 상세 ${expanded ? '접기' : '보기'}`} aria-expanded={expanded} aria-controls={`home-detail-${h.asset.id}`} onClick={() => setExpanded(v => !v)}>{h.asset.name}<ChevronDown className={`size-4 shrink-0 ${expanded ? 'rotate-180' : ''}`}/></button></div>}
     subtitle={<>{dt?.area_m2 ? `전용 ${dt.area_m2}㎡` : '면적 미입력'} · {h.asset.owner === 'joint' ? `공동 · 나 ${h.asset.share_percent}%` : h.asset.owner === 'me' ? family?.me.name || '나' : family?.partner?.name || '배우자'}</>}
     metrics={[
       { label: '평가액', value: h.basis?.missing || dt?.value_source?.kind === 'none' ? '확인 필요' : show(h.full_value), detail: h.basis ? basisLabel(h.basis) : `${day(h.asset.as_of)}${stale ? ' · 갱신 필요' : ''}` },
+      { label: owner === 'together' ? '순자산' : '선택 지분 순자산', value: show(m.equity_mine), detail: undefined },
+    ]}>
+    {expanded && <div id={`home-detail-${h.asset.id}`} className="mt-4 space-y-4 border-t border-grey-200 pt-4">
+      <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">{[
       { label: '최근 실거래', value: latest ? show(latest.price) : market.loading ? '조회 중' : '—', detail: latest ? `${day(latest.date)} · ${latest.floor ?? '—'}층` : market.error ? '조회 실패' : undefined },
       { label: 'KB 일반평균가', value: dt?.kb_quote ? show(dt.kb_quote.average) : '—', detail: dt?.kb_quote ? `${day(dt.kb_quote.as_of)} · 직접 기록` : undefined },
       { label: '매매 호가', value: asking ? show(asking.low) : listings.loading ? '조회 중' : '—', detail: listings.data?.summary ? `최저 · 광고 ${asking!.count}건${listings.data.stale ? ' · 이전 자료' : ''}` : h.asking ? '직접 기록' : listings.error ? '조회 실패' : undefined },
-      { label: owner === 'together' ? '순자산' : '선택 지분 순자산', value: show(m.equity_mine), detail: '평가액 기준' },
-    ]}>
-    {expanded && <div id={`home-detail-${h.asset.id}`} className="mt-4 space-y-4 border-t border-grey-200 pt-4">
+      ].map(item=><div key={item.label}><dt className="text-xs text-grey-600">{item.label}</dt><dd className="font-semibold">{item.value}</dd><dd className="text-xs text-grey-600">{item.detail}</dd></div>)}</dl>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-1" role="group" aria-label={`${h.asset.name} 상세 보기`}>{[{ id: 'listings', label: '매물' }, { id: 'history', label: '거래 기록' }, { id: 'info', label: '집 정보' }].map(item => <Button key={item.id} size="sm" variant={tab === item.id ? 'secondary' : 'ghost'} aria-pressed={tab === item.id} onClick={() => setTab(item.id)}>{item.label}</Button>)}</div>
         <Button size="sm" variant="outline" onClick={onEdit}>정보 수정</Button>
@@ -175,6 +177,7 @@ export function PropertyMove({ owner, family, hidden, onChanged, view = 'move' }
   const [discoveryBaseId, setDiscoveryBaseId] = useState('')
   const [discoveryBusy, setDiscoveryBusy] = useState(false)
   const [discovery, setDiscovery] = useState<DiscoveryResult | null>(null)
+  const [discoveryControls, setDiscoveryControls] = useState<HTMLDivElement | null>(null)
   const [editIncome, setEditIncome] = useState(false)
   const [homes, setHomes] = useState<HomeList | null>(null)
   const [data, setData] = useState<MoveState | null>(null)
@@ -216,7 +219,10 @@ export function PropertyMove({ owner, family, hidden, onChanged, view = 'move' }
   const reachNow = priced.filter(b => b.gap === 0).length, reachLater = priced.filter(b => b.future_gap === 0).length
   return <div className={`property-move${view === 'move' ? ' research-home' : ''}`}>
     {error && <div className="property-move-error" role="alert">{error} <button className="property-move-link" onClick={refresh}>다시 불러오기</button></div>}
-    {view === 'move' && <CapitalStrip capital={data.capital} hidden={hidden} onManage={() => setDialog({ type: 'funds' })}/>}
+    {view === 'move' && <section className="next-home-capital" aria-label="가용 자금과 후보 조건">
+      <CapitalStrip capital={data.capital} hidden={hidden} onManage={() => setDialog({ type: 'funds' })}/>
+      <div className="next-home-controls-host" ref={setDiscoveryControls}/>
+    </section>}
     {view === 'plan' && <section className="property-move-funds-card" aria-label="갈아타기 자금">
       <div className="property-move-funds-own"><span>준비한 자기자금</span><strong>{show(f.own_funds)}</strong><small>{!selectedHomes.length && !homes.homes.length ? '우리 집을 등록하면 매도 후 자금을 계산해요' : !selectedHomes.length ? '팔고 갈 집 선택 필요 · 첫 집이면 모아둔 돈만' : p.cash === null ? `매도 후 ${show(f.sale_net)} · 모아둔 돈 입력 필요` : `매도 후 ${show(f.sale_net)} + 모아둔 돈 ${show(p.cash)}`}{p.new_loan > 0 ? ` · 대출 가정 ${show(p.new_loan)} 별도` : ''}</small></div>
       {p.target_month && <div className="property-move-funds-saving"><span>앞으로 모을 돈</span><strong>{p.target_month && f.months != null ? show(f.future_savings) : '—'}</strong><small>{p.target_month && f.months != null ? `매달 ${show(p.monthly_saving)} · ${p.target_month.replace('-', '.')}까지 ${f.months}개월` : '이사 시점·매달 모을 돈 미입력'}</small></div>}
@@ -230,10 +236,7 @@ export function PropertyMove({ owner, family, hidden, onChanged, view = 'move' }
 
     </section>}
     {view === 'move' && <section className="property-move-section">
-      <Discovery baseId={discoveryBase?.asset.id??''} onBusyChange={setDiscoveryBusy} owner={owner} hidden={hidden} homes={homes.homes} incomeReady={!!data.pir?.income} criteriaEditing={editIncome} incomeControls={<div className="candidate-income" aria-label="연봉과 PIR 기준">
-        <div className="candidate-income-summary"><span>부부 연봉 <strong>{data.pir?.income==null?'미입력':show(data.pir.income)}</strong></span><span>PIR {data.pir?.lower??p.pir?.lower??'—'}–{data.pir?.upper??p.pir?.upper??'—'}배</span>{data.pir?.price_min!=null&&data.pir?.price_max!=null&&<span>소득 기준 집값 <strong>{show(data.pir.price_min)}–{show(data.pir.price_max)}</strong></span>}<Button variant="outline" size="sm" disabled={discoveryBusy} aria-expanded={editIncome} aria-controls="home-pir-editor" onClick={()=>setEditIncome(v=>!v)}>{editIncome?'접기':data.pir?.income==null?'연봉 입력':'연봉·PIR 수정'}</Button></div>
-        {editIncome&&<div id="home-pir-editor"><PirForm initial={p.pir??{annual_me:null,annual_partner:null,lower:10,upper:15}} onSave={async pir=>{await save({...p,pir});setDiscovery(null);setEditIncome(false)}}/><p className="research-caption">PIR은 집값 ÷ 부부 세전 연봉입니다. 보유 순자산은 추가 필요 자금에 반영하며, 이 가격 범위 안에서 기준 집보다 비싼 단지만 찾습니다.</p></div>}
-      </div>} saved={p.candidates} result={discovery} setResult={setDiscovery} onAdd={async candidates=>{const all=[...p.candidates];for(const c of candidates){if(!all.some(old=>old.id===c.id||(old.name===c.name&&old.address?.jibun===c.address?.jibun&&Math.floor(old.area_m2??0)===Math.floor(c.area_m2??0))))all.push(c)}if(all.length>50)throw new Error(`관심 평형은 최대 50개까지 등록할 수 있어요. 현재 ${p.candidates.length}개입니다.`);await save({...p,candidates:all})}}/>
+      <Discovery controlsTarget={discoveryControls} baseId={discoveryBase?.asset.id??''} onBusyChange={setDiscoveryBusy} owner={owner} hidden={hidden} homes={homes.homes} incomeReady={!!data.pir?.income} criteriaEditing={editIncome} incomeSummary={<div className="next-home-price-condition"><strong>{data.pir?.price_min!=null&&data.pir?.price_max!=null ? `${show(data.pir.price_min)}–${show(data.pir.price_max)}` : '연봉을 입력해 주세요'}</strong><small>부부 세전 연봉 × PIR {data.pir?.lower??p.pir?.lower??10}–{data.pir?.upper??p.pir?.upper??15}배 기준</small></div>} incomeControls={<Button variant="outline" size="sm" disabled={discoveryBusy} aria-haspopup="dialog" onClick={()=>setEditIncome(true)}>조건 수정</Button>} saved={p.candidates} result={discovery} setResult={setDiscovery} onAdd={async candidates=>{const all=[...p.candidates];for(const c of candidates){if(!all.some(old=>old.id===c.id||(old.name===c.name&&old.address?.jibun===c.address?.jibun&&Math.floor(old.area_m2??0)===Math.floor(c.area_m2??0))))all.push(c)}if(all.length>50)throw new Error(`관심 평형은 최대 50개까지 등록할 수 있어요. 현재 ${p.candidates.length}개입니다.`);await save({...p,candidates:all})}}/>
     </section>}
     {view === 'plan' && <><section className="property-move-section" id="property-move-compare"><div className="property-move-section-head"><div><h2>후보 비교</h2></div><button className="property-move-button" disabled={p.candidates.length >= 50} onClick={() => setDialog({ type: 'candidate' })}><Plus size={15}/>비교할 아파트 추가</button></div>
       {p.candidates.length > 1 && <div className="property-move-compare-toolbar"><NativeSelect aria-label="후보 정렬" value={sort} onChange={e => setSort(e.target.value)}><option value="gap">더 필요한 돈 적은 순</option><option value="price">낮은 가격순</option></NativeSelect></div>}
@@ -242,6 +245,7 @@ export function PropertyMove({ owner, family, hidden, onChanged, view = 'move' }
       <p className="property-move-note">계획 매수가 기준 · 호가는 직접 기록</p>
     </section>
     <details className="property-move-section"><summary>가격 기록 더보기</summary><AnalysisHero data={data} hidden={hidden} onEdit={candidate => setDialog({ type: 'candidate', candidate })} onAdd={() => setDialog({ type: 'candidate' })} onDetails={id => setDetailsRequest(old => ({ id, sequence: (old?.sequence ?? 0) + 1 }))}/></details></>}
+    {editIncome && <Modal title="연봉·PIR 조건" onClose={()=>setEditIncome(false)}><PirForm initial={p.pir??{annual_me:null,annual_partner:null,lower:10,upper:15}} onSave={async pir=>{await save({...p,pir});setDiscovery(null);setEditIncome(false)}}/><p className="research-caption">PIR = 집값 ÷ 부부 세전 연봉 · 추가 필요 자금은 보유 순자산 기준</p></Modal>}
     {dialog && <Modal title={dialog.type === 'candidate' ? dialog.candidate ? '비교 아파트 수정' : '비교할 아파트 추가' : dialog.type === 'funds' ? '갈아타기 자금 계획' : dialog.type === 'market' ? `${dialog.home?.asset.name} 시세·호가` : dialog.type === 'delete' ? '집 삭제' : dialog.home ? '집 정보' : '우리 집 등록'} onClose={() => setDialog(null)}>
       {dialog.type === 'candidate' ? <CandidateForm initial={dialog.candidate} onSave={async additions => { const next = [...p.candidates.filter(old => old.id !== dialog.candidate?.id), ...additions]; if (next.length > 50) throw new Error('관심 평형은 최대 50개까지 등록할 수 있어요.'); await save({ ...p, candidates: next, target_id: null }) }} onDelete={dialog.candidate ? async () => { const rest = p.candidates.filter(c => c.id !== dialog.candidate?.id); await save({ ...p, candidates: rest, target_id: null }) } : undefined}/>
         : dialog.type === 'funds' ? <FundsForm plan={p} homes={homes} cashReference={data.cash_reference} onSave={save}/>

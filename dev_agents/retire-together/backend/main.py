@@ -16,7 +16,7 @@ from backend import auth
 from backend import household_invites
 from backend import shared_data
 from backend import pension_review, trade_journal
-from backend import stock_market
+from backend import stock_market, stock_briefing, stock_account_report, stock_brief_report
 from backend import household_book
 
 @asynccontextmanager
@@ -37,6 +37,9 @@ app.include_router(shared_data.router)  # SHARE-05 고정 멤버 자료·백업/
 app.include_router(registration.router)   # REG-01 자산 등록(사진·파일) — Claude 담당
 app.include_router(google_api.router)     # SHEET-01 구글 시트 연결 — Claude 담당
 app.include_router(stock_market.router)
+app.include_router(stock_briefing.router)
+app.include_router(stock_account_report.router)
+app.include_router(stock_brief_report.router)
 app.include_router(holdings.router)       # 보유 종목 손익 — Claude 담당 (CALCULATION_RULES §7)
 app.include_router(pension_review.router)
 app.include_router(trade_journal.router)
@@ -109,6 +112,9 @@ def rebalance_preview(data: rebalance.PreviewInput):
     except (OSError, yaml.YAMLError, ValidationError, KeyError, TypeError, ValueError, AttributeError):
         raise HTTPException(503, "계산에 필요한 규칙을 확인할 수 없습니다. 설정을 확인해 주세요.") from None
 
+
+from backend.property_history import router as property_history_router
+app.include_router(property_history_router)
 
 dist = Path(__file__).resolve().parents[1] / "web" / "dist"
 if dist.is_dir():

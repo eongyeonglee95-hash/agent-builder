@@ -22,8 +22,8 @@ from tools.data_context import workspace
 
 PREFIXES = ('/api/assets', '/api/retirement', '/api/property', '/api/property-move', '/api/household-book',
             '/api/register', '/api/workbook', '/api/portfolio', '/api/rebalance')
-EXACT = {'/api/family', '/api/dashboard', '/api/strategies', '/api/portfolios', '/api/holdings'}
-PREVIEWS = {'/api/property-move/sentiment', '/api/property-move/discover', '/api/property-move/expert-news', '/api/rebalance/preview', '/api/workbook/rebalance', '/api/retirement/preview',
+EXACT = {'/api/stock-brief-report', '/api/stock-account-report', '/api/stock-account-report/analyze', '/api/stock-market', '/api/stock-briefing', '/api/family', '/api/dashboard', '/api/strategies', '/api/portfolios', '/api/holdings'}
+PREVIEWS = {'/api/stock-brief-report', '/api/stock-account-report/analyze', '/api/stock-briefing', '/api/property-move/sentiment', '/api/property-move/discover', '/api/property-move/expert-news', '/api/rebalance/preview', '/api/workbook/rebalance', '/api/retirement/preview',
             '/api/workbook/portfolio/preview', '/api/workbook/portfolio/alternatives', '/api/register/capture', '/api/household-book/capture', '/api/household-book/statement',
             '/api/register/file', '/api/register/kiwoom'}
 

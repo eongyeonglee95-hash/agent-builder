@@ -484,6 +484,10 @@ def test_refresh_is_persisted_and_failure_does_not_unbind(client, setup, shared,
     with shared.store.connection() as db:
         db.execute("UPDATE sheet_grants SET expires_at=0")
     monkeypatch.setattr(requests, "post", lambda *a, **kw: response({"error": "invalid_grant"}, 400))
+    state = client.get(ROOT + "/status").json()
+    assert state["reauthorization_required"] is True
+    assert state["active"] is False
+    assert "다시 승인" in state["detail"]
     assert client.get("/api/assets").status_code == 409
     assert shared.store.binding(1)["spreadsheet_id"] == SID and shared.fake.creates == 1
 

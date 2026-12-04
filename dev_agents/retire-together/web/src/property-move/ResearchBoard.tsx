@@ -10,18 +10,19 @@ import { api } from '../local-data'
 import type { HomeList } from '../property-entry'
 import { CandidateForm } from './Forms'
 import { NearbyPlaces, useRead, type Watch } from './ObservationBoard'
-import { emptyLiving, type Candidate, type Capital, type Monthly, type MoveState } from './types'
+import { emptyLiving, type Candidate, type Capital, type MoveState } from './types'
 import './research-board.css'
 import { InterestMap } from './InterestMap'
 import { PirBadge } from './Pir'
 import { CandidateUpdates } from './CandidateUpdates'
+import { useComparisonHistory } from './useComparisonHistory'
 
 export function CapitalStrip({ capital, hidden, onManage }: { capital?: Capital; hidden: boolean; onManage: () => void }) {
   const show = (n?: number) => hidden ? '••••' : n == null ? '—' : money(n)
   return <section className="research-capital" aria-label="부동산과 현금 합계">
-    <div><span>부동산 순자산 + 현금·주식</span><strong>{capital?.valuation_missing ? '시세 확인 필요' : show(capital?.net)}</strong><small>실거래·KB·등록 시세 순 · 매도세금·비용 차감 전</small></div>
+    <div><span>세전 가용 자금</span><strong>{capital?.valuation_missing ? '시세 확인 필요' : show(capital?.net)}</strong><small>실거래·KB·등록 시세 순 · 세금·거래비용 별도</small></div>
     <dl>{[['부동산', capital?.value], ['대출·보증금', capital ? capital.loans + capital.deposit : undefined], ['현금', capital?.cash], ['주식·투자', capital?.invest]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{show(value as number | undefined)}</dd></div>)}</dl>
-    <Button variant="outline" onClick={onManage}><Settings2 size={15}/>자금 계획</Button>
+    <Button variant="outline" onClick={onManage}><Settings2 size={15}/>자금 확인</Button>
   </section>
 }
 const district = (c: Candidate) => c.address?.jibun.match(/(?:^|\s)(\S+구)(?:\s|$)/)?.[1] ?? '지역 미등록'
@@ -44,7 +45,10 @@ export function ResearchBoard({ owner, hidden, onManage, initialFocus = '' }: { 
   const [query, setQuery] = useState('')
   const [areas, setAreas] = useState<Record<string, number>>({})
   const [mode, setMode] = useState<'price' | 'index' | 'gap'>('price')
-  const [period, setPeriod] = useState(12)
+  const [range, setRange] = useState('2020')
+  const now = new Date()
+  const period = range === '2020' ? (now.getFullYear() - 2020) * 12 + now.getMonth() + 1 : Number(range)
+  const months = Array.from({ length: period }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth() - period + 1 + i, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` })
   const [edit, setEdit] = useState<Candidate | 'new' | null>(null)
   const data = state.data
   useEffect(() => {
@@ -58,32 +62,30 @@ export function ResearchBoard({ owner, hidden, onManage, initialFocus = '' }: { 
   const selected = candidates.filter(c => selection === null || selection.has(c.id))
   const active = selected.find(c => c.id === focus) ?? selected[0]
   const home = homes.data?.homes.find(h => h.asset.id === baseId) ?? homes.data?.homes.find(h => h.detail?.tenure === 'live') ?? homes.data?.homes[0]
-  const address = home?.detail?.address
-  const params = new URLSearchParams({ sigungu: address?.sigungu_code ?? '', name: address?.building || home?.asset.name || '', area: String(home?.detail?.area_m2 ?? ''), jibun: address?.jibun ?? '' })
-  const baseline = useRead<{ configured: boolean; monthly?: Monthly[] }>(`/property/trades?${params}`, revision, !!address?.sigungu_code && !!home?.detail?.area_m2)
+  const history = useComparisonHistory(owner, home?.asset.id ?? '', months, revision, !!data && !homes.loading)
   const allIds = () => new Set(candidates.map(c => c.id))
   function toggle(ids: string[], checked: boolean) { setSelection(old => { const next = new Set(old ?? allIds()); ids.forEach(id => checked ? next.add(id) : next.delete(id)); return next }) }
   const areaFor = (c: Candidate) => areas[c.id] ?? (c.area_m2 == null ? null : Math.floor(c.area_m2))
   const resultFor = (c: Candidate) => watch.data?.watch.find(w => w.id === c.id)
   const areaData = (c: Candidate) => resultFor(c)?.summary?.areas.find(a => a.area === areaFor(c))
   const show = (n: number | null | undefined) => hidden ? '••••' : n == null ? '—' : money(n)
-  const now = new Date()
-  const months = Array.from({ length: period }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth() - period + 1 + i, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` })
-  const baseSeries = months.map(m => baseline.data?.monthly?.find(v => v.month === m)?.median ?? null)
+  const baseSeries = months.map(m => history.monthly('baseline').find(v => v.month === m)?.median ?? null)
   const series = [
-    ...(home ? [{ id: 'baseline', name: home.asset.name, values: baseSeries, color: '#64748b' }] : []),
-    ...selected.map(c => ({ id: c.id, name: `${c.name} · ${areaFor(c)}㎡`, values: months.map(m => areaData(c)?.monthly?.find(v => v.month === m)?.median ?? null), color: c.id === active?.id ? '#3d50c7' : district(c) === '서초구' ? '#087b75' : '#6083ad' })),
+    ...(home ? [{ id: 'baseline', name: home.asset.name, values: baseSeries, color: 'var(--muted-foreground)' }] : []),
+    ...selected.map(c => ({ id: c.id, name: `${c.name} · ${areaFor(c)}㎡`, values: months.map(m => history.monthly(c.id, areaFor(c)).find(v => v.month === m)?.median ?? null), color: c.id === active?.id ? 'var(--primary)' : district(c) === '서초구' ? 'var(--up)' : 'var(--down)' })),
   ].map(s => ({ ...s, values: s.values.map((v, i) => v == null ? null : mode === 'index' ? s.values[0] == null ? null : v / s.values[0] * 100 : mode === 'gap' ? baseSeries[i] == null ? null : v - baseSeries[i] : v) }))
   const values = series.flatMap(s => s.values.filter((v): v is number => v != null))
-  const low = Math.min(...values), high = Math.max(...values)
+  const low = values.length ? Math.min(...values) : 0, high = values.length ? Math.max(...values) : 0
   const pad = Math.max((high - low) * .12, mode === 'index' ? 1 : 10_000_000)
   const y = (v: number) => 220 - (v - low + pad) / (high - low + pad * 2) * 180
-  const x = (i: number) => 62 + i / (period - 1) * (chartWidth - 84)
+  const x = (i: number) => 62 + i / Math.max(1, period - 1) * (chartWidth - 84)
+  const labelStep = Math.max(1, Math.ceil(period / Math.max(2, Math.floor((chartWidth - 84) / 64))))
+  const barWidth = Math.max(1, Math.min(20, (chartWidth - 84) / period * .7))
   // Duplicate saved candidates for the same physical unit must not multiply counts.
   const unique = new Map(selected.map(c => [JSON.stringify([c.address?.sigungu_code, c.members ?? [[c.address?.building || c.name, c.address?.jibun]], areaFor(c)]), c]))
-  const counted = [...unique.values()].filter(c => resultFor(c)?.summary != null && areaFor(c) != null && areaFor(c)! <= (watch.data?.large_area_m2 ?? 135) && (!areaData(c) || areaData(c)?.monthly != null))
-  const volumes = months.map(m => counted.reduce((n, c) => n + (areaData(c)?.monthly?.find(v => v.month === m)?.count ?? 0), 0))
-  const maxVolume = Math.max(1, ...volumes)
+  const counted = [...unique.values()].filter(c => areaFor(c) != null && areaFor(c)! <= (watch.data?.large_area_m2 ?? 135))
+  const volumes = months.map(m => counted.length && counted.every(c => history.covered(c.id, m)) ? counted.reduce((n, c) => n + (history.monthly(c.id, areaFor(c)).find(v => v.month === m)?.count ?? 0), 0) : null)
+  const maxVolume = Math.max(1, ...volumes.flatMap(v => v == null ? [] : [v]))
   const groups = [...new Set(candidates.map(district))].sort((a,b) => a.localeCompare(b, 'ko'))
   const filtered = candidates.filter(c => `${c.name}${c.address?.jibun ?? ''}`.replaceAll(' ', '').includes(query.replaceAll(' ', '')))
   if (state.loading && !data) return <p role="status">관심 단지 불러오는 중…</p>
@@ -100,22 +102,25 @@ export function ResearchBoard({ owner, hidden, onManage, initialFocus = '' }: { 
         <div className="research-chart-modes" role="group" aria-label="가격 표시 방식">{([['price','가격'],['index','시작점 100'],['gap','내 집과 차액']] as const).map(([id,label]) => <Button key={id} variant={mode === id ? 'secondary' : 'ghost'} aria-pressed={mode === id} onClick={() => setMode(id)}>{label}</Button>)}</div>
         <div className="research-chart-filters">
           <div className="research-chart-field"><span id="research-home-label">비교 기준 집</span><Select value={home?.asset.id ?? ''} onValueChange={setBaseId} disabled={!homes.data?.homes.length}><SelectTrigger aria-labelledby="research-home-label"><SelectValue placeholder="등록한 집 없음"/></SelectTrigger><SelectContent>{homes.data?.homes.map(h => <SelectItem value={h.asset.id} key={h.asset.id}>{h.asset.name}</SelectItem>)}</SelectContent></Select></div>
-          <div className="research-chart-field"><span id="research-period-label">조회 기간</span><Select value={String(period)} onValueChange={value => setPeriod(Number(value))}><SelectTrigger aria-labelledby="research-period-label"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="6">최근 6개월</SelectItem><SelectItem value="12">최근 12개월</SelectItem></SelectContent></Select></div>
+          <div className="research-chart-field"><span id="research-period-label">조회 기간</span><Select value={range} onValueChange={setRange}><SelectTrigger aria-labelledby="research-period-label"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="6">최근 6개월</SelectItem><SelectItem value="12">최근 1년</SelectItem><SelectItem value="36">최근 3년</SelectItem><SelectItem value="60">최근 5년</SelectItem><SelectItem value="120">최근 10년</SelectItem><SelectItem value="2020">2020년부터</SelectItem></SelectContent></Select></div>
         </div>
       </div>
-      <div className="research-legend" role="group" aria-label="비교 단지 범례" tabIndex={0}>{series.map(s => <button key={s.id} disabled={s.id === 'baseline'} aria-pressed={s.id === active?.id} onClick={() => setFocus(s.id)}><i style={{ background: s.color }}/>{s.name}{s.id === 'baseline' ? baseline.loading ? ' · 조회 중' : baseline.error ? ' · 조회 실패' : ' · 기준' : ''}</button>)}</div>
-      {hidden ? <p className="research-empty">금액 숨김 상태입니다.</p> : watch.loading ? <p className="research-empty" role="status">월별 거래 자료 조회 중…</p> : watch.error ? <p className="research-empty" role="alert">실거래 조회 실패 <Button onClick={() => setRevision(v => v+1)}>다시 조회</Button></p> : !watch.data?.configured ? <p className="research-empty">실거래 연결이 필요합니다. <Button variant="outline" onClick={onManage}>연결 설정</Button></p> : <>
-        {!values.length && <p className="research-empty">{mode === 'index' ? '시작월에 거래가 있는 단지를 선택해 주세요.' : mode === 'gap' ? '기준 집과 같은 달의 거래가 필요해요.' : '선택한 단지·평형의 거래 자료가 없습니다.'}</p>}
+      <div className="research-legend" role="group" aria-label="비교 단지 범례" tabIndex={0}>{series.map(s => <button key={s.id} disabled={s.id === 'baseline'} aria-pressed={s.id === active?.id} onClick={() => setFocus(s.id)}><i style={{ background: s.color }}/>{s.name}{s.id === 'baseline' ? ' · 기준' : ''}</button>)}</div>
+      <p className="research-history-status" role="status">{months[0]} ~ {months.at(-1)} · {period}개월{history.loading ? ` · 월별 자료 확인 중 ${history.completed}/${period}개월` : ''}</p>
+      {(history.error || history.incomplete) && <p className="research-history-notice" role="alert">일부 기간을 조회하지 못했어요. 확인한 값만 표시합니다. <Button variant="outline" size="sm" onClick={() => setRevision(v => v + 1)}>다시 조회</Button></p>}
+      {hidden ? <p className="research-empty">금액 숨김 상태입니다.</p> : history.configured === false ? <p className="research-empty">실거래 연결이 필요합니다. <Button variant="outline" onClick={onManage}>연결 설정</Button></p> : <>
+        {!values.length && !history.loading && <p className="research-empty">{mode === 'index' ? '시작월에 거래가 있는 단지를 선택해 주세요.' : mode === 'gap' ? '기준 집과 같은 달의 거래가 필요해요.' : '선택한 단지·평형의 거래 자료가 없습니다.'}</p>}
         <div className="research-chart-scroll"><svg viewBox={`0 0 ${chartWidth} 350`} role="img" aria-label="관심 단지 월별 가격과 합산 거래량">
-          {values.length > 0 && [0, .5, 1].map(t => { const v = low + (high-low)*t; return <g key={t}><path d={`M62 ${y(v)}H${chartWidth-22}`} stroke="#dce2ec"/><text x="52" y={y(v)+4} textAnchor="end">{mode === 'index' ? v.toFixed(0) : `${(v/1e8).toFixed(1)}억`}</text></g> })}
+          {values.length > 0 && [0, .5, 1].map(t => { const v = low + (high-low)*t; return <g key={t}><path d={`M62 ${y(v)}H${chartWidth-22}`} stroke="var(--border)"/><text x="52" y={y(v)+4} textAnchor="end">{mode === 'index' ? v.toFixed(0) : `${(v/1e8).toFixed(1)}억`}</text></g> })}
           {series.map(s => { let drawing = false; const path = s.values.map((v,i) => { if(v==null) {drawing=false;return ''} const cmd=drawing?'L':'M';drawing=true;return `${cmd}${x(i)},${y(v)}` }).join(' '); return <g key={s.id} opacity={s.id === active?.id || s.id === 'baseline' ? 1 : .4}><path d={path} stroke={s.color} strokeWidth={s.id === active?.id?3:2} strokeDasharray={s.id==='baseline'?'5 4':undefined} fill="none"/>{s.values.map((v,i) => v==null?null:<circle key={i} cx={x(i)} cy={y(v)} r={s.id===active?.id?4:2.5} fill={s.color}><title>{s.name} · {months[i]} · {mode==='index'?v.toFixed(1):money(v)}</title></circle>)}</g> })}
-          <text x="62" y="253">합산 거래량 · {counted.length}개 단지·평형{counted.length<unique.size?' (일부 자료 미확인)':''}</text>
-          {months.map((m,i) => <g key={m}>{counted.length>0 && <><rect x={x(i)-10} y={310-volumes[i]/maxVolume*38} width="20" height={volumes[i]/maxVolume*38} rx="2" fill="#a8b4dc"/><text x={x(i)} y={303-volumes[i]/maxVolume*38} textAnchor="middle">{volumes[i] || ''}</text></>}{(chartWidth >= 500 || period === 6 || i % 2 === 1) && <text x={x(i)} y="332" textAnchor="middle">{m.slice(2).replace('-','.')}</text>}</g>)}
+          {months.map((m,i) => <g key={m}>{volumes[i] != null && <rect x={x(i)-barWidth/2} y={310-volumes[i]!/maxVolume*38} width={barWidth} height={volumes[i]!/maxVolume*38} rx="1" fill="var(--muted-foreground)"><title>{m} · 거래 {volumes[i]}건</title></rect>}{i % labelStep === 0 && i < period - labelStep && <text x={x(i)} y="332" textAnchor={i === 0 ? 'start' : 'middle'}>{m.slice(2).replace('-','.')}</text>}</g>)}
+          <text x={chartWidth-22} y="332" textAnchor="end">{months.at(-1)?.slice(2).replace('-','.')}</text>
+
         </svg></div>
-        <div className="research-caption">계약월 기준 · 월 중간값 · 이번 달 집계 중{baseline.error ? ' · 기준 집 조회 실패' : ''}</div>
-        <details className="research-data"><summary>월별 수치·출처</summary><p>국토교통부 조회 거래 기준. 관심 단지는 전용면적 정수 구간, 기준 집은 등록 면적 ±2㎡로 집계합니다. 거래 없는 달은 연결하지 않습니다. 매일 자동 수집은 연결 전입니다.</p><div className="research-table-scroll"><table><thead><tr><th>계약월</th>{series.map(s=><th key={s.id}>{s.name}</th>)}<th>합산 거래</th></tr></thead><tbody>{months.map((m,i)=><tr key={m}><th>{m}</th>{series.map(s=><td key={s.id}>{s.values[i]==null?'—':mode==='index'?s.values[i]!.toFixed(1):money(s.values[i]!)}</td>)}<td>{counted.length?`${volumes[i]}건`:'미확인'}</td></tr>)}</tbody></table></div></details>
+        <div className="research-caption">계약월 기준 · 월 중간값 · 이번 달 집계 중 · 합산 거래량 {counted.length}개 단지·평형</div>
+        <details className="research-data"><summary>월별 수치·출처</summary><p>국토교통부 조회 거래 기준. 관심 단지는 전용면적 정수 구간, 기준 집은 등록 면적 ±2㎡로 집계합니다. 거래 없는 달은 연결하지 않습니다. 매일 자동 수집은 연결 전입니다.</p><div className="research-table-scroll"><table><thead><tr><th>계약월</th>{series.map(s=><th key={s.id}>{s.name}</th>)}<th>합산 거래</th></tr></thead><tbody>{months.map((m,i)=><tr key={m}><th>{m}</th>{series.map(s=><td key={s.id}>{s.values[i]==null?'—':mode==='index'?s.values[i]!.toFixed(1):money(s.values[i]!)}</td>)}<td>{volumes[i] == null ? '미확인' : `${volumes[i]}건`}</td></tr>)}</tbody></table></div></details>
       </>}
-    </section></div><aside className="research-insight"><h3>{active?.name ?? '비교 단지 선택'}</h3><p>{active ? `전용 ${areaFor(active) ?? '—'}㎡대 · ${district(active)}` : '구 또는 단지를 체크해 주세요.'}</p>{active && <><dl><div><dt>최근 실거래</dt><dd>{show(areaData(active)?.latest.price)}</dd><small>{areaData(active)?.latest.date ?? resultFor(active)?.missing}</small></div><div><dt>기록 호가</dt><dd>{show(areaFor(active)===Math.floor(active.area_m2 ?? -1)?active.asking_low:null)}</dd></div><div><dt>조회 거래</dt><dd>{watch.loading?'조회 중':areaData(active)?`${areaData(active)!.count}건`:'—'}</dd></div></dl>{!hidden && active.memo && <p>{active.memo}</p>}<div className="research-needed-detail"><span>추가 필요 · 실거래 기준</span><strong>{show(watch.loading||watch.error?null:areaData(active)?.funding?.needed)}</strong></div><PirBadge value={watch.loading||watch.error?undefined:areaData(active)?.pir} hidden={hidden}/><Button variant="outline" onClick={() => setEdit(active)}>단지 정보 수정</Button><CandidateUpdates key={active.id} candidate={active} area={areaFor(active)} hidden={hidden} track={data.track[active.id] ?? []} onEdit={() => setEdit(active)}/><details><summary>생활 입지</summary><NearbyPlaces owner={owner} id={active.id}/></details></>}</aside></div>
+    </section></div><aside className="research-insight"><h3>{active?.name ?? '비교 단지 선택'}</h3><p>{active ? `전용 ${areaFor(active) ?? '—'}㎡대 · ${district(active)}` : '구 또는 단지를 체크해 주세요.'}</p>{active && <><dl><div><dt>최근 실거래</dt><dd>{show(areaData(active)?.latest.price)}</dd><small>{areaData(active)?.latest.date ?? resultFor(active)?.missing}</small></div><div><dt>기록 호가</dt><dd>{show(areaFor(active)===Math.floor(active.area_m2 ?? -1)?active.asking_low:null)}</dd></div><div><dt>최근 {watch.data?.months ?? 12}개월 거래</dt><dd>{watch.loading?'조회 중':areaData(active)?`${areaData(active)!.count}건`:'—'}</dd></div></dl>{!hidden && active.memo && <p>{active.memo}</p>}<div className="research-needed-detail"><span>추가 필요 · 실거래 기준</span><strong>{show(watch.loading||watch.error?null:areaData(active)?.funding?.needed)}</strong></div><PirBadge value={watch.loading||watch.error?undefined:areaData(active)?.pir} hidden={hidden}/><Button variant="outline" onClick={() => setEdit(active)}>단지 정보 수정</Button><CandidateUpdates key={active.id} candidate={active} area={areaFor(active)} hidden={hidden} track={data.track[active.id] ?? []} onEdit={() => setEdit(active)}/><details><summary>생활 입지</summary><NearbyPlaces owner={owner} id={active.id}/></details></>}</aside></div>
     <section className="research-list"><div className="research-toolbar"><h3>관심 단지 {candidates.length}</h3><div><Input aria-label="관심 단지 검색" type="search" placeholder="단지·지역 검색" value={query} onChange={e=>setQuery(e.target.value)}/><Button aria-label="관심 단지 새로고침" variant="ghost" disabled={watch.loading} onClick={()=>setRevision(v=>v+1)}><RefreshCw size={16}/></Button></div></div>
       <div className="research-table-scroll"><table><thead><tr><th>표시</th><th>단지</th><th>평형</th><th>최근 실거래</th><th>기록 호가</th><th>추가 필요 · 실거래 기준</th><th>부부 소득 대비</th><th>거래 수</th><th>관리</th></tr></thead>{groups.map(g=><tbody key={g}>{filtered.some(c=>district(c)===g) && <tr className="research-group-row"><th colSpan={9}>{g}</th></tr>}{filtered.filter(c=>district(c)===g).map(c=>{const a=areaData(c);return <tr key={c.id} className={active?.id===c.id?'is-active':''}><td><input type="checkbox" aria-label={`${c.name} 차트 표시`} checked={selected.includes(c)} onChange={e=>toggle([c.id],e.target.checked)}/></td><th><button onClick={()=>{toggle([c.id],true);setFocus(c.id)}}>{c.name}</button></th><td><NativeSelect aria-label={`${c.name} 비교 평형`} value={areaFor(c)??''} onChange={e=>setAreas(old=>({...old,[c.id]:Number(e.target.value)}))}><option value={areaFor(c)??''}>{areaFor(c)==null?'평형 선택':`${areaFor(c)}㎡대`}</option>{resultFor(c)?.summary?.areas.filter(a=>a.area!==areaFor(c)).map(a=><option key={a.area} value={a.area}>{a.area}㎡대</option>)}</NativeSelect></td><td>{show(a?.latest.price)}<small>{a?.latest.date}</small></td><td>{show(areaFor(c)===Math.floor(c.area_m2??-1)?c.asking_low:null)}</td><td className="research-needed">{show(watch.loading||watch.error?null:a?.funding?.needed)}</td><td><PirBadge value={watch.loading||watch.error?undefined:a?.pir} hidden={hidden}/></td><td>{a?`${a.count}건`:'—'}</td><td><Button variant="ghost" size="sm" onClick={()=>setEdit(c)}>수정</Button></td></tr>})}</tbody>)}</table></div>{!filtered.length && <p className="research-empty">{query?'검색 결과가 없습니다.':'관심 단지를 추가해 주세요.'}</p>}
     </section>

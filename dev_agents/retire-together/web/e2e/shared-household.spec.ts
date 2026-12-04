@@ -386,3 +386,28 @@ test('시트 연동 뒤에도 원래 엑셀 워크북과 연금·부동산·리�
   await expect(page.getByRole('button', { name: /오너 예금.*기준/ })).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test('expired sheet grant prominently offers reauthorization', async ({ page }) => {
+  await page.route('**/api/google/shared/status', route => route.fulfill({ json: {
+    connected: true, active: false, health: 'attention', reauthorization_required: true,
+    data_started: true, spreadsheet: { spreadsheet_id: SID, url: `https://docs.google.com/spreadsheets/d/${SID}/edit`, ready: true },
+    detail: 'Google 시트 접근 권한이 만료되었거나 해제됐어요. 접근 권한을 다시 승인해 주세요.',
+  } }))
+  await page.goto('/#home')
+  const opened = page.waitForEvent('popup')
+  await page.getByRole('link', { name: 'Google로 로그인', exact: true }).click()
+  const popup = await opened
+  await popup.getByRole('link', { name: '테스트 오너', exact: true }).click()
+  await expect.poll(() => popup.isClosed()).toBe(true)
+  await page.goto('/#sheet-connection')
+  const button = page.getByRole('button', { name: '접근 권한 다시 승인', exact: true })
+  await expect(button).toBeVisible()
+  await expect(button).toHaveClass(/primary-button/)
+  await expect(page.getByRole('heading', { name: 'Google 시트 접근 권한을 다시 승인해 주세요' })).toBeVisible()
+  await page.screenshot({ path: 'test-results-8786/reauthorization-desktop.png' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(button).toBeInViewport()
+  await page.screenshot({ path: 'test-results-8786/reauthorization-mobile.png' })
+  await button.click()
+  await expect(page.getByRole('link', { name: '테스트 오너', exact: true })).toBeVisible()
+})

@@ -1,7 +1,9 @@
+import { createPortal } from 'react-dom'
 import { NativeSelect } from '../components/ui/native-select'
 import { PirBadge } from './Pir'
 import { eok } from '../lib/format'
-import { CandidateOrb } from '../components/ui/candidate-orb'
+import { InterestMap } from './InterestMap'
+import './next-home.css'
 import { openPropertyMenu } from '../property-observatory'
 import { useState, useRef, type ReactNode } from 'react'
 import { Sparkles, Plus } from 'lucide-react'
@@ -13,20 +15,21 @@ import type { Candidate, PirResult } from './types'
 type Claim={text:string;source_url:string;kind:string;date:string}
 type Item = {build_year?:number|null;age_years?:number|null;households?:{count:number;source_url:string;evidence_quote:string}|null;analysis_date?:string;spotlight?:boolean;point?:{lat:number;lng:number;approx?:boolean}|null;id:string;name:string;district:string;area:number;price:number;date:string;count:number;funding:{needed:number};pir:PirResult;reason?:string;check?:string;pros?:Claim[];cons?:Claim[];popularity?:Claim[];home_gap?:number;relative?:{peer_count:number;median:number|null;discount_pct:number|null;month:string;peers:{name:string;median:number}[]};candidate:Candidate}
 export type DiscoveryResult = {cached_count?:number;available_capital?:number;items:Item[];total:number;as_of:string;months:number;area_min:number;area_max:number;missing:string[];ai_status:string;ai_error:string|null;source_url:string;baseline?:{id?:string;name:string;value:number;date:string};research_error?:string;verified_claims?:number;research_failures?:{id:string;name:string;message:string}[]}
-export function Discovery({owner,hidden,incomeControls,criteriaEditing,incomeReady,onAdd,saved,result,setResult,homes,baseId,onBusyChange}:{owner:Owner;hidden:boolean;incomeControls:ReactNode;criteriaEditing:boolean;incomeReady:boolean;onAdd:(c:Candidate[])=>Promise<void>;saved:Candidate[];result:DiscoveryResult|null;setResult:(r:DiscoveryResult|null)=>void;homes:HomeList["homes"];baseId:string;onBusyChange:(busy:boolean)=>void}) {
+export function Discovery({controlsTarget,owner,hidden,incomeSummary,incomeControls,criteriaEditing,incomeReady,onAdd,saved,result,setResult,homes,baseId,onBusyChange}:{controlsTarget?:HTMLElement|null;owner:Owner;hidden:boolean;incomeSummary:ReactNode;incomeControls:ReactNode;criteriaEditing:boolean;incomeReady:boolean;onAdd:(c:Candidate[])=>Promise<void>;saved:Candidate[];result:DiscoveryResult|null;setResult:(r:DiscoveryResult|null)=>void;homes:HomeList["homes"];baseId:string;onBusyChange:(busy:boolean)=>void}) {
   const base=homes.find(h=>h.asset.id===baseId)??homes.find(h=>h.detail?.tenure==='live')
   const [busy,setBusy]=useState(false)
   const [adding,setAdding]=useState('')
   const saving = useRef(false)
   const [selected,setSelected]=useState<Set<string>>(new Set())
   const [addedIds,setAddedIds]=useState<Set<string>>(new Set())
+  const [district,setDistrict]=useState('전체')
   const [sort,setSort]=useState('price-high')
   const [active,setActive]=useState('')
   const [error,setError]=useState('')
   const [open,setOpen]=useState(true)
   const [stage,setStage]=useState<'trades'|'research'>('trades')
   async function discover(refresh=false){
-    setBusy(true);onBusyChange(true);setError('');setOpen(true);setStage('trades');setSelected(new Set());setActive('')
+    setBusy(true);onBusyChange(true);setError('');setOpen(true);setStage('trades')
     const path=`/property-move/discover?owner=${owner}&home_id=${encodeURIComponent(base?.asset.id??'')}&refresh=${refresh}`
     try {
       const candidates=await api<DiscoveryResult>(`${path}&analyze=false`,'POST',{})
@@ -46,15 +49,42 @@ export function Discovery({owner,hidden,incomeControls,criteriaEditing,incomeRea
     try {await onAdd(items.map(item=>item.candidate));setAddedIds(old=>new Set([...old,...items.map(item=>item.id)]));setSelected(old=>new Set([...old].filter(id=>!items.some(item=>item.id===id))))}
     catch(e){setError((e as Error).message)}finally{saving.current=false;setAdding('')}
   }
+  const controls = <div className="next-home-controls">
+    <span className="next-home-controls-title"><Sparkles size={16}/>다음 집 후보</span>
+    {incomeSummary}
+    <div className="next-home-control-actions">{incomeControls}
+    <Button size="sm" disabled={busy||!!adding||!base||criteriaEditing||!incomeReady} onClick={()=>discover()}>{busy?stage==='trades'?'실거래 조회 중…':'AI 조사 중…':'상급지 후보 찾기 (AI)'}</Button></div>
+  </div>
   return <section className="research-discovery home-discovery" aria-label="AI 후보 추천">
-    <div className="research-toolbar"><h3><Sparkles size={16}/> 다음 집 후보</h3><div>{result&&<Button variant="ghost" size="sm" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'접기':'펼치기'}</Button>}<Button variant="outline" size="sm" disabled={busy||!!adding||!base||criteriaEditing||!incomeReady} onClick={()=>discover()}>{busy?stage==='trades'?'실거래 후보 찾는 중…':'AI 근거 조사 중…':'상급지 후보 찾기'}</Button></div></div>
-    {incomeControls}
-    {!!result?.cached_count&&<div className="research-toolbar"><span className="research-caption">저장된 분석 {result.cached_count}곳</span><Button variant="ghost" size="sm" disabled={busy||!!adding||criteriaEditing} onClick={()=>discover(true)}>분석 새로 갱신</Button></div>}
+    {controlsTarget ? createPortal(controls, controlsTarget) : controls}
+    {(result||busy)&&<header className="candidate-results-heading">
+      <h3>추천 후보{result&&<span>{ordered.length}</span>}</h3>
+      {busy&&<span className="research-caption" role="status">{stage==='trades'?'실거래 조회 중':'AI 근거 조사 중'}</span>}
+      <div className="candidate-results-actions">
+        {!!result?.cached_count&&<Button variant="ghost" size="sm" disabled={busy||!!adding||criteriaEditing} onClick={()=>discover(true)}>분석 갱신</Button>}
+        {result&&<Button variant="ghost" size="sm" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'접기':'펼치기'}</Button>}
+      </div>
+    </header>}
     {error&&<p role="alert">{error}</p>}
-    {busy&&<p className="research-caption" role="status">{stage==='trades'?'실거래 후보 조회 중':'후보 선택 가능 · AI 근거 조사 중'}</p>}
-    {result&&open&&<><div className="research-toolbar"><span className="research-caption">새 후보 {ordered.length}곳</span><NativeSelect aria-label="후보 정렬" value={sort} onChange={e=>setSort(e.target.value)}><option value="fit">가용자금 가까운 순</option><option value="area">큰 면적순</option><option value="price-high">높은 가격순</option><option value="price-low">낮은 가격순</option></NativeSelect></div>
-      <div className="research-toolbar" aria-label="후보 여러 개 선택"><label className="home-baseline-choice"><input type="checkbox" aria-label="새 후보 전체 선택" checked={selectable.length>0&&picked.length===selectable.length} disabled={!!adding||!selectable.length} onChange={e=>setSelected(new Set(e.target.checked?selectable.map(item=>item.id):[]))}/>전체 선택</label><Button size="sm" disabled={!!adding||!picked.length} onClick={()=>addItems(picked)}>{adding==='batch'?'저장 중…':`선택 ${picked.length}곳 관심 추가`}</Button></div>
-      <div className="candidate-collections">{['강남구','서초구','송파구'].map(g=><section className="candidate-collection" key={g} aria-label={`${g} 후보`}><h4>{g}</h4><div className="candidate-collection-orbs">{ordered.filter(item=>item.district===g).map(item=><div className="candidate-pick" key={item.id}><label className="home-baseline-choice"><input type="checkbox" aria-label={`${item.name} 관심 선택`} checked={isSaved(item)||selected.has(item.id)} disabled={!!adding||isSaved(item)} onChange={e=>{const checked=e.target.checked;setSelected(old=>{const next=new Set(old);checked?next.add(item.id):next.delete(item.id);return next})}}/></label><CandidateOrb name={item.name} area={`전용 ${item.area}㎡`} price={eok(item.price,{hidden})} facts={[item.households?`${item.households.count.toLocaleString('ko-KR')}세대`:null,item.build_year?`${item.build_year}년${item.age_years==null?' 건축':item.age_years===0?' (신축)':` (${item.age_years}년차)`}`:null].filter(Boolean).join(' · ')} detail={`추가 ${eok(item.funding.needed,{hidden})}`} spotlight={item.spotlight} saved={isSaved(item)} selected={active===item.id} onSelect={()=>setActive(active===item.id?'':item.id)}/></div>)}</div>{!ordered.some(item=>item.district===g)&&<p className="research-caption">조건에 맞는 새 후보가 없어요.</p>}</section>)}</div>
+    {result&&open&&<>
+      <div className="candidate-results-toolbar">
+        <div className="next-home-districts" role="group" aria-label="후보 지역">{['전체','강남구','서초구','송파구'].map(g=><Button key={g} size="sm" variant={district===g?'secondary':'ghost'} aria-pressed={district===g} onClick={()=>setDistrict(g)}>{g}</Button>)}</div>
+        <div className="candidate-results-selection" aria-label="후보 여러 개 선택">
+          <NativeSelect aria-label="후보 정렬" value={sort} onChange={e=>setSort(e.target.value)}><option value="fit">가용자금 가까운 순</option><option value="area">큰 면적순</option><option value="price-high">높은 가격순</option><option value="price-low">낮은 가격순</option></NativeSelect>
+          <label className="home-baseline-choice"><input type="checkbox" aria-label="새 후보 전체 선택" checked={selectable.length>0&&picked.length===selectable.length} disabled={!!adding||!selectable.length} onChange={e=>setSelected(new Set(e.target.checked?selectable.map(item=>item.id):[]))}/>전체 선택</label>
+          <Button size="sm" disabled={!!adding||!picked.length} onClick={()=>addItems(picked)}>{adding==='batch'?'저장 중…':`선택 ${picked.length}곳 관심 추가`}</Button>
+        </div>
+      </div>
+      <InterestMap title="후보 위치" owner={owner} hidden={hidden} revision={0} fitCandidates activeId={active} onSelect={setActive}
+        candidates={ordered.filter(item=>district==='전체'||item.district===district).map(item=>({...item.candidate,id:item.id}))}
+        suppliedLocations={{configured:true,items:ordered.map(item=>({id:item.id,point:item.point??null}))}}
+        prices={Object.fromEntries(ordered.map(item=>[item.id,{price:item.price,date:item.date,area:item.area}]))}/>
+      <div className="next-home-groups">{['강남구','서초구','송파구'].filter(g=>district==='전체'||district===g).map(g=><section key={g} aria-label={`${g} 후보`}><h4>{g}</h4>{ordered.filter(item=>item.district===g).map(item=><article className={`next-home-card ${active===item.id?'is-active':''}`} key={item.id}>
+        <div className="next-home-card-heading"><button aria-pressed={active===item.id} onClick={()=>setActive(item.id)}><strong>{item.name}</strong></button><input type="checkbox" aria-label={`${item.name} 관심 선택`} checked={isSaved(item)||selected.has(item.id)} disabled={!!adding||isSaved(item)} onChange={e=>{const checked=e.target.checked;setSelected(old=>{const next=new Set(old);checked?next.add(item.id):next.delete(item.id);return next})}}/></div>
+        <p>전용 {item.area}㎡{item.age_years!=null?` · ${item.age_years===0?'신축':`${item.age_years}년차`}`:''}{item.households?` · ${item.households.count.toLocaleString('ko-KR')}세대`:''}</p>
+        <div className="next-home-card-price"><strong>{eok(item.price,{hidden})}</strong><span>추가 {eok(item.funding.needed,{hidden})}</span></div>
+        <div className="next-home-card-footer"><small>{item.date} 실거래</small><Button variant="ghost" size="sm" onClick={()=>setActive(active===item.id?'':item.id)}>근거 보기</Button>{isSaved(item)&&<small>추가됨</small>}</div>
+      </article>)}{!ordered.some(item=>item.district===g)&&<p className="research-caption">조건에 맞는 후보 없음</p>}</section>)}</div>
       <details className="research-caption"><summary>조회 기준·상태</summary><p>강남·서초·송파 · PIR 가격 범위 안 · 기준 집보다 높은 실거래가 순 · 구별 최대 3곳. 가격만으로 상급지나 저평가를 판정하지 않습니다.</p><p>전체 주택 매각 가정 · 신규 대출 없음 · 세금·거래비용 별도. 실거래는 현재 매물 가격과 다를 수 있어요.</p><p>{result.as_of} · 최근 {result.months}개월 · 전용 {result.area_min}–{result.area_max}㎡ · 가격 조건 충족 {result.total}곳</p><a href={result.source_url} target="_blank" rel="noreferrer">국토부 실거래 ↗</a>{result.missing.length>0&&<p>조회 누락: {result.missing.join(', ')}</p>}<p>검증된 설명 {result.verified_claims??0}개</p>{result.research_failures?.map(f=><p key={f.id}>{f.name} · {f.message}</p>)}</details>
       {result.research_error&&<p role="status">{result.research_error}</p>}
       {result.ai_error&&<p role="alert">{result.ai_error} AI 설명 없이 계산 결과만 표시합니다.</p>}
