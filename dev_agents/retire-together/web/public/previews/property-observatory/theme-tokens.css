@@ -1,5 +1,8 @@
 /* Generated from src/theme.css by scripts/property-theme.mjs. */
 :root {
+  --district-gangnam: #3d50c7;
+  --district-seocho: #087b75;
+  --district-songpa: #b66a17;
   /* Respect the browser/user default; legacy 13px also shrank every rem-based label. */
   font-size: 100%;
   --radius: 0.875rem;   /* 14px (2026-11-06 시안 이식 2: 큰 둥근 모서리), 엑셀 격자 안은 0 */

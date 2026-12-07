@@ -131,7 +131,9 @@ export function DesignSystem() {
         </Section>
         <Section id="stock-diagnosis" title="주식 계좌 진단" note="내 주식 요약 · 가상 금액 / 보유 비중 미연결 상태"><div className="sq-board"><StockOverview data={{ total: { value: 10500000, buy_value: 10000000, total_return: 500000, total_rate: 5, cost_known: 2, count: 2, today_return: null, today_rate: null }, accounts: [], holdings: [], movers: { drivers: [], top: [] }, live: false, stale_days: 31, quote_failed: [], missing_ticker: [] }}/><StockDiagnosis data={null}/></div></Section>
       <Section id="color" title="색" note="회색은 토스 디자인 시스템 10단계. 빨강은 상승, 파랑은 하락에만 써요. 강조색은 엑셀 초록 하나, 시트 선택과 현재 탭에만.">
-        <h3 className="mb-2 text-sm font-semibold">회색</h3>
+        <h3 className="mb-2 text-sm font-semibold">부동산 지역</h3>
+        <div className={grid}><Swatch token="--district-gangnam" label="강남구"/><Swatch token="--district-seocho" label="서초구"/><Swatch token="--district-songpa" label="송파구"/></div>
+        <h3 className="mb-2 mt-5 text-sm font-semibold">회색</h3>
         <div className={grid}>{[50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map(n => <Swatch key={n} token={`--grey-${n}`} note={({ 100: '화면 바탕', 200: '선', 300: '입력 테두리', 500: '비활성 글자', 600: '보조 글자', 900: '본문·주 버튼' } as Record<number, string>)[n]}/>)}</div>
         <h3 className="mb-2 mt-6 text-sm font-semibold">상승·하락</h3>
         <div className={grid}>
