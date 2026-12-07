@@ -1,0 +1,487 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T07:29:35.955918+00:00",
+  "title": "Design System: One Page English · 하루 한 장",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Writing ink",
+        "canonical": "#28362e",
+        "tonalRamp": [
+          "oklch(15% 0.0082 159.67)",
+          "oklch(26% 0.0141 159.67)",
+          "oklch(37% 0.0199 159.67)",
+          "oklch(49% 0.0234 159.67)",
+          "oklch(61% 0.0234 159.67)",
+          "oklch(73% 0.0199 159.67)",
+          "oklch(85% 0.0129 159.67)",
+          "oklch(95% 0.0047 159.67)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Supporting ink",
+        "canonical": "#5c685f",
+        "tonalRamp": [
+          "oklch(15% 0.0071 153.17)",
+          "oklch(26% 0.0122 153.17)",
+          "oklch(37% 0.0173 153.17)",
+          "oklch(49% 0.0203 153.17)",
+          "oklch(61% 0.0203 153.17)",
+          "oklch(73% 0.0173 153.17)",
+          "oklch(85% 0.0112 153.17)",
+          "oklch(95% 0.0041 153.17)"
+        ]
+      },
+      "blue": {
+        "role": "primary",
+        "displayName": "Forest action",
+        "canonical": "#49684f",
+        "tonalRamp": [
+          "oklch(15% 0.0189 149.99)",
+          "oklch(26% 0.0323 149.99)",
+          "oklch(37% 0.0458 149.99)",
+          "oklch(49% 0.0539 149.99)",
+          "oklch(61% 0.0539 149.99)",
+          "oklch(73% 0.0458 149.99)",
+          "oklch(85% 0.0296 149.99)",
+          "oklch(95% 0.0108 149.99)"
+        ]
+      },
+      "blue-hover": {
+        "role": "primary",
+        "displayName": "Deep forest",
+        "canonical": "#304d38",
+        "tonalRamp": [
+          "oklch(15% 0.0175 152.29)",
+          "oklch(26% 0.0299 152.29)",
+          "oklch(37% 0.0424 152.29)",
+          "oklch(49% 0.0499 152.29)",
+          "oklch(61% 0.0499 152.29)",
+          "oklch(73% 0.0424 152.29)",
+          "oklch(85% 0.0274 152.29)",
+          "oklch(95% 0.0100 152.29)"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Warm workspace",
+        "canonical": "#f4f4ef",
+        "tonalRamp": [
+          "oklch(15% 0.0023 106.52)",
+          "oklch(26% 0.0040 106.52)",
+          "oklch(37% 0.0056 106.52)",
+          "oklch(49% 0.0066 106.52)",
+          "oklch(61% 0.0066 106.52)",
+          "oklch(73% 0.0056 106.52)",
+          "oklch(85% 0.0036 106.52)",
+          "oklch(95% 0.0013 106.52)"
+        ]
+      },
+      "rail": {
+        "role": "primary",
+        "displayName": "Sage reading",
+        "canonical": "#e6ede2",
+        "tonalRamp": [
+          "oklch(15% 0.0057 133.83)",
+          "oklch(26% 0.0098 133.83)",
+          "oklch(37% 0.0139 133.83)",
+          "oklch(49% 0.0164 133.83)",
+          "oklch(61% 0.0164 133.83)",
+          "oklch(73% 0.0139 133.83)",
+          "oklch(85% 0.0090 133.83)",
+          "oklch(95% 0.0033 133.83)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "White paper",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 89.88)",
+          "oklch(26% 0.0000 89.88)",
+          "oklch(37% 0.0000 89.88)",
+          "oklch(49% 0.0000 89.88)",
+          "oklch(61% 0.0000 89.88)",
+          "oklch(73% 0.0000 89.88)",
+          "oklch(85% 0.0000 89.88)",
+          "oklch(95% 0.0000 89.88)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Fine rule",
+        "canonical": "#dce1d7",
+        "tonalRamp": [
+          "oklch(15% 0.0051 128.64)",
+          "oklch(26% 0.0087 128.64)",
+          "oklch(37% 0.0123 128.64)",
+          "oklch(49% 0.0145 128.64)",
+          "oklch(61% 0.0145 128.64)",
+          "oklch(73% 0.0123 128.64)",
+          "oklch(85% 0.0079 128.64)",
+          "oklch(95% 0.0029 128.64)"
+        ]
+      },
+      "wash": {
+        "role": "neutral",
+        "displayName": "Support wash",
+        "canonical": "#edf2e9",
+        "tonalRamp": [
+          "oklch(15% 0.0046 130.78)",
+          "oklch(26% 0.0078 130.78)",
+          "oklch(37% 0.0111 130.78)",
+          "oklch(49% 0.0130 130.78)",
+          "oklch(61% 0.0130 130.78)",
+          "oklch(73% 0.0111 130.78)",
+          "oklch(85% 0.0072 130.78)",
+          "oklch(95% 0.0026 130.78)"
+        ]
+      },
+      "green": {
+        "role": "secondary",
+        "displayName": "Revision green",
+        "canonical": "#3d6148",
+        "tonalRamp": [
+          "oklch(15% 0.0204 153.31)",
+          "oklch(26% 0.0350 153.31)",
+          "oklch(37% 0.0496 153.31)",
+          "oklch(49% 0.0583 153.31)",
+          "oklch(61% 0.0583 153.31)",
+          "oklch(73% 0.0496 153.31)",
+          "oklch(85% 0.0321 153.31)",
+          "oklch(95% 0.0117 153.31)"
+        ]
+      },
+      "focus": {
+        "role": "secondary",
+        "displayName": "Terracotta focus",
+        "canonical": "#91502d",
+        "tonalRamp": [
+          "oklch(15% 0.0350 47.57)",
+          "oklch(26% 0.0599 47.57)",
+          "oklch(37% 0.0849 47.57)",
+          "oklch(49% 0.0999 47.57)",
+          "oklch(61% 0.0999 47.57)",
+          "oklch(73% 0.0849 47.57)",
+          "oklch(85% 0.0549 47.57)",
+          "oklch(95% 0.0200 47.57)"
+        ]
+      },
+      "nav-active": {
+        "role": "neutral",
+        "displayName": "Navigation selection",
+        "canonical": "#e6e9df",
+        "tonalRamp": [
+          "oklch(15% 0.0048 120.29)",
+          "oklch(26% 0.0082 120.29)",
+          "oklch(37% 0.0116 120.29)",
+          "oklch(49% 0.0137 120.29)",
+          "oklch(61% 0.0137 120.29)",
+          "oklch(73% 0.0116 120.29)",
+          "oklch(85% 0.0075 120.29)",
+          "oklch(95% 0.0027 120.29)"
+        ]
+      },
+      "reading-rule": {
+        "role": "neutral",
+        "displayName": "Reading rule",
+        "canonical": "#cdd7c8",
+        "tonalRamp": [
+          "oklch(15% 0.0081 134.96)",
+          "oklch(26% 0.0138 134.96)",
+          "oklch(37% 0.0196 134.96)",
+          "oklch(49% 0.0230 134.96)",
+          "oklch(61% 0.0230 134.96)",
+          "oklch(73% 0.0196 134.96)",
+          "oklch(85% 0.0127 134.96)",
+          "oklch(95% 0.0046 134.96)"
+        ]
+      },
+      "reading-button-border": {
+        "role": "neutral",
+        "displayName": "Reading control edge",
+        "canonical": "#acbaa6",
+        "tonalRamp": [
+          "oklch(15% 0.0112 136.18)",
+          "oklch(26% 0.0192 136.18)",
+          "oklch(37% 0.0271 136.18)",
+          "oklch(49% 0.0319 136.18)",
+          "oklch(61% 0.0319 136.18)",
+          "oklch(73% 0.0271 136.18)",
+          "oklch(85% 0.0176 136.18)",
+          "oklch(95% 0.0064 136.18)"
+        ]
+      },
+      "reading-button-hover": {
+        "role": "primary",
+        "displayName": "Reading button hover",
+        "canonical": "#dbe6d5",
+        "tonalRamp": [
+          "oklch(15% 0.0090 134.27)",
+          "oklch(26% 0.0154 134.27)",
+          "oklch(37% 0.0218 134.27)",
+          "oklch(49% 0.0256 134.27)",
+          "oklch(61% 0.0256 134.27)",
+          "oklch(73% 0.0218 134.27)",
+          "oklch(85% 0.0141 134.27)",
+          "oklch(95% 0.0051 134.27)"
+        ]
+      },
+      "selection": {
+        "role": "neutral",
+        "displayName": "Text selection",
+        "canonical": "#d5e3cc",
+        "tonalRamp": [
+          "oklch(15% 0.0120 132.97)",
+          "oklch(26% 0.0206 132.97)",
+          "oklch(37% 0.0292 132.97)",
+          "oklch(49% 0.0343 132.97)",
+          "oklch(61% 0.0343 132.97)",
+          "oklch(73% 0.0292 132.97)",
+          "oklch(85% 0.0189 132.97)",
+          "oklch(95% 0.0069 132.97)"
+        ]
+      },
+      "danger": {
+        "role": "secondary",
+        "displayName": "Error red",
+        "canonical": "#a3322d",
+        "tonalRamp": [
+          "oklch(15% 0.0524 26.80)",
+          "oklch(26% 0.0898 26.80)",
+          "oklch(37% 0.1272 26.80)",
+          "oklch(49% 0.1496 26.80)",
+          "oklch(61% 0.1496 26.80)",
+          "oklch(73% 0.1272 26.80)",
+          "oklch(85% 0.0823 26.80)",
+          "oklch(95% 0.0299 26.80)"
+        ]
+      },
+      "error-wash": {
+        "role": "secondary",
+        "displayName": "Error paper",
+        "canonical": "#fff0ec",
+        "tonalRamp": [
+          "oklch(15% 0.0060 35.34)",
+          "oklch(26% 0.0103 35.34)",
+          "oklch(37% 0.0146 35.34)",
+          "oklch(49% 0.0172 35.34)",
+          "oklch(61% 0.0172 35.34)",
+          "oklch(73% 0.0146 35.34)",
+          "oklch(85% 0.0094 35.34)",
+          "oklch(95% 0.0034 35.34)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "English reading title."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Collected prose title."
+      },
+      "question": {
+        "displayName": "Question",
+        "purpose": "English writing prompt."
+      },
+      "reading-body": {
+        "displayName": "Reading Body",
+        "purpose": "Desktop English passage; mobile uses 21px/1.6."
+      },
+      "prose": {
+        "displayName": "Prose",
+        "purpose": "Collected English writing."
+      },
+      "answer": {
+        "displayName": "Answer",
+        "purpose": "Editable English answer; mobile uses 17px."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Functional interface content."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Primary action labels."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Supporting metadata and status."
+      }
+    },
+    "shadows": [
+      {
+        "name": "spread-ambient",
+        "value": "0 12px 42px #28362e0c",
+        "purpose": "Softly separate the reading/writing spread from the warm workspace."
+      },
+      {
+        "name": "toast-floating",
+        "value": "0 5px 20px #28362e22",
+        "purpose": "Lift temporary status feedback."
+      }
+    ],
+    "motion": [
+      {
+        "name": "question-enter",
+        "value": "180ms ease-out; opacity 0.6 → 1; translateY(4px) → none",
+        "purpose": "Reveal each newly visible question."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "@media (prefers-reduced-motion: reduce) { animation: none !important; scroll-behavior: auto !important; }",
+        "purpose": "Remove question entry animation and use immediate scrolling."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "large-desktop-min",
+        "value": "1500px"
+      },
+      {
+        "name": "compact-desktop-max",
+        "value": "900px"
+      },
+      {
+        "name": "desktop-reading-min",
+        "value": "701px"
+      },
+      {
+        "name": "mobile-max",
+        "value": "700px"
+      },
+      {
+        "name": "small-mobile-max",
+        "value": "359px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Finish writing or request feedback.",
+      "html": "<button class=\"ds-primary\">오늘 글 마치기</button>",
+      "css": ".ds-primary{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:var(--blue,#49684f);color:var(--paper,#fff);border:0;border-radius:8px;min-height:46px;padding:10px 20px;font-size:14px;font-weight:500;cursor:pointer}.ds-primary:hover:not(:disabled){background:var(--blue-hover,#304d38)}.ds-primary:focus-visible{outline:2px solid var(--focus,#91502d);outline-offset:4px}.ds-primary:disabled{opacity:.45;cursor:default}"
+    },
+    {
+      "name": "Text button",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Secondary action with a light hover surface.",
+      "html": "<button class=\"ds-text\">읽은 글 보기</button>",
+      "css": ".ds-text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:transparent;color:var(--muted,#5c685f);border:0;border-radius:8px;min-height:44px;padding:8px 10px;font-size:13px;cursor:pointer}.ds-text:hover{background:var(--wash,#edf2e9)}.ds-text:focus-visible{outline:2px solid var(--focus,#91502d);outline-offset:4px}"
+    },
+    {
+      "name": "Reading action",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Close the reading and focus on writing.",
+      "html": "<div class=\"ds-reading-action\"><button class=\"ds-outline\">글 덮고 쓰기</button></div>",
+      "css": ".ds-reading-action{background:var(--rail,#e6ede2);padding:20px}.ds-outline{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:transparent;color:var(--ink,#28362e);border:1px solid #acbaa6;border-radius:8px;min-height:44px;padding:10px 20px;font-size:14px;font-weight:500;cursor:pointer}.ds-outline:hover{background:#dbe6d5}.ds-outline:focus-visible{outline:2px solid var(--focus,#91502d);outline-offset:4px}"
+    },
+    {
+      "name": "Writing field",
+      "kind": "input",
+      "refersTo": "answer-field",
+      "description": "Open writing space with a bottom rule and full keyboard outline.",
+      "html": "<label class=\"ds-answer-label\" for=\"ds-answer\">나의 문장</label><textarea id=\"ds-answer\" class=\"ds-answer\" placeholder=\"Start with a thought…\"></textarea>",
+      "css": ".ds-answer-label{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;font-size:13px;color:var(--muted,#5c685f)}.ds-answer{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:block;width:100%;min-height:230px;border:0;border-bottom:1px solid var(--line,#dce1d7);border-radius:0;padding:24px 0 12px;margin-top:12px;resize:vertical;font-size:18px;line-height:1.85;background:transparent;color:var(--ink,#28362e)}.ds-answer::placeholder{font:20px/1.85 var(--serif,Newsreader,Georgia,serif);color:var(--muted,#5c685f);opacity:1}.ds-answer:focus-visible{outline:2px solid var(--focus,#91502d);outline-offset:4px}"
+    },
+    {
+      "name": "Standard field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Preferences, recall, and revision use the same clear field boundary.",
+      "html": "<label class=\"ds-field-label\" for=\"ds-keyword\">관심 키워드</label><input class=\"ds-field\" id=\"ds-keyword\" placeholder=\"예: 창의성, 우주, AI\">",
+      "css": ".ds-field-label{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:block;font-size:13px;color:var(--ink,#28362e)}.ds-field{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:block;max-width:100%;margin-top:7px;border:1px solid var(--line,#dce1d7);border-radius:7px;background:var(--paper,#fff);color:var(--ink,#28362e);padding:10px 12px;min-height:44px;font-size:16px}.ds-field::placeholder{color:var(--muted,#5c685f);opacity:1}.ds-field:focus-visible{outline:2px solid var(--focus,#91502d);outline-offset:4px}"
+    },
+    {
+      "name": "Header navigation",
+      "kind": "nav",
+      "refersTo": "navigation-link",
+      "description": "Compact navigation with a soft selected surface.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"노트 메뉴\"><button aria-pressed=\"true\">오늘</button><button aria-pressed=\"false\">읽을거리</button><a href=\"#history\">기록</a></nav>",
+      "css": ".ds-nav{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:flex;align-items:center;gap:8px;font-size:14px}.ds-nav button,.ds-nav a{font:inherit;border:0;min-height:44px;padding:10px 17px;border-radius:8px;text-decoration:none;color:var(--muted,#5c685f);background:transparent;cursor:pointer;display:inline-flex;align-items:center}.ds-nav [aria-pressed=true]{color:var(--ink,#28362e);background:#e6e9df}.ds-nav button:hover,.ds-nav a:hover{background:var(--wash,#edf2e9)}.ds-nav button:focus-visible,.ds-nav a:focus-visible{outline:2px solid var(--focus,#91502d);outline-offset:4px}"
+    },
+    {
+      "name": "Interest choice",
+      "kind": "chip",
+      "refersTo": "choice-chip",
+      "description": "Native checkbox and a readable interest label.",
+      "html": "<label class=\"ds-choice\"><input type=\"checkbox\" checked>과학·기술</label>",
+      "css": ".ds-choice{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:inline-flex;align-items:center;gap:5px;font-size:13px;min-height:44px;padding:6px 10px;background:var(--paper,#fff);color:var(--ink,#28362e);border-radius:7px;cursor:pointer}.ds-choice input{width:17px;height:17px;accent-color:var(--blue,#49684f)}.ds-choice:hover{background:var(--wash,#edf2e9)}.ds-choice input:focus-visible{outline:2px solid var(--focus,#91502d);outline-offset:4px}"
+    },
+    {
+      "name": "Reading and writing spread",
+      "kind": "card",
+      "refersTo": "study-spread",
+      "description": "Shared outer surface, sage reading, and white writing; stacks on mobile.",
+      "html": "<section class=\"ds-spread\"><div class=\"ds-reader\"><h2>A small moment.</h2><p>Read a little. Find an idea you want to keep.</p></div><div class=\"ds-writer\"><h3>What stayed with you?</h3><p>내 말로 한 문장부터.</p></div></section>",
+      "css": ".ds-spread{display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr);background:var(--paper,#fff);color:var(--ink,#28362e);border-radius:16px;box-shadow:0 12px 42px #28362e0c;overflow:clip}.ds-reader{background:var(--rail,#e6ede2);padding:32px 38px 30px}.ds-reader h2{font:36px/1.12 var(--serif,Newsreader,Georgia,serif);letter-spacing:-.025em;margin:0}.ds-reader p{font:19px/1.5 var(--serif,Newsreader,Georgia,serif);margin:20px 0 0}.ds-writer{padding:26px 40px 20px}.ds-writer h3{font:27px/1.22 var(--serif,Newsreader,Georgia,serif);margin:0}.ds-writer p{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;font-size:13px;color:var(--muted,#5c685f)}@media(max-width:700px){.ds-spread{grid-template-columns:minmax(0,1fr);border-radius:12px}.ds-reader,.ds-writer{padding:24px 25px}}"
+    },
+    {
+      "name": "Optional support disclosure",
+      "kind": "custom",
+      "refersTo": "hint",
+      "description": "Translation, expressions, and other support stay explicitly expandable.",
+      "html": "<details class=\"ds-details\"><summary>한국어 요약<svg class=\"ds-disclosure\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3 8h10\"/><path class=\"ds-plus\" d=\"M8 3v10\"/></svg></summary><p>생각을 정리하는 짧은 도움말.</p></details>",
+      "css": ".ds-details{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;color:var(--ink,#28362e)}.ds-details summary{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;padding:10px 0;font-size:14px;list-style:none}.ds-details summary::-webkit-details-marker{display:none}.ds-disclosure{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}.ds-details[open] .ds-plus{display:none}.ds-details summary:hover{color:var(--blue,#49684f)}.ds-details summary:focus-visible{outline:2px solid var(--focus,#91502d);outline-offset:4px}.ds-details p{padding:12px 14px;background:var(--wash,#edf2e9);border-radius:6px;font-size:14px;line-height:1.8;margin:0 0 12px}"
+    },
+    {
+      "name": "Feedback correction",
+      "kind": "custom",
+      "refersTo": "feedback-panel",
+      "description": "Original and improved examples remain distinguishable inside a flat panel.",
+      "html": "<section class=\"ds-feedback\"><h3>문장 다듬기</h3><div class=\"ds-correction\"><p class=\"ds-original\">I take a walk yesterday.</p><p class=\"ds-improved\">I took a walk yesterday.</p><p class=\"ds-reason\">지난 일을 말할 때는 과거형을 써요.</p></div></section>",
+      "css": ".ds-feedback{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:var(--paper,#fff);color:var(--ink,#28362e);padding:28px 42px 42px;border-radius:14px}.ds-feedback h3{margin:0 0 12px;font-size:16px;font-weight:600}.ds-correction{padding-bottom:16px;border-bottom:1px solid var(--line,#dce1d7)}.ds-original{font:20px/1.5 var(--serif,Newsreader,Georgia,serif);color:var(--muted,#5c685f);text-decoration:line-through;text-decoration-thickness:1px;margin:0}.ds-improved{font:23px/1.5 var(--serif,Newsreader,Georgia,serif);color:var(--green,#3d6148);margin:7px 0 0}.ds-reason{font-size:13px;color:var(--muted,#5c685f);margin:10px 0 0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The open notebook",
+    "overview": "A quiet open notebook pairs a sage reading surface with white writing space and forest ink. Newsreader carries English passages, questions, and finished prose; familiar system typography carries Korean instructions, navigation, and editable answers. Large English prompts and generous writing space make the next action clear.\n\nThe interface groups content through tone, alignment, and fine rules. Supporting translation, hints, preferences, and score details use disclosures; primary controls stay restrained and legible. Desktop reading and writing sit beside each other, while smaller screens follow a vertical reading-to-writing flow. Focused writing uses one white column.\n\nThis approved redesign refresh records the built dist/styles.css, dist/focus.css, dist/index.html, and rendered review artifacts. Its implementation direction is research/surface-brief.md: seed:a3be9bc3d20845c8, own candidate 5, gallery reading panel, Operate mode. The user authorized replacing the previous design; sage and Newsreader are implementation choices, and no image comp was approved. There is no catalog-world seed to preserve. Newsreader is self-hosted at dist/fonts/newsreader.ttf with dist/fonts/OFL.txt; the brand mark and interface icons are authored SVG, with no shipping raster assets.",
+    "keyCharacteristics": [
+      "Sage reading and white writing surfaces, with forest-colored controls.",
+      "Newsreader English text paired with clear Korean interface typography.",
+      "One visible starting question, optional follow-ups, and a focused writing state.",
+      "Thin rules, broad whitespace, and a restrained ambient spread shadow."
+    ],
+    "rules": [
+      {
+        "name": "The State Has Words Rule",
+        "body": "Pair completion, errors, saving, and selected choices with readable labels or programmatic state; color supports the message.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reading Roles Rule",
+        "body": "Use Newsreader for English reading, prompts, and collected prose; use the system sans stack for Korean interface text, controls, and editable answers.",
+        "section": "typography"
+      },
+      {
+        "name": "The Quiet Depth Rule",
+        "body": "Reserve ambient shadows for the reading/writing spread and floating status feedback. Use surface tone and fine rules for other grouping.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve the sage/white distinction and readable forest ink when adding learning surfaces.",
+      "Do retain the clear role split between Newsreader English content and system interface text.",
+      "Do let content grow naturally on screen and reserve A4 sizing for print.",
+      "Do keep optional support and assessment detail in labeled disclosures with visible keyboard focus.",
+      "Do preserve separate original and revision areas, source links, and descriptive action labels.",
+      "Do check the 320px layout, focused writing, and reduced-motion behavior when extending the interface."
+    ],
+    "donts": [
+      "Don't restore the superseded blue sidebar or fixed-height four-question A4 screen as the current design authority.",
+      "Don't use color alone for errors, completion, or selected state.",
+      "Don't add decorative card shadows to article lists, ordinary fields, or correction rows.",
+      "Don't replace authored SVG controls with text glyph icons or add external raster assets without documenting their provenance.",
+      "Don't treat the suggested writing length, feedback thresholds, or scores as visual design tokens."
+    ]
+  }
+}

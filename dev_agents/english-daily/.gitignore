@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.data/
+.sites-publish/
+.DS_Store
+.impeccable/review/
+.impeccable/questions/
+.impeccable/mocks/
+.openai/

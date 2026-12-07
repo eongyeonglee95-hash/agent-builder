@@ -8,6 +8,7 @@
 | `dev_agents/cooking/` | 요리 실습 에이전트 | `README.md`·`PLAN.md` |
 | `dev_agents/saju/` | 신년운세(사주) 리서치·시안 | `README.md`·`CODEX_HANDOFF.md` |
 | `dev_agents/tarot/` | 타로 리서치 | `README.md` |
+| `dev_agents/english-daily/` | 하루 한 장 — 영어 작문 노트·코치 시안 | `README.md`·`PLAN.md` |
 
 - 명령(pytest·uv·npm·scripts)은 해당 에이전트 폴더 안에서 실행한다. 예: `cd dev_agents/retire-together && uv run pytest`
 - 새 에이전트는 `dev_agents/<이름>/`에 README·PLAN·research/ 패턴으로 만든다.

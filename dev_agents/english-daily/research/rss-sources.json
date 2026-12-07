@@ -1,0 +1,85 @@
+{
+  "checkedAt": "2026-12-07",
+  "status": "research_candidates_not_connected_to_app",
+  "verification": "Fetched each feed over HTTPS without credentials and parsed RSS items successfully. Counts are before deduplication and will change.",
+  "ingestionPlan": "Store supplied titles, summaries, source URLs, dates and tags as candidates. Verify body access and source-specific usage conditions before generating a sourced learning passage. Do not infer an unseen article body from a headline.",
+  "sources": [
+    {
+      "id": "smithsonian-latest",
+      "publisher": "Smithsonian Magazine",
+      "url": "https://www.smithsonianmag.com/rss/latest_articles/",
+      "officialGuide": "https://www.smithsonianmag.com/rss/",
+      "categories": ["culture", "science", "travel"],
+      "httpStatus": 200,
+      "observedItems": 10,
+      "hasSummary": true,
+      "hasContentEncoded": false
+    },
+    {
+      "id": "sciencedaily-psychology",
+      "publisher": "ScienceDaily",
+      "url": "https://www.sciencedaily.com/rss/mind_brain/psychology.xml",
+      "officialGuide": "https://www.sciencedaily.com/newsfeeds.htm",
+      "categories": ["psychology"],
+      "httpStatus": 200,
+      "observedItems": 60,
+      "hasSummary": true,
+      "hasContentEncoded": false
+    },
+    {
+      "id": "sciencedaily-offbeat",
+      "publisher": "ScienceDaily",
+      "url": "https://www.sciencedaily.com/rss/strange_offbeat.xml",
+      "officialGuide": "https://www.sciencedaily.com/newsfeeds.htm",
+      "categories": ["science"],
+      "httpStatus": 200,
+      "observedItems": 60,
+      "hasSummary": true,
+      "hasContentEncoded": false
+    },
+    {
+      "id": "nasa",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/feed/",
+      "officialGuide": "https://www.nasa.gov/rss-feeds/",
+      "categories": ["science", "technology"],
+      "httpStatus": 200,
+      "observedItems": 10,
+      "hasSummary": true,
+      "hasContentEncoded": true
+    },
+    {
+      "id": "guardian-travel",
+      "publisher": "The Guardian",
+      "url": "https://www.theguardian.com/travel/rss",
+      "officialGuide": "https://www.theguardian.com/help/feeds",
+      "categories": ["travel"],
+      "httpStatus": 200,
+      "observedItems": 22,
+      "hasSummary": true,
+      "hasContentEncoded": false
+    },
+    {
+      "id": "guardian-food",
+      "publisher": "The Guardian",
+      "url": "https://www.theguardian.com/food/rss",
+      "officialGuide": "https://www.theguardian.com/help/feeds",
+      "categories": ["food"],
+      "httpStatus": 200,
+      "observedItems": 31,
+      "hasSummary": true,
+      "hasContentEncoded": false
+    },
+    {
+      "id": "ars-technica",
+      "publisher": "Ars Technica",
+      "url": "https://feeds.arstechnica.com/arstechnica/index",
+      "officialGuide": "https://arstechnica.com/rss-feeds/",
+      "categories": ["technology", "science"],
+      "httpStatus": 200,
+      "observedItems": 20,
+      "hasSummary": true,
+      "hasContentEncoded": true
+    }
+  ]
+}
