@@ -1,6 +1,6 @@
 import OpenAI from 'openai';
 import { fileURLToPath } from 'node:url';
-import { agentEnvironment } from '../../with-env.mjs';
+import { loadEnvironment as agentEnvironment } from '../lib/environment.mjs';
 import { WritingArchive } from '../lib/archive.mjs';
 import { ReadingLibrary } from '../lib/readings.mjs';
 
@@ -15,4 +15,4 @@ try {
 } catch (error) {
   console.error(JSON.stringify({ event: 'reading_index_failed', status: error.status || null }));
   process.exitCode = 1;
-} finally { archive.close(); }
+} finally { await archive.close(); }

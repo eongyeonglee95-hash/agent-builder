@@ -1,4 +1,4 @@
-import { agentEnvironment } from '../../with-env.mjs';
+import { loadEnvironment as agentEnvironment } from '../lib/environment.mjs';
 import { WritingArchive } from '../lib/archive.mjs';
 import { EnglishCoach } from '../lib/coach.mjs';
 import { fileURLToPath } from 'node:url';
@@ -39,14 +39,14 @@ try {
   assert.deepEqual(cached.review, second.review);
   assert.deepEqual(cached.readingSources, second.readingSources);
   }
-  const pending = archive.db.prepare("SELECT request_id,session_id,status FROM runs WHERE status NOT IN ('completed','rejected','failed')").all();
+  const pending = await archive.db.prepare("SELECT request_id,session_id,status FROM runs WHERE status NOT IN ('completed','rejected','failed')").all();
   console.log(JSON.stringify({ cached_review_verified: true, remaining_sessions: pending }));
   if (pending.length) process.exitCode = 1;
 } catch (error) {
   // Deliberately do not print SDK error text or request data.
   const allowed = ['invalid_review', 'incomplete_review', 'agent_run_failed', 'review_pending_recovery'];
   console.error(JSON.stringify({ test: 'failed', status: error.status || null, category: allowed.includes(error.message) ? error.message : error.name || 'error', error_code: typeof error.code === 'string' && /^[\w-]+$/.test(error.code) ? error.code : null }));
-  const pending = archive.db.prepare('SELECT request_id,session_id,status FROM runs').all();
+  const pending = await archive.db.prepare('SELECT request_id,session_id,status FROM runs').all();
   console.error(JSON.stringify({ sessions: pending }));
   process.exitCode = 1;
-} finally { archive.close(); }
+} finally { await archive.close(); }

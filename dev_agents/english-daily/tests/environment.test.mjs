@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { agentEnvironment } from '../../with-env.mjs';
+import { loadEnvironment as agentEnvironment } from '../lib/environment.mjs';
 
 test('process settings override agent-local settings, and local overrides .env', () => {
   const directory = mkdtempSync(join(tmpdir(), 'english-env-check-'));

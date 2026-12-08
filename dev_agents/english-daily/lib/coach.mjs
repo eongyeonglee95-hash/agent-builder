@@ -71,32 +71,34 @@ export class EnglishCoach {
   async review(raw) {
     if (!this.client) throw new Error('api_key_missing');
     const entry = validateSubmission(raw);
-    if (entry.articleId && !this.readings.get(entry.articleId, entry.articleVersion)) throw new Error('invalid_article');
+    if (entry.articleId && !(await this.readings.get(entry.articleId, entry.articleVersion))) throw new Error('invalid_article');
     if (this.active.has(entry.id)) return this.active.get(entry.id);
+    if (this.active.size) throw new Error('busy');
     const promise = this.evaluate(entry).finally(() => this.active.delete(entry.id));
     this.active.set(entry.id, promise);
     return promise;
   }
-  response(entry, review, references = []) {
-    return { entryId: entry.id, rubricVersion: RUBRIC_VERSION, model: this.model, review, references: references.filter(ref => review.comparison.reference_ids.includes(ref.id)).map(({ id, date, title, hintsUsed, words }) => ({ id, date, title, hintsUsed, words })), readingSources: this.readingSources(review), history: this.history() };
+  async response(entry, review, references = []) {
+    return { entryId: entry.id, rubricVersion: RUBRIC_VERSION, model: this.model, review, references: references.filter(ref => review.comparison.reference_ids.includes(ref.id)).map(({ id, date, title, hintsUsed, words }) => ({ id, date, title, hintsUsed, words })), readingSources: await this.readingSources(review), history: await this.history() };
   }
-  readingSources(review) { return (review.reading_context?.reference_ids || []).map(id => this.readings.citation(id)).filter(Boolean); }
-  history() { return this.archive.history().map(record => ({ ...record, readingSources: this.readingSources(record.review) })); }
+  async readingSources(review) { return (await Promise.all((review.reading_context?.reference_ids || []).map(id => this.readings.citation(id)))).filter(Boolean); }
+  async history() { return Promise.all((await this.archive.history()).map(async record => ({ ...record, readingSources: await this.readingSources(record.review) }))); }
   async evaluate(entry) {
     const shortPractice = entry.words < SCORED_WRITING_WORDS;
-    const row = this.archive.saveOriginal(entry);
+    const row = await this.archive.saveOriginal(entry);
     if (row.review && row.rubric_version === RUBRIC_VERSION) {
       const review = JSON.parse(row.review);
-      return this.response(entry, review, this.archive.prior(entry).map(r => ({ id: r.id, date: r.date, title: r.title, hintsUsed: JSON.parse(r.hints_used), words: r.words })));
+      return this.response(entry, review, (await this.archive.prior(entry)).map(r => ({ id: r.id, date: r.date, title: r.title, hintsUsed: JSON.parse(r.hints_used), words: r.words })));
     }
     // An uncertain creation must be reconciled instead of repeating a billable task.
-    const unresolved = this.archive.unresolved(entry.id);
+    const unresolved = await this.archive.unresolved(entry.id);
     if (unresolved) throw new Error('review_pending_recovery');
+    await this.authorizeUsage?.();
     const vector = row.embedding ? JSON.parse(row.embedding) : await this.embedding(entry.content);
-    this.archive.setEmbedding(entry.id, vector);
-    const references = this.archive.search(entry, vector);
+    await this.archive.setEmbedding(entry.id, vector);
+    const references = await this.archive.search(entry, vector);
     await this.readings.ensureIndexed(this.client);
-    const readings = this.readings.search(vector, entry);
+    const readings = await this.readings.search(vector, entry);
     let retrievalCalled = false;
     let historyCalled = false;
     let readingCalled = false;
@@ -104,7 +106,7 @@ export class EnglishCoach {
     let turnId;
     let stream;
     const requestId = randomUUID();
-    this.archive.startRun(requestId, entry.id);
+    await this.archive.startRun(requestId, entry.id);
     try {
       stream = await this.client.beta.agents.sessions.create({
         agent: {
@@ -123,7 +125,7 @@ export class EnglishCoach {
         stream: true,
         toolHandlers: {
           search_past_writing: async () => { retrievalCalled = true; return { sources: references, method: 'text-embedding-3-small cosine search; only older reviewed originals' }; },
-          get_learning_history: async () => { historyCalled = true; return { rubric_version: RUBRIC_VERSION, records: this.archive.prior(entry).slice(0, 12).map(r => ({ id: r.id, date: r.date, topic: r.title, words: r.words, hintsUsed: JSON.parse(r.hints_used), scores: JSON.parse(r.review).scores })) }; },
+          get_learning_history: async () => { historyCalled = true; return { rubric_version: RUBRIC_VERSION, records: (await this.archive.prior(entry)).slice(0, 12).map(r => ({ id: r.id, date: r.date, topic: r.title, words: r.words, hintsUsed: JSON.parse(r.hints_used), scores: JSON.parse(r.review).scores })) }; },
           search_reading_articles: async () => { readingCalled = true; return { sources: readings, method: 'Exact selected reading version plus text-embedding-3-small cosine retrieval of related learning passages. Sources are adaptations, not full copies of the linked articles.' }; }
         }
       }, { maxRetries: 0, signal: AbortSignal.timeout(180000) });
@@ -131,7 +133,7 @@ export class EnglishCoach {
       for await (const event of stream) {
         if (event.type === 'agent.session.created') {
           sessionId = event.session.id;
-          this.archive.updateRun(requestId, 'running', sessionId);
+          await this.archive.updateRun(requestId, 'running', sessionId);
         }
         if (event.type === 'agent.session.turn.started') turnId = event.turn.id;
         if (event.type === 'agent.session.turn.failed' || event.type === 'agent.session.turn.cancelled' || event.type === 'agent.session.failed' || event.type === 'agent.session.environment.failed' || event.type === 'error') throw new Error('agent_run_failed');
@@ -141,11 +143,11 @@ export class EnglishCoach {
       turnId ||= result.turn_id;
       if (result.turn.status !== 'completed' || !result.output_text || !retrievalCalled || !historyCalled || !readingCalled) throw new Error('incomplete_review');
       const review = validateReview(JSON.parse(result.output_text), entry.content, references, readings);
-      this.archive.saveReview(entry.id, review, sessionId);
-      this.archive.updateRun(requestId, 'completed', sessionId);
+      await this.archive.saveReview(entry.id, review, sessionId);
+      await this.archive.updateRun(requestId, 'completed', sessionId);
       return this.response(entry, review, references);
     } catch (error) {
-      this.archive.updateRun(requestId, sessionId ? 'failed' : (error.status && error.status < 500 ? 'rejected' : 'uncertain'), sessionId);
+      await this.archive.updateRun(requestId, sessionId ? 'failed' : (error.status && error.status < 500 ? 'rejected' : 'uncertain'), sessionId);
       throw error;
     } finally {
       stream?.controller.abort();
@@ -155,7 +157,7 @@ export class EnglishCoach {
           try {
             if (turnId) await this.client.beta.agents.sessions.events.create(sessionId, { events: [{ type: 'agent.session.input.cancel', turn_id: turnId }] }, { timeout: 10000 });
             await this.client.beta.agents.sessions.delete(sessionId, { timeout: 20000 });
-          } catch { this.archive.updateRun(requestId, 'cleanup_pending', sessionId); }
+          } catch { await this.archive.updateRun(requestId, 'cleanup_pending', sessionId); }
         }
       }
     }

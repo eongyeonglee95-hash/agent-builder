@@ -1,4 +1,4 @@
-import { agentEnvironment } from '../../with-env.mjs';
+import { loadEnvironment as agentEnvironment } from '../lib/environment.mjs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 

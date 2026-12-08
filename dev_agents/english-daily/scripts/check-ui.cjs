@@ -21,6 +21,7 @@ const fs = require('node:fs/promises');
     const req=r.request(),url=new URL(req.url()),body=req.method()==='POST'?req.postDataJSON():null;
     const reply=json=>r.fulfill({json});
     switch(url.pathname){
+      case '/api/auth/config':return reply({enabled:false});
       case '/api/status':return reply({available:!offline});
       case '/api/history':return reply({history});
       case '/api/readings':if(offline)return r.abort();return reply({articles:[]});
@@ -59,7 +60,7 @@ const fs = require('node:fs/promises');
     await page.setViewportSize({width:1440,height:1000});
     await page.fill('#answer-0','I like books.');await expect(page.locator('#complete-button')).toBeDisabled();
     const first='I goes for a walk. It helps me think. I feel calm afterward.';
-    await page.fill('#answer-0',first);await page.locator('.hint summary').first().click();
+    await page.fill('#answer-0',first);await page.locator('.hint-toggle').first().click();
     await page.click('#complete-button');await expect(page.locator('#revision-panel')).toBeVisible();assert.equal(calls,1);
     assert.deepEqual(submitted.answers,[first,'','','']);assert.deepEqual(submitted.hintsUsed,[0]);
     await expect(page.locator('#review-button')).toBeHidden();await expect(page.locator('.score-table')).toHaveCount(0);

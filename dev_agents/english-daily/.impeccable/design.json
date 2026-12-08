@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T04:46:53.472979+00:00",
+  "generatedAt": "2026-12-08T05:41:56.343648+00:00",
   "title": "Design System: One Page · English Journal",
   "extensions": {
     "colorMeta": {
@@ -183,6 +183,21 @@
           "oklch(85% 0.0106 70.17)",
           "oklch(95% 0.0039 70.17)"
         ]
+      },
+      "modal-backdrop": {
+        "role": "neutral",
+        "displayName": "Modal dim",
+        "canonical": "rgb(29 27 25 / 35%)",
+        "tonalRamp": [
+          "oklch(15% 0.0017 67.57 / 35%)",
+          "oklch(26% 0.0030 67.57 / 35%)",
+          "oklch(37% 0.0042 67.57 / 35%)",
+          "oklch(49% 0.0049 67.57 / 35%)",
+          "oklch(61% 0.0049 67.57 / 35%)",
+          "oklch(73% 0.0042 67.57 / 35%)",
+          "oklch(85% 0.0027 67.57 / 35%)",
+          "oklch(95% 0.0010 67.57 / 35%)"
+        ]
       }
     },
     "typographyMeta": {
@@ -231,9 +246,19 @@
         "purpose": "Briefly reveal additional questions; no positional movement."
       },
       {
+        "name": "control-feedback",
+        "value": "160ms cubic-bezier(.16,1,.3,1); background-color and color; primary also border-color and transform",
+        "purpose": "Quiet state feedback for the hint, additional-question action, and primary action."
+      },
+      {
+        "name": "primary-press",
+        "value": "transform: translateY(1px)",
+        "purpose": "A small pressed response on enabled primary actions."
+      },
+      {
         "name": "reduced-motion",
-        "value": "@media (prefers-reduced-motion: reduce) { animation: none !important; scroll-behavior: auto !important; }",
-        "purpose": "Remove question entry animation and use immediate scrolling."
+        "value": "@media (prefers-reduced-motion: reduce) { animation: none !important; transition: none !important; scroll-behavior: auto !important; }",
+        "purpose": "Remove entry animation and control transitions and use immediate scrolling."
       }
     ],
     "breakpoints": [
@@ -248,6 +273,10 @@
       {
         "name": "small-mobile-max",
         "value": "359px"
+      },
+      {
+        "name": "conflict-stack-max",
+        "value": "500px"
       }
     ]
   },
@@ -258,7 +287,7 @@
       "refersTo": "button-primary",
       "description": "The principal action saves the original and requests feedback.",
       "html": "<button class=\"ds-primary\">AI 피드백<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></button>",
-      "css": ".ds-primary{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:var(--ink,#1d1b19);color:var(--paper,#faf8f4);display:inline-flex;align-items:center;gap:16px;border:0;border-radius:2px;min-height:46px;padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer}.ds-primary svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ds-primary:hover:not(:disabled){background:var(--blue-hover,#49413a)}.ds-primary:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}.ds-primary:disabled{opacity:1;cursor:default;background:var(--wash,#eee9e1);color:var(--muted,#4f4842)}"
+      "css": ".ds-primary{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:var(--ink,#1d1b19);color:var(--paper,#faf8f4);display:inline-flex;align-items:center;gap:12px;border:0;border-radius:999px;min-height:46px;padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer}.ds-primary svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ds-primary:hover:not(:disabled){background:var(--blue-hover,#49413a)}.ds-primary:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}.ds-primary:disabled{opacity:1;cursor:default;background:var(--wash,#eee9e1);color:var(--muted,#4f4842)}.ds-primary{transition:background-color .16s cubic-bezier(.16,1,.3,1),border-color .16s cubic-bezier(.16,1,.3,1),color .16s cubic-bezier(.16,1,.3,1),transform .16s cubic-bezier(.16,1,.3,1)}.ds-primary:active:not(:disabled){transform:translateY(1px)}@media(prefers-reduced-motion:reduce){.ds-primary{transition:none!important}}"
     },
     {
       "name": "Disabled feedback action",
@@ -266,7 +295,7 @@
       "refersTo": "button-primary-disabled",
       "description": "Unavailable feedback remains readable with full-opacity muted ink on the control wash.",
       "html": "<button disabled class=\"ds-primary\">AI 피드백<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></button>",
-      "css": ".ds-primary{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:var(--ink,#1d1b19);color:var(--paper,#faf8f4);display:inline-flex;align-items:center;gap:16px;border:0;border-radius:2px;min-height:46px;padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer}.ds-primary svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ds-primary:hover:not(:disabled){background:var(--blue-hover,#49413a)}.ds-primary:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}.ds-primary:disabled{opacity:1;cursor:default;background:var(--wash,#eee9e1);color:var(--muted,#4f4842)}"
+      "css": ".ds-primary{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:var(--ink,#1d1b19);color:var(--paper,#faf8f4);display:inline-flex;align-items:center;gap:12px;border:0;border-radius:999px;min-height:46px;padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer}.ds-primary svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ds-primary:hover:not(:disabled){background:var(--blue-hover,#49413a)}.ds-primary:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}.ds-primary:disabled{opacity:1;cursor:default;background:var(--wash,#eee9e1);color:var(--muted,#4f4842)}.ds-primary{transition:background-color .16s cubic-bezier(.16,1,.3,1),border-color .16s cubic-bezier(.16,1,.3,1),color .16s cubic-bezier(.16,1,.3,1),transform .16s cubic-bezier(.16,1,.3,1)}.ds-primary:active:not(:disabled){transform:translateY(1px)}@media(prefers-reduced-motion:reduce){.ds-primary{transition:none!important}}"
     },
     {
       "name": "Secondary action",
@@ -277,20 +306,20 @@
       "css": ".ds-text{font-weight:500;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:transparent;color:var(--muted,#4f4842);border:0;border-radius:2px;min-height:44px;padding:8px 10px;font-size:14px;cursor:pointer}.ds-text:hover:not(:disabled){background:var(--wash,#eee9e1)}.ds-text:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}.ds-text:disabled{opacity:1;color:var(--muted,#4f4842);cursor:default}"
     },
     {
-      "name": "English writing field",
+      "name": "Writing question and optional help",
       "kind": "input",
       "refersTo": "answer-field",
-      "description": "Serif writing space with a single baseline.",
-      "html": "<label class=\"ds-question\" for=\"ds-answer\">What stayed with you?</label><textarea class=\"ds-answer\" id=\"ds-answer\" lang=\"en\" placeholder=\"Write here…\"></textarea>",
-      "css": ".ds-question{display:block;color:var(--ink,#1d1b19);font:600 29px/1.35 var(--serif,'Lora',Georgia,serif);letter-spacing:-.025em}.ds-answer{display:block;width:100%;min-height:330px;padding:22px 0 16px;margin-top:12px;border:0;border-bottom:1px solid var(--line,#d7d0c7);border-radius:0;background:transparent;color:var(--ink,#1d1b19);font:500 19px/1.85 var(--serif,'Lora',Georgia,serif);caret-color:var(--accent,#913b32);resize:vertical}.ds-answer::placeholder{color:var(--muted,#4f4842);opacity:1}.ds-answer:focus{border-bottom-color:var(--ink,#1d1b19)}.ds-answer:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}"
+      "description": "Expanded hint and an answered question show the contextual add-question action; both stay absent until their corresponding user action.",
+      "html": "<div class=\"ds-question-label\"><label class=\"ds-question\" for=\"ds-answer\">What stayed with you?</label><button class=\"ds-hint-toggle\" type=\"button\" aria-label=\"힌트\" title=\"힌트\" aria-expanded=\"true\" aria-controls=\"ds-hint-note\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.8-2.5 2-2.5 3.5M12 16.5h.01\"/></svg></button></div><div id=\"ds-hint-note\" class=\"ds-hint-note\"><p class=\"ds-hint-meaning\">어떤 점이 기억에 남았나요?</p><p class=\"ds-hint-start\" lang=\"en\">I remembered…</p></div><textarea class=\"ds-answer\" id=\"ds-answer\" lang=\"en\" placeholder=\"Write here…\">I remembered the small details.</textarea><div class=\"ds-question-tools\"><button class=\"ds-add-question\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>질문 추가</button></div>",
+      "css": ".ds-question{display:block;color:var(--ink,#1d1b19);font:600 29px/1.35 var(--serif,'Lora',Georgia,serif);letter-spacing:-.025em}.ds-answer{display:block;width:100%;min-height:330px;padding:22px 0 16px;margin-top:12px;border:0;border-bottom:1px solid var(--line,#d7d0c7);border-radius:0;background:transparent;color:var(--ink,#1d1b19);font:500 19px/1.85 var(--serif,'Lora',Georgia,serif);caret-color:var(--accent,#913b32);resize:vertical}.ds-answer::placeholder{color:var(--muted,#4f4842);opacity:1}.ds-answer:focus{border-bottom-color:var(--ink,#1d1b19)}.ds-answer:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}.ds-question-label{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:8px}.ds-hint-toggle{display:grid;place-items:center;min-width:44px;min-height:44px;padding:10px;border:0;border-radius:50%;background:transparent;color:var(--muted,#4f4842);cursor:pointer}.ds-hint-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ds-hint-toggle[aria-expanded=true]{color:var(--accent,#913b32);background:var(--wash,#eee9e1)}.ds-hint-toggle:hover{background:var(--wash,#eee9e1)}.ds-hint-toggle:focus-visible,.ds-add-question:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}.ds-hint-note{padding:16px 0;margin-top:12px;border-top:1px solid var(--line,#d7d0c7);border-bottom:1px solid var(--line,#d7d0c7)}.ds-hint-meaning{font:500 14px/1.8 var(--sans,-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Malgun Gothic',sans-serif);color:var(--muted,#4f4842);margin:0}.ds-hint-start{font:500 18px/1.65 var(--serif,'Lora',Georgia,serif);color:var(--ink,#1d1b19);margin:8px 0 0}.ds-question-tools{margin-top:8px;display:flex;justify-content:flex-end}.ds-add-question{display:inline-flex;align-items:center;gap:7px;font:600 14px/1.6 var(--sans,-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Malgun Gothic',sans-serif);color:var(--muted,#4f4842);min-height:44px;padding:8px 0 8px 10px;border:0;background:transparent;cursor:pointer}.ds-add-question svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ds-add-question:hover{background:transparent;color:var(--ink,#1d1b19);text-decoration:underline;text-underline-offset:5px}.ds-hint-toggle,.ds-add-question{transition:background-color .16s cubic-bezier(.16,1,.3,1),color .16s cubic-bezier(.16,1,.3,1)}@media(prefers-reduced-motion:reduce){.ds-hint-toggle,.ds-add-question{transition:none!important}}"
     },
     {
-      "name": "Standard field",
-      "kind": "input",
-      "refersTo": "field",
-      "description": "A clear boundary for preference inputs.",
-      "html": "<label class=\"ds-field-label\" for=\"ds-keyword\">관심 키워드</label><input class=\"ds-field\" id=\"ds-keyword\" placeholder=\"예: 창의성, 우주, AI\">",
-      "css": ".ds-field-label{font-weight:500;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:block;font-size:14px;color:var(--ink,#1d1b19)}.ds-field{font-weight:500;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:block;max-width:100%;margin-top:7px;border:1px solid var(--line,#d7d0c7);border-radius:2px;background:transparent;color:var(--ink,#1d1b19);padding:10px 12px;min-height:44px;font-size:16px}.ds-field::placeholder{color:var(--muted,#4f4842);opacity:1}.ds-field:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}"
+      "name": "Account login",
+      "kind": "custom",
+      "refersTo": "login-column",
+      "description": "Email and password fields with one sign-in action; the authentication guard hides private content until ready.",
+      "html": "<section class=\"ds-login\" aria-labelledby=\"ds-login-title\"><p class=\"ds-auth-brand\">One Page</p><h1 id=\"ds-login-title\">로그인</h1><form class=\"ds-login-form\"><label for=\"ds-email\">이메일</label><input id=\"ds-email\" type=\"email\" autocomplete=\"username\" required><label for=\"ds-password\">비밀번호</label><input id=\"ds-password\" type=\"password\" autocomplete=\"current-password\" required><button class=\"ds-primary\" type=\"submit\">로그인</button></form><p class=\"ds-auth-status\" role=\"alert\"></p></section>",
+      "css": ".ds-login{font:500 16px/1.6 var(--sans,-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Malgun Gothic',sans-serif);color:var(--ink,#1d1b19);width:min(360px,calc(100% - 40px));margin:12vh auto}.ds-auth-brand{font:700 44px/1.1 var(--display,'Lora',Georgia,serif);letter-spacing:-.025em;margin:0 0 40px}.ds-login h1{font-size:22px;font-weight:600;margin:0 0 24px}.ds-login-form{display:grid;gap:8px}.ds-login-form input{box-sizing:border-box;font:inherit;color:inherit;width:100%;max-width:100%;border:1px solid var(--line,#d7d0c7);border-radius:2px;background:transparent;padding:10px 12px;min-height:44px;margin-bottom:16px}.ds-login-form input:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}.ds-login-form .ds-primary{margin-top:8px}.ds-auth-status{font-size:14px;margin-top:16px;color:var(--accent,#913b32)}.ds-primary{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:var(--ink,#1d1b19);color:var(--paper,#faf8f4);display:inline-flex;align-items:center;gap:12px;border:0;border-radius:999px;min-height:46px;padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer}.ds-primary svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ds-primary:hover:not(:disabled){background:var(--blue-hover,#49413a)}.ds-primary:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}.ds-primary:disabled{opacity:1;cursor:default;background:var(--wash,#eee9e1);color:var(--muted,#4f4842)}.ds-primary{transition:background-color .16s cubic-bezier(.16,1,.3,1),border-color .16s cubic-bezier(.16,1,.3,1),color .16s cubic-bezier(.16,1,.3,1),transform .16s cubic-bezier(.16,1,.3,1)}.ds-primary:active:not(:disabled){transform:translateY(1px)}@media(prefers-reduced-motion:reduce){.ds-primary{transition:none!important}}"
     },
     {
       "name": "Editorial navigation",
@@ -317,25 +346,25 @@
       "css": ".ds-article{padding:28px 0;border-bottom:1px solid var(--line,#d7d0c7);color:var(--ink,#1d1b19)}.ds-article h2{font:700 34px/1.2 var(--display,'Lora',Georgia,serif);max-width:800px;margin:0}.ds-meta{font-weight:500;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;font-size:13px;color:var(--muted,#4f4842);margin:10px 0 0}.ds-summary{font:500 17px/1.65 var(--serif,'Lora',Georgia,serif);color:var(--muted,#4f4842);margin:14px 0 0;max-width:740px}.ds-source{font-weight:500;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:inline-flex;align-items:center;min-height:44px;padding:6px;color:inherit;font-size:14px;text-underline-offset:4px}.ds-source:hover{color:var(--accent,#913b32)}.ds-source:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}"
     },
     {
-      "name": "Optional support disclosure",
+      "name": "History account disclosure",
       "kind": "custom",
-      "refersTo": "disclosure",
-      "description": "Native disclosure for help and supporting evidence.",
-      "html": "<details class=\"ds-details\"><summary>요약·표현<svg class=\"ds-disclosure\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3 8h10\"/><path class=\"ds-plus\" d=\"M8 3v10\"/></svg></summary><p>생각을 정리하는 짧은 도움말.</p></details>",
-      "css": ".ds-details{font-weight:500;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;color:var(--ink,#1d1b19)}.ds-details summary{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;padding:10px 0;font-size:14px;color:var(--muted,#4f4842);list-style:none}.ds-details summary::-webkit-details-marker{display:none}.ds-disclosure{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}.ds-details[open] .ds-plus{display:none}.ds-details summary:hover{color:var(--accent,#913b32)}.ds-details summary:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}.ds-details p{font-size:14px;line-height:1.9;margin:8px 0 18px}"
+      "refersTo": "account-panel",
+      "description": "Verified account details, manual export, and sign-out remain inside history.",
+      "html": "<details class=\"ds-details ds-account\"><summary>계정<svg class=\"ds-disclosure\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3 8h10\"/><path class=\"ds-plus\" d=\"M8 3v10\"/></svg></summary><p class=\"ds-account-email\">reader@example.com</p><div class=\"ds-account-actions\"><button class=\"ds-text\">내 기록 내려받기</button><button class=\"ds-text\">로그아웃</button></div><p class=\"ds-account-status\" role=\"status\"></p></details>",
+      "css": ".ds-details{font-weight:500;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;color:var(--ink,#1d1b19)}.ds-details summary{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;padding:10px 0;font-size:14px;color:var(--muted,#4f4842);list-style:none}.ds-details summary::-webkit-details-marker{display:none}.ds-disclosure{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}.ds-details[open] .ds-plus{display:none}.ds-details summary:hover{color:var(--accent,#913b32)}.ds-details summary:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}.ds-details p{font-size:14px;line-height:1.9;margin:8px 0 18px}.ds-account{border-top:1px solid var(--line,#d7d0c7);margin:24px 0;padding-top:12px}.ds-account .ds-account-email{font-size:14px;line-height:1.6;color:var(--muted,#4f4842);margin:0}.ds-account-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}.ds-account .ds-account-status{font-size:14px;line-height:1.6;margin-top:16px;color:var(--accent,#913b32)}.ds-text{font-weight:500;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:transparent;color:var(--muted,#4f4842);border:0;border-radius:2px;min-height:44px;padding:8px 10px;font-size:14px;cursor:pointer}.ds-text:hover:not(:disabled){background:var(--wash,#eee9e1)}.ds-text:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}.ds-text:disabled{opacity:1;color:var(--muted,#4f4842);cursor:default}"
     },
     {
-      "name": "Feedback correction",
+      "name": "Conflict comparison dialog",
       "kind": "custom",
-      "refersTo": "correction",
-      "description": "Text hierarchy distinguishes the original and improved example.",
-      "html": "<div class=\"ds-correction\"><p class=\"ds-original\">I take a walk yesterday.</p><p class=\"ds-improved\">I took a walk yesterday.</p><p class=\"ds-reason\">지난 일을 말할 때는 과거형을 써요.</p></div>",
-      "css": ".ds-correction{color:var(--ink,#1d1b19);margin:16px 0;padding-bottom:20px;border-bottom:1px solid var(--line,#d7d0c7)}.ds-original{font:500 19px/1.6 var(--serif,'Lora',Georgia,serif);color:var(--muted,#4f4842);text-decoration:line-through;text-decoration-thickness:1px;margin:0}.ds-improved{font:500 22px/1.6 var(--serif,'Lora',Georgia,serif);margin:8px 0 0}.ds-reason{font-weight:500;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;font-size:14px;color:var(--muted,#4f4842);margin:10px 0 0}"
+      "refersTo": "conflict-dialog",
+      "description": "Open-dialog preview: fixed heading/context and action row around one keyboard-scrollable comparison region. Escape leaves the conflict unresolved.",
+      "html": "<div class=\"ds-modal-preview\"><dialog class=\"ds-modal\" open aria-labelledby=\"ds-conflict-title\"><h2 id=\"ds-conflict-title\" tabindex=\"-1\">다른 기기의 글과 달라요</h2><p class=\"ds-context\">12월 8일 · A small moment</p><div class=\"ds-conflict-options\" tabindex=\"0\" role=\"region\" aria-label=\"글 비교\"><section><h3>이 기기의 글</h3><pre>작성한 글\n\nI noticed a small detail.\n\n고쳐 쓴 글\n\nI noticed one small detail.</pre></section><section><h3>서버에 저장된 글</h3><pre>작성한 글\n\nI remembered a small detail.\n\n고쳐 쓴 글\n\nI remembered the smallest detail.</pre></section></div><div class=\"ds-conflict-actions\"><button class=\"ds-text\">서버 글 사용</button><button class=\"ds-primary\">이 기기 글 저장</button></div></dialog></div>",
+      "css": ".ds-modal-preview{background:rgb(29 27 25 / 35%);padding:16px}.ds-modal{box-sizing:border-box;font:500 16px/1.6 var(--sans,-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Malgun Gothic',sans-serif);color:var(--ink,#1d1b19);position:relative;margin:0 auto;background:var(--paper,#faf8f4);border:1px solid var(--line,#d7d0c7);border-radius:12px;padding:28px;width:min(720px,calc(100% - 32px));max-height:85vh}.ds-modal::backdrop{background:rgb(29 27 25 / 35%)}.ds-modal h2{font-size:24px;font-weight:600;letter-spacing:-.025em;margin:0}.ds-context{margin:8px 0 0;font-size:14px;color:var(--muted,#4f4842)}.ds-conflict-options{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:24px 0;min-height:0;overflow:auto}.ds-conflict-options h3{font-size:15px;font-weight:600;margin:0 0 12px}.ds-conflict-options pre{font:500 16px/1.7 var(--serif,'Lora',Georgia,serif);white-space:pre-wrap;overflow-wrap:anywhere}.ds-conflict-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px}@media(max-width:500px){.ds-conflict-options{grid-template-columns:1fr}}.ds-primary{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:var(--ink,#1d1b19);color:var(--paper,#faf8f4);display:inline-flex;align-items:center;gap:12px;border:0;border-radius:999px;min-height:46px;padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer}.ds-primary svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ds-primary:hover:not(:disabled){background:var(--blue-hover,#49413a)}.ds-primary:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}.ds-primary:disabled{opacity:1;cursor:default;background:var(--wash,#eee9e1);color:var(--muted,#4f4842)}.ds-primary{transition:background-color .16s cubic-bezier(.16,1,.3,1),border-color .16s cubic-bezier(.16,1,.3,1),color .16s cubic-bezier(.16,1,.3,1),transform .16s cubic-bezier(.16,1,.3,1)}.ds-primary:active:not(:disabled){transform:translateY(1px)}@media(prefers-reduced-motion:reduce){.ds-primary{transition:none!important}}.ds-text{font-weight:500;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:transparent;color:var(--muted,#4f4842);border:0;border-radius:2px;min-height:44px;padding:8px 10px;font-size:14px;cursor:pointer}.ds-text:hover:not(:disabled){background:var(--wash,#eee9e1)}.ds-text:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}.ds-text:disabled{opacity:1;color:var(--muted,#4f4842);cursor:default}.ds-modal[open]{display:flex;flex-direction:column}.ds-modal h2,.ds-context,.ds-conflict-actions{flex-shrink:0}.ds-modal h2:focus{outline:none}.ds-conflict-options:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}"
     }
   ],
   "narrative": {
     "northStar": "The editorial journal",
-    "overview": "An editorial journal lets typography carry its character. Lora unifies the masthead, English headlines, reading, questions, and editable prose with a clear 700/600/500 weight hierarchy. Warm paper, near-black ink, fine rules, and medium-weight Korean system labels create a flat, composed reading surface.\n\nThe interface gives the article and the writer's own words the space. A single feedback action accompanies quiet saving and word-count status; optional help, additional questions, preferences, and assessment evidence open only when needed. The paper continues behind reading, writing, library, and feedback rather than enclosing them in cards.\n\nThis readability correction records the current dist/index.html, dist/styles.css, dist/focus.css, and dist/app.js within the existing editorial world. The user rejected thin lettering and requested thicker, clearer type. Its direction is research/surface-brief.md: seed:5db94361657879a6, assigned own candidate 5, type-foundry specimen discipline within a literary magazine brief, Operate/Read mode. No image comp or catalog-world pin is approved. research/editorial-design.md records the magazine references; this is an original typographic treatment, not a claim to use a publication's official fonts. One locally hosted variable font, dist/fonts/lora.ttf, ships with dist/fonts/Lora-OFL.txt and one preload. Its distribution source is https://github.com/google/fonts/tree/main/ofl/lora. Interface icons are authored SVG; no raster assets ship.",
+    "overview": "An editorial journal lets typography carry its character. Lora unifies the masthead, English headlines, reading, questions, and editable prose with a clear 700/600/500 weight hierarchy. Warm paper, near-black ink, fine rules, and medium-weight Korean system labels create a flat, composed reading surface.\n\nThe interface gives the article and the writer's own words the space. A single pill-shaped feedback action accompanies quiet saving and word-count status. A small hint icon sits beside each question; the additional-question text action appears after the current answer has text. Preferences and assessment evidence open only when needed. The paper continues behind reading, writing, library, and feedback rather than enclosing them in cards. Account login, history-only account management, and explicit conflict comparison reuse the same type, fields, and actions. These optional online-mode screens are implemented locally; external Supabase/Railway accounts are not connected and deployment is not complete.\n\nThis readability and control refinement records the current dist/index.html, dist/styles.css, dist/focus.css, dist/app.js, and dist/session.js within the existing editorial world. The user requested thicker, clearer type and fewer visible buttons. Its direction is research/surface-brief.md: seed:5db94361657879a6, assigned own candidate 5, type-foundry specimen discipline within a literary magazine brief, Operate/Read mode. No image comp or catalog-world pin is approved. research/editorial-design.md records the magazine references; this is an original typographic treatment, not a claim to use a publication's official fonts. One locally hosted variable font, dist/fonts/lora.ttf, ships with dist/fonts/Lora-OFL.txt and one preload. Its distribution source is https://github.com/google/fonts/tree/main/ofl/lora. Interface icons are authored SVG; no raster assets ship.",
     "keyCharacteristics": [
       "A continuous warm-paper canvas and near-black typography.",
       "Lora at 700 for display, 600 for questions, and 500 for reading and writing.",

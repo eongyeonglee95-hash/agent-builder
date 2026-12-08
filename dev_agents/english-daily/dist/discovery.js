@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from './session.js';
 const $ = id => document.getElementById(id);
 const node = (parent, tag, text, className) => { const el = document.createElement(tag); el.textContent = text; if (className) el.className = className; parent.append(el); return el; };
 async function request(path, body) {

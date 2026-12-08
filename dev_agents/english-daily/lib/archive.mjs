@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { LocalDatabase } from './database.mjs';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -40,7 +41,8 @@ export function cosine(left, right) {
 }
 
 export class WritingArchive {
-  constructor(filename) {
+  constructor(filename, database = null) {
+    if (database) { this.db = database; return; }
     if (filename !== ':memory:') mkdirSync(dirname(filename), { recursive: true, mode: 0o700 });
     this.db = new DatabaseSync(filename);
     this.db.exec(`PRAGMA journal_mode=WAL;
@@ -57,31 +59,31 @@ export class WritingArchive {
     const columns = new Set(this.db.prepare('PRAGMA table_info(writing)').all().map(column => column.name));
     if (!columns.has('article_id')) this.db.exec('ALTER TABLE writing ADD COLUMN article_id TEXT');
     if (!columns.has('article_version')) this.db.exec('ALTER TABLE writing ADD COLUMN article_version INTEGER');
+    this.db = new LocalDatabase(this.db);
   }
-  get(id) { return this.db.prepare('SELECT * FROM writing WHERE id=?').get(id); }
-  saveOriginal(entry) {
-    const existing = this.get(entry.id);
-    if (existing) {
-      if (existing.hash !== entry.hash) throw new Error('original_conflict');
-      return existing;
-    }
-    this.db.prepare('INSERT INTO writing (id,date,topic_id,title,hash,content,answers,hints_used,words,created_at,article_id,article_version) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(entry.id, entry.date, entry.topicId, entry.title, entry.hash, entry.content, JSON.stringify(entry.answers), JSON.stringify(entry.hintsUsed), entry.words, new Date().toISOString(), entry.articleId || null, entry.articleVersion || null);
-    return this.get(entry.id);
+  async get(id) { return this.db.prepare('SELECT * FROM writing WHERE id=?').get(id); }
+  async saveOriginal(entry) {
+    return this.db.transaction(async () => {
+      await this.db.prepare('INSERT OR IGNORE INTO writing (id,date,topic_id,title,hash,content,answers,hints_used,words,created_at,article_id,article_version) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(entry.id, entry.date, entry.topicId, entry.title, entry.hash, entry.content, JSON.stringify(entry.answers), JSON.stringify(entry.hintsUsed), entry.words, new Date().toISOString(), entry.articleId || null, entry.articleVersion || null);
+      const saved = await this.get(entry.id);
+      if (saved.hash !== entry.hash) throw new Error('original_conflict');
+      return saved;
+    });
   }
-  setEmbedding(id, embedding) { this.db.prepare('UPDATE writing SET embedding=? WHERE id=?').run(JSON.stringify(embedding), id); }
-  saveReview(id, review, sessionId) { this.db.prepare('UPDATE writing SET review=?,rubric_version=?,session_id=? WHERE id=?').run(JSON.stringify(review), RUBRIC_VERSION, sessionId, id); }
-  prior(entry) { return this.db.prepare('SELECT * FROM writing WHERE date < ? AND id != ? AND review IS NOT NULL AND rubric_version=? ORDER BY date DESC LIMIT 500').all(entry.date, entry.id, RUBRIC_VERSION); }
-  search(entry, vector, limit = 3) {
-    return this.prior(entry).filter(row => row.embedding).map(row => ({ row, similarity: cosine(vector, JSON.parse(row.embedding)) })).filter(hit => hit.similarity >= 0.2).sort((a, b) => b.similarity - a.similarity).slice(0, limit).map(({ row, similarity }) => ({
+  async setEmbedding(id, embedding) { await this.db.prepare('UPDATE writing SET embedding=? WHERE id=?').run(JSON.stringify(embedding), id); }
+  async saveReview(id, review, sessionId) { await this.db.prepare('UPDATE writing SET review=?,rubric_version=?,session_id=? WHERE id=?').run(JSON.stringify(review), RUBRIC_VERSION, sessionId, id); }
+  async prior(entry) { return this.db.prepare('SELECT * FROM writing WHERE date < ? AND id != ? AND review IS NOT NULL AND rubric_version=? ORDER BY date DESC LIMIT 500').all(entry.date, entry.id, RUBRIC_VERSION); }
+  async search(entry, vector, limit = 3) {
+    return (await this.prior(entry)).filter(row => row.embedding).map(row => ({ row, similarity: cosine(vector, JSON.parse(row.embedding)) })).filter(hit => hit.similarity >= 0.2).sort((a, b) => b.similarity - a.similarity).slice(0, limit).map(({ row, similarity }) => ({
       id: row.id, date: row.date, topicId: row.topic_id, title: row.title, original: row.content.slice(0, 6000),
       hintsUsed: JSON.parse(row.hints_used), words: row.words, review: JSON.parse(row.review), articleId: row.article_id, articleVersion: row.article_version, similarity: Number(similarity.toFixed(3))
     }));
   }
-  history() {
-    return this.db.prepare('SELECT id,date,topic_id,title,words,hints_used,review,rubric_version FROM writing WHERE review IS NOT NULL AND rubric_version=? ORDER BY date DESC LIMIT 30').all(RUBRIC_VERSION).map(row => ({ id: row.id, date: row.date, topicId: row.topic_id, title: row.title, words: row.words, hintsUsed: JSON.parse(row.hints_used), review: JSON.parse(row.review), rubricVersion: row.rubric_version }));
+  async history() {
+    return (await this.db.prepare('SELECT id,date,topic_id,title,words,hints_used,review,rubric_version FROM writing WHERE review IS NOT NULL AND rubric_version=? ORDER BY date DESC LIMIT 30').all(RUBRIC_VERSION)).map(row => ({ id: row.id, date: row.date, topicId: row.topic_id, title: row.title, words: row.words, hintsUsed: JSON.parse(row.hints_used), review: JSON.parse(row.review), rubricVersion: row.rubric_version }));
   }
-  startRun(requestId, entryId) { this.db.prepare('INSERT INTO runs (request_id,entry_id,status,created_at) VALUES (?,?,?,?)').run(requestId, entryId, 'creating', new Date().toISOString()); }
-  updateRun(requestId, status, sessionId = null) { this.db.prepare('UPDATE runs SET status=?,session_id=COALESCE(?,session_id) WHERE request_id=?').run(status, sessionId, requestId); }
-  unresolved(entryId) { return this.db.prepare("SELECT * FROM runs WHERE entry_id=? AND status IN ('creating','running','uncertain') ORDER BY created_at DESC LIMIT 1").get(entryId); }
-  close() { this.db.close(); }
+  async startRun(requestId, entryId) { await this.db.prepare('INSERT INTO runs (request_id,entry_id,status,created_at) VALUES (?,?,?,?)').run(requestId, entryId, 'creating', new Date().toISOString()); }
+  async updateRun(requestId, status, sessionId = null) { await this.db.prepare('UPDATE runs SET status=?,session_id=COALESCE(?,session_id) WHERE request_id=?').run(status, sessionId, requestId); }
+  async unresolved(entryId) { return this.db.prepare("SELECT * FROM runs WHERE entry_id=? AND status IN ('creating','running','uncertain') ORDER BY created_at DESC LIMIT 1").get(entryId); }
+  async close() { await this.db.close(); }
 }

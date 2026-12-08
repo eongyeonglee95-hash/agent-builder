@@ -1,12 +1,18 @@
 'use strict';
 import { READING_ARTICLES, READING_CATEGORIES } from './reading-catalog.mjs';
 import { connectDiscovery } from './discovery.js';
+import { startSession, apiFetch as fetch, signOut, showStartupError } from './session.js';
+import { CloudNotebook } from './cloud-notebook.js';
 
-(() => {
+(async () => {
+  const user = await startSession();
+  if (user === false) return;
+  let cloudNotebook;
+  let conflictId;
   const ARTICLE_TOPICS = READING_ARTICLES.map(article => ({ id: article.id, name: article.titleKo, title: article.title, category: article.category, description: article.promptKo, questions: article.questions, article }));
   const TOPICS = [...ARTICLE_TOPICS, ...window.WRITING_TOPICS.map(t => ({ ...t, category: 'daily' }))];
   const CATEGORIES = [...READING_CATEGORIES, { id: 'daily', name: '내 일상 · 자유 작문' }];
-  const STORAGE_KEY = 'one-page-english.v1';
+  const STORAGE_KEY = `one-page-english.v1${user ? `:${user.id}` : ''}`;
   const $ = id => document.getElementById(id);
   const dateKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   const parseDate = value => new Date(`${value}T12:00:00`);
@@ -102,10 +108,11 @@ import { connectDiscovery } from './discovery.js';
 
   function persist() {
     clearTimeout(saveTimer);
-    if (!storageHealthy) return false;
+    if (!storageHealthy) { cloudNotebook?.schedule(); return false; }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...store, category }));
-      $('save-status').textContent = hasText(entry) ? '저장됨' : '';
+      $('save-status').textContent = hasText(entry) ? (cloudNotebook ? '기기에 저장됨' : '저장됨') : '';
+      cloudNotebook?.schedule();
       return true;
     } catch {
       storageError('브라우저 저장 공간을 사용할 수 없어요. 입력은 계속할 수 있습니다. 글 내려받기로 현재 글을 보관해 주세요.');
@@ -198,6 +205,8 @@ import { connectDiscovery } from './discovery.js';
   }
 
   function renderQuestions() {
+    const moreQuestion = $('more-question');
+    moreQuestion.remove();
     $('questions').replaceChildren();
     entry.visibleQuestions = Math.max(entry.visibleQuestions || 1, entry.answers.reduce((n, answer, i) => answer.trim() ? i + 1 : n, 1));
     topic.questions.forEach(([english, korean, hint], index) => {
@@ -205,7 +214,7 @@ import { connectDiscovery } from './discovery.js';
       section.className = 'question';
       section.hidden = index >= entry.visibleQuestions;
       // Only static authored strings are used in this structure. User writing is assigned with .value/textContent.
-      section.innerHTML = `<div class="question-label"><label for="answer-${index}" lang="en"></label></div><textarea id="answer-${index}" lang="en" spellcheck="true" maxlength="20000" placeholder="Write here…"></textarea><details class="hint"><summary>힌트</summary><p class="hint-meaning"></p><p class="hint-start" lang="en"></p></details>`;
+      section.innerHTML = `<div class="question-label"><label for="answer-${index}" lang="en"></label><button class="hint-toggle" type="button" aria-label="힌트" title="힌트" aria-expanded="false" aria-controls="hint-content-${index}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.8-2.5 2-2.5 3.5M12 16.5h.01"/></svg></button></div><div id="hint-content-${index}" class="hint-content" hidden><p class="hint-meaning"></p><p class="hint-start" lang="en"></p></div><textarea id="answer-${index}" lang="en" spellcheck="true" maxlength="20000" placeholder="Write here…"></textarea><div class="question-tools" hidden></div>`;
       section.querySelector('label').textContent = english;
       section.querySelector('.hint-meaning').textContent = korean;
       section.querySelector('.hint-start').textContent = hint;
@@ -221,18 +230,30 @@ import { connectDiscovery } from './discovery.js';
         clearTimeout(saveTimer);
         saveTimer = setTimeout(persist, 350);
       });
-      section.querySelector('details').addEventListener('toggle', event => {
-        if (event.target.open && !entry.hintsUsed.includes(index)) {
+      section.querySelector('.hint-toggle').addEventListener('click', event => {
+        const button = event.currentTarget;
+        const open = button.getAttribute('aria-expanded') !== 'true';
+        button.setAttribute('aria-expanded', String(open));
+        section.querySelector('.hint-content').hidden = !open;
+        if (open && !entry.hintsUsed.includes(index)) {
           entry.hintsUsed.push(index);
           persist();
         }
       });
       $('questions').append(section);
     });
-    $('more-question').hidden = entry.visibleQuestions >= 4;
+    $('questions').children[entry.visibleQuestions - 1].querySelector('.question-tools').append(moreQuestion);
+    updateQuestionAction();
+  }
+
+  function updateQuestionAction() {
+    const button = $('more-question');
+    button.hidden = entry.visibleQuestions >= 4 || !entry.answers[entry.visibleQuestions - 1].trim();
+    button.parentElement.hidden = button.hidden;
   }
 
   function updateCounts() {
+    updateQuestionAction();
     const count = countEntry(entry);
     $('word-count').textContent = count ? `${count} words` : '';
     $('download-button').disabled = !hasText(entry);
@@ -480,7 +501,74 @@ import { connectDiscovery } from './discovery.js';
     $('category-select').append(option);
   });
   loadStore();
+  if (user) {
+    try {
+      const readings = await fetch('/api/readings', { signal: AbortSignal.timeout(20000) });
+      if (!readings.ok) throw new Error('읽을거리를 불러오지 못했어요. 새로고침해 주세요.');
+      installArticles((await readings.json()).articles);
+      const showConflict = (remote, local) => {
+        if (document.body.dataset.auth !== 'ready') return;
+        conflictId = remote.id;
+        const reference = local || remote.value;
+        $('conflict-context').textContent = remote.id.startsWith('recall:') ? '지난 표현 복습' : `${reference?.date || ''} · ${TOPICS.find(t => t.id === reference?.topicId)?.title || reference?.topicId || ''}`;
+        const prose = value => {
+          if (remote.id.startsWith('recall:')) return value?.text || '(비어 있음)';
+          const parts = ['작성한 글', value?.answers?.filter(Boolean).join('\n\n') || '(비어 있음)', '고쳐 쓴 글', value?.revision || '(비어 있음)'];
+          for (const [field, label] of [['firstSubmission', '처음 작성한 원문'], ['assessmentSubmission', '평가를 요청한 원문']]) {
+            if (JSON.stringify(local?.[field]) !== JSON.stringify(remote.value?.[field])) parts.push(label, value?.[field]?.answers?.filter(Boolean).join('\n\n') || '(없음)');
+          }
+          if (JSON.stringify(local?.hintsUsed) !== JSON.stringify(remote.value?.hintsUsed)) parts.push('힌트를 본 질문', value?.hintsUsed?.map(i => i + 1).join(', ') || '(없음)');
+          return parts.join('\n\n');
+        };
+        $('conflict-local').textContent = prose(local);
+        $('conflict-server').textContent = prose(remote.value);
+        $('sync-resolve').hidden = false;
+        if (!$('sync-conflict').open) {
+          $('sync-conflict').showModal();
+          $('conflict-title').focus({ preventScroll: true });
+          $('sync-conflict').scrollTop = 0;
+          $('sync-conflict').querySelector('.conflict-options').scrollTop = 0;
+        }
+      };
+      cloudNotebook = new CloudNotebook(STORAGE_KEY, {
+        read: () => store,
+        apply: (id, value) => {
+          if (id.startsWith('recall:')) { store.recalls[id.slice(7)] = value?.text || ''; if (entry) renderRecall(); }
+          else {
+            if (value) { store.entries[id] = value; store.lastTopic[value.date] = value.topicId; } else delete store.entries[id];
+            if (entry && keyFor(entry.date, entry.topicId) === id) openEntry(entry.date, entry.topicId);
+          }
+        },
+        status: message => { $('save-status').textContent = message; },
+        conflict: showConflict
+      });
+      await cloudNotebook.load();
+      $('sync-resolve').addEventListener('click', () => { const [id, remote] = cloudNotebook.blocked.entries().next().value || []; if (id) showConflict(remote, cloudNotebook.records().get(id)); });
+      for (const [id, useServer] of [['conflict-use-server', true], ['conflict-use-local', false]]) $(id).addEventListener('click', () => {
+        cloudNotebook.resolve(conflictId, useServer); $('sync-conflict').close(); $('sync-resolve').hidden = true; persist();
+      });
+      $('sign-out').addEventListener('click', async () => { persist(); await cloudNotebook.flush(); await signOut(); });
+      $('export-data').addEventListener('click', async () => {
+        $('export-data').disabled = true;
+        try {
+          await cloudNotebook.flush();
+          let serverData, serverAvailable = false;
+          try {
+            const response = await fetch('/api/export', { signal: AbortSignal.timeout(20000) });
+            if (response.ok) { serverData = await response.json(); serverAvailable = true; }
+          } catch {}
+          const backup = { format: 'one-page-backup-v1', exportedAt: new Date().toISOString(), server: serverData || null, deviceNotebook: { ...store, category }, hasPendingChanges: cloudNotebook.pending };
+          const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })), link = document.createElement('a');
+          link.href = url; link.download = `one-page-${dateKey()}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+          $('account-status').textContent = serverAvailable ? '서버 기록과 이 기기의 초안을 함께 내려받았어요.' : '서버 연결이 안 되어 이 기기의 초안만 내려받았어요.';
+        } catch { $('account-status').textContent = '내려받기를 완료하지 못했어요. 다시 시도해 주세요.'; }
+        finally { $('export-data').disabled = false; }
+      });
+    } catch { showStartupError(); return; }
+  }
+  document.body.dataset.auth = 'ready';
   openEntry(selectedDate);
+  cloudNotebook?.schedule(0);
   route();
   document.querySelectorAll('[data-stage-target]').forEach(button => button.addEventListener('click', () => { location.hash = 'write'; route(); persist(); setStage(button.dataset.stageTarget); }));
   $('category-select').addEventListener('change', event => {

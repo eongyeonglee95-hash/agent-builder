@@ -12,18 +12,18 @@ const answers = [
 const entry = (date = '2026-12-07', topicId = 'reading') => validateSubmission({ date, topicId, title: 'Reading every day', answers, hintsUsed: [1] });
 const review = () => ({ summary: '샘플', scores: Object.fromEntries(['grammar', 'vocabulary', 'sentence_variety', 'coherence'].map(key => [key, { score: 3, reason: '테스트용' }])), strengths: ['테스트용'], corrections: [], next_practice: { focus: '테스트용', question: 'What did you read?', hint: '테스트용' }, comparison: { summary: '테스트용', reference_ids: [], comparable: false } });
 
-test('original is immutable even when a caller submits changed writing', () => {
+test('original is immutable even when a caller submits changed writing', async () => {
   const db = new WritingArchive(':memory:');
   try {
     const original = entry();
-    db.saveOriginal(original);
+    (await db.saveOriginal(original));
     const changed = validateSubmission({ ...original, answers: [...answers.slice(0, 3), answers[3] + ' I changed this draft.'] });
-    assert.throws(() => db.saveOriginal(changed), /original_conflict/);
-    assert.equal(db.get(original.id).content, original.content);
-  } finally { db.close(); }
+    await assert.rejects(async () => (await db.saveOriginal(changed)), /original_conflict/);
+    assert.equal((await db.get(original.id)).content, original.content);
+  } finally { (await db.close()); }
 });
 
-test('semantic retrieval excludes current and future dates and unrelated vectors', () => {
+test('semantic retrieval excludes current and future dates and unrelated vectors', async () => {
   const db = new WritingArchive(':memory:');
   try {
     const old = entry('2026-12-05');
@@ -31,17 +31,17 @@ test('semantic retrieval excludes current and future dates and unrelated vectors
     const current = entry();
     const future = entry('2026-12-08');
     for (const record of [old, unrelated, current, future]) {
-      db.saveOriginal(record);
-      db.saveReview(record.id, review(), 'synthetic-test-session');
-      db.setEmbedding(record.id, record === unrelated ? [0, 1] : [1, 0]);
+      (await db.saveOriginal(record));
+      (await db.saveReview(record.id, review(), 'synthetic-test-session'));
+      (await db.setEmbedding(record.id, record === unrelated ? [0, 1] : [1, 0]));
     }
-    const results = db.search(current, [1, 0]);
+    const results = (await db.search(current, [1, 0]));
     assert.deepEqual(results.map(r => r.id), [old.id]);
     assert.deepEqual(results[0].hintsUsed, [1]);
-  } finally { db.close(); }
+  } finally { (await db.close()); }
 });
 
-test('validation refuses impossible dates, excess content and too little English', () => {
+test('validation refuses impossible dates, excess content and too little English', async () => {
   assert.throws(() => entry('2026-02-30'), /invalid_date/);
   assert.throws(() => validateSubmission({ ...entry(), answers: ['안녕하세요', '', '', ''] }), /writing_too_short/);
   assert.throws(() => validateSubmission({ ...entry(), answers: ['x'.repeat(10001), '', '', ''] }), /invalid_answers/);
@@ -50,7 +50,7 @@ test('validation refuses impossible dates, excess content and too little English
   assert.equal(cosine([1, 0], [0, 1]), 0);
 });
 
-test('assessment cannot invent a quoted mistake or a prior writing citation', () => {
+test('assessment cannot invent a quoted mistake or a prior writing citation', async () => {
   const result = review();
   result.corrections = [{ original: 'Invented sentence.', improved: 'Different sentence.', reason: 'bad' }, { original: answers[0], improved: answers[0], reason: 'okay' }];
   result.comparison = { summary: '실력이 엄청 향상됐어요', reference_ids: ['invented-id'], comparable: true };
@@ -61,7 +61,7 @@ test('assessment cannot invent a quoted mistake or a prior writing citation', ()
   assert.ok(checked.comparison.summary.includes('이전 글이 아직 없어요'));
 });
 
-test('short practice accepts five words and cannot acquire scores or comparable progress', () => {
+test('short practice accepts five words and cannot acquire scores or comparable progress', async () => {
   const short = validateSubmission({ ...entry(), answers: ['I walk to school every morning.', '', '', ''] });
   assert.equal(short.words, 6);
   const feedback = review();
@@ -74,7 +74,7 @@ test('short practice accepts five words and cannot acquire scores or comparable 
   assert.throws(() => validateReview({ ...review(), scores: null }, entry().content, []), /invalid_review/);
 });
 
-test('a scored writing cannot compare numerically against a short practice', () => {
+test('a scored writing cannot compare numerically against a short practice', async () => {
   const feedback = review();
   feedback.comparison = { summary: 'Earlier expression practice', reference_ids: ['short'], comparable: true };
   const checked = validateReview(feedback, entry().content, [{ id: 'short', words: 10 }]);

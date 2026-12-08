@@ -9,7 +9,18 @@
   <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="focus.css">
   <script src="topics.js" defer></script><script src="app.js" type="module"></script>
 </head>
-<body data-stage="write">
+<body data-stage="write" data-auth="loading">
+  <div id="boot-status" role="status">불러오는 중…</div>
+  <section id="auth-view" aria-labelledby="login-title">
+    <p class="auth-brand">One Page</p><h1 id="login-title">로그인</h1>
+    <form id="login-form"><label for="login-email">이메일</label><input id="login-email" type="email" autocomplete="username" required maxlength="254"><label for="login-password">비밀번호</label><input id="login-password" type="password" autocomplete="current-password" required maxlength="128"><button id="login-submit" class="primary-button" type="submit">로그인</button></form>
+    <p id="auth-status" role="alert"></p><button id="auth-retry" class="primary-button" hidden>다시 불러오기</button>
+  </section>
+  <dialog id="sync-conflict" aria-labelledby="conflict-title">
+    <h2 id="conflict-title" tabindex="-1">다른 기기의 글과 달라요</h2><p id="conflict-context"></p>
+    <div class="conflict-options" tabindex="0" role="region" aria-label="글 비교"><section><h3>이 기기의 글</h3><pre id="conflict-local"></pre></section><section><h3>서버에 저장된 글</h3><pre id="conflict-server"></pre></section></div>
+    <div class="conflict-actions"><button id="conflict-use-server" class="text-button">서버 글 사용</button><button id="conflict-use-local" class="primary-button">이 기기 글 저장</button></div>
+  </dialog>
   <a class="skip-link" href="#main">본문으로 이동</a>
   <header class="appbar">
     <p id="session-date" class="session-date"></p>
@@ -67,9 +78,9 @@
           <article id="paper" class="paper">
             <header class="paper-heading"><p id="paper-date"></p><h1 id="topic-title"></h1></header>
             <div id="questions"></div><div id="prose-view" class="prose-view" hidden></div>
-            <button id="more-question" class="add-question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>질문 추가</button>
+            <button id="more-question" class="add-question" aria-controls="questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>질문 추가</button>
           </article>
-          <div class="writing-bottom"><div class="writing-status"><span id="save-status" role="status"></span><span id="word-count"></span></div><button id="complete-button" class="primary-button" disabled>AI 피드백<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+          <div class="writing-bottom"><div class="writing-status"><span id="save-status" role="status"></span><span id="word-count"></span><button id="sync-resolve" class="text-button" hidden>변경 확인</button></div><button id="complete-button" class="primary-button" disabled>AI 피드백<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
           <p id="writing-error" class="inline-error" role="status" hidden></p>
         </section>
       </div>
@@ -90,6 +101,7 @@
     </section>
     <section id="history-view" class="history-view" hidden aria-labelledby="history-title">
       <div class="history-heading"><h1 id="history-title">나의 기록</h1><label class="date-field" for="entry-date">날짜<input id="entry-date" type="date" required></label></div>
+      <details id="account-panel" class="account-panel" hidden><summary>계정</summary><p id="account-email"></p><div class="account-actions"><button id="export-data" class="text-button">내 기록 내려받기</button><button id="sign-out" class="text-button">로그아웃</button></div><p id="account-status" role="status"></p></details>
       <div id="history-list"></div><details class="progress-details"><summary>학습 변화</summary><div id="history-progress" hidden></div></details>
     </section>
   </main>
