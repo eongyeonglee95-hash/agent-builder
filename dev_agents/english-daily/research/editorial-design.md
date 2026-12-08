@@ -6,8 +6,8 @@
 
 - [New York Magazine](https://nymag.com/): 실제 홈페이지를 브라우저에서 열어 큰 세리프 명패, 제목 대비, 구분선과 조밀한 기사 영역을 확인했다. 로고·기사 이미지·구독 UI는 복제하지 않고 글자 중심의 계층만 참고했다.
 - [The New Yorker](https://www.newyorker.com/): 제목과 읽기 본문의 서로 다른 서체 역할, 절제한 메뉴와 기사 중심의 구성을 살폈다. 사진 중심 표지 구성은 작문 과제에 필요하지 않아 채택하지 않았다.
-- [Bodoni Moda · Google Fonts](https://github.com/google/fonts/tree/main/ofl/bodonimoda): 글자 굵기와 광학 크기를 지원하는 디스플레이 서체. 명패·기사 제목에만 사용한다. 저장소 원본 TTF와 OFL 라이선스를 로컬에 포함했다.
-- [Source Serif 4 · Adobe](https://adobe-fonts.github.io/source-serif/): 다양한 크기·굵기·언어의 텍스트를 위한 오픈 소스 서체. 본문·질문·사용자 입력에 사용한다. [Google Fonts 배포본](https://github.com/google/fonts/tree/main/ofl/sourceserif4)을 OFL과 함께 로컬에 포함했다.
+- [Bodoni Moda · Google Fonts](https://github.com/google/fonts/tree/main/ofl/bodonimoda): 첫 시안의 명패·기사 제목에 사용했다. 사용자에게 획이 너무 얇게 보여 아래 가독성 수정에서 교체했다.
+- [Source Serif 4 · Adobe](https://adobe-fonts.github.io/source-serif/): 첫 시안의 본문·질문·입력 서체였다. 가독성 수정에서 Lora로 통일하고 사용하지 않는 파일을 제거했다.
 
 ## 적용한 판단
 
@@ -16,3 +16,9 @@
 처음 보는 화면은 기사와 질문 하나, 입력란, AI 피드백이 중심이다. 기사 접기와 힌트·추가 질문은 학습을 돕는 선택 기능이다. 날짜 이동은 기록 메뉴, 관심 설정은 읽을거리 메뉴로 옮긴다. 완료와 평가 요청을 합쳐 같은 일을 위한 클릭을 줄인다. 분량 목표·반복 안내·별도 미리보기와 인쇄 버튼·수집 진단을 제거한다. 인쇄는 브라우저 기능으로 유지하고 저장 실패 때만 내려받기를 제공한다.
 
 이 변화의 검증 대상은 가독성, 조작 수, 저장·평가의 정확성이다. 타이포그래피 변경 자체가 영어 학습 효과를 입증하는 것은 아니다.
+
+## 가독성 수정 · 2026-12-08
+
+사용자가 “글씨 폰트 너무 연해서 보이지도 않고”, “글씨 폰트 더 두꺼운면서 괜찮은거 없어?”라고 피드백했다. 기존 검토 결과보다 이 관찰을 우선해 레이아웃과 핵심 기능을 유지하며 서체를 바꿨다.
+
+[Lora의 공식 설명](https://github.com/google/fonts/blob/main/ofl/lora/DESCRIPTION.en_us.html)은 중간 정도의 획 대비와 본문·화면 사용을 강조한다. Lora 가변 서체 한 파일을 자체 제공하고 제목 700, 질문 600, 본문·입력 500으로 역할을 나눴다. 한국어 조작부는 시스템 서체 500을 유지하고 주요 버튼은 600을 적용한다. 기본 잉크는 #1d1b19, 보조 글씨는 #4f4842로 진하게 바꿨다. 12px 보조 글씨는 13px, 13px 조작부는 14px로 키우고 강제 안티앨리어싱과 비활성 버튼의 투명도를 제거했다. 이전 두 폰트와 라이선스는 현재 배포물에서 제거했다.

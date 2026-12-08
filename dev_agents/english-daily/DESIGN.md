@@ -2,8 +2,8 @@
 name: "One Page · English Journal"
 description: "A typographic English journal on warm paper, with ruled reading and writing columns."
 colors:
-  ink: "#282421"
-  muted: "#6b625b"
+  ink: "#1d1b19"
+  muted: "#4f4842"
   blue-hover: "#49413a"
   ground: "#faf8f4"
   paper: "#faf8f4"
@@ -16,52 +16,52 @@ colors:
   scrollbar: "#b7ada2"
 typography:
   display:
-    fontFamily: "'Bodoni Moda', Georgia, serif"
+    fontFamily: "'Lora', Georgia, serif"
     fontSize: "54px"
-    fontWeight: 500
+    fontWeight: 700
     lineHeight: 1.08
     letterSpacing: "-0.025em"
   masthead:
-    fontFamily: "'Bodoni Moda', Georgia, serif"
+    fontFamily: "'Lora', Georgia, serif"
     fontSize: "51px"
-    fontWeight: 500
+    fontWeight: 700
     lineHeight: 1.05
     letterSpacing: "-0.035em"
   article-title:
-    fontFamily: "'Bodoni Moda', Georgia, serif"
+    fontFamily: "'Lora', Georgia, serif"
     fontSize: "34px"
-    fontWeight: 500
+    fontWeight: 700
     lineHeight: 1.2
   question:
-    fontFamily: "'Source Serif 4', Georgia, serif"
+    fontFamily: "'Lora', Georgia, serif"
     fontSize: "29px"
-    fontWeight: 400
+    fontWeight: 600
     lineHeight: 1.35
     letterSpacing: "-0.025em"
   reading:
-    fontFamily: "'Source Serif 4', Georgia, serif"
+    fontFamily: "'Lora', Georgia, serif"
     fontSize: "19px"
-    fontWeight: 400
+    fontWeight: 500
     lineHeight: 1.7
   answer:
-    fontFamily: "'Source Serif 4', Georgia, serif"
+    fontFamily: "'Lora', Georgia, serif"
     fontSize: "19px"
-    fontWeight: 400
+    fontWeight: 500
     lineHeight: 1.85
   body:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"
     fontSize: "16px"
-    fontWeight: 400
+    fontWeight: 500
     lineHeight: 1.6
   button:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"
     fontSize: "14px"
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: 1.6
   label:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"
-    fontSize: "12px"
-    fontWeight: 400
+    fontSize: "13px"
+    fontWeight: 500
     lineHeight: 1.6
 rounded:
   square: "0px"
@@ -90,6 +90,9 @@ components:
     padding: "10px 20px"
   button-primary-hover:
     backgroundColor: "{colors.blue-hover}"
+  button-primary-disabled:
+    backgroundColor: "{colors.wash}"
+    textColor: "{colors.muted}"
   button-text:
     backgroundColor: "transparent"
     textColor: "{colors.muted}"
@@ -145,15 +148,15 @@ components:
 
 **Creative North Star: "The editorial journal"**
 
-An editorial journal lets typography carry its character. A Bodoni Moda masthead and English headlines sit above Source Serif 4 reading, questions, and editable prose. Warm paper, near-black ink, fine rules, and small Korean system labels create a flat, composed reading surface.
+An editorial journal lets typography carry its character. Lora unifies the masthead, English headlines, reading, questions, and editable prose with a clear 700/600/500 weight hierarchy. Warm paper, near-black ink, fine rules, and medium-weight Korean system labels create a flat, composed reading surface.
 
 The interface gives the article and the writer's own words the space. A single feedback action accompanies quiet saving and word-count status; optional help, additional questions, preferences, and assessment evidence open only when needed. The paper continues behind reading, writing, library, and feedback rather than enclosing them in cards.
 
-This authorized replacement records the built dist/index.html, dist/styles.css, dist/focus.css, and dist/app.js, checked against the editorial review captures. Its direction is research/surface-brief.md: seed:5db94361657879a6, assigned own candidate 5, type-foundry specimen discipline within a literary magazine brief, Operate/Read mode. No image comp or catalog-world pin is approved. research/editorial-design.md records the magazine references; this is an original typographic treatment, not a claim to use a publication's official fonts. Local dist/fonts/bodoni-moda.ttf and source-serif-4.ttf ship with Bodoni-Moda-OFL.txt and Source-Serif-4-OFL.txt. Interface icons are authored SVG; no raster assets ship.
+This readability correction records the current dist/index.html, dist/styles.css, dist/focus.css, and dist/app.js within the existing editorial world. The user rejected thin lettering and requested thicker, clearer type. Its direction is research/surface-brief.md: seed:5db94361657879a6, assigned own candidate 5, type-foundry specimen discipline within a literary magazine brief, Operate/Read mode. No image comp or catalog-world pin is approved. research/editorial-design.md records the magazine references; this is an original typographic treatment, not a claim to use a publication's official fonts. One locally hosted variable font, dist/fonts/lora.ttf, ships with dist/fonts/Lora-OFL.txt and one preload. Its distribution source is https://github.com/google/fonts/tree/main/ofl/lora. Interface icons are authored SVG; no raster assets ship.
 
 **Key Characteristics:**
 - A continuous warm-paper canvas and near-black typography.
-- Bodoni Moda for display, Source Serif 4 for reading and writing.
+- Lora at 700 for display, 600 for questions, and 500 for reading and writing.
 - Fine structural rules, square forms, and no ambient elevation.
 - Core actions stay visible; supporting controls appear in context.
 
@@ -175,17 +178,16 @@ The palette reads as warm paper and near-black ink, with a restrained oxblood ac
 - **Control wash** (`wash`): transient control hover and selected preference calibration, not a reading panel.
 - **Text selection** (`selection`) and **scrollbar neutral** (`scrollbar`): native selection and scrollbar treatment.
 
-Reviewed contrast on warm paper is approximately 14.51:1 for printing ink, 5.62:1 for supporting ink, and 6.88:1 for oxblood. Disabled controls use lower opacity and native disabled state.
+Calculated token contrast on warm paper is approximately 16.19:1 for printing ink, 8.47:1 for supporting ink, and 6.88:1 for oxblood. Disabled controls keep full opacity and use native disabled state; disabled primary actions use supporting ink on the control wash.
 
 **The State Has Words Rule.** Use readable labels and programmatic state for saving, errors, selection, and feedback; color supports the message.
 
 ## Typography
 
-**Display Font:** Bodoni Moda, with Georgia and serif fallbacks.
-**Reading and Writing Font:** Source Serif 4, with Georgia and serif fallbacks.
+**Display, Reading, and Writing Font:** Lora, with Georgia and serif fallbacks.
 **Interface Font:** the native system sans stack with Segoe UI and Korean system fallbacks.
 
-Both serif families are locally hosted variable fonts with normal style and `font-display: swap`. Bodoni Moda exposes weights 400–900; Source Serif 4 exposes 200–900. The shipped display weight is 500, and the main reading/writing weight is 400. Reading enables optical sizing. The hierarchy is role-based rather than a mathematical scale.
+Lora is locally hosted as a variable font with normal style, weights 400–700, and `font-display: swap`. Headlines and the masthead use 700, questions use 600, and English reading, writing, hints, and corrections use 500. The system interface base is 500 and primary buttons use 600. Reading retains automatic optical sizing. No font-antialiasing override is applied. The hierarchy is role-based rather than a mathematical scale.
 
 - **Display:** `display` names the current article. It reduces to 46px below 1000px, 44px below 700px, and 39px below 359px; its desktop width is capped at 560px.
 - **Masthead:** `masthead` is the centered brand. It reduces to 39px on mobile and 35px at the smallest breakpoint.
@@ -193,9 +195,9 @@ Both serif families are locally hosted variable fonts with normal style and `fon
 - **Question:** `question` names the writing prompt; it becomes 26px below 1000px and 27px on mobile. Recall prompts use 22px/1.5, and sentence hints use 18px/1.65.
 - **Reading:** `reading` carries the passage. Below 1000px it becomes 18px, and mobile line height increases to 1.8. Paragraphs are separated by 20px. Article summaries use 17px/1.65, and vocabulary expressions use 16px.
 - **Answer:** `answer` is the writing field and its placeholder. Revision text uses 19px/1.7. Original corrections use 19px/1.6; improved examples use 22px/1.6.
-- **Body, button, label:** functional interface text follows these roles. Controls and explanations commonly use 13–14px; supporting dates, status, and source labels use 12px. Functional Korean section headings use 29px, reducing to 25px on mobile. Word counts and assessment tables use tabular numerals.
+- **Body, button, label:** functional interface text follows these roles. Controls and explanations use 14px; supporting dates, status, source labels, and table text use 13px. The smallest mobile navigation also uses 13px. Functional Korean section headings use 29px, reducing to 25px on mobile. Feedback subheadings use 15px at 600. Word counts and assessment tables use tabular numerals.
 
-**The Three Type Roles Rule.** Use Bodoni Moda for masthead and English titles, Source Serif 4 for English reading and writing, and the system sans stack for Korean controls and explanations.
+**The Weight Hierarchy Rule.** Use Lora at 700 for masthead and English titles, 600 for questions, and 500 for reading and writing. Use the system sans stack at 500 for Korean controls and explanations, with primary actions at 600.
 
 ## Layout
 
@@ -207,7 +209,7 @@ Closing the reading leaves a centered writing column capped at 720px and removes
 
 At 1000px and below, outer side padding becomes 28px and the column gap 48px. At 700px and below, side padding becomes 20px, the masthead aligns left beside navigation, and the date disappears from the header. The reading toggle comes first, then the article, then writing after a 32px gap and dark rule. The focused state removes that extra gap and rule. The first writing field becomes 270px high. Preferences and pickers stack, search spans the available width, and history dates occupy their own row. At 359px and below, side padding becomes 16px and navigation spacing tightens. The reviewed interface works at 320px.
 
-The spacing tokens record recurring steps rather than imposing a uniform grid. Screens use natural content height. Browser printing uses A4 with 17mm vertical and 18mm horizontal margins, a 26pt Bodoni Moda title, and 12pt/1.75 Source Serif 4 prose. Controls, the reading article, and feedback disappear. Printed paragraphs may continue onto later pages; a fixed screen page height is not part of the system.
+The spacing tokens record recurring steps rather than imposing a uniform grid. Screens use natural content height. Browser printing uses A4 with 17mm vertical and 18mm horizontal margins, a 26pt Lora title at 700, and 12pt/1.75 Lora prose at 500. Controls, the reading article, and feedback disappear. Printed paragraphs may continue onto later pages; a fixed screen page height is not part of the system.
 
 ## Elevation & Depth
 
@@ -227,7 +229,7 @@ The editorial surface is square. Conventional buttons and fields use only 2px co
 
 The primary button uses ink on warm paper in reverse, with `button-primary` padding, a 46px minimum height, and a 16px icon gap. Hover uses `button-primary-hover`; mobile horizontal padding becomes 17px. The main writing action reads AI 피드백 and becomes 피드백 보기 when a saved assessment exists. It combines original preservation and assessment into one action.
 
-Secondary controls use `button-text` with a 44px minimum height. The article toggle and add-question action remain text controls with authored icons; their hover changes ink without adding a box. Disabled controls use native state, 0.4 opacity, and a default cursor. No pressed transform is implemented.
+Secondary controls use `button-text` with a 44px minimum height. The article toggle and add-question action remain text controls with authored icons; their hover changes ink without adding a box. Disabled controls use native state, full opacity, supporting ink, and a default cursor. Disabled primary actions use the control-wash background with supporting ink, keeping their labels readable. No pressed transform is implemented.
 
 Every keyboard-focusable control receives a 2px oxblood outline offset by 4px. The skip link becomes visible on focus. Icon-only decoration is hidden from assistive technology while controls retain descriptive text or accessible names.
 
@@ -241,7 +243,7 @@ Major content is unboxed. Reading and writing share the background and use a cen
 
 ### Inputs / Fields
 
-Ordinary inputs, selects, recall, and revision fields use a transparent background, 1px fine border, 2px corners, and 44px minimum height. Textareas resize vertically. The main writing field has only a bottom rule and no radius; focus darkens that rule while keeping the visible keyboard outline. English input uses Source Serif 4 and an oxblood caret. Placeholder text uses supporting ink at full opacity.
+Ordinary inputs, selects, recall, and revision fields use a transparent background, 1px fine border, 2px corners, and 44px minimum height. Textareas resize vertically. The main writing field has only a bottom rule and no radius; focus darkens that rule while keeping the visible keyboard outline. English input uses Lora at 500 and an oxblood caret. Placeholder text uses supporting ink at full opacity.
 
 ### Navigation
 
@@ -255,13 +257,13 @@ Automatic saving and word count occupy a small footer status area. Routine quota
 
 ### Feedback and Revision
 
-Feedback leads with a short summary, one strength, and at most two corrections. Originals use a single strike-through and supporting ink; improved sentences use larger Source Serif 4 in normal ink. A smaller Korean reason follows, and a fine rule separates corrections. Assessment scores and cited evidence sit within an optional disclosure. A dark rule introduces a separate revision field and save action, preserving the visual distinction between original and revised work.
+Feedback leads with a short summary, one strength, and at most two corrections. Originals use a single strike-through and supporting ink; improved sentences use larger Lora at 500 in normal ink. A smaller Korean reason follows, and a fine rule separates corrections. Assessment scores and cited evidence sit within an optional disclosure. A dark rule introduces a separate revision field and save action, preserving the visual distinction between original and revised work.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** let type hierarchy and fine rules carry the editorial character.
-- **Do** use Source Serif 4 for editable English as well as reading text.
+- **Do** use Lora at 500 for editable English as well as reading text.
 - **Do** preserve visible keyboard focus, readable placeholders, and labeled error/status messages.
 - **Do** keep article help, additional questions, and assessment evidence optional and clearly labeled.
 - **Do** keep library preferences and history date controls in their relevant contexts.
@@ -270,7 +272,7 @@ Feedback leads with a short summary, one strength, and at most two corrections. 
 
 ### Don't:
 - **Don't** restore sage panels, rounded cards, ambient shadows, or Newsreader as the current system.
-- **Don't** use display lettering for long passages or small interface labels.
+- **Don't** apply headline size or weight to long passages or small interface labels.
 - **Don't** add routine preview/export chrome, duplicated finish/request controls, quota messaging, or repeated date controls to the writing surface.
 - **Don't** use color alone to distinguish errors, saved state, or selected navigation.
 - **Don't** copy magazine logos, imagery, or subscription controls into the writing task.

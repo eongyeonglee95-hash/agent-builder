@@ -45,7 +45,7 @@ OpenAI SDK의 Agents API 코치는 `search_past_writing`, `get_learning_history`
 
 ## 디자인과 검증
 
-Bodoni Moda 제목과 Source Serif 4 본문을 로컬에서 제공한다. 폰트와 OFL 라이선스는 `dist/fonts/`에 있다. 참고한 편집 디자인은 [research/editorial-design.md](research/editorial-design.md), 구현 기준은 [DESIGN.md](DESIGN.md), 학습 연구의 근거와 한계는 [research/architecture.md](research/architecture.md)에 정리했다.
+Lora 가변 서체를 로컬에서 제공한다. 제목은 Bold(700), 질문은 SemiBold(600), 본문·입력은 Medium(500)으로 구분한다. 한국어 메뉴는 시스템 서체 500, 주요 버튼은 600을 사용하고 작은 글씨와 보조색의 가독성을 높였다. 폰트와 OFL 라이선스는 `dist/fonts/`에 있다. 참고한 편집 디자인은 [research/editorial-design.md](research/editorial-design.md), 구현 기준은 [DESIGN.md](DESIGN.md), 학습 연구의 근거와 한계는 [research/architecture.md](research/architecture.md)에 정리했다.
 
 `npm test`는 원문 불변성·검색·짧은 피드백·입력·출처·RSS·취향·읽기 버전·DB 마이그레이션을 검사한다. `node scripts/check-ui.cjs`는 Playwright Test로 새 핵심 흐름과 반응형 화면을 검증한다. `@playwright/test`를 별도로 설치하거나 스크립트 첫 인자에 설치된 모듈의 절대 경로를 전달한다. 모든 브라우저 AI 응답은 명확히 표시한 fixture이며 실제 유료 API를 호출하지 않는다. 이전의 다섯 UI 검증 파일은 이 통합 검사로 대체했다.
 
