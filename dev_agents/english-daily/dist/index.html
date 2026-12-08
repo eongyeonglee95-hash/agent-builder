@@ -2,38 +2,27 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f4ef"><meta name="description" content="짧게 읽고, 내 말로 쓰는 매일의 영어 노트.">
-  <title>One Page English · 하루 한 장</title>
+  <meta name="theme-color" content="#faf8f4"><meta name="description" content="읽고, 나의 영어로 쓰는 매일의 한 페이지.">
+  <title>One Page · English Journal</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/newsreader.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/bodoni-moda.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/source-serif-4.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="focus.css">
   <script src="topics.js" defer></script><script src="app.js" type="module"></script>
 </head>
 <body data-stage="write">
   <a class="skip-link" href="#main">본문으로 이동</a>
   <header class="appbar">
-    <a class="brand" href="#write" aria-label="One Page English 오늘"><svg viewBox="0 0 28 30" aria-hidden="true"><path d="M5 3h12l6 6v18H5zM17 3v7h6M10 16h8M10 21h5"/></svg><span>one page<span class="brand-dot">.</span></span></a>
-    <nav class="app-nav" aria-label="노트 메뉴">
-      <button id="stage-write" data-stage-target="write" aria-pressed="true">오늘</button>
-      <button id="stage-choose" data-stage-target="choose" aria-pressed="false">읽을거리</button>
-      <a href="#history" id="nav-history">기록 <span id="history-count">0</span></a>
-    </nav>
+    <p id="session-date" class="session-date"></p>
+    <a id="stage-write" class="brand" href="#write" aria-label="One Page 오늘">One Page</a>
+    <nav class="app-nav" aria-label="메뉴"><button id="stage-choose" data-stage-target="choose" aria-pressed="false">읽을거리</button><a href="#history" id="nav-history">기록</a></nav>
   </header>
   <main id="main" tabindex="-1">
-    <header class="topbar">
-      <p id="session-date" class="session-date"></p>
-      <div class="date-control" aria-label="작성 날짜">
-        <button id="previous-day" class="icon-button" aria-label="전날"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
-        <label class="sr-only" for="entry-date">작성 날짜</label><input id="entry-date" type="date" required>
-        <button id="next-day" class="icon-button" aria-label="다음 날"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
-        <button id="today-button" class="text-button">오늘</button>
-      </div>
-    </header>
-    <p id="storage-error" class="error-message" role="alert" hidden></p>
+    <div id="storage-alert" class="error-message" role="alert" hidden><p id="storage-error"></p><button id="download-button" class="text-button">글 내려받기</button></div>
     <section id="write-view" aria-label="영어 노트">
       <div id="library-view">
       <section id="discovery-panel" aria-labelledby="discovery-title">
-        <div class="discovery-heading"><h1 id="discovery-title">읽고 싶은 이야기</h1><button id="refresh-feeds" class="text-button">새 글 가져오기</button></div>
+        <div class="discovery-heading"><h1 id="discovery-title">읽을거리</h1></div>
         <details id="preferences-panel" class="preferences-panel">
           <summary>관심 설정</summary>
           <form id="preferences-form">
@@ -46,75 +35,66 @@
             <label class="difficulty-field" for="preference-difficulty">읽기 난도<select id="preference-difficulty"><option value="easy">쉬운 문장 · 약 120단어</option><option value="standard">조금 더 길게 · 약 160단어</option></select></label>
             <div class="preference-actions"><button class="primary-button" type="submit">설정 저장</button><span id="preferences-status" role="status"></span></div>
           </form>
+          <button id="refresh-feeds" class="text-button">기사 새로고침</button>
           <details class="calibration-panel"><summary>제목으로 취향 고르기</summary><div id="calibration-list"></div></details>
         </details>
         <div class="discovery-controls">
-          <div class="discovery-tabs" role="group" aria-label="기사 목록"><button data-discovery-view="recommended" aria-pressed="true">추천</button><button data-discovery-view="all" aria-pressed="false">전체</button><button data-discovery-view="saved" aria-pressed="false">읽고 싶은 글</button></div>
+          <div class="discovery-tabs" role="group" aria-label="기사 목록"><button data-discovery-view="recommended" aria-pressed="true">추천</button><button data-discovery-view="all" aria-pressed="false">전체</button><button data-discovery-view="saved" aria-pressed="false">저장한 글</button></div>
           <label class="sr-only" for="article-search">기사 검색</label><input id="article-search" type="search" placeholder="기사 검색" maxlength="100">
         </div>
         <p id="discovery-status" class="discovery-status" role="status">기사를 불러오는 중…</p>
         <p id="discovery-error" class="inline-error" role="alert" hidden></p>
         <div id="article-list" class="article-list" aria-live="polite"></div>
         <button id="more-articles" class="text-button" hidden>더 보기</button>
-        <details class="feed-health"><summary>수집 현황</summary><ul id="feed-health-list"></ul></details>
+
       </section>
-      <section class="local-library" aria-label="보관한 읽기와 자유 작문">
-        <h2>내 읽기 보관함</h2>
+      <details class="local-library"><summary>보관한 학습 글</summary>
         <div class="reading-picker">
           <div class="reading-field"><label for="category-select">분야</label><span class="select-wrap"><select id="category-select"></select></span></div>
           <div class="reading-field"><label for="topic-select">주제</label><span class="select-wrap"><select id="topic-select"></select></span></div>
         </div>
-        <button id="open-local-reading" class="text-button">선택한 글 열기</button>
-      </section>
+        </details>
       </div>
       <div id="study-workspace" class="study-workspace">
-      <section id="reading-panel" class="reading-panel" aria-label="읽기 자료" hidden>
-        <details id="reading-details" open>
-          <summary><h2 id="reading-title" lang="en"></h2><span class="reading-fold">접기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+        <button id="toggle-reading" class="text-button reading-toggle" aria-controls="reading-panel" aria-expanded="true">글 접기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        <article id="reading-panel" class="reading-panel" hidden>
+          <h1 id="reading-title" lang="en"></h1>
           <p id="reading-meta" class="reading-meta"></p>
           <div id="reading-body" class="reading-body" lang="en"></div>
-          <details class="reading-translation"><summary>한국어 요약</summary><p id="reading-summary"></p></details>
-          <details class="reading-help"><summary>써볼 표현</summary><dl id="reading-vocabulary" class="reading-vocabulary" aria-label="써볼 표현"></dl></details>
-          <p class="reading-source">학습용 재구성 · <a id="reading-source" target="_blank" rel="noopener noreferrer"></a><span id="reading-source-date"></span></p>
-          <button id="start-writing" class="primary-button">글 덮고 쓰기</button>
-        </details>
-      </section>
-      <section class="writing-area" aria-label="나의 글">
-        <div class="page-tools">
-          <div class="view-switch" role="group" aria-label="보기 방식"><button id="edit-button" class="selected" aria-pressed="true">쓰기</button><button id="preview-button" aria-pressed="false">모아 보기</button></div>
-          <span id="save-status" role="status" class="save-status">자동저장</span>
-        </div>
-        <article class="paper" id="paper">
-          <header class="paper-heading"><div class="paper-meta"><span id="paper-date"></span><span id="completion-label" hidden>작성 완료</span></div><h1 id="topic-title"></h1><p id="topic-description" class="topic-description"></p></header>
-          <div class="topic-options"><span id="writing-category" class="writing-category"></span><button id="back-to-reading" class="text-button" hidden>읽은 글 보기</button><label class="translation-toggle"><input id="show-korean" type="checkbox" checked><span>질문 뜻</span></label></div>
-          <div id="questions"></div><div id="prose-view" class="prose-view" hidden></div>
-          <button id="more-question" class="add-question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>질문 하나 더</span></button>
-          <footer class="paper-footer"><span id="answered-count"></span></footer>
+          <details class="reading-help"><summary>요약·표현</summary><p id="reading-summary"></p><dl id="reading-vocabulary"></dl></details>
+          <p class="reading-source">학습용 재구성 · <a id="reading-source" target="_blank" rel="noopener noreferrer"></a></p>
         </article>
-        <div class="writing-bottom"><div class="word-goal"><div class="goal-label"><strong><span id="word-count">0</span><span class="word-unit"> words</span></strong><span id="goal-message">세 문장부터</span></div><progress id="word-progress" max="3" value="0" hidden></progress><p id="count-note"></p></div><button id="complete-button" class="primary-button" disabled>오늘 글 마치기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
-        <div class="export-tools"><button id="stage-review" data-stage-target="review" class="text-button">피드백</button><button id="download-button" class="text-button" disabled>내려받기</button><button id="print-button" class="text-button" disabled>A4 인쇄</button></div>
-      </section>
+        <section class="writing-area" aria-label="나의 글">
+          <article id="paper" class="paper">
+            <header class="paper-heading"><p id="paper-date"></p><h1 id="topic-title"></h1></header>
+            <div id="questions"></div><div id="prose-view" class="prose-view" hidden></div>
+            <button id="more-question" class="add-question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>질문 추가</button>
+          </article>
+          <div class="writing-bottom"><div class="writing-status"><span id="save-status" role="status"></span><span id="word-count"></span></div><button id="complete-button" class="primary-button" disabled>AI 피드백<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+          <p id="writing-error" class="inline-error" role="status" hidden></p>
+        </section>
       </div>
         <details id="recall-panel" class="recall-panel" aria-labelledby="recall-title" hidden>
-          <summary id="recall-title">지난 표현, 다시 써보기</summary><p id="recall-question" lang="en"></p>
+          <summary id="recall-title">지난 표현 복습</summary><p id="recall-question" lang="en"></p>
           <label class="sr-only" for="recall-answer">기억해서 한 문장 쓰기</label><textarea id="recall-answer" lang="en" maxlength="3000" placeholder="Write one sentence from memory…"></textarea><span id="recall-status" role="status"></span>
         </details>
       <section class="coach-section" aria-labelledby="coach-title">
-        <button id="review-back" class="text-button back-link">글로 돌아가기</button><div class="coach-heading"><div><h2 id="coach-title">내 문장 다듬기</h2></div><button id="review-button" class="primary-button" disabled>피드백 받기</button></div>
+        <button id="review-back" class="text-button back-link">계속 쓰기</button><div class="coach-heading"><div><h2 id="coach-title">피드백</h2></div><button id="review-button" class="primary-button" disabled>피드백 받기</button></div>
         <p id="coach-status" role="status" class="coach-status">코치 연결 확인 중…</p>
-        <p class="coach-privacy">요청 시 원문·읽기 자료·관련 이전 글을 OpenAI로 보내요. 점수는 학습용이에요.</p>
+
         <div id="coach-result" hidden></div>
         <section id="revision-panel" class="revision-panel" aria-labelledby="revision-title" hidden>
-          <h3 id="revision-title">내 말로 한 번 더.</h3><p id="revision-focus"></p><label class="sr-only" for="revision-answer">피드백을 반영해 고쳐 쓴 문장</label><textarea id="revision-answer" lang="en" maxlength="18000" placeholder="Try it in your own words…"></textarea><button id="save-revision" class="primary-button">고친 문장 저장</button><span id="revision-status" role="status"></span>
+          <h3 id="revision-title">다시 쓰기</h3><p id="revision-focus"></p><label class="sr-only" for="revision-answer">피드백을 반영해 고쳐 쓴 문장</label><textarea id="revision-answer" lang="en" maxlength="18000" placeholder="Try it in your own words…"></textarea><button id="save-revision" class="primary-button">저장</button><span id="revision-status" role="status"></span>
         </section>
-        <details class="progress-details"><summary>평가 기록</summary><div id="coach-progress" hidden></div></details>
+
       </section>
     </section>
     <section id="history-view" class="history-view" hidden aria-labelledby="history-title">
-      <div class="history-heading"><h1 id="history-title">나의 기록.</h1><button id="back-to-today" class="primary-button">오늘 쓰기</button></div><div id="history-list"></div><div id="history-progress" class="history-progress" hidden></div>
+      <div class="history-heading"><h1 id="history-title">나의 기록</h1><label class="date-field" for="entry-date">날짜<input id="entry-date" type="date" required></label></div>
+      <div id="history-list"></div><details class="progress-details"><summary>학습 변화</summary><div id="history-progress" hidden></div></details>
     </section>
   </main>
   <div id="toast" role="status" class="toast" hidden></div>
-  <noscript><p class="error-message">작문과 저장을 사용하려면 JavaScript를 켜 주세요.</p></noscript>
+  <noscript><p class="error-message">JavaScript를 켜 주세요.</p></noscript>
 </body>
 </html>

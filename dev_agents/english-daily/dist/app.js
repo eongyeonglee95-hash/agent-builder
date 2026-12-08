@@ -8,7 +8,6 @@ import { connectDiscovery } from './discovery.js';
   const CATEGORIES = [...READING_CATEGORIES, { id: 'daily', name: '내 일상 · 자유 작문' }];
   const STORAGE_KEY = 'one-page-english.v1';
   const $ = id => document.getElementById(id);
-  const kinds = ['기본 질문 · 가볍게 시작하기', '연결 질문 · 경험 떠올리기', '연결 질문 · 생각 넓혀보기', '연결 질문 · 한 걸음 더'];
   const dateKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   const parseDate = value => new Date(`${value}T12:00:00`);
   const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(parseDate(value).valueOf()) && dateKey(parseDate(value)) === value;
@@ -19,8 +18,6 @@ import { connectDiscovery } from './discovery.js';
   let selectedDate = dateKey();
   let topic = TOPICS[0];
   let entry;
-  let preview = false;
-  let showKorean = true;
   let category = 'all';
   let store = { version: 1, entries: {}, lastTopic: {}, catalog: [], recalls: {} };
   let stage = 'write';
@@ -29,6 +26,7 @@ import { connectDiscovery } from './discovery.js';
   let saveTimer;
   let toastTimer;
   let coachAvailable = false;
+  let coachChecked = false;
   let coachBusy = false;
   let learningHistory = [];
   const assessments = new Map();
@@ -55,10 +53,11 @@ import { connectDiscovery } from './discovery.js';
     document.querySelectorAll('[data-stage-target]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.stageTarget === stage)));
     document.body.dataset.readerCollapsed = String(readerCollapsed);
     $('study-workspace').classList.toggle('without-reading', !topic.article);
-    $('back-to-reading').hidden = !topic.article || !readerCollapsed;
+    $('toggle-reading').hidden = !topic.article;
+    $('toggle-reading').firstChild.textContent = readerCollapsed ? '글 보기' : '글 접기';
+    $('toggle-reading').setAttribute('aria-expanded', String(!readerCollapsed));
     $('stage-write').classList.remove('active');
     renderRecall();
-    if (stage === 'read') $('reading-details').open = true;
     if (stage === 'review') renderCoach();
     if (scroll) window.scrollTo({ top: 0 });
   }
@@ -66,7 +65,7 @@ import { connectDiscovery } from './discovery.js';
   function storageError(message) {
     storageHealthy = false;
     $('storage-error').textContent = message;
-    $('storage-error').hidden = false;
+    $('storage-alert').hidden = false;
     $('save-status').textContent = '자동저장 안 됨 · 글을 내려받아 주세요';
   }
 
@@ -95,7 +94,6 @@ import { connectDiscovery } from './discovery.js';
           if (validDate(date) && TOPICS.some(t => t.id === topicId)) store.lastTopic[date] = topicId;
         }
       }
-      showKorean = parsed.showKorean !== false;
       if (parsed.category === 'all' || CATEGORIES.some(c => c.id === parsed.category)) category = parsed.category;
     } catch {
       storageError('저장된 글을 읽을 수 없어요. 기존 저장 데이터는 덮어쓰지 않습니다. 지금 쓰는 글은 내려받아 보관해 주세요.');
@@ -106,8 +104,8 @@ import { connectDiscovery } from './discovery.js';
     clearTimeout(saveTimer);
     if (!storageHealthy) return false;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...store, showKorean, category }));
-      $('save-status').textContent = hasText(entry) ? '저장됨' : '자동저장';
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...store, category }));
+      $('save-status').textContent = hasText(entry) ? '저장됨' : '';
       return true;
     } catch {
       storageError('브라우저 저장 공간을 사용할 수 없어요. 입력은 계속할 수 있습니다. 글 내려받기로 현재 글을 보관해 주세요.');
@@ -145,19 +143,15 @@ import { connectDiscovery } from './discovery.js';
     store.lastTopic[date] = topic.id;
     readerCollapsed = false;
     $('entry-date').value = date;
-    $('session-date').textContent = parseDate(date).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
+    $('session-date').textContent = parseDate(date).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
     $('entry-date').max = dateKey();
-    $('next-day').disabled = date >= dateKey();
     $('paper-date').textContent = parseDate(date).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
     $('topic-title').textContent = topic.title;
-    $('topic-description').textContent = topic.description;
     renderTopicChoices();
     renderReading();
-    $('show-korean').checked = showKorean;
     renderQuestions();
     updateCounts();
     renderProse();
-    setPreview(preview);
     if (!coachBusy) $('coach-status').classList.remove('is-error');
     renderCoach();
     renderRecall();
@@ -168,6 +162,8 @@ import { connectDiscovery } from './discovery.js';
   function renderTopicChoices() {
     $('category-select').value = category;
     $('topic-select').replaceChildren();
+    const placeholder = textNode($('topic-select'), 'option', '글 선택');
+    placeholder.value = ''; placeholder.disabled = true;
     for (const group of CATEGORIES.filter(c => category === 'all' || c.id === category)) {
       const optgroup = document.createElement('optgroup');
       optgroup.label = group.name;
@@ -177,23 +173,19 @@ import { connectDiscovery } from './discovery.js';
       });
       $('topic-select').append(optgroup);
     }
-    $('topic-select').value = topic.id;
+    $('topic-select').value = '';
   }
 
   function renderReading() {
     const article = topic.article;
     $('reading-panel').hidden = !article;
-    $('back-to-reading').hidden = !article;
-    $('writing-category').textContent = CATEGORIES.find(c => c.id === topic.category).name;
     if (!article) return;
-    $('reading-details').open = true;
     $('reading-title').textContent = article.title;
-    const words = wordCount(article.paragraphs.join(' '));
-    $('reading-meta').textContent = `${CATEGORIES.find(c => c.id === article.category).name} · ${words} words · 약 ${Math.max(1, Math.ceil(words / 65))}분 읽기`;
+    $('reading-meta').textContent = CATEGORIES.find(c => c.id === article.category).name;
     $('reading-body').replaceChildren();
     article.paragraphs.forEach(paragraph => textNode($('reading-body'), 'p', paragraph));
     $('reading-summary').textContent = article.summaryKo;
-    document.querySelector('.reading-translation').open = false;
+    document.querySelector('.reading-help').open = false;
     $('reading-vocabulary').replaceChildren();
     article.vocabulary.forEach(([expression, meaning]) => {
       const group = textNode($('reading-vocabulary'), 'div', '');
@@ -201,8 +193,8 @@ import { connectDiscovery } from './discovery.js';
       textNode(group, 'dd', meaning);
     });
     $('reading-source').href = article.source.url;
-    $('reading-source').textContent = `${article.source.publisher} · ${article.source.title} (원문, 새 탭)`;
-    $('reading-source-date').textContent = article.source.publishedAt ? ` · ${article.source.publishedAt}` : '';
+    $('reading-source').textContent = article.source.publisher;
+    $('reading-source').setAttribute('aria-label', `${article.source.publisher} 원문, 새 탭`);
   }
 
   function renderQuestions() {
@@ -213,12 +205,10 @@ import { connectDiscovery } from './discovery.js';
       section.className = 'question';
       section.hidden = index >= entry.visibleQuestions;
       // Only static authored strings are used in this structure. User writing is assigned with .value/textContent.
-      section.innerHTML = `<div class="question-label"><span class="question-number" aria-hidden="true">${index + 1}.</span><label for="answer-${index}"><span lang="en"></span><span class="korean"></span></label></div><div class="answer-meta"><span class="question-kind"></span><span id="count-${index}" class="answer-count">0 words</span></div><textarea id="answer-${index}" lang="en" spellcheck="true" maxlength="20000" aria-describedby="count-${index}" placeholder="Start with a thought…"></textarea><details class="hint"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>막힐 때, 첫 문장 힌트</summary><p><span lang="en"></span><span class="hint-description">이 문장을 나의 이야기로 이어 써보세요.</span></p></details>`;
-      section.querySelector('label span[lang=en]').textContent = english;
-      section.querySelector('.korean').textContent = korean;
-      section.querySelector('.korean').hidden = !showKorean;
-      section.querySelector('.question-kind').textContent = kinds[index];
-      section.querySelector('.hint p span[lang=en]').textContent = hint;
+      section.innerHTML = `<div class="question-label"><label for="answer-${index}" lang="en"></label></div><textarea id="answer-${index}" lang="en" spellcheck="true" maxlength="20000" placeholder="Write here…"></textarea><details class="hint"><summary>힌트</summary><p class="hint-meaning"></p><p class="hint-start" lang="en"></p></details>`;
+      section.querySelector('label').textContent = english;
+      section.querySelector('.hint-meaning').textContent = korean;
+      section.querySelector('.hint-start').textContent = hint;
       const textarea = section.querySelector('textarea');
       textarea.value = entry.answers[index];
       textarea.addEventListener('input', () => {
@@ -239,26 +229,13 @@ import { connectDiscovery } from './discovery.js';
       });
       $('questions').append(section);
     });
+    $('more-question').hidden = entry.visibleQuestions >= 4;
   }
 
   function updateCounts() {
     const count = countEntry(entry);
-    const answered = entry.answers.filter(answer => answer.trim()).length;
-    entry.answers.forEach((answer, index) => {
-      $(`count-${index}`).textContent = `${wordCount(answer)} words`;
-    });
-    $('word-count').textContent = count;
-    $('word-progress').value = Math.min(3, entry.answers.join(' ').split(/[.!?]+/).filter(s => /[a-z]/i.test(s)).length);
-    $('word-progress').setAttribute('aria-valuetext', `${count}단어`);
-    $('answered-count').textContent = answered > 1 ? `${answered}개 답변` : '';
-    $('goal-message').textContent = '세 문장부터';
-    $('count-note').textContent = /[가-힣]/.test(entry.answers.join(' ')) ? '한국어 메모는 단어 수에서 제외돼요.' : '';
-    $('complete-button').disabled = !hasText(entry) || entry.completed;
-    $('complete-button').firstChild.textContent = entry.completed ? '작성 완료' : '오늘 글 마치기';
-    $('completion-label').hidden = !entry.completed;
+    $('word-count').textContent = count ? `${count} words` : '';
     $('download-button').disabled = !hasText(entry);
-    $('print-button').disabled = !hasText(entry);
-    $('history-count').textContent = Object.values(store.entries).filter(hasText).length;
     renderCoach();
   }
 
@@ -282,24 +259,6 @@ import { connectDiscovery } from './discovery.js';
     }
   }
 
-  function setPreview(value) {
-    preview = value;
-    renderProse();
-    $('questions').hidden = value;
-    $('more-question').hidden = value || entry.visibleQuestions >= 4;
-    $('prose-view').hidden = !value;
-    $('paper').classList.toggle('reading', value);
-    $('edit-button').classList.toggle('selected', !value);
-    $('preview-button').classList.toggle('selected', value);
-    $('edit-button').setAttribute('aria-pressed', String(!value));
-    $('preview-button').setAttribute('aria-pressed', String(value));
-  }
-
-  function animatePaper() {
-    $('paper').classList.remove('view-enter');
-    requestAnimationFrame(() => $('paper').classList.add('view-enter'));
-  }
-
   function renderHistory() {
     const container = $('history-list');
     container.replaceChildren();
@@ -307,7 +266,7 @@ import { connectDiscovery } from './discovery.js';
     if (!entries.length) {
       const empty = document.createElement('div');
       empty.className = 'empty-history';
-      empty.innerHTML = '<h2>나의 첫 페이지가 될 곳.</h2><p>오늘 한 문장만 써보세요.<br>입력한 글이 날짜별로 여기에 모여요.</p><button class="primary-button">첫 문장 쓰기</button>';
+      empty.innerHTML = '<p>아직 기록이 없어요.</p><button class="primary-button">쓰기</button>';
       empty.querySelector('button').addEventListener('click', goToday);
       container.append(empty);
       return;
@@ -334,7 +293,7 @@ import { connectDiscovery } from './discovery.js';
         openEntry(saved.date, saved.topicId);
         location.hash = 'write';
         route();
-        $('topic-title').scrollIntoView({ block: 'start' });
+        window.scrollTo({ top: 0 });
       });
       container.append(button);
     });
@@ -353,8 +312,7 @@ import { connectDiscovery } from './discovery.js';
     container.replaceChildren();
     container.hidden = !learningHistory.length;
     if (!learningHistory.length) return;
-    textNode(container, container.id === 'history-progress' ? 'h2' : 'h3', '쌓이는 학습 기록');
-    textNode(container, 'p', '짧은 글은 표현 연습으로 기록해요. 점수는 30단어 이상인 원문에만 남기며, 주제·분량·힌트 사용을 함께 비교해야 해요.', 'progress-note');
+    textNode(container, 'p', '30단어 미만은 점수 없이 기록해요. 주제·분량·힌트가 비슷한 글끼리 비교하세요.', 'progress-note');
     const scroll = textNode(container, 'div', '', 'progress-scroll');
     scroll.tabIndex = 0;
     scroll.setAttribute('role', 'region');
@@ -384,9 +342,14 @@ import { connectDiscovery } from './discovery.js';
     const review = assessment?.review;
     const originalWords = (entry.assessmentSubmission?.answers || entry.answers).reduce((n, a) => n + wordCount(a), 0);
     $('review-button').disabled = !coachAvailable || coachBusy || (!entry.completed && !entry.assessmentSubmission) || originalWords < 5 || Boolean(review);
-    $('review-button').textContent = coachBusy ? '코치가 살펴보는 중…' : review ? '피드백 완료' : '피드백 받기';
+    $('review-button').textContent = $('coach-status').classList.contains('is-error') ? '다시 요청' : 'AI 피드백';
+    $('review-button').hidden = coachBusy || Boolean(review);
+    $('complete-button').disabled = coachBusy || (!review && (!coachAvailable || originalWords < 5));
+    $('complete-button').firstChild.textContent = review ? '피드백 보기' : 'AI 피드백';
+    $('writing-error').hidden = !coachChecked || coachAvailable || Boolean(review);
+    $('writing-error').textContent = 'AI 연결 안 됨 · 글은 자동저장돼요.';
     if (!coachBusy && !$('coach-status').classList.contains('is-error')) {
-      $('coach-status').textContent = !coachAvailable ? '코치 연결을 기다리고 있어요. 작문과 저장은 계속 사용할 수 있어요.' : review ? '평가를 요청한 원문을 기준으로 읽었어요. 이후 수정한 글과 따로 보관돼요.' : !entry.completed && !entry.assessmentSubmission ? '글을 마친 뒤 원문 평가를 요청해 보세요.' : originalWords < 5 ? '영어 다섯 단어 이상 쓰면 표현 피드백을 받을 수 있어요.' : '원문이 준비됐어요. 이전 기록이 있다면 함께 참고할게요.';
+      $('coach-status').textContent = review ? '' : !coachAvailable ? 'AI 연결 안 됨 · 잠시 후 다시 열어주세요.' : originalWords < 5 ? '영어 5단어부터 피드백을 받을 수 있어요.' : '피드백을 요청할 수 있어요.';
     }
     const result = $('coach-result');
     result.replaceChildren();
@@ -408,10 +371,10 @@ import { connectDiscovery } from './discovery.js';
       }
       table.append(tbody);
       }
-      textNode(result, 'h3', '계속 가져가면 좋은 점');
+      textNode(result, 'h3', '좋았던 점');
       const strengths = textNode(result, 'ul', '', 'review-list');
       review.strengths.slice(0, 1).forEach(strength => textNode(strengths, 'li', strength));
-      if (review.corrections.length) textNode(result, 'h3', '다시 써보면 좋은 문장');
+      if (review.corrections.length) textNode(result, 'h3', '고칠 문장');
       review.corrections.slice(0, 2).forEach(correction => {
         const block = textNode(result, 'div', '', 'correction');
         textNode(block, 'p', correction.original, 'original').lang = 'en';
@@ -419,7 +382,9 @@ import { connectDiscovery } from './discovery.js';
         textNode(block, 'p', correction.reason, 'reason');
       });
       const evidence = textNode(result, 'details', '', 'review-details');
-      textNode(evidence, 'summary', '평가 근거 · 이전 글');
+      textNode(evidence, 'summary', '평가 근거');
+      const scoreDetails = result.querySelector('.score-details');
+      if (scoreDetails) { evidence.append(scoreDetails.querySelector('table')); scoreDetails.remove(); }
       if (review.reading_context?.reference_ids?.length && assessment.readingSources?.length) {
         textNode(evidence, 'h3', '읽은 글과 연결해 보면');
         textNode(evidence, 'p', review.reading_context.summary, 'comparison');
@@ -445,7 +410,6 @@ import { connectDiscovery } from './discovery.js';
       $('revision-status').textContent = entry.revisionSavedAt ? '저장됨' : '';
       $('save-revision').disabled = !entry.revision?.trim();
     }
-    renderLearningProgress($('coach-progress'));
   }
 
   function renderRecall() {
@@ -467,6 +431,7 @@ import { connectDiscovery } from './discovery.js';
       const history = await fetch('/api/history', { signal: AbortSignal.timeout(5000) });
       if (history.ok) learningHistory = (await history.json()).history || [];
     } catch { coachAvailable = false; }
+    coachChecked = true;
     renderCoach();
     renderRecall();
     renderLearningProgress($('history-progress'));
@@ -506,7 +471,6 @@ import { connectDiscovery } from './discovery.js';
     openEntry(date);
     location.hash = 'write';
     route();
-    animatePaper();
   }
 
   [{ id: 'all', name: '골고루 읽기 · 모든 분야' }, ...CATEGORIES].forEach(t => {
@@ -519,60 +483,31 @@ import { connectDiscovery } from './discovery.js';
   openEntry(selectedDate);
   route();
   document.querySelectorAll('[data-stage-target]').forEach(button => button.addEventListener('click', () => { location.hash = 'write'; route(); persist(); setStage(button.dataset.stageTarget); }));
-  $('open-local-reading').addEventListener('click', () => setStage(topic.article ? 'read' : 'write'));
   $('category-select').addEventListener('change', event => {
     category = event.target.value;
-    openEntry(selectedDate);
-    animatePaper();
+    renderTopicChoices();
+    persist();
   });
-  $('start-writing').addEventListener('click', () => {
-    readerCollapsed = true;
-    setStage('write');
-    setPreview(false);
-    $('answer-0').focus({ preventScroll: true });
-    $('paper').scrollIntoView({ block: 'start' });
-  });
-  $('back-to-reading').addEventListener('click', () => {
-    setStage('read');
-    $('reading-details').open = true;
-    $('reading-details').querySelector('summary').focus({ preventScroll: true });
-    $('reading-panel').scrollIntoView({ block: 'start' });
+  $('toggle-reading').addEventListener('click', () => {
+    readerCollapsed = !readerCollapsed;
+    setStage('write', { scroll: false });
+    if (readerCollapsed) $('answer-0').focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
   });
   $('topic-select').addEventListener('change', event => {
     openEntry(selectedDate, event.target.value);
     setStage(topic.article && !hasText(entry) ? 'read' : 'write');
-    animatePaper();
   });
   $('entry-date').addEventListener('change', event => changeDate(event.target.value));
-  $('previous-day').addEventListener('click', () => { const d = parseDate(selectedDate); d.setDate(d.getDate() - 1); changeDate(dateKey(d)); });
-  $('next-day').addEventListener('click', () => { const d = parseDate(selectedDate); d.setDate(d.getDate() + 1); changeDate(dateKey(d)); });
-  $('today-button').addEventListener('click', goToday);
-  $('back-to-today').addEventListener('click', goToday);
   $('review-back').addEventListener('click', () => setStage('write'));
   $('more-question').addEventListener('click', () => {
     entry.visibleQuestions = Math.min(4, (entry.visibleQuestions || 1) + 1);
-    renderQuestions(); updateCounts(); setPreview(false); persist();
+    renderQuestions(); updateCounts(); persist();
     $(`answer-${entry.visibleQuestions - 1}`).focus();
   });
   document.querySelector('.brand').addEventListener('click', goToday);
-  $('edit-button').addEventListener('click', () => { setPreview(false); animatePaper(); });
-  $('preview-button').addEventListener('click', () => { persist(); setPreview(true); animatePaper(); });
-  $('show-korean').addEventListener('change', event => {
-    showKorean = event.target.checked;
-    document.querySelectorAll('.korean').forEach(el => { el.hidden = !showKorean; });
-    persist();
-  });
-  document.querySelectorAll('#step-list a').forEach((link, index) => {
-    link.addEventListener('click', event => {
-      event.preventDefault();
-      location.hash = 'write';
-      route();
-      setPreview(false);
-      $(`answer-${index}`).focus();
-    });
-  });
   $('complete-button').addEventListener('click', () => {
-    if (!hasText(entry)) return;
+    if (!hasText(entry) || coachBusy) return;
     entry.completed = true;
     entry.updatedAt = new Date().toISOString();
     if (!entry.firstSubmission) {
@@ -581,9 +516,13 @@ import { connectDiscovery } from './discovery.js';
     const saved = persist();
     updateCounts();
     setStage('review');
-    if (!saved) toast('자동저장이 안 되어 글을 내려받아 주세요.');
+    if (!saved) toast('자동저장 실패 · 글을 내려받아 주세요.');
+    requestReview();
   });
-  $('review-button').addEventListener('click', async () => {
+  $('review-button').addEventListener('click', requestReview);
+  async function requestReview() {
+    const currentId = keyFor(selectedDate, topic.id);
+    if (assessments.has(currentId) || learningHistory.some(record => record.id === currentId)) return;
     if (!coachAvailable || coachBusy || (!entry.completed && !entry.assessmentSubmission)) return;
     const candidate = entry.assessmentSubmission?.answers || entry.answers;
     if (candidate.some(answer => answer.length > 10000) || candidate.map(answer => answer.trim()).filter(Boolean).join('\n\n').length > 18000) {
@@ -603,7 +542,7 @@ import { connectDiscovery } from './discovery.js';
     }
     coachBusy = true;
     $('coach-status').classList.remove('is-error');
-    $('coach-status').textContent = '원문을 읽고 이전 기록과 함께 살펴보고 있어요. 잠시 기다려 주세요.';
+    $('coach-status').textContent = '피드백을 만드는 중…';
     renderCoach();
     try {
       const response = await fetch('/api/coach/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(target), signal: AbortSignal.timeout(240000) });
@@ -611,12 +550,12 @@ import { connectDiscovery } from './discovery.js';
       if (!response.ok) throw new Error(result.error || '평가를 완료하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       assessments.set(result.entryId, result);
       learningHistory = result.history || learningHistory;
-      toast('원문 평가를 남겼어요. 다음 연습을 확인해 보세요.');
     } catch (error) {
+      if (currentId !== keyFor(selectedDate, topic.id)) return;
       $('coach-status').classList.add('is-error');
       $('coach-status').textContent = error.name === 'TimeoutError' ? '평가가 오래 걸리고 있어요. 새로고침하면 완료된 평가를 확인할 수 있어요.' : error.message === 'Failed to fetch' ? '코치와 연결하지 못했어요. 작성한 글은 그대로 보존돼요.' : error.message;
-    } finally { coachBusy = false; renderCoach(); }
-  });
+    } finally { coachBusy = false; renderCoach(); renderRecall(); }
+  }
   $('download-button').addEventListener('click', () => {
     if (!hasText(entry)) return;
     let content = `${topic.title}\n${selectedDate} · ${countEntry(entry)} words\n\n${entry.answers.filter(a => a.trim()).join('\n\n')}\n`;
@@ -634,9 +573,8 @@ import { connectDiscovery } from './discovery.js';
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast('글을 텍스트 파일로 내려받았어요.');
+    toast('내려받았어요.');
   });
-  $('print-button').addEventListener('click', () => { renderProse(); persist(); window.print(); });
   window.addEventListener('beforeprint', renderProse);
   window.addEventListener('hashchange', route);
   window.addEventListener('pagehide', persist);

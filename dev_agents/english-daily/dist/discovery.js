@@ -69,10 +69,6 @@ export function connectDiscovery({ installArticles, openArticle }) {
       });
     });
   }
-  function renderSources() {
-    $('feed-health-list').replaceChildren();
-    state.sources.forEach(source => node($('feed-health-list'), 'li', `${source.name} · ${source.error ? '연결 실패 · 이전 목록 유지' : source.success_at ? `${source.item_count}개 · ${new Date(source.success_at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} 확인` : '아직 수집하지 않음'}`));
-  }
   async function feedback(article, patch) {
     try { error(''); await request('/api/feedback', { id: article.id, ...patch }); page = 0; await load(); }
     catch (e) { error(e.message); }
@@ -85,11 +81,10 @@ export function connectDiscovery({ installArticles, openArticle }) {
       const row = node($('article-list'), 'article', '', 'article-row');
       row.dataset.candidateId = article.id;
       node(row, 'h2', article.title).lang = 'en';
-      const date = article.publishedAt ? article.publishedAt.slice(0, 10) : '';
-      node(row, 'p', [names(state.categories, article.category), names(state.publishers, article.publisher), date, article.reason].filter(Boolean).join(' · '), 'article-meta');
+      node(row, 'p', [names(state.categories, article.category), names(state.publishers, article.publisher)].filter(Boolean).join(' · '), 'article-meta');
       if (article.summary) node(row, 'p', article.summary.length > 220 ? `${article.summary.slice(0, 217)}…` : article.summary, 'article-summary').lang = 'en';
       const actions = node(row, 'div', '', 'article-actions');
-      const prepare = node(actions, 'button', '이 글로 공부하기', 'primary-button prepare-reading');
+      const prepare = node(actions, 'button', '읽기', 'primary-button prepare-reading');
       prepare.disabled = Boolean(generating);
       prepare.addEventListener('click', async () => {
         if (generating) return;
@@ -97,25 +92,22 @@ export function connectDiscovery({ installArticles, openArticle }) {
         const date = $('entry-date').value;
         row.setAttribute('aria-busy', 'true');
         document.querySelectorAll('.prepare-reading').forEach(button => { button.disabled = true; });
-        prepare.textContent = '학습 글 준비 중…';
+        prepare.textContent = '준비 중…';
         error('');
-        $('discovery-status').textContent = '본문을 확인하고 읽기와 질문을 만들고 있어요.';
+        $('discovery-status').textContent = '학습 글 준비 중…';
         try {
           const result = await request('/api/readings/prepare', { candidateId: article.id });
           installArticles([result.article]);
-          $('discovery-status').textContent = '준비한 글을 보관한 읽기에 저장했어요.';
+          $('discovery-status').textContent = '준비됨';
           if (document.body.dataset.stage === 'choose' && $('entry-date').value === date) openArticle(result.article);
         } catch (e) {
           $('discovery-status').textContent = `모아둔 기사 ${state.total}편`;
           error(e.name === 'TimeoutError' ? '준비가 오래 걸리고 있어요. 잠시 뒤 다시 선택해 주세요.' : e.message);
         }
-        finally { generating = null; row.removeAttribute('aria-busy'); prepare.textContent = '이 글로 공부하기'; document.querySelectorAll('.prepare-reading').forEach(button => { button.disabled = false; }); }
+        finally { generating = null; row.removeAttribute('aria-busy'); prepare.textContent = '읽기'; document.querySelectorAll('.prepare-reading').forEach(button => { button.disabled = false; }); }
       });
       for (const [action, label, active, patch] of [
-        ['like', '더 보고 싶어요', article.interest === 1, { interest: article.interest === 1 ? 0 : 1 }],
-        ['dislike', '관심 없어요', article.interest === -1, { interest: article.interest === -1 ? 0 : -1 }],
-        ['hard', '영어가 어려워요', article.hard, { hard: !article.hard }],
-        ['save', article.saved ? '저장됨' : '읽고 싶어요', article.saved, { saved: !article.saved }]
+        ['save', article.saved ? '저장됨' : '저장', article.saved, { saved: !article.saved }]
       ]) {
         const button = node(actions, 'button', label, 'text-button');
         button.dataset.feedbackAction = action;
@@ -154,13 +146,13 @@ export function connectDiscovery({ installArticles, openArticle }) {
   }
   async function load() {
     state = await request('/api/discovery');
-    renderPreferences(); renderCalibration(); renderSources(); await renderList();
+    renderPreferences(); renderCalibration(); await renderList();
   }
   async function refresh() {
     $('refresh-feeds').disabled = true;
     $('discovery-status').textContent = '새 기사를 가져오는 중…';
     error('');
-    try { state = await request('/api/feeds/refresh', {}); renderPreferences(); renderCalibration(); renderSources(); await renderList(); }
+    try { state = await request('/api/feeds/refresh', {}); renderPreferences(); renderCalibration(); await renderList(); }
     catch (e) { error('새 기사를 가져오지 못했어요. 저장된 글은 계속 사용할 수 있어요.'); }
     finally { $('refresh-feeds').disabled = false; }
   }

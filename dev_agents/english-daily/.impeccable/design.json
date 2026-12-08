@@ -1,308 +1,218 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T07:29:35.955918+00:00",
-  "title": "Design System: One Page English · 하루 한 장",
+  "generatedAt": "2026-12-08T01:48:22.062871+00:00",
+  "title": "Design System: One Page · English Journal",
   "extensions": {
     "colorMeta": {
       "ink": {
-        "role": "neutral",
-        "displayName": "Writing ink",
-        "canonical": "#28362e",
+        "role": "primary",
+        "displayName": "Printing ink",
+        "canonical": "#282421",
         "tonalRamp": [
-          "oklch(15% 0.0082 159.67)",
-          "oklch(26% 0.0141 159.67)",
-          "oklch(37% 0.0199 159.67)",
-          "oklch(49% 0.0234 159.67)",
-          "oklch(61% 0.0234 159.67)",
-          "oklch(73% 0.0199 159.67)",
-          "oklch(85% 0.0129 159.67)",
-          "oklch(95% 0.0047 159.67)"
+          "oklch(15% 0.0029 59.31)",
+          "oklch(26% 0.0049 59.31)",
+          "oklch(37% 0.0069 59.31)",
+          "oklch(49% 0.0082 59.31)",
+          "oklch(61% 0.0082 59.31)",
+          "oklch(73% 0.0069 59.31)",
+          "oklch(85% 0.0045 59.31)",
+          "oklch(95% 0.0016 59.31)"
         ]
       },
       "muted": {
         "role": "neutral",
         "displayName": "Supporting ink",
-        "canonical": "#5c685f",
+        "canonical": "#6b625b",
         "tonalRamp": [
-          "oklch(15% 0.0071 153.17)",
-          "oklch(26% 0.0122 153.17)",
-          "oklch(37% 0.0173 153.17)",
-          "oklch(49% 0.0203 153.17)",
-          "oklch(61% 0.0203 153.17)",
-          "oklch(73% 0.0173 153.17)",
-          "oklch(85% 0.0112 153.17)",
-          "oklch(95% 0.0041 153.17)"
-        ]
-      },
-      "blue": {
-        "role": "primary",
-        "displayName": "Forest action",
-        "canonical": "#49684f",
-        "tonalRamp": [
-          "oklch(15% 0.0189 149.99)",
-          "oklch(26% 0.0323 149.99)",
-          "oklch(37% 0.0458 149.99)",
-          "oklch(49% 0.0539 149.99)",
-          "oklch(61% 0.0539 149.99)",
-          "oklch(73% 0.0458 149.99)",
-          "oklch(85% 0.0296 149.99)",
-          "oklch(95% 0.0108 149.99)"
+          "oklch(15% 0.0056 60.33)",
+          "oklch(26% 0.0095 60.33)",
+          "oklch(37% 0.0135 60.33)",
+          "oklch(49% 0.0159 60.33)",
+          "oklch(61% 0.0159 60.33)",
+          "oklch(73% 0.0135 60.33)",
+          "oklch(85% 0.0087 60.33)",
+          "oklch(95% 0.0032 60.33)"
         ]
       },
       "blue-hover": {
         "role": "primary",
-        "displayName": "Deep forest",
-        "canonical": "#304d38",
+        "displayName": "Soft ink hover",
+        "canonical": "#49413a",
         "tonalRamp": [
-          "oklch(15% 0.0175 152.29)",
-          "oklch(26% 0.0299 152.29)",
-          "oklch(37% 0.0424 152.29)",
-          "oklch(49% 0.0499 152.29)",
-          "oklch(61% 0.0499 152.29)",
-          "oklch(73% 0.0424 152.29)",
-          "oklch(85% 0.0274 152.29)",
-          "oklch(95% 0.0100 152.29)"
+          "oklch(15% 0.0056 63.53)",
+          "oklch(26% 0.0096 63.53)",
+          "oklch(37% 0.0136 63.53)",
+          "oklch(49% 0.0160 63.53)",
+          "oklch(61% 0.0160 63.53)",
+          "oklch(73% 0.0136 63.53)",
+          "oklch(85% 0.0088 63.53)",
+          "oklch(95% 0.0032 63.53)"
         ]
       },
       "ground": {
         "role": "neutral",
         "displayName": "Warm workspace",
-        "canonical": "#f4f4ef",
+        "canonical": "#faf8f4",
         "tonalRamp": [
-          "oklch(15% 0.0023 106.52)",
-          "oklch(26% 0.0040 106.52)",
-          "oklch(37% 0.0056 106.52)",
-          "oklch(49% 0.0066 106.52)",
-          "oklch(61% 0.0066 106.52)",
-          "oklch(73% 0.0056 106.52)",
-          "oklch(85% 0.0036 106.52)",
-          "oklch(95% 0.0013 106.52)"
-        ]
-      },
-      "rail": {
-        "role": "primary",
-        "displayName": "Sage reading",
-        "canonical": "#e6ede2",
-        "tonalRamp": [
-          "oklch(15% 0.0057 133.83)",
-          "oklch(26% 0.0098 133.83)",
-          "oklch(37% 0.0139 133.83)",
-          "oklch(49% 0.0164 133.83)",
-          "oklch(61% 0.0164 133.83)",
-          "oklch(73% 0.0139 133.83)",
-          "oklch(85% 0.0090 133.83)",
-          "oklch(95% 0.0033 133.83)"
+          "oklch(15% 0.0020 84.57)",
+          "oklch(26% 0.0034 84.57)",
+          "oklch(37% 0.0049 84.57)",
+          "oklch(49% 0.0057 84.57)",
+          "oklch(61% 0.0057 84.57)",
+          "oklch(73% 0.0049 84.57)",
+          "oklch(85% 0.0031 84.57)",
+          "oklch(95% 0.0011 84.57)"
         ]
       },
       "paper": {
         "role": "neutral",
-        "displayName": "White paper",
-        "canonical": "#fff",
+        "displayName": "Warm paper",
+        "canonical": "#faf8f4",
         "tonalRamp": [
-          "oklch(15% 0.0000 89.88)",
-          "oklch(26% 0.0000 89.88)",
-          "oklch(37% 0.0000 89.88)",
-          "oklch(49% 0.0000 89.88)",
-          "oklch(61% 0.0000 89.88)",
-          "oklch(73% 0.0000 89.88)",
-          "oklch(85% 0.0000 89.88)",
-          "oklch(95% 0.0000 89.88)"
+          "oklch(15% 0.0020 84.57)",
+          "oklch(26% 0.0034 84.57)",
+          "oklch(37% 0.0049 84.57)",
+          "oklch(49% 0.0057 84.57)",
+          "oklch(61% 0.0057 84.57)",
+          "oklch(73% 0.0049 84.57)",
+          "oklch(85% 0.0031 84.57)",
+          "oklch(95% 0.0011 84.57)"
         ]
       },
       "line": {
         "role": "neutral",
         "displayName": "Fine rule",
-        "canonical": "#dce1d7",
+        "canonical": "#d7d0c7",
         "tonalRamp": [
-          "oklch(15% 0.0051 128.64)",
-          "oklch(26% 0.0087 128.64)",
-          "oklch(37% 0.0123 128.64)",
-          "oklch(49% 0.0145 128.64)",
-          "oklch(61% 0.0145 128.64)",
-          "oklch(73% 0.0123 128.64)",
-          "oklch(85% 0.0079 128.64)",
-          "oklch(95% 0.0029 128.64)"
+          "oklch(15% 0.0051 74.41)",
+          "oklch(26% 0.0087 74.41)",
+          "oklch(37% 0.0124 74.41)",
+          "oklch(49% 0.0145 74.41)",
+          "oklch(61% 0.0145 74.41)",
+          "oklch(73% 0.0124 74.41)",
+          "oklch(85% 0.0080 74.41)",
+          "oklch(95% 0.0029 74.41)"
         ]
       },
       "wash": {
         "role": "neutral",
-        "displayName": "Support wash",
-        "canonical": "#edf2e9",
+        "displayName": "Control wash",
+        "canonical": "#eee9e1",
         "tonalRamp": [
-          "oklch(15% 0.0046 130.78)",
-          "oklch(26% 0.0078 130.78)",
-          "oklch(37% 0.0111 130.78)",
-          "oklch(49% 0.0130 130.78)",
-          "oklch(61% 0.0130 130.78)",
-          "oklch(73% 0.0111 130.78)",
-          "oklch(85% 0.0072 130.78)",
-          "oklch(95% 0.0026 130.78)"
-        ]
-      },
-      "green": {
-        "role": "secondary",
-        "displayName": "Revision green",
-        "canonical": "#3d6148",
-        "tonalRamp": [
-          "oklch(15% 0.0204 153.31)",
-          "oklch(26% 0.0350 153.31)",
-          "oklch(37% 0.0496 153.31)",
-          "oklch(49% 0.0583 153.31)",
-          "oklch(61% 0.0583 153.31)",
-          "oklch(73% 0.0496 153.31)",
-          "oklch(85% 0.0321 153.31)",
-          "oklch(95% 0.0117 153.31)"
+          "oklch(15% 0.0042 79.78)",
+          "oklch(26% 0.0072 79.78)",
+          "oklch(37% 0.0102 79.78)",
+          "oklch(49% 0.0120 79.78)",
+          "oklch(61% 0.0120 79.78)",
+          "oklch(73% 0.0102 79.78)",
+          "oklch(85% 0.0066 79.78)",
+          "oklch(95% 0.0024 79.78)"
         ]
       },
       "focus": {
-        "role": "secondary",
-        "displayName": "Terracotta focus",
-        "canonical": "#91502d",
-        "tonalRamp": [
-          "oklch(15% 0.0350 47.57)",
-          "oklch(26% 0.0599 47.57)",
-          "oklch(37% 0.0849 47.57)",
-          "oklch(49% 0.0999 47.57)",
-          "oklch(61% 0.0999 47.57)",
-          "oklch(73% 0.0849 47.57)",
-          "oklch(85% 0.0549 47.57)",
-          "oklch(95% 0.0200 47.57)"
-        ]
-      },
-      "nav-active": {
-        "role": "neutral",
-        "displayName": "Navigation selection",
-        "canonical": "#e6e9df",
-        "tonalRamp": [
-          "oklch(15% 0.0048 120.29)",
-          "oklch(26% 0.0082 120.29)",
-          "oklch(37% 0.0116 120.29)",
-          "oklch(49% 0.0137 120.29)",
-          "oklch(61% 0.0137 120.29)",
-          "oklch(73% 0.0116 120.29)",
-          "oklch(85% 0.0075 120.29)",
-          "oklch(95% 0.0027 120.29)"
-        ]
-      },
-      "reading-rule": {
-        "role": "neutral",
-        "displayName": "Reading rule",
-        "canonical": "#cdd7c8",
-        "tonalRamp": [
-          "oklch(15% 0.0081 134.96)",
-          "oklch(26% 0.0138 134.96)",
-          "oklch(37% 0.0196 134.96)",
-          "oklch(49% 0.0230 134.96)",
-          "oklch(61% 0.0230 134.96)",
-          "oklch(73% 0.0196 134.96)",
-          "oklch(85% 0.0127 134.96)",
-          "oklch(95% 0.0046 134.96)"
-        ]
-      },
-      "reading-button-border": {
-        "role": "neutral",
-        "displayName": "Reading control edge",
-        "canonical": "#acbaa6",
-        "tonalRamp": [
-          "oklch(15% 0.0112 136.18)",
-          "oklch(26% 0.0192 136.18)",
-          "oklch(37% 0.0271 136.18)",
-          "oklch(49% 0.0319 136.18)",
-          "oklch(61% 0.0319 136.18)",
-          "oklch(73% 0.0271 136.18)",
-          "oklch(85% 0.0176 136.18)",
-          "oklch(95% 0.0064 136.18)"
-        ]
-      },
-      "reading-button-hover": {
         "role": "primary",
-        "displayName": "Reading button hover",
-        "canonical": "#dbe6d5",
+        "displayName": "Oxblood focus",
+        "canonical": "#913b32",
         "tonalRamp": [
-          "oklch(15% 0.0090 134.27)",
-          "oklch(26% 0.0154 134.27)",
-          "oklch(37% 0.0218 134.27)",
-          "oklch(49% 0.0256 134.27)",
-          "oklch(61% 0.0256 134.27)",
-          "oklch(73% 0.0218 134.27)",
-          "oklch(85% 0.0141 134.27)",
-          "oklch(95% 0.0051 134.27)"
+          "oklch(15% 0.0415 28.43)",
+          "oklch(26% 0.0711 28.43)",
+          "oklch(37% 0.1008 28.43)",
+          "oklch(49% 0.1185 28.43)",
+          "oklch(61% 0.1185 28.43)",
+          "oklch(73% 0.1008 28.43)",
+          "oklch(85% 0.0652 28.43)",
+          "oklch(95% 0.0237 28.43)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Oxblood accent",
+        "canonical": "#913b32",
+        "tonalRamp": [
+          "oklch(15% 0.0415 28.43)",
+          "oklch(26% 0.0711 28.43)",
+          "oklch(37% 0.1008 28.43)",
+          "oklch(49% 0.1185 28.43)",
+          "oklch(61% 0.1185 28.43)",
+          "oklch(73% 0.1008 28.43)",
+          "oklch(85% 0.0652 28.43)",
+          "oklch(95% 0.0237 28.43)"
         ]
       },
       "selection": {
         "role": "neutral",
         "displayName": "Text selection",
-        "canonical": "#d5e3cc",
+        "canonical": "#e5d8ca",
         "tonalRamp": [
-          "oklch(15% 0.0120 132.97)",
-          "oklch(26% 0.0206 132.97)",
-          "oklch(37% 0.0292 132.97)",
-          "oklch(49% 0.0343 132.97)",
-          "oklch(61% 0.0343 132.97)",
-          "oklch(73% 0.0292 132.97)",
-          "oklch(85% 0.0189 132.97)",
-          "oklch(95% 0.0069 132.97)"
+          "oklch(15% 0.0083 69.57)",
+          "oklch(26% 0.0143 69.57)",
+          "oklch(37% 0.0202 69.57)",
+          "oklch(49% 0.0238 69.57)",
+          "oklch(61% 0.0238 69.57)",
+          "oklch(73% 0.0202 69.57)",
+          "oklch(85% 0.0131 69.57)",
+          "oklch(95% 0.0048 69.57)"
         ]
       },
       "danger": {
         "role": "secondary",
         "displayName": "Error red",
-        "canonical": "#a3322d",
+        "canonical": "#9c342b",
         "tonalRamp": [
-          "oklch(15% 0.0524 26.80)",
-          "oklch(26% 0.0898 26.80)",
-          "oklch(37% 0.1272 26.80)",
-          "oklch(49% 0.1496 26.80)",
-          "oklch(61% 0.1496 26.80)",
-          "oklch(73% 0.1272 26.80)",
-          "oklch(85% 0.0823 26.80)",
-          "oklch(95% 0.0299 26.80)"
+          "oklch(15% 0.0491 28.43)",
+          "oklch(26% 0.0842 28.43)",
+          "oklch(37% 0.1192 28.43)",
+          "oklch(49% 0.1403 28.43)",
+          "oklch(61% 0.1403 28.43)",
+          "oklch(73% 0.1192 28.43)",
+          "oklch(85% 0.0771 28.43)",
+          "oklch(95% 0.0281 28.43)"
         ]
       },
-      "error-wash": {
-        "role": "secondary",
-        "displayName": "Error paper",
-        "canonical": "#fff0ec",
+      "scrollbar": {
+        "role": "neutral",
+        "displayName": "Scrollbar neutral",
+        "canonical": "#b7ada2",
         "tonalRamp": [
-          "oklch(15% 0.0060 35.34)",
-          "oklch(26% 0.0103 35.34)",
-          "oklch(37% 0.0146 35.34)",
-          "oklch(49% 0.0172 35.34)",
-          "oklch(61% 0.0172 35.34)",
-          "oklch(73% 0.0146 35.34)",
-          "oklch(85% 0.0094 35.34)",
-          "oklch(95% 0.0034 35.34)"
+          "oklch(15% 0.0068 70.17)",
+          "oklch(26% 0.0116 70.17)",
+          "oklch(37% 0.0164 70.17)",
+          "oklch(49% 0.0193 70.17)",
+          "oklch(61% 0.0193 70.17)",
+          "oklch(73% 0.0164 70.17)",
+          "oklch(85% 0.0106 70.17)",
+          "oklch(95% 0.0039 70.17)"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "English reading title."
+        "purpose": "Current English article headline."
       },
-      "title": {
-        "displayName": "Title",
-        "purpose": "Collected prose title."
+      "masthead": {
+        "displayName": "Masthead",
+        "purpose": "One Page brand lettering."
+      },
+      "article-title": {
+        "displayName": "Article Title",
+        "purpose": "Library article titles."
       },
       "question": {
         "displayName": "Question",
         "purpose": "English writing prompt."
       },
-      "reading-body": {
-        "displayName": "Reading Body",
-        "purpose": "Desktop English passage; mobile uses 21px/1.6."
-      },
-      "prose": {
-        "displayName": "Prose",
-        "purpose": "Collected English writing."
+      "reading": {
+        "displayName": "Reading",
+        "purpose": "English article prose."
       },
       "answer": {
         "displayName": "Answer",
-        "purpose": "Editable English answer; mobile uses 17px."
+        "purpose": "Editable English answer and placeholder."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Functional interface content."
+        "purpose": "Functional interface and explanations."
       },
       "button": {
         "displayName": "Button",
@@ -310,26 +220,15 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Supporting metadata and status."
+        "purpose": "Metadata, dates, source labels, and status."
       }
     },
-    "shadows": [
-      {
-        "name": "spread-ambient",
-        "value": "0 12px 42px #28362e0c",
-        "purpose": "Softly separate the reading/writing spread from the warm workspace."
-      },
-      {
-        "name": "toast-floating",
-        "value": "0 5px 20px #28362e22",
-        "purpose": "Lift temporary status feedback."
-      }
-    ],
+    "shadows": [],
     "motion": [
       {
         "name": "question-enter",
-        "value": "180ms ease-out; opacity 0.6 → 1; translateY(4px) → none",
-        "purpose": "Reveal each newly visible question."
+        "value": "220ms cubic-bezier(.16,1,.3,1); filter: blur(1px) → blur(0); opacity: 0.7 → 1",
+        "purpose": "Briefly reveal additional questions; no positional movement."
       },
       {
         "name": "reduced-motion",
@@ -339,16 +238,8 @@
     ],
     "breakpoints": [
       {
-        "name": "large-desktop-min",
-        "value": "1500px"
-      },
-      {
         "name": "compact-desktop-max",
-        "value": "900px"
-      },
-      {
-        "name": "desktop-reading-min",
-        "value": "701px"
+        "value": "1000px"
       },
       {
         "name": "mobile-max",
@@ -362,126 +253,119 @@
   },
   "components": [
     {
-      "name": "Primary button",
+      "name": "Primary feedback action",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Finish writing or request feedback.",
-      "html": "<button class=\"ds-primary\">오늘 글 마치기</button>",
-      "css": ".ds-primary{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:var(--blue,#49684f);color:var(--paper,#fff);border:0;border-radius:8px;min-height:46px;padding:10px 20px;font-size:14px;font-weight:500;cursor:pointer}.ds-primary:hover:not(:disabled){background:var(--blue-hover,#304d38)}.ds-primary:focus-visible{outline:2px solid var(--focus,#91502d);outline-offset:4px}.ds-primary:disabled{opacity:.45;cursor:default}"
+      "description": "The principal action saves the original and requests feedback.",
+      "html": "<button class=\"ds-primary\">AI 피드백<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></button>",
+      "css": ".ds-primary{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:var(--ink,#282421);color:var(--paper,#faf8f4);display:inline-flex;align-items:center;gap:16px;border:0;border-radius:2px;min-height:46px;padding:10px 20px;font-size:14px;font-weight:500;cursor:pointer}.ds-primary svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ds-primary:hover:not(:disabled){background:var(--blue-hover,#49413a)}.ds-primary:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}.ds-primary:disabled{opacity:.4;cursor:default}"
     },
     {
-      "name": "Text button",
+      "name": "Secondary action",
       "kind": "button",
       "refersTo": "button-text",
-      "description": "Secondary action with a light hover surface.",
-      "html": "<button class=\"ds-text\">읽은 글 보기</button>",
-      "css": ".ds-text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:transparent;color:var(--muted,#5c685f);border:0;border-radius:8px;min-height:44px;padding:8px 10px;font-size:13px;cursor:pointer}.ds-text:hover{background:var(--wash,#edf2e9)}.ds-text:focus-visible{outline:2px solid var(--focus,#91502d);outline-offset:4px}"
+      "description": "A quiet contextual action.",
+      "html": "<button class=\"ds-text\">계속 쓰기</button>",
+      "css": ".ds-text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:transparent;color:var(--muted,#6b625b);border:0;border-radius:2px;min-height:44px;padding:8px 10px;font-size:13px;cursor:pointer}.ds-text:hover{background:var(--wash,#eee9e1)}.ds-text:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}"
     },
     {
-      "name": "Reading action",
-      "kind": "button",
-      "refersTo": "button-outline",
-      "description": "Close the reading and focus on writing.",
-      "html": "<div class=\"ds-reading-action\"><button class=\"ds-outline\">글 덮고 쓰기</button></div>",
-      "css": ".ds-reading-action{background:var(--rail,#e6ede2);padding:20px}.ds-outline{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:transparent;color:var(--ink,#28362e);border:1px solid #acbaa6;border-radius:8px;min-height:44px;padding:10px 20px;font-size:14px;font-weight:500;cursor:pointer}.ds-outline:hover{background:#dbe6d5}.ds-outline:focus-visible{outline:2px solid var(--focus,#91502d);outline-offset:4px}"
-    },
-    {
-      "name": "Writing field",
+      "name": "English writing field",
       "kind": "input",
       "refersTo": "answer-field",
-      "description": "Open writing space with a bottom rule and full keyboard outline.",
-      "html": "<label class=\"ds-answer-label\" for=\"ds-answer\">나의 문장</label><textarea id=\"ds-answer\" class=\"ds-answer\" placeholder=\"Start with a thought…\"></textarea>",
-      "css": ".ds-answer-label{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;font-size:13px;color:var(--muted,#5c685f)}.ds-answer{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:block;width:100%;min-height:230px;border:0;border-bottom:1px solid var(--line,#dce1d7);border-radius:0;padding:24px 0 12px;margin-top:12px;resize:vertical;font-size:18px;line-height:1.85;background:transparent;color:var(--ink,#28362e)}.ds-answer::placeholder{font:20px/1.85 var(--serif,Newsreader,Georgia,serif);color:var(--muted,#5c685f);opacity:1}.ds-answer:focus-visible{outline:2px solid var(--focus,#91502d);outline-offset:4px}"
+      "description": "Serif writing space with a single baseline.",
+      "html": "<label class=\"ds-question\" for=\"ds-answer\">What stayed with you?</label><textarea class=\"ds-answer\" id=\"ds-answer\" lang=\"en\" placeholder=\"Write here…\"></textarea>",
+      "css": ".ds-question{display:block;color:var(--ink,#282421);font:400 29px/1.35 var(--serif,'Source Serif 4',Georgia,serif);letter-spacing:-.025em}.ds-answer{display:block;width:100%;min-height:330px;padding:22px 0 16px;margin-top:12px;border:0;border-bottom:1px solid var(--line,#d7d0c7);border-radius:0;background:transparent;color:var(--ink,#282421);font:400 19px/1.85 var(--serif,'Source Serif 4',Georgia,serif);caret-color:var(--accent,#913b32);resize:vertical}.ds-answer::placeholder{color:var(--muted,#6b625b);opacity:1}.ds-answer:focus{border-bottom-color:var(--ink,#282421)}.ds-answer:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}"
     },
     {
       "name": "Standard field",
       "kind": "input",
       "refersTo": "field",
-      "description": "Preferences, recall, and revision use the same clear field boundary.",
+      "description": "A clear boundary for preference inputs.",
       "html": "<label class=\"ds-field-label\" for=\"ds-keyword\">관심 키워드</label><input class=\"ds-field\" id=\"ds-keyword\" placeholder=\"예: 창의성, 우주, AI\">",
-      "css": ".ds-field-label{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:block;font-size:13px;color:var(--ink,#28362e)}.ds-field{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:block;max-width:100%;margin-top:7px;border:1px solid var(--line,#dce1d7);border-radius:7px;background:var(--paper,#fff);color:var(--ink,#28362e);padding:10px 12px;min-height:44px;font-size:16px}.ds-field::placeholder{color:var(--muted,#5c685f);opacity:1}.ds-field:focus-visible{outline:2px solid var(--focus,#91502d);outline-offset:4px}"
+      "css": ".ds-field-label{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:block;font-size:13px;color:var(--ink,#282421)}.ds-field{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:block;max-width:100%;margin-top:7px;border:1px solid var(--line,#d7d0c7);border-radius:2px;background:transparent;color:var(--ink,#282421);padding:10px 12px;min-height:44px;font-size:16px}.ds-field::placeholder{color:var(--muted,#6b625b);opacity:1}.ds-field:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}"
     },
     {
-      "name": "Header navigation",
+      "name": "Editorial navigation",
       "kind": "nav",
       "refersTo": "navigation-link",
-      "description": "Compact navigation with a soft selected surface.",
-      "html": "<nav class=\"ds-nav\" aria-label=\"노트 메뉴\"><button aria-pressed=\"true\">오늘</button><button aria-pressed=\"false\">읽을거리</button><a href=\"#history\">기록</a></nav>",
-      "css": ".ds-nav{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:flex;align-items:center;gap:8px;font-size:14px}.ds-nav button,.ds-nav a{font:inherit;border:0;min-height:44px;padding:10px 17px;border-radius:8px;text-decoration:none;color:var(--muted,#5c685f);background:transparent;cursor:pointer;display:inline-flex;align-items:center}.ds-nav [aria-pressed=true]{color:var(--ink,#28362e);background:#e6e9df}.ds-nav button:hover,.ds-nav a:hover{background:var(--wash,#edf2e9)}.ds-nav button:focus-visible,.ds-nav a:focus-visible{outline:2px solid var(--focus,#91502d);outline-offset:4px}"
+      "description": "Two destinations with an underlined current state.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"메뉴\"><button aria-pressed=\"true\">읽을거리</button><a href=\"#history\">기록</a></nav>",
+      "css": ".ds-nav{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:flex;align-items:center;gap:20px;font-size:13px}.ds-nav button,.ds-nav a{font:inherit;border:0;min-height:44px;padding:10px 0;border-radius:0;text-decoration:none;color:var(--muted,#6b625b);background:transparent;cursor:pointer;display:inline-flex;align-items:center}.ds-nav [aria-pressed=true]{color:var(--ink,#282421);text-decoration:underline;text-underline-offset:7px}.ds-nav button:hover,.ds-nav a:hover{color:var(--ink,#282421)}.ds-nav button:focus-visible,.ds-nav a:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}"
     },
     {
       "name": "Interest choice",
       "kind": "chip",
-      "refersTo": "choice-chip",
-      "description": "Native checkbox and a readable interest label.",
+      "refersTo": "interest-choice",
+      "description": "Unboxed native checkbox and descriptive text.",
       "html": "<label class=\"ds-choice\"><input type=\"checkbox\" checked>과학·기술</label>",
-      "css": ".ds-choice{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:inline-flex;align-items:center;gap:5px;font-size:13px;min-height:44px;padding:6px 10px;background:var(--paper,#fff);color:var(--ink,#28362e);border-radius:7px;cursor:pointer}.ds-choice input{width:17px;height:17px;accent-color:var(--blue,#49684f)}.ds-choice:hover{background:var(--wash,#edf2e9)}.ds-choice input:focus-visible{outline:2px solid var(--focus,#91502d);outline-offset:4px}"
+      "css": ".ds-choice{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:inline-flex;align-items:center;gap:5px;font-size:13px;min-height:44px;padding:6px 8px;color:var(--ink,#282421);cursor:pointer}.ds-choice input{width:17px;height:17px;accent-color:var(--ink,#282421)}.ds-choice input:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}"
     },
     {
-      "name": "Reading and writing spread",
-      "kind": "card",
-      "refersTo": "study-spread",
-      "description": "Shared outer surface, sage reading, and white writing; stacks on mobile.",
-      "html": "<section class=\"ds-spread\"><div class=\"ds-reader\"><h2>A small moment.</h2><p>Read a little. Find an idea you want to keep.</p></div><div class=\"ds-writer\"><h3>What stayed with you?</h3><p>내 말로 한 문장부터.</p></div></section>",
-      "css": ".ds-spread{display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr);background:var(--paper,#fff);color:var(--ink,#28362e);border-radius:16px;box-shadow:0 12px 42px #28362e0c;overflow:clip}.ds-reader{background:var(--rail,#e6ede2);padding:32px 38px 30px}.ds-reader h2{font:36px/1.12 var(--serif,Newsreader,Georgia,serif);letter-spacing:-.025em;margin:0}.ds-reader p{font:19px/1.5 var(--serif,Newsreader,Georgia,serif);margin:20px 0 0}.ds-writer{padding:26px 40px 20px}.ds-writer h3{font:27px/1.22 var(--serif,Newsreader,Georgia,serif);margin:0}.ds-writer p{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;font-size:13px;color:var(--muted,#5c685f)}@media(max-width:700px){.ds-spread{grid-template-columns:minmax(0,1fr);border-radius:12px}.ds-reader,.ds-writer{padding:24px 25px}}"
+      "name": "Flat article row",
+      "kind": "custom",
+      "refersTo": "article-row",
+      "description": "The library uses type and dividers instead of a card.",
+      "html": "<article class=\"ds-article\"><h2>A closer look at everyday life.</h2><p class=\"ds-meta\">Culture · 2026</p><p class=\"ds-summary\">A short piece to read, consider, and answer in your own words.</p><a class=\"ds-source\" href=\"#source\">원문</a></article>",
+      "css": ".ds-article{padding:28px 0;border-bottom:1px solid var(--line,#d7d0c7);color:var(--ink,#282421)}.ds-article h2{font:500 34px/1.2 var(--display,'Bodoni Moda',Georgia,serif);max-width:800px;margin:0}.ds-meta{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;font-size:12px;color:var(--muted,#6b625b);margin:10px 0 0}.ds-summary{font:17px/1.65 var(--serif,'Source Serif 4',Georgia,serif);color:var(--muted,#6b625b);margin:14px 0 0;max-width:740px}.ds-source{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;display:inline-flex;align-items:center;min-height:44px;padding:6px;color:inherit;font-size:13px;text-underline-offset:4px}.ds-source:hover{color:var(--accent,#913b32)}.ds-source:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}"
     },
     {
       "name": "Optional support disclosure",
       "kind": "custom",
-      "refersTo": "hint",
-      "description": "Translation, expressions, and other support stay explicitly expandable.",
-      "html": "<details class=\"ds-details\"><summary>한국어 요약<svg class=\"ds-disclosure\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3 8h10\"/><path class=\"ds-plus\" d=\"M8 3v10\"/></svg></summary><p>생각을 정리하는 짧은 도움말.</p></details>",
-      "css": ".ds-details{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;color:var(--ink,#28362e)}.ds-details summary{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;padding:10px 0;font-size:14px;list-style:none}.ds-details summary::-webkit-details-marker{display:none}.ds-disclosure{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}.ds-details[open] .ds-plus{display:none}.ds-details summary:hover{color:var(--blue,#49684f)}.ds-details summary:focus-visible{outline:2px solid var(--focus,#91502d);outline-offset:4px}.ds-details p{padding:12px 14px;background:var(--wash,#edf2e9);border-radius:6px;font-size:14px;line-height:1.8;margin:0 0 12px}"
+      "refersTo": "disclosure",
+      "description": "Native disclosure for help and supporting evidence.",
+      "html": "<details class=\"ds-details\"><summary>요약·표현<svg class=\"ds-disclosure\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3 8h10\"/><path class=\"ds-plus\" d=\"M8 3v10\"/></svg></summary><p>생각을 정리하는 짧은 도움말.</p></details>",
+      "css": ".ds-details{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;color:var(--ink,#282421)}.ds-details summary{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;padding:10px 0;font-size:13px;color:var(--muted,#6b625b);list-style:none}.ds-details summary::-webkit-details-marker{display:none}.ds-disclosure{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}.ds-details[open] .ds-plus{display:none}.ds-details summary:hover{color:var(--accent,#913b32)}.ds-details summary:focus-visible{outline:2px solid var(--focus,#913b32);outline-offset:4px}.ds-details p{font-size:14px;line-height:1.9;margin:8px 0 18px}"
     },
     {
       "name": "Feedback correction",
       "kind": "custom",
-      "refersTo": "feedback-panel",
-      "description": "Original and improved examples remain distinguishable inside a flat panel.",
-      "html": "<section class=\"ds-feedback\"><h3>문장 다듬기</h3><div class=\"ds-correction\"><p class=\"ds-original\">I take a walk yesterday.</p><p class=\"ds-improved\">I took a walk yesterday.</p><p class=\"ds-reason\">지난 일을 말할 때는 과거형을 써요.</p></div></section>",
-      "css": ".ds-feedback{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;background:var(--paper,#fff);color:var(--ink,#28362e);padding:28px 42px 42px;border-radius:14px}.ds-feedback h3{margin:0 0 12px;font-size:16px;font-weight:600}.ds-correction{padding-bottom:16px;border-bottom:1px solid var(--line,#dce1d7)}.ds-original{font:20px/1.5 var(--serif,Newsreader,Georgia,serif);color:var(--muted,#5c685f);text-decoration:line-through;text-decoration-thickness:1px;margin:0}.ds-improved{font:23px/1.5 var(--serif,Newsreader,Georgia,serif);color:var(--green,#3d6148);margin:7px 0 0}.ds-reason{font-size:13px;color:var(--muted,#5c685f);margin:10px 0 0}"
+      "refersTo": "correction",
+      "description": "Text hierarchy distinguishes the original and improved example.",
+      "html": "<div class=\"ds-correction\"><p class=\"ds-original\">I take a walk yesterday.</p><p class=\"ds-improved\">I took a walk yesterday.</p><p class=\"ds-reason\">지난 일을 말할 때는 과거형을 써요.</p></div>",
+      "css": ".ds-correction{color:var(--ink,#282421);margin:16px 0;padding-bottom:20px;border-bottom:1px solid var(--line,#d7d0c7)}.ds-original{font:19px/1.6 var(--serif,'Source Serif 4',Georgia,serif);color:var(--muted,#6b625b);text-decoration:line-through;text-decoration-thickness:1px;margin:0}.ds-improved{font:22px/1.6 var(--serif,'Source Serif 4',Georgia,serif);margin:8px 0 0}.ds-reason{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;font-size:13px;color:var(--muted,#6b625b);margin:10px 0 0}"
     }
   ],
   "narrative": {
-    "northStar": "The open notebook",
-    "overview": "A quiet open notebook pairs a sage reading surface with white writing space and forest ink. Newsreader carries English passages, questions, and finished prose; familiar system typography carries Korean instructions, navigation, and editable answers. Large English prompts and generous writing space make the next action clear.\n\nThe interface groups content through tone, alignment, and fine rules. Supporting translation, hints, preferences, and score details use disclosures; primary controls stay restrained and legible. Desktop reading and writing sit beside each other, while smaller screens follow a vertical reading-to-writing flow. Focused writing uses one white column.\n\nThis approved redesign refresh records the built dist/styles.css, dist/focus.css, dist/index.html, and rendered review artifacts. Its implementation direction is research/surface-brief.md: seed:a3be9bc3d20845c8, own candidate 5, gallery reading panel, Operate mode. The user authorized replacing the previous design; sage and Newsreader are implementation choices, and no image comp was approved. There is no catalog-world seed to preserve. Newsreader is self-hosted at dist/fonts/newsreader.ttf with dist/fonts/OFL.txt; the brand mark and interface icons are authored SVG, with no shipping raster assets.",
+    "northStar": "The editorial journal",
+    "overview": "An editorial journal lets typography carry its character. A Bodoni Moda masthead and English headlines sit above Source Serif 4 reading, questions, and editable prose. Warm paper, near-black ink, fine rules, and small Korean system labels create a flat, composed reading surface.\n\nThe interface gives the article and the writer's own words the space. A single feedback action accompanies quiet saving and word-count status; optional help, additional questions, preferences, and assessment evidence open only when needed. The paper continues behind reading, writing, library, and feedback rather than enclosing them in cards.\n\nThis authorized replacement records the built dist/index.html, dist/styles.css, dist/focus.css, and dist/app.js, checked against the editorial review captures. Its direction is research/surface-brief.md: seed:5db94361657879a6, assigned own candidate 5, type-foundry specimen discipline within a literary magazine brief, Operate/Read mode. No image comp or catalog-world pin is approved. research/editorial-design.md records the magazine references; this is an original typographic treatment, not a claim to use a publication's official fonts. Local dist/fonts/bodoni-moda.ttf and source-serif-4.ttf ship with Bodoni-Moda-OFL.txt and Source-Serif-4-OFL.txt. Interface icons are authored SVG; no raster assets ship.",
     "keyCharacteristics": [
-      "Sage reading and white writing surfaces, with forest-colored controls.",
-      "Newsreader English text paired with clear Korean interface typography.",
-      "One visible starting question, optional follow-ups, and a focused writing state.",
-      "Thin rules, broad whitespace, and a restrained ambient spread shadow."
+      "A continuous warm-paper canvas and near-black typography.",
+      "Bodoni Moda for display, Source Serif 4 for reading and writing.",
+      "Fine structural rules, square forms, and no ambient elevation.",
+      "Core actions stay visible; supporting controls appear in context."
     ],
     "rules": [
       {
         "name": "The State Has Words Rule",
-        "body": "Pair completion, errors, saving, and selected choices with readable labels or programmatic state; color supports the message.",
+        "body": "Use readable labels and programmatic state for saving, errors, selection, and feedback; color supports the message.",
         "section": "colors"
       },
       {
-        "name": "The Reading Roles Rule",
-        "body": "Use Newsreader for English reading, prompts, and collected prose; use the system sans stack for Korean interface text, controls, and editable answers.",
+        "name": "The Three Type Roles Rule",
+        "body": "Use Bodoni Moda for masthead and English titles, Source Serif 4 for English reading and writing, and the system sans stack for Korean controls and explanations.",
         "section": "typography"
       },
       {
-        "name": "The Quiet Depth Rule",
-        "body": "Reserve ambient shadows for the reading/writing spread and floating status feedback. Use surface tone and fine rules for other grouping.",
+        "name": "The Continuous Paper Rule",
+        "body": "Separate content with space, alignment, and fine rules. Do not add raised cards, ambient shadows, or colored reading panels.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do preserve the sage/white distinction and readable forest ink when adding learning surfaces.",
-      "Do retain the clear role split between Newsreader English content and system interface text.",
-      "Do let content grow naturally on screen and reserve A4 sizing for print.",
-      "Do keep optional support and assessment detail in labeled disclosures with visible keyboard focus.",
-      "Do preserve separate original and revision areas, source links, and descriptive action labels.",
-      "Do check the 320px layout, focused writing, and reduced-motion behavior when extending the interface."
+      "Do let type hierarchy and fine rules carry the editorial character.",
+      "Do use Source Serif 4 for editable English as well as reading text.",
+      "Do preserve visible keyboard focus, readable placeholders, and labeled error/status messages.",
+      "Do keep article help, additional questions, and assessment evidence optional and clearly labeled.",
+      "Do keep library preferences and history date controls in their relevant contexts.",
+      "Do retain separate originals and revisions, emergency export, and natural-flow A4 browser printing.",
+      "Do check the 320px viewport, focused writing, and reduced-motion state when extending the interface."
     ],
     "donts": [
-      "Don't restore the superseded blue sidebar or fixed-height four-question A4 screen as the current design authority.",
-      "Don't use color alone for errors, completion, or selected state.",
-      "Don't add decorative card shadows to article lists, ordinary fields, or correction rows.",
-      "Don't replace authored SVG controls with text glyph icons or add external raster assets without documenting their provenance.",
-      "Don't treat the suggested writing length, feedback thresholds, or scores as visual design tokens."
+      "Don't restore sage panels, rounded cards, ambient shadows, or Newsreader as the current system.",
+      "Don't use display lettering for long passages or small interface labels.",
+      "Don't add routine preview/export chrome, duplicated finish/request controls, quota messaging, or repeated date controls to the writing surface.",
+      "Don't use color alone to distinguish errors, saved state, or selected navigation.",
+      "Don't copy magazine logos, imagery, or subscription controls into the writing task."
     ]
   }
 }
