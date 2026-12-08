@@ -3,6 +3,7 @@ import { READING_ARTICLES, READING_CATEGORIES } from './reading-catalog.mjs';
 import { connectDiscovery } from './discovery.js';
 import { startSession, apiFetch as fetch, signOut, showStartupError } from './session.js';
 import { CloudNotebook } from './cloud-notebook.js';
+import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './learning-loop.mjs';
 
 (async () => {
   const user = await startSession();
@@ -35,6 +36,9 @@ import { CloudNotebook } from './cloud-notebook.js';
   let coachChecked = false;
   let coachBusy = false;
   let learningHistory = [];
+  let resumeEntry;
+  let recallId;
+  const comparisonValues = new WeakMap();
   const assessments = new Map();
   const metricNames = { grammar: '문법 정확성', vocabulary: '어휘 활용', sentence_variety: '문장 다양성', coherence: '내용 연결' };
 
@@ -60,7 +64,7 @@ import { CloudNotebook } from './cloud-notebook.js';
     document.body.dataset.readerCollapsed = String(readerCollapsed);
     $('study-workspace').classList.toggle('without-reading', !topic.article);
     $('toggle-reading').hidden = !topic.article;
-    $('toggle-reading').firstChild.textContent = readerCollapsed ? '글 보기' : '글 접기';
+    $('toggle-reading').firstChild.textContent = readerCollapsed ? '읽을거리 보기' : '바로 쓰기';
     $('toggle-reading').setAttribute('aria-expanded', String(!readerCollapsed));
     $('stage-write').classList.remove('active');
     renderRecall();
@@ -148,7 +152,7 @@ import { CloudNotebook } from './cloud-notebook.js';
     entry = store.entries[key] || { date, topicId: topic.id, answers: ['', '', '', ''], completed: false, updatedAt: null, firstSubmission: null, assessmentSubmission: null, hintsUsed: [] };
     store.entries[key] = entry;
     store.lastTopic[date] = topic.id;
-    readerCollapsed = false;
+    readerCollapsed = hasText(entry);
     $('entry-date').value = date;
     $('session-date').textContent = parseDate(date).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
     $('entry-date').max = dateKey();
@@ -156,6 +160,7 @@ import { CloudNotebook } from './cloud-notebook.js';
     $('topic-title').textContent = topic.title;
     renderTopicChoices();
     renderReading();
+    renderResume();
     renderQuestions();
     updateCounts();
     renderProse();
@@ -188,7 +193,8 @@ import { CloudNotebook } from './cloud-notebook.js';
     $('reading-panel').hidden = !article;
     if (!article) return;
     $('reading-title').textContent = article.title;
-    $('reading-meta').textContent = CATEGORIES.find(c => c.id === article.category).name;
+    const minutes = Math.max(1, Math.ceil(wordCount(article.paragraphs.join(' ')) / 100));
+    $('reading-meta').textContent = `${CATEGORIES.find(c => c.id === article.category).name} · 읽기 약 ${minutes}분`;
     $('reading-body').replaceChildren();
     article.paragraphs.forEach(paragraph => textNode($('reading-body'), 'p', paragraph));
     $('reading-summary').textContent = article.summaryKo;
@@ -214,7 +220,7 @@ import { CloudNotebook } from './cloud-notebook.js';
       section.className = 'question';
       section.hidden = index >= entry.visibleQuestions;
       // Only static authored strings are used in this structure. User writing is assigned with .value/textContent.
-      section.innerHTML = `<div class="question-label"><label for="answer-${index}" lang="en"></label><button class="hint-toggle" type="button" aria-label="힌트" title="힌트" aria-expanded="false" aria-controls="hint-content-${index}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.8-2.5 2-2.5 3.5M12 16.5h.01"/></svg></button></div><div id="hint-content-${index}" class="hint-content" hidden><p class="hint-meaning"></p><p class="hint-start" lang="en"></p></div><textarea id="answer-${index}" lang="en" spellcheck="true" maxlength="20000" placeholder="Write here…"></textarea><div class="question-tools" hidden></div>`;
+      section.innerHTML = `<div class="question-label"><label for="answer-${index}" lang="en"></label><button class="hint-toggle" type="button" aria-label="힌트" title="힌트" aria-expanded="false" aria-controls="hint-content-${index}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.8-2.5 2-2.5 3.5M12 16.5h.01"/></svg></button></div><div id="hint-content-${index}" class="hint-content" hidden><p class="hint-meaning"></p><p class="hint-start" lang="en"></p></div><textarea id="answer-${index}" lang="en" spellcheck="true" maxlength="20000" placeholder="Start with one sentence…"></textarea><div class="question-tools" hidden></div>`;
       section.querySelector('label').textContent = english;
       section.querySelector('.hint-meaning').textContent = korean;
       section.querySelector('.hint-start').textContent = hint;
@@ -281,6 +287,7 @@ import { CloudNotebook } from './cloud-notebook.js';
   }
 
   function renderHistory() {
+    renderNotebook();
     const container = $('history-list');
     container.replaceChildren();
     const entries = Object.values(store.entries).filter(hasText).sort((a, b) => b.date.localeCompare(a.date) || (b.updatedAt || '').localeCompare(a.updatedAt || ''));
@@ -308,7 +315,7 @@ import { CloudNotebook } from './cloud-notebook.js';
       title.append(strong, detail);
       const status = document.createElement('span');
       status.className = `entry-state${saved.completed ? ' completed' : ''}`;
-      status.textContent = saved.completed ? '작성 완료' : '이어서 쓰기';
+      status.textContent = saved.revisionSavedAt ? '다시 쓴 글' : saved.completed ? '피드백 보기' : '이어서 쓰기';
       button.append(time, title, status);
       button.addEventListener('click', () => {
         openEntry(saved.date, saved.topicId);
@@ -366,7 +373,7 @@ import { CloudNotebook } from './cloud-notebook.js';
     $('review-button').textContent = $('coach-status').classList.contains('is-error') ? '다시 요청' : 'AI 피드백';
     $('review-button').hidden = coachBusy || Boolean(review);
     $('complete-button').disabled = coachBusy || (!review && (!coachAvailable || originalWords < 5));
-    $('complete-button').firstChild.textContent = review ? '피드백 보기' : 'AI 피드백';
+    $('complete-button').firstChild.textContent = review ? '피드백 보기' : '문장 다듬기';
     $('writing-error').hidden = !coachChecked || coachAvailable || Boolean(review);
     $('writing-error').textContent = 'AI 연결 안 됨 · 글은 자동저장돼요.';
     if (!coachBusy && !$('coach-status').classList.contains('is-error')) {
@@ -431,17 +438,91 @@ import { CloudNotebook } from './cloud-notebook.js';
       $('revision-status').textContent = entry.revisionSavedAt ? '저장됨' : '';
       $('save-revision').disabled = !entry.revision?.trim();
     }
+    renderRevisionReceipt();
+  }
+
+  function renderResume() {
+    resumeEntry = selectedDate === dateKey() ? unfinishedEntry(store.entries, selectedDate) : null;
+    $('resume-panel').hidden = !resumeEntry;
+    if (!resumeEntry) return;
+    $('resume-meta').textContent = `${parseDate(resumeEntry.date).toLocaleDateString('ko-KR', {month:'long',day:'numeric'})}에 쓰던 글`;
+    $('resume-excerpt').textContent = resumeEntry.answers.filter(Boolean).join(' ').slice(0,180);
   }
 
   function renderRecall() {
-    const previous = learningHistory.find(record => record.date < selectedDate && record.review?.next_practice?.question);
-    $('recall-panel').hidden = !previous;
+    const previous = recallForDate(learningHistory, store.recalls, selectedDate);
+    // A returning writer sees one next action; older drafts remain in history.
+    $('recall-panel').hidden = !previous || Boolean(resumeEntry);
     if (!previous) return;
     const key = `${selectedDate}:${previous.id}`;
+    if (recallId !== key) { $('recall-panel').open = false; $('recall-reference').open = false; }
+    recallId = key;
+    $('recall-focus').textContent = previous.review.next_practice.focus;
     $('recall-question').textContent = previous.review.next_practice.question;
     $('recall-answer').dataset.recallKey = key;
     $('recall-answer').value = typeof store.recalls[key] === 'string' ? store.recalls[key] : '';
-    $('recall-status').textContent = $('recall-answer').value ? '저장됨' : '';
+    const correction = previous.review.corrections?.[0];
+    $('recall-original').textContent = correction?.original || '';
+    $('recall-suggestion').textContent = correction?.improved || previous.review.next_practice.hint || '';
+    $('recall-reference-label').textContent = `${previous.date} 피드백 · AI 제안`;
+    $('recall-status').textContent = $('recall-answer').value ? '한 문장 복습 저장됨' : '';
+  }
+
+  function renderComparison(container, pair) {
+    const previous = comparisonValues.get(container);
+    if (previous?.before === pair.before && previous?.after === pair.after) return;
+    comparisonValues.set(container, { before: pair.before, after: pair.after });
+    container.replaceChildren();
+    const spread = textNode(container, 'div', '', 'comparison-pair');
+    for (const [label, value] of [['처음 쓴 글', pair.before], ['내가 다시 쓴 글', pair.after]]) {
+      const side = textNode(spread, 'section', '');
+      textNode(side, 'h4', label);
+      const prose = textNode(side, 'p', value, 'comparison-prose'); prose.lang = 'en';
+      prose.tabIndex = 0; prose.setAttribute('role', 'region'); prose.setAttribute('aria-label', label);
+    }
+  }
+
+  function renderRevisionReceipt() {
+    const pair = revisionPair(entry);
+    $('revision-receipt').hidden = !pair;
+    if (pair) renderComparison($('receipt-comparison'), pair);
+  }
+
+  function renderNotebook() {
+    const days = practiceWeek(store.entries, store.recalls, dateKey());
+    const written = days.filter(day => day.written).length, recalled = days.filter(day => day.recalled).length;
+    const revised = Object.values(store.entries).filter(saved => saved.date >= days[0].date && saved.date <= dateKey() && revisionPair(saved)).length;
+    $('practice-summary').hidden = !written && !recalled;
+    $('practice-count').textContent = [`${written}일치 작문`, revised ? `수정본 ${revised}편` : '', recalled ? `복습 ${recalled}일` : ''].filter(Boolean).join(' · ');
+    $('practice-days').replaceChildren();
+    days.forEach(day => {
+      const item = textNode($('practice-days'), 'li', '');
+      item.classList.toggle('has-practice', day.written || day.recalled);
+      const time = textNode(item, 'time', parseDate(day.date).toLocaleDateString('ko-KR',{weekday:'short'})); time.dateTime = day.date;
+      textNode(item, 'span', parseDate(day.date).getDate(), 'practice-day');
+      const state = day.revised ? '다시 씀' : day.written ? '작성' : day.recalled ? '복습' : '—';
+      textNode(item, 'span', state, 'practice-state');
+      item.setAttribute('aria-label', `${day.date} ${state === '—' ? '기록 없음' : state}`);
+      if (day.date === dateKey()) item.setAttribute('aria-current','date');
+    });
+    const pairs = Object.values(store.entries).filter(saved => saved.date <= dateKey()).map(revisionPair).filter(Boolean).sort((a,b) => b.date.localeCompare(a.date));
+    const corrections = learningHistory.filter(record => record.date <= dateKey()).flatMap(record => (record.review?.corrections || []).map(correction => ({...correction,date:record.date})));
+    const seen = new Set(), unique = corrections.filter(correction => { if (seen.has(correction.improved)) return false; seen.add(correction.improved); return true; });
+    $('sentence-notebook').hidden = !pairs.length && !unique.length;
+    $('notebook-comparison').hidden = !pairs.length;
+    $('notebook-date').textContent = pairs[0]?.date || '';
+    $('sentence-notebook-title').textContent = pairs.length ? '내 문장의 변화' : '내 글에서 모은 표현';
+    if (pairs.length) renderComparison($('notebook-comparison'), pairs[0]);
+    $('sentence-collection').hidden = !unique.length;
+    $('sentence-count').textContent = `${unique.length}개`;
+    $('sentence-list').replaceChildren();
+    unique.slice(0,12).forEach(correction => {
+      const row = textNode($('sentence-list'), 'article', '', 'saved-expression');
+      textNode(row, 'p', correction.improved, 'expression-text').lang = 'en';
+      textNode(row, 'p', correction.reason, 'expression-reason');
+      textNode(row, 'p', `${correction.date} · AI 제안`, 'expression-date');
+    });
+    if (unique.length > 12) textNode($('sentence-list'), 'p', '최근 12개 표현 · 이전 표현은 해당 글의 피드백에서 볼 수 있어요.', 'progress-note');
   }
 
   async function connectCoach() {
@@ -456,6 +537,7 @@ import { CloudNotebook } from './cloud-notebook.js';
     renderCoach();
     renderRecall();
     renderLearningProgress($('history-progress'));
+    renderNotebook();
   }
 
   function route() {
@@ -587,6 +669,7 @@ import { CloudNotebook } from './cloud-notebook.js';
     setStage(topic.article && !hasText(entry) ? 'read' : 'write');
   });
   $('entry-date').addEventListener('change', event => changeDate(event.target.value));
+  $('resume-writing').addEventListener('click', () => { if (resumeEntry) { openEntry(resumeEntry.date, resumeEntry.topicId); setStage('write'); $('answer-0').focus(); } });
   $('review-back').addEventListener('click', () => setStage('write'));
   $('more-question').addEventListener('click', () => {
     entry.visibleQuestions = Math.min(4, (entry.visibleQuestions || 1) + 1);
@@ -669,6 +752,7 @@ import { CloudNotebook } from './cloud-notebook.js';
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persist(); });
   $('revision-answer').addEventListener('input', event => {
     entry.revision = event.target.value; entry.revisionSavedAt = null;
+    renderRevisionReceipt();
     $('revision-status').textContent = persist() ? '초안 저장됨' : '브라우저 저장 안 됨'; $('save-revision').disabled = !entry.revision.trim();
   });
   $('save-revision').addEventListener('click', async () => {
@@ -680,12 +764,12 @@ import { CloudNotebook } from './cloud-notebook.js';
       if (!response.ok) throw new Error(result.error);
       if (target.revision === content) {
         target.revisionSavedAt = result.updatedAt; persist();
-        if (target === entry) $('revision-status').textContent = '고친 문장 저장됨';
+        if (target === entry) { $('revision-status').textContent = '고친 문장 저장됨'; renderRevisionReceipt(); }
       }
     } catch { if (target === entry) $('revision-status').textContent = '서버 저장 실패 · 브라우저 초안은 유지돼요.'; }
     finally { if (target === entry) $('save-revision').disabled = !entry.revision?.trim(); }
   });
-  $('recall-answer').addEventListener('input', event => { const key = event.target.dataset.recallKey; if (key) { store.recalls[key] = event.target.value; $('recall-status').textContent = persist() ? '저장됨' : '브라우저 저장 안 됨'; } });
+  $('recall-answer').addEventListener('input', event => { const key = event.target.dataset.recallKey; if (key) { store.recalls[key] = event.target.value; $('recall-status').textContent = persist() ? '한 문장 복습 저장됨' : '브라우저 저장 안 됨'; } });
   connectDiscovery({ installArticles, openArticle: article => { category = 'all'; openEntry(selectedDate, article.id); location.hash = 'write'; route(); setStage('read'); } });
   connectCoach();
 })();

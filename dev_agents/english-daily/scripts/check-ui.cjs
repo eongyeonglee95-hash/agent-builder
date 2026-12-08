@@ -68,7 +68,7 @@ const fs = require('node:fs/promises');
     releaseRevision=true;await page.fill('#revision-answer','I go for a walk.');await page.click('#save-revision');await expect.poll(()=>typeof releaseRevision).toBe('function');
     await page.fill('#revision-answer','I go for a walk before work.');releaseRevision();releaseRevision=false;
     await expect(page.locator('#revision-status')).toHaveText('초안 저장됨');await page.click('#save-revision');await expect(page.locator('#revision-status')).toHaveText('고친 문장 저장됨');
-    assert.equal(revision.content,'I go for a walk before work.');await capture('feedback');await page.setViewportSize({width:390,height:844});await capture('feedback-mobile');
+    assert.equal(revision.content,'I go for a walk before work.');await expect(page.locator('#revision-receipt')).toBeVisible();await expect(page.locator('#receipt-comparison')).toContainText(first);await expect(page.locator('#receipt-comparison')).toContainText(revision.content);await capture('feedback');await page.setViewportSize({width:390,height:844});await capture('feedback-mobile');
     await page.click('#review-back');await page.fill('#answer-0',first+' I changed my draft.');await page.click('#more-question');await expect(page.locator('#answer-1')).toBeFocused();await page.fill('#answer-1','I walked near home yesterday.');
     await page.reload();await expect(page.locator('.question:visible')).toHaveCount(2);assert.deepEqual((await storage()).entries[assessedId].assessmentSubmission.answers,[first,'','','']);
     await page.click('#complete-button');await expect(page.locator('#revision-panel')).toBeVisible();assert.equal(calls,1,'Cached feedback must not buy another review');

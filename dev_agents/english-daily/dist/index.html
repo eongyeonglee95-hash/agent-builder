@@ -65,6 +65,17 @@
         </div>
         </details>
       </div>
+      <aside id="resume-panel" class="resume-panel" hidden aria-label="쓰던 글 이어쓰기">
+        <div><p id="resume-meta"></p><p id="resume-excerpt" lang="en"></p></div>
+        <button id="resume-writing" class="text-button">이어서 쓰기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      </aside>
+      <details id="recall-panel" class="recall-panel" aria-labelledby="recall-title" hidden>
+        <summary id="recall-title"><span>지난 표현, 한 번 더</span><span id="recall-focus"></span></summary>
+        <div class="recall-content"><p id="recall-question" lang="en"></p>
+          <label class="sr-only" for="recall-answer">기억해서 한 문장 쓰기</label><textarea id="recall-answer" lang="en" maxlength="3000" placeholder="Write one sentence from memory…"></textarea>
+          <div class="recall-bottom"><details id="recall-reference"><summary>지난 문장 보기</summary><p id="recall-original" lang="en"></p><p id="recall-suggestion" lang="en"></p><p id="recall-reference-label"></p></details><span id="recall-status" role="status"></span></div>
+        </div>
+      </details>
       <div id="study-workspace" class="study-workspace">
         <button id="toggle-reading" class="text-button reading-toggle" aria-controls="reading-panel" aria-expanded="true">글 접기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
         <article id="reading-panel" class="reading-panel" hidden>
@@ -80,21 +91,20 @@
             <div id="questions"></div><div id="prose-view" class="prose-view" hidden></div>
             <button id="more-question" class="add-question" aria-controls="questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>질문 추가</button>
           </article>
-          <div class="writing-bottom"><div class="writing-status"><span id="save-status" role="status"></span><span id="word-count"></span><button id="sync-resolve" class="text-button" hidden>변경 확인</button></div><button id="complete-button" class="primary-button" disabled>AI 피드백<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+          <div class="writing-bottom"><div class="writing-status"><span id="save-status" role="status"></span><span id="word-count"></span><button id="sync-resolve" class="text-button" hidden>변경 확인</button></div><button id="complete-button" class="primary-button" disabled>문장 다듬기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
           <p id="writing-error" class="inline-error" role="status" hidden></p>
         </section>
       </div>
-        <details id="recall-panel" class="recall-panel" aria-labelledby="recall-title" hidden>
-          <summary id="recall-title">지난 표현 복습</summary><p id="recall-question" lang="en"></p>
-          <label class="sr-only" for="recall-answer">기억해서 한 문장 쓰기</label><textarea id="recall-answer" lang="en" maxlength="3000" placeholder="Write one sentence from memory…"></textarea><span id="recall-status" role="status"></span>
-        </details>
       <section class="coach-section" aria-labelledby="coach-title">
         <button id="review-back" class="text-button back-link">계속 쓰기</button><div class="coach-heading"><div><h2 id="coach-title">피드백</h2></div><button id="review-button" class="primary-button" disabled>피드백 받기</button></div>
         <p id="coach-status" role="status" class="coach-status">코치 연결 확인 중…</p>
 
         <div id="coach-result" hidden></div>
         <section id="revision-panel" class="revision-panel" aria-labelledby="revision-title" hidden>
-          <h3 id="revision-title">다시 쓰기</h3><p id="revision-focus"></p><label class="sr-only" for="revision-answer">피드백을 반영해 고쳐 쓴 문장</label><textarea id="revision-answer" lang="en" maxlength="18000" placeholder="Try it in your own words…"></textarea><button id="save-revision" class="primary-button">저장</button><span id="revision-status" role="status"></span>
+          <h3 id="revision-title">다시 쓰기</h3><p id="revision-focus"></p><label class="sr-only" for="revision-answer">피드백을 반영해 고쳐 쓴 문장</label><textarea id="revision-answer" lang="en" maxlength="18000" placeholder="Rewrite one sentence in your own words…"></textarea><button id="save-revision" class="primary-button">저장</button><span id="revision-status" role="status"></span>
+          <section id="revision-receipt" class="revision-receipt" aria-labelledby="receipt-title" hidden>
+            <h3 id="receipt-title">내가 고친 문장</h3><div id="receipt-comparison"></div><p>다음에는 이 피드백으로 한 문장을 다시 써봐요.</p>
+          </section>
         </section>
 
       </section>
@@ -102,6 +112,8 @@
     <section id="history-view" class="history-view" hidden aria-labelledby="history-title">
       <div class="history-heading"><h1 id="history-title">나의 기록</h1><label class="date-field" for="entry-date">날짜<input id="entry-date" type="date" required></label></div>
       <details id="account-panel" class="account-panel" hidden><summary>계정</summary><p id="account-email"></p><div class="account-actions"><button id="export-data" class="text-button">내 기록 내려받기</button><button id="sign-out" class="text-button">로그아웃</button></div><p id="account-status" role="status"></p></details>
+      <section id="practice-summary" class="practice-summary" aria-labelledby="practice-title" hidden><h2 id="practice-title">최근 7일의 노트</h2><p id="practice-count"></p><ol id="practice-days" aria-label="최근 7일의 작성과 복습 기록"></ol></section>
+      <section id="sentence-notebook" class="sentence-notebook" aria-labelledby="sentence-notebook-title" hidden><div class="notebook-heading"><h2 id="sentence-notebook-title">내 문장의 변화</h2><span id="notebook-date"></span></div><div id="notebook-comparison"></div><details id="sentence-collection"><summary>피드백에서 모은 표현 <span id="sentence-count"></span></summary><div id="sentence-list"></div></details></section>
       <div id="history-list"></div><details class="progress-details"><summary>학습 변화</summary><div id="history-progress" hidden></div></details>
     </section>
   </main>

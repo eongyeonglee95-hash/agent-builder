@@ -48,6 +48,7 @@ const files = new Map([
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
   ['/session.js', ['session.js', 'text/javascript; charset=utf-8']],
+  ['/learning-loop.mjs', ['learning-loop.mjs', 'text/javascript; charset=utf-8']],
   ['/cloud-notebook.js', ['cloud-notebook.js', 'text/javascript; charset=utf-8']],
   ['/vendor/supabase.js.LEGAL.txt', ['vendor/supabase.js.LEGAL.txt', 'text/plain; charset=utf-8']],
   ['/vendor/supabase.js', ['vendor/supabase.js', 'text/javascript; charset=utf-8']],
