@@ -24,7 +24,7 @@ const check = async (page, name) => {
   const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
   const page=await context.newPage();
   page.on('pageerror',error=>errors.push(error.message));
-  await page.goto(BASE); await expect(page.getByRole('heading',{name:'오늘 만들 요리'})).toBeVisible();
+  await page.goto(BASE); await expect(page.getByRole('heading',{name:'오늘 뭐 먹지?'})).toBeVisible();
   // Render the project-native vector icon into installation assets.
   const svg=fs.readFileSync(path.join(ROOT,'mobile/assets/icon.svg'),'utf8');
   for(const size of [192,512]){
@@ -56,7 +56,7 @@ const check = async (page, name) => {
   await page.getByRole('link',{name:'다 만들었어요'}).click();
   await page.getByRole('button',{name:'요리 노트에 남기기'}).click();
   await expect(page.getByText('전체적으로 어땠는지 하나 골라주세요.')).toBeVisible();
-  await page.getByRole('button',{name:'맛있었어요',exact:true}).click();
+  await page.getByRole('button',{name:'또 해요',exact:true}).click();
   await page.getByRole('button',{name:'조금 달아요',exact:true}).click();
   await page.getByLabel('먹고 나서 한 줄').fill('둘 다 맛있게 먹었어요. 다음에는 조금 덜 달게.');
   await capture(page,'feedback');
@@ -110,7 +110,7 @@ const check = async (page, name) => {
   await expect.poll(()=>second.evaluate(key=>JSON.parse(localStorage.getItem(key)||'{}').entries?.length,KEY)).toBe(2);
   // Cache and offline navigation.
   await page.goto(BASE);await page.evaluate(async()=>{const reg=await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));return reg.scope;});
-  await context.setOffline(true);await page.reload();await expect(page.getByRole('heading',{name:'오늘 만들 요리'})).toBeVisible();await context.setOffline(false);
+  await context.setOffline(true);await page.reload();await expect(page.getByRole('heading',{name:'오늘 뭐 먹지?'})).toBeVisible();await context.setOffline(false);
   // Screenshot every required viewport with clean user state.
   const shots=await browser.newContext({viewport:{width:375,height:812},isMobile:true,hasTouch:true});const clean=await shots.newPage();await clean.goto(BASE);await check(clean,'375');await capture(clean,'mobile-375');
   await clean.setViewportSize({width:430,height:932});await check(clean,'430');await capture(clean,'mobile-430');
@@ -154,7 +154,7 @@ const check = async (page, name) => {
   await familyPage.getByRole('link',{name:/한 번에 짓는 밥솥 콩나물밥/}).click();
   await familyPage.getByRole('button',{name:'이 레시피 선택하고 기록하기'}).click();await expect(familyPage.getByRole('link',{name:'고른 원문 레시피 열기'})).toBeVisible();
   await familyPage.getByRole('button',{name:'다음 단계'}).click();await familyPage.getByRole('button',{name:'다음 단계'}).click();await familyPage.getByRole('link',{name:'다 만들었어요'}).click();
-  await expect(familyPage.getByLabel('아이',{exact:true})).toHaveCount(0);await familyPage.locator('.feedback-extra summary').click();await familyPage.getByLabel('나',{exact:true}).fill('양념 따로 하니 좋았어요.');await familyPage.getByRole('button',{name:'맛있었어요',exact:true}).click();await familyPage.getByRole('button',{name:'요리 노트에 남기기'}).click();
+  await expect(familyPage.getByLabel('아이',{exact:true})).toHaveCount(0);await familyPage.locator('.feedback-extra summary').click();await familyPage.getByLabel('나',{exact:true}).fill('양념 따로 하니 좋았어요.');await familyPage.getByRole('button',{name:'또 해요',exact:true}).click();await familyPage.getByRole('button',{name:'요리 노트에 남기기'}).click();
   await expect(familyPage.getByRole('heading',{name:'나의 한 줄'})).toBeVisible();await capture(familyPage,'v2-family-note');
   await familyPage.goto(BASE+'#family');await capture(familyPage,'v2-family');
   await familyPage.goto(BASE+'#tour');await familyPage.evaluate(()=>{navigator.share=async data=>{window.capturedShare=data;};});await familyPage.getByRole('button',{name:'시안 링크 공유하기'}).click();
