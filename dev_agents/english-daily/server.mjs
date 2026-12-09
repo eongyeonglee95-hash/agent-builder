@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { loadEnvironment } from './lib/environment.mjs';
 import { cloudPool } from './lib/cloud-pool.mjs';
 import { cloudConfiguration, createAuthenticator } from './lib/auth.mjs';
@@ -12,6 +12,7 @@ import { WritingArchive } from './lib/archive.mjs';
 import { EnglishCoach } from './lib/coach.mjs';
 import { Discovery } from './lib/discovery.mjs';
 import { ReadingEditor } from './lib/reading-editor.mjs';
+import { Thumbnails } from './lib/thumbnails.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const env = loadEnvironment(root);
@@ -29,11 +30,14 @@ async function servicesFor(user) {
       const discovery = new Discovery(archive);
       const editor = new ReadingEditor(discovery, coach.readings, coach.client, env);
       const notebook = new Notebook(archive);
-      const usage = new UsageBudget(archive, { review: Number(env.DAILY_REVIEW_LIMIT || 10), reading: Number(env.DAILY_READING_LIMIT || 5) });
+      const usage = new UsageBudget(archive, { review: Number(env.DAILY_REVIEW_LIMIT || 10), reading: Number(env.DAILY_READING_LIMIT || 5), thumbnail: Number(env.DAILY_THUMBNAIL_LIMIT || 40) });
+      // Article images live on local disk; the cloud schema has no place for them yet.
+      const thumbnails = cloud.enabled ? null : new Thumbnails({ dir: resolve(dirname(resolve(root, env.DATA_PATH || '.data/writing.sqlite')), 'thumbnails'), client: coach.client, discovery, model: env.IMAGE_MODEL || undefined });
+      if (thumbnails) thumbnails.authorizeUsage = () => usage.use('thumbnail');
       await Promise.all([coach.readings.ready, discovery.ready, notebook.ready, usage.ready]);
       coach.authorizeUsage = () => usage.use('review');
       editor.authorizeUsage = () => usage.use('reading');
-      return { archive, coach, discovery, editor, notebook };
+      return { archive, coach, discovery, editor, notebook, thumbnails };
     })();
     services.set(id, task);
     task.catch(() => services.delete(id));
@@ -67,6 +71,7 @@ const messages = {
   daily_limit: '오늘의 AI 사용 횟수를 모두 사용했어요. 글쓰기는 계속할 수 있어요.',
   invalid_preferences: '관심 설정을 확인해 주세요.',
   invalid_candidate: '기사를 찾을 수 없어요. 목록을 새로 불러와 주세요.',
+  thumbnail_unavailable: '이 글의 그림을 만들지 못했어요.',
   invalid_feedback: '선택을 저장하지 못했어요. 다시 시도해 주세요.',
   invalid_revision: '평가된 원문을 먼저 선택해 주세요. 고쳐 쓴 글은 18,000자까지 저장할 수 있어요.',
   article_unavailable: '기사 본문을 가져올 수 없어요. 원문을 열거나 다른 글을 골라 주세요.',
@@ -105,7 +110,7 @@ async function readJSON(request, limit = 90000) {
 const server = createServer(async (request, response) => {
   response.setHeader('X-Content-Type-Options', 'nosniff');
   response.setHeader('Referrer-Policy', 'no-referrer');
-  response.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' ${cloud.enabled ? cloud.url : ''}; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`);
+  response.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' ${cloud.enabled ? cloud.url : ''}; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`);
   if (request.url === '/healthz' && ['GET','HEAD'].includes(request.method)) {
     try {
       if (pool && !(await pool.query('SELECT name FROM english_daily.schema_migrations LIMIT 1')).rows.length) throw new Error('migration_missing');
@@ -128,7 +133,7 @@ const server = createServer(async (request, response) => {
       if (request.method === 'GET' && pathname === '/api/auth/session') return json(response, 200, { user });
       context = await servicesFor(user);
     }
-    const { archive, coach, discovery, editor, notebook } = context || {};
+    const { archive, coach, discovery, editor, notebook, thumbnails } = context || {};
     if (request.method === 'GET' && pathname === '/api/notebook') return json(response, 200, { records: await notebook.list() });
     if (request.method === 'POST' && pathname === '/api/notebook') {
       const result = await notebook.save(await readJSON(request, 300000));
@@ -153,6 +158,16 @@ const server = createServer(async (request, response) => {
       const recent = (await discovery.sourceState()).every(s => s.checked_at && Date.now() - Date.parse(s.checked_at) < 60000);
       if (!recent) await discovery.refresh();
       return json(response, 200, await discovery.bootstrap());
+    }
+    if (request.method === 'GET' && pathname === '/api/thumbnail') {
+      const image = thumbnails && await thumbnails.read(requestURL.searchParams.get('id'));
+      if (!image) return json(response, 404, { error: '그림이 아직 없어요.' });
+      response.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=31536000, immutable' });
+      return response.end(image);
+    }
+    if (request.method === 'POST' && pathname === '/api/thumbnails/generate') {
+      if (!thumbnails) return json(response, 404, { error: '그림을 만들 수 없는 환경이에요.' });
+      return json(response, 200, await thumbnails.generate((await readJSON(request)).id));
     }
     if (request.method === 'POST' && pathname === '/api/readings/prepare') return json(response, 200, await editor.prepare((await readJSON(request)).candidateId));
     if (request.method === 'POST' && pathname === '/api/coach/revision') return json(response, 200, await discovery.saveRevision(await readJSON(request)));

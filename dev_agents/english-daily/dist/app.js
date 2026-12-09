@@ -1,6 +1,6 @@
 'use strict';
 import { READING_ARTICLES, READING_CATEGORIES } from './reading-catalog.mjs';
-import { connectDiscovery } from './discovery.js';
+import { connectDiscovery, thumbnail } from './discovery.js';
 import { startSession, apiFetch as fetch, signOut, showStartupError } from './session.js';
 import { CloudNotebook } from './cloud-notebook.js';
 import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './learning-loop.mjs';
@@ -216,6 +216,12 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
     $('reading-panel').hidden = !article;
     if (!article) return;
     $('reading-title').textContent = article.title;
+    $('reading-image').hidden = true;
+    if (article.candidateId) thumbnail(article.candidateId).then(url => {
+      if (!url || topic.article !== article) return;
+      $('reading-image').querySelector('img').src = url;
+      $('reading-image').hidden = false;
+    });
     const minutes = Math.max(1, Math.ceil(wordCount(article.paragraphs.join(' ')) / 100));
     $('reading-meta').textContent = `${CATEGORIES.find(c => c.id === article.category).name} · 읽기 약 ${minutes}분`;
     $('reading-body').replaceChildren();

@@ -12,6 +12,47 @@ async function request(path, body) {
   if (!response.ok) throw new Error(result.error || '요청을 완료하지 못했어요. 다시 시도해 주세요.');
   return result;
 }
+// Article images: fetched once per session, created on demand a few at a time, and never required.
+const thumbnails = new Map();
+const lanes = [Promise.resolve(), Promise.resolve()];
+let lane = 0, creating = true, failures = 0;
+export const thumbnailShape = id => [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 3;
+async function storedThumbnail(id) {
+  const response = await fetch(`/api/thumbnail?id=${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(20000) });
+  return response.ok ? URL.createObjectURL(await response.blob()) : null;
+}
+export function thumbnail(id, { create = true } = {}) {
+  const known = thumbnails.get(id);
+  if (known && (known.create || !create)) return known.url;
+  const url = (async () => {
+    const stored = await storedThumbnail(id);
+    if (stored || !create || !creating) return stored;
+    const turn = lane++ % lanes.length;
+    return lanes[turn] = lanes[turn].then(async () => {
+      if (!creating) return null;
+      const response = await fetch('/api/thumbnails/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }), signal: AbortSignal.timeout(90000) });
+      // Daily limit, missing key or an unsupported environment: stop asking for this visit.
+      if (!response.ok) { if (response.status !== 400 || ++failures >= 3) creating = false; return null; }
+      failures = 0;
+      return storedThumbnail(id);
+    }).catch(() => null);
+  })().catch(() => null);
+  thumbnails.set(id, { url, create });
+  return url;
+}
+const thumbnailWatcher = 'IntersectionObserver' in window ? new IntersectionObserver(entries => entries.forEach(entry => {
+  if (!entry.isIntersecting) return;
+  thumbnailWatcher.unobserve(entry.target);
+  showThumbnail(entry.target);
+}), { rootMargin: '200px' }) : null;
+function showThumbnail(frame) {
+  thumbnail(frame.dataset.thumbnailId).then(url => {
+    if (!url || !frame.isConnected) return;
+    const image = frame.querySelector('img');
+    image.addEventListener('load', () => frame.classList.add('has-image'), { once: true });
+    image.src = url;
+  });
+}
 export function connectDiscovery({ installArticles, openArticle }) {
   let state, view = 'recommended', page = 0, generating = null, listingVersion = 0, searchTimer;
   let formInitialized = false, preferencesSaving = false;
@@ -20,7 +61,7 @@ export function connectDiscovery({ installArticles, openArticle }) {
   function error(message) { $('discovery-error').textContent = message; $('discovery-error').hidden = !message; }
   function listStatus() {
     if (generating) return;
-    $('discovery-status').textContent = view === 'recommended' && !$('article-search').value.trim() ? `추천 ${shown.length}편` : `${shown.length}편 표시`;
+    $('discovery-status').textContent = '';
   }
   function preferenceSummary() {
     const selected = state.preferences.categories.map(id => names(state.categories, id));
@@ -98,6 +139,12 @@ export function connectDiscovery({ installArticles, openArticle }) {
     for (const article of articles) {
       const row = node($('article-list'), 'article', '', 'article-row');
       row.dataset.candidateId = article.id;
+      row.dataset.category = article.category;
+      const frame = node(row, 'div', '', 'article-thumb');
+      frame.dataset.thumbnailId = article.id; frame.dataset.shape = thumbnailShape(article.id);
+      node(frame, 'span', names(state.categories, article.category));
+      const image = document.createElement('img'); image.alt = ''; image.decoding = 'async'; frame.append(image);
+      if (thumbnailWatcher) thumbnailWatcher.observe(frame); else showThumbnail(frame);
       const heading = node(row, 'h2', ''); heading.lang = 'en';
       const prepare = node(heading, 'button', '', 'prepare-reading');
       const title = node(prepare, 'span', article.title);
@@ -108,6 +155,7 @@ export function connectDiscovery({ installArticles, openArticle }) {
       const original = node(meta, 'a', names(state.publishers, article.publisher)); original.href = article.url; original.target = '_blank'; original.rel = 'noopener noreferrer'; original.setAttribute('aria-label', `${article.title} 원문, 새 탭`);
       if (article.summary) node(row, 'p', article.summary, 'article-summary').lang = 'en';
       prepare.disabled = Boolean(generating);
+      frame.addEventListener('click', () => prepare.click());
       prepare.addEventListener('click', async () => {
         if (generating) return;
         generating = article.id;
