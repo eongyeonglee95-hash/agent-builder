@@ -470,3 +470,16 @@ body:has(.registration-form) .toast { bottom:calc(116px + env(safe-area-inset-bo
 html:has(.registration-form) { scroll-padding-bottom:150px; }
 
 .candidate-difference { margin-top:12px; font-size:15px; color:var(--ink); }
+
+/* Photo-to-fridge */
+.scan-entry { margin-bottom:22px; padding-bottom:22px; border-bottom:1px solid var(--line); }
+.scan-entry .button { cursor:pointer; }
+.scan-entry .button[aria-disabled="true"] { background:var(--subtle); color:var(--muted); cursor:default; }
+.scan-entry:has(input:focus-visible) .button { outline:2px solid var(--ink); outline-offset:2px; }
+.scan-review { padding-bottom:8px; }
+.scan-review h2 { font-size:18px; margin:0; }
+.scan-list { list-style:none; margin:14px 0 16px; padding:0; }
+.scan-list li { display:grid; grid-template-columns:28px minmax(0,1.2fr) minmax(0,1fr); gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
+.scan-list input[type="checkbox"] { width:22px; height:22px; accent-color:var(--ink); }
+.scan-cancel { width:100%; justify-content:center; }
+.scan-entry .help { word-break:keep-all; }
