@@ -1,0 +1,10 @@
+.data
+.env*
+.impeccable
+.site-preview
+fonts
+sample-images
+mobile-site.tar.gz
+verify-*.cjs
+*.md
+prototype.html

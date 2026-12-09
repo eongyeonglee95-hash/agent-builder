@@ -496,3 +496,11 @@ html:has(.registration-form) { scroll-padding-bottom:150px; }
 .menu-card:not(:first-child) h3 { font-size: 15px; }
 .menu-card:not(:first-child) .menu-time { font-size: 13px; }
 .menu-card:not(:first-child) :is(.menu-ingredients,.menu-reason,.menu-check,.menu-open) { display: none; }
+
+/* Family passcode screen */
+.gate { position: fixed; inset: 0; z-index: 50; background: var(--paper); display: flex; justify-content: center; overflow-y: auto; }
+.gate form { width: 100%; max-width: 480px; padding: calc(72px + env(safe-area-inset-top)) var(--gutter) 40px; }
+.gate-brand { font-size: 19px; font-weight: 800; letter-spacing: -.04em; margin-bottom: 28px; }
+.gate h1 { font-size: 26px; margin-bottom: 28px; }
+.gate .button { margin-top: 16px; }
+.gate .help { text-align: center; margin-top: 14px; }

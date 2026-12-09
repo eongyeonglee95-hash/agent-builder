@@ -82,7 +82,7 @@
   function commit(patch) {
     if (readError) { toast(readError); return false; }
     const next = {...state, ...patch};
-    try { localStorage.setItem(KEY, JSON.stringify(next)); state = next; return true; }
+    try { localStorage.setItem(KEY, JSON.stringify(next)); state = next; window.TableSync?.changed(); return true; }
     catch { toast('저장 공간이 부족하거나 저장이 차단됐어요. 사진을 줄이거나 브라우저 설정을 확인해 주세요.'); return false; }
   }
   const href = (page, rid) => `#${page}?id=${encodeURIComponent(rid)}`;
@@ -126,7 +126,7 @@
   }
   function pantryPage(){
     const p=state.pantry,keys=new Set(P.names(p).map(P.key)),staples=[...P.STAPLES,...p.staples.filter(s=>!P.STAPLES.includes(s))];
-    return `<div class="section-heading page-heading"><h1>우리집 냉장고</h1><span class="small">기기에 저장</span></div>
+    return `<div class="section-heading page-heading"><h1>우리집 냉장고</h1><span class="small">${window.TableSync?.active?'가족과 같이 봐요':'기기에 저장'}</span></div>
       <div class="tabs pantry-tabs" role="tablist" aria-label="냉장고 분류"><button id="pantry-tab-ingredients" role="tab" aria-controls="pantry-panel" aria-selected="${pantryTab==='ingredients'}" tabindex="${pantryTab==='ingredients'?0:-1}" data-action="pantry-tab" data-value="ingredients">재료 ${p.ingredients.length}</button><button id="pantry-tab-staples" role="tab" aria-controls="pantry-panel" aria-selected="${pantryTab==='staples'}" tabindex="${pantryTab==='staples'?0:-1}" data-action="pantry-tab" data-value="staples">기본 조미료 ${p.staples.length}</button></div>
       <section id="pantry-panel" role="tabpanel" aria-labelledby="pantry-tab-${pantryTab}">
       ${pantryTab==='ingredients'?`
@@ -652,4 +652,29 @@
   if('serviceWorker' in navigator && ['https:','http:'].includes(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{/* Core app still works; installation help remains available. */});
   if(route().page==='recipe')servings=recipe(route().params.get('id'))?.servings||2;
   render({focus:false});
+  // Family sharing: take in what the other phone changed, without disturbing someone who is typing.
+  function applyShared(patch){
+    if(readError)return false;
+    for(const key of ['recipes','entries','saved'])if(key in patch&&!Array.isArray(patch[key]))return false;
+    const next={...state,...patch};
+    if('pantry' in patch)next.pantry=P.normalize(patch.pantry);
+    if('family' in patch)next.family=F.normalize(patch.family);
+    if('selections' in patch)next.selections=selectionHistory(patch.selections);
+    try{localStorage.setItem(KEY,JSON.stringify(next));}catch{return false;}
+    state=next;
+    if(route().page!=='family')familyDraft=null;
+    showShared();
+    return true;
+  }
+  // Redraw now when nobody is mid-word; otherwise wait until they leave the field.
+  let sharedPending=false;
+  function showShared(){
+    if(['create','feedback','cook','family'].includes(route().page))return;
+    const field=document.activeElement,typing=/^(INPUT|TEXTAREA|SELECT)$/.test(field?.tagName||'');
+    if(typing&&(field.value||!field.id)){sharedPending=true;return;}
+    sharedPending=false;render({focus:false,scroll:false});
+    if(typing)document.querySelector(`#${CSS.escape(field.id)}`)?.focus({preventScroll:true});
+  }
+  document.addEventListener('focusout',()=>{if(sharedPending)setTimeout(()=>{if(sharedPending)showShared();},0);});
+  window.TableSync?.start({get:()=>state,apply:applyShared,ready:()=>{if(route().page==='pantry'&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||''))render({focus:false,scroll:false});}});
 })();
