@@ -1,0 +1,21 @@
+{
+  "tool": "built-in image_gen",
+  "purpose": "Original illustrative recipe thumbnails; not source author photographs",
+  "assets": [
+    {
+      "file": "sprout-beef.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset type: representative dish thumbnail for a Korean mobile cooking app. Create an original appetizing photograph of Korean soybean sprout rice with small browned pieces of beef, yellow-headed soybean sprouts and white rice in a simple charcoal ceramic pot. A little chopped scallion, separate small dish of soy seasoning. Pale cool-gray table, natural soft window daylight, realistic homemade food texture, close three-quarter overhead composition, square image with pot centered and generous edges for cropping. No people, text, logos or watermark. This is illustrative food photography, not a photo of a specific author's recipe or a claim of allergy safety.",
+      "optimization": "JPEG, longest edge 720px, quality 78; generated original remains in Codex generated_images"
+    },
+    {
+      "file": "sprout-radish.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset type: representative dish thumbnail for a Korean mobile cooking app. Create an original appetizing photograph of Korean rice cooked with soybean sprouts, translucent thin white radish strips and small browned beef pieces in a cream ceramic bowl. The radish strips and yellow-headed sprouts should be clearly visible with the white rice; little scallion garnish and a separate dark soy sauce dish. Pale cool-gray kitchen table, soft natural daylight, realistic homemade textures, square close overhead three-quarter composition. No people, text, logos or watermark. This is illustrative food photography, not a photo of a specific author's recipe or a claim of allergy safety.",
+      "optimization": "JPEG, longest edge 720px, quality 78; generated original remains in Codex generated_images"
+    },
+    {
+      "file": "sprout-dallae.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset type: representative dish thumbnail for a Korean mobile cooking app. Create an original appetizing photograph of a Korean bowl of white rice and yellow-headed soybean sprouts, with a small separate ceramic dish of soy sauce generously mixed with finely cut green Korean wild chives (dallae). White bowl on a pale cool-gray kitchen table, modest naturally homemade presentation, soft window daylight, realistic food textures, close three-quarter overhead square composition. Sauce dish must be visually prominent beside the rice. No people, text, logos or watermark. This is illustrative food photography, not a specific author's recipe or an allergy-safety claim.",
+      "optimization": "JPEG, longest edge 720px, quality 78; generated original remains in Codex generated_images"
+    }
+  ]
+}

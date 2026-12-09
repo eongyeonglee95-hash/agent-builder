@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict');
+const P=require('./mobile/pantry.js');
+assert.deepEqual(P.normalize(undefined),P.empty());
+assert.deepEqual(P.normalize({staples:[null,12,'간장',' 간장 '],ingredients:[null,{name:'간장'},{name:'계란',quantity:'3개'},{name:'달걀'}]}),{staples:['간장'],ingredients:[{name:'계란',quantity:'3개'}],updatedAt:null});
+const pantry={staples:['간장','참깨'],ingredients:[{name:'콩나물',quantity:'반 봉지'},{name:'쌀',quantity:'1컵'},{name:'달걀'}]};
+const match=P.match({ingredients:[{name:'콩나물'},{name:'쌀'},{name:'간장'},{name:'깨'},{name:'대파'},{name:'물'}]},pantry);
+assert.deepEqual(match.have,['콩나물','쌀','간장','깨']);assert.deepEqual(match.missing,['대파']);assert.equal(match.total,5);
+assert.deepEqual(P.match({ingredients:[{name:'계란 3개'}]},pantry).have,['계란 3개']);
+assert.deepEqual(P.match({ingredients:[{name:'쌀'}]},{ingredients:[{name:'밥'}]}).have,[],'Raw rice is not cooked rice');
+assert.deepEqual(P.match({ingredients:[{name:'양파'}]},{ingredients:[{name:'대파'}]}).have,[]);
+assert.deepEqual(P.match({ingredients:[{name:'우유'}]},{ingredients:[{name:'두유'}]}).have,[]);
+assert.deepEqual(P.match({ingredients:[{name:'간장'}]},{staples:['진간장']}).have,[],'Different sauce products are not automatically equivalent');
+assert.equal(P.match({ingredients:[{name:'콩나물 900g'}]},pantry).have.length,1,'Name match does not assert enough quantity');
+const merged=P.merge({ingredients:[{name:'쌀',quantity:'2kg'}],staples:['소금']},{ingredients:[{name:'쌀',quantity:'1kg'},{name:'두부'}],staples:['쌀','설탕']});
+assert.deepEqual(merged.ingredients,[{name:'쌀',quantity:'2kg'},{name:'두부',quantity:''}]);assert.deepEqual(merged.staples,['소금','설탕']);
+assert.equal(P.normalize({ingredients:Array.from({length:150},(_,i)=>({name:String.fromCodePoint(0xac00+i)}))}).ingredients.length,100);
+console.log('PASS: pantry normalization, aliases, distinct products, partial name matching, quantity semantics, merge preservation and limits.');

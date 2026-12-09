@@ -1,2 +1,5 @@
 # LIFEPLUS 폰트는 사내 브랜드 폰트라 공개 저장소에 올리지 않는다
 fonts/
+.site-preview/
+.impeccable/review/
+mobile-site.tar.gz

@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T05:04:34Z",
+  "title": "Design System: 오늘의 식탁",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "종이색"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "먹색"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "보조 글씨"
+      },
+      "subtle": {
+        "role": "neutral",
+        "displayName": "옅은 면"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "구분선"
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "선택 노랑"
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "옅은 노랑"
+      },
+      "green": {
+        "role": "secondary",
+        "displayName": "짙은 잎색"
+      },
+      "green-soft": {
+        "role": "secondary",
+        "displayName": "옅은 잎색"
+      },
+      "error": {
+        "role": "secondary",
+        "displayName": "오류 빨강"
+      },
+      "outer": {
+        "role": "neutral",
+        "displayName": "바깥 배경"
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "입력 테두리"
+      },
+      "accent-text": {
+        "role": "primary",
+        "displayName": "노랑 위의 짙은 글씨"
+      },
+      "selected-line": {
+        "role": "primary",
+        "displayName": "선택 테두리"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "화면 제목",
+        "purpose": "주요 질문과 제목. 좁은 화면과 상세·조리 제목은 27px 예외를 사용한다."
+      },
+      "headline": {
+        "displayName": "섹션 제목",
+        "purpose": "페이지 안의 섹션 구분."
+      },
+      "title": {
+        "displayName": "목록 제목",
+        "purpose": "레시피 목록과 소제목."
+      },
+      "body": {
+        "displayName": "본문",
+        "purpose": "기본 본문과 입력 글씨."
+      },
+      "label": {
+        "displayName": "입력 제목",
+        "purpose": "필드와 선택 그룹의 제목."
+      },
+      "button": {
+        "displayName": "행동 글씨",
+        "purpose": "주요 버튼의 굵은 글씨."
+      }
+    },
+    "shadows": [
+      {
+        "name": "desktop-shell",
+        "value": "0 20px 60px #1c1d1b0b",
+        "purpose": "900px 이상에서 앱 셸을 바깥 배경과 구분한다. 모바일 내부 컴포넌트에는 그림자가 없다."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-transition",
+        "value": "background-color .18s, color .18s, opacity .18s",
+        "purpose": "버튼과 링크의 상태 전환."
+      },
+      {
+        "name": "navigation-transition",
+        "value": "background-color .22s",
+        "purpose": "하단 메뉴 아이콘 배경의 상태 전환."
+      },
+      {
+        "name": "toast-transition",
+        "value": "opacity .2s, transform .3s cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "토스트의 표시·숨김. 소스의 --ease를 사용한다."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition: none !important; animation: none !important; scroll-behavior: auto",
+        "purpose": "prefers-reduced-motion: reduce에서 적용한다. scroll-behavior는 html에 적용된다."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-max",
+        "value": "359px"
+      },
+      {
+        "name": "desktop-min",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "검정 면의 기본 진행 행동.",
+      "html": "<button class=\"ds-button-primary\" type=\"button\">다음 단계</button>",
+      "css": ".ds-button-primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:12px;padding:13px 18px;font:700 16px/1.6 var(--font, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif);text-align:center;cursor:pointer;transition:background-color .18s,color .18s,opacity .18s}.ds-button-primary:hover{filter:brightness(.96)}.ds-button-primary:active{opacity:.7}.ds-button-primary:disabled{opacity:.42;cursor:not-allowed}.ds-button-primary:focus-visible{outline:3px solid var(--green,#355d3d);outline-offset:4px}@media(prefers-reduced-motion:reduce){.ds-button-primary{transition:none!important;animation:none!important}}.ds-button-primary{background:var(--ink,#1c1d1b);color:var(--paper,#fff)}"
+    },
+    {
+      "name": "Yellow Button",
+      "kind": "button",
+      "refersTo": "button-yellow",
+      "description": "노랑 면의 저장·완료 행동.",
+      "html": "<button class=\"ds-button-yellow\" type=\"button\">요리 노트에 남기기</button>",
+      "css": ".ds-button-yellow{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:12px;padding:13px 18px;font:700 16px/1.6 var(--font, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif);text-align:center;cursor:pointer;transition:background-color .18s,color .18s,opacity .18s}.ds-button-yellow:hover{filter:brightness(.96)}.ds-button-yellow:active{opacity:.7}.ds-button-yellow:disabled{opacity:.42;cursor:not-allowed}.ds-button-yellow:focus-visible{outline:3px solid var(--green,#355d3d);outline-offset:4px}@media(prefers-reduced-motion:reduce){.ds-button-yellow{transition:none!important;animation:none!important}}.ds-button-yellow{background:var(--accent,#f5d64e);color:var(--ink,#1c1d1b)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "옅은 면의 보조 행동.",
+      "html": "<button class=\"ds-button-secondary\" type=\"button\">이전 단계</button>",
+      "css": ".ds-button-secondary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:12px;padding:13px 18px;font:700 16px/1.6 var(--font, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif);text-align:center;cursor:pointer;transition:background-color .18s,color .18s,opacity .18s}.ds-button-secondary:hover{filter:brightness(.96)}.ds-button-secondary:active{opacity:.7}.ds-button-secondary:disabled{opacity:.42;cursor:not-allowed}.ds-button-secondary:focus-visible{outline:3px solid var(--green,#355d3d);outline-offset:4px}@media(prefers-reduced-motion:reduce){.ds-button-secondary{transition:none!important;animation:none!important}}.ds-button-secondary{background:var(--subtle,#f4f5f1);color:var(--ink,#1c1d1b)}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "구분선 외곽의 백업 가져오기 행동.",
+      "html": "<button class=\"ds-button-outline\" type=\"button\">백업 파일 가져오기</button>",
+      "css": ".ds-button-outline{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:12px;padding:13px 18px;font:700 16px/1.6 var(--font, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif);text-align:center;cursor:pointer;transition:background-color .18s,color .18s,opacity .18s}.ds-button-outline:hover{filter:brightness(.96)}.ds-button-outline:active{opacity:.7}.ds-button-outline:disabled{opacity:.42;cursor:not-allowed}.ds-button-outline:focus-visible{outline:3px solid var(--green,#355d3d);outline-offset:4px}@media(prefers-reduced-motion:reduce){.ds-button-outline{transition:none!important;animation:none!important}}.ds-button-outline{background:transparent;color:var(--ink,#1c1d1b);border:1px solid var(--line,#e6e8e0)}"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "요리 변경과 직접 레시피 작성에 쓰는 일반 입력. 오류는 aria-invalid로 표시한다.",
+      "html": "<label class=\"ds-field-label\" for=\"ds-actual\">레시피와 다르게 했나요?</label><textarea class=\"ds-input-field\" id=\"ds-actual\" placeholder=\"예: 설탕은 반만, 대파 대신 양파를 넣었어요.\"></textarea>",
+      "css": ".ds-field-label{display:block;font:650 15px/1.6 var(--font, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif);color:var(--ink,#1c1d1b);margin:24px 0 9px}.ds-input-field{display:block;width:100%;padding:14px;border:1px solid #b3b7ac;border-radius:10px;background:var(--paper,#fff);color:var(--ink,#1c1d1b);font:16px/1.6 var(--font, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif);min-height:108px;resize:vertical;caret-color:var(--green,#355d3d)}.ds-input-field::placeholder{color:var(--muted,#62645e);opacity:1}.ds-input-field[aria-invalid=\"true\"]{border-color:var(--error,#a63127)}.ds-input-field:focus-visible{outline:3px solid var(--green,#355d3d);outline-offset:4px}"
+    },
+    {
+      "name": "Bottom Navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "요리 찾기·요리 노트·내 레시피의 세 항목. 앱에서는 하단 고정이며 이 독립 미리보기에서는 고정 위치만 생략한다.",
+      "html": "<nav class=\"ds-navigation\" aria-label=\"주요 메뉴\"><a href=\"#home\" aria-current=\"page\"><span class=\"ds-nav-icon\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"m16 16 4.5 4.5\"/></svg></span>요리 찾기</a><a href=\"#notes\" ><span class=\"ds-nav-icon\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 4h13a3 3 0 0 1 3 3v14H7a3 3 0 0 1-3-3V4Z\"/><path d=\"M4 17h16M8 4v13m4-8h4m-4 4h4\"/></svg></span>요리 노트</a><a href=\"#shelf\" ><span class=\"ds-nav-icon\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M9 8h6m-6 4h6m-6 4h3M3 7h4m-4 5h4m-4 5h4\"/></svg></span>내 레시피</a></nav>",
+      "css": ".ds-navigation{width:100%;max-width:480px;display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper,#fff);border-top:1px solid var(--line,#e6e8e0);padding:8px 8px calc(8px + env(safe-area-inset-bottom));min-height:var(--nav-height,76px);font-family:var(--font, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif)}.ds-navigation a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:59px;color:var(--muted,#62645e);font-size:12px;line-height:1.6;font-weight:550;text-decoration:none;transition:background-color .18s,color .18s,opacity .18s}.ds-navigation a[aria-current=\"page\"]{color:var(--ink,#1c1d1b);font-weight:800}.ds-navigation a[aria-current=\"page\"] .ds-nav-icon{background:var(--accent,#f5d64e)}.ds-nav-icon{width:50px;height:29px;border-radius:16px;display:grid;place-items:center;transition:background-color .22s}.ds-icon{width:24px;height:24px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.ds-navigation .ds-icon{width:22px;height:22px}.ds-navigation a:active{opacity:.7}.ds-navigation a:focus-visible{outline:3px solid var(--green,#355d3d);outline-offset:4px}@media(prefers-reduced-motion:reduce){.ds-navigation a,.ds-nav-icon{transition:none!important;animation:none!important}}"
+    },
+    {
+      "name": "Choice Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "빠른 검색과 맛 피드백의 44px 이상 조작부. 선택은 aria-pressed로 표시한다.",
+      "html": "<button class=\"ds-chip\" type=\"button\" aria-pressed=\"false\">조금 달아요</button> <button class=\"ds-chip\" type=\"button\" aria-pressed=\"true\">간이 딱 좋아요</button>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line,#e6e8e0);border-radius:24px;padding:8px 14px;min-height:44px;font:14px/1.6 var(--font, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif);background:var(--paper,#fff);color:var(--ink,#1c1d1b);cursor:pointer;transition:background-color .18s,color .18s,opacity .18s}.ds-chip[aria-pressed=\"true\"]{background:var(--ink,#1c1d1b);border-color:var(--ink,#1c1d1b);color:var(--paper,#fff)}.ds-chip:active{opacity:.7}.ds-chip:focus-visible{outline:3px solid var(--green,#355d3d);outline-offset:4px}@media(prefers-reduced-motion:reduce){.ds-chip{transition:none!important;animation:none!important}}"
+    },
+    {
+      "name": "Notice",
+      "kind": "card",
+      "refersTo": "notice",
+      "description": "옅은 면과 구분되는 글씨로 설명을 묶는 평면 안내 상자.",
+      "html": "<section class=\"ds-notice\"><strong>지금 체험할 수 있는 것</strong><p>예시 레시피 검색·비교, 단계별 조리, 피드백 저장, 재조리, 내 레시피와 사진 등록.</p></section>",
+      "css": ".ds-notice{padding:16px;border-radius:12px;background:var(--subtle,#f4f5f1);color:var(--muted,#62645e);font:14px/1.6 var(--font, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif)}.ds-notice strong{color:var(--ink,#1c1d1b)}.ds-notice p{margin:0}.ds-notice p+p{margin-top:8px}"
+    },
+    {
+      "name": "Recipe Result Row",
+      "kind": "card",
+      "refersTo": "result-row",
+      "description": "검색 결과는 하단 구분선, 선형 심벌, 제목과 메타데이터로 구성한다.",
+      "html": "<a class=\"ds-result-row\" href=\"#recipe?id=soy-light\"><div class=\"ds-row-top\"><span class=\"ds-recipe-symbol\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"14\" r=\"7\"/><path d=\"m15 9 6-6m-1-1 2 2M7 3v2m4-3v3\"/></svg></span><div><h3>담백한 간장 닭조림</h3><div class=\"ds-result-meta\"><span>20분</span></div></div></div></a>",
+      "css": ".ds-result-row{display:block;width:100%;text-align:left;padding:22px 0;border-bottom:1px solid var(--line,#e6e8e0);text-decoration:none;color:var(--ink,#1c1d1b);font:16px/1.6 var(--font, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif);transition:background-color .18s,color .18s,opacity .18s}.ds-row-top{display:flex;gap:12px;align-items:center}.ds-recipe-symbol{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--subtle,#f4f5f1);flex-shrink:0}.ds-result-row h3{margin:0;font-size:18px;line-height:1.45;letter-spacing:-.02em;word-break:keep-all;text-wrap:balance}.ds-result-meta{display:flex;align-items:center;flex-wrap:wrap;gap:12px;color:var(--muted,#62645e);font-size:14px;margin-top:4px}.ds-icon{width:24px;height:24px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.ds-recipe-symbol .ds-icon{width:22px;height:22px}.ds-result-row:active{opacity:.7}.ds-result-row:focus-visible{outline:3px solid var(--green,#355d3d);outline-offset:4px}@media(prefers-reduced-motion:reduce){.ds-result-row{transition:none!important;animation:none!important}}"
+    },
+    {
+      "name": "Cooking Progress",
+      "kind": "custom",
+      "description": "현재 단계까지 먹색으로 채우는 높이 4px의 진행 표시.",
+      "html": "<div class=\"ds-progress-header\"><span>담백한 간장 닭조림 · 2인분</span><span>2 / 4</span></div><div class=\"ds-progress-track\" aria-label=\"4단계 중 2단계\"><span class=\"ds-done\"></span><span class=\"ds-done\"></span><span></span><span></span></div>",
+      "css": ".ds-progress-header{display:flex;justify-content:space-between;color:var(--muted,#62645e);font:14px/1.6 var(--font, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif);margin:6px 0 16px}.ds-progress-track{display:flex;gap:6px}.ds-progress-track span{flex:1;height:4px;background:var(--line,#e6e8e0);border-radius:5px}.ds-progress-track span.ds-done{background:var(--ink,#1c1d1b)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "흰 바탕, 검정 글씨, 노랑 선택 강조",
+    "overview": "기존 [prototype.html](prototype.html)의 흰 바탕·검정 글씨·노랑 선택 강조를 [모바일 시안](mobile/index.html)으로 확장한다. 위 문구는 이미 정해진 방향을 요약한 것이며 별도의 브랜드 은유나 새로운 정체성을 추가하지 않는다. 모바일 구현의 실제 값은 이 문서의 frontmatter와 [styles.css](mobile/styles.css)가 근거다. 기존 시안의 색상값과 모바일 색상값은 같지 않으므로 두 구현을 하나의 토큰으로 덮어쓰지 않는다.\n\n본문과 조작부는 시스템 한국어 글꼴, 명확한 명암, 충분한 여백으로 구성한다. 음식 이미지를 제외한 대부분의 면은 단색이며, 목록은 구분선으로 나누고 설명과 기억할 내용에는 옅은 배경을 사용한다. 문서화 범위는 현재 구현에서 확인되는 시각 시스템이다. 코드로 구현한 모바일 Operate 화면의 구체적인 흐름과 첫 화면 구성은 [surface brief](.impeccable/surfaces/mobile.md)에 둔다.",
+    "keyCharacteristics": [
+      "흰 종이색 화면, 검정 계열 본문과 주요 버튼, 노랑 선택 표시.",
+      "한국어 시스템 글꼴과 넉넉한 조작 영역.",
+      "단일 열 본문, 구분선 목록, 고정된 세 개의 하단 메뉴.",
+      "조용한 색상·투명도 전환과 모션 감소 설정 지원."
+    ],
+    "rules": [
+      {
+        "name": "The Selection Rule",
+        "body": "노랑은 현재 메뉴·선택된 내용·주요 완료 행동을 드러낸다. 칩의 선택 상태는 기존 구현대로 먹색 면과 종이색 글씨로 구분한다.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reach Rule",
+        "body": "기존 주요 조작부의 44px 이상 터치 영역과 하단 안전 영역 보정을 유지한다.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "Do 기존 흰 바탕·검정 글씨·노랑 선택 강조를 유지하고 모바일의 실제 토큰값을 사용한다.",
+      "Do 시스템 한국어 글꼴과 조리 설명의 넓은 행간을 유지한다.",
+      "Do 주요 조작부의 44px 이상 영역, 키보드 초점, safe-area 여백을 유지한다.",
+      "Do 현재 선택을 색상과 함께 의미 있는 ARIA 상태로 전달한다.",
+      "Do 모션 감소 설정과 예시 사진의 생성 이미지 표시를 유지한다."
+    ],
+    "donts": [
+      "Don't 모바일 토큰을 기존 prototype.html의 서로 다른 값으로 묵시적으로 교체한다.",
+      "Don't 고정 메뉴나 sticky 행동 영역으로 본문 마지막 조작부를 가린다.",
+      "Don't 예시 이미지·예시 분석을 실제 레시피 원작자의 사진이나 실제 분석 결과로 표시한다."
+    ]
+  }
+}
