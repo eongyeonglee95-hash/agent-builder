@@ -1,6 +1,11 @@
 import { apiFetch as fetch } from './session.js';
 const $ = id => document.getElementById(id);
 const node = (parent, tag, text, className) => { const el = document.createElement(tag); el.textContent = text; if (className) el.className = className; parent.append(el); return el; };
+const icon = (parent, path) => {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+  const shape = document.createElementNS(svg.namespaceURI, 'path'); shape.setAttribute('d', path); svg.append(shape); parent.append(svg);
+};
 async function request(path, body) {
   const response = await fetch(path, { ...(body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(path.includes('/prepare') ? 150000 : 65000) });
   const result = await response.json();
@@ -9,10 +14,19 @@ async function request(path, body) {
 }
 export function connectDiscovery({ installArticles, openArticle }) {
   let state, view = 'recommended', page = 0, generating = null, listingVersion = 0, searchTimer;
-  let formInitialized = false;
+  let formInitialized = false, preferencesSaving = false;
   let shown = [];
   const names = (list, id) => list?.find(item => item.id === id)?.name || id;
   function error(message) { $('discovery-error').textContent = message; $('discovery-error').hidden = !message; }
+  function listStatus() {
+    if (generating) return;
+    $('discovery-status').textContent = view === 'recommended' && !$('article-search').value.trim() ? `추천 ${shown.length}편` : `${shown.length}편 표시`;
+  }
+  function preferenceSummary() {
+    const selected = state.preferences.categories.map(id => names(state.categories, id));
+    const categories = selected.length ? `${selected.slice(0, 2).join(' · ')}${selected.length > 2 ? ` 외 ${selected.length - 2}` : ''}` : '모든 분야';
+    $('preferences-summary').textContent = `${categories} · ${state.preferences.difficulty === 'standard' ? '조금 더 길게' : '쉽게 읽기'}`;
+  }
   async function keepFeedbackFocus(button, selector, task) {
     const focused = document.activeElement === button;
     const group = button.closest('.article-row') ? '.article-row' : '.calibration-choice';
@@ -39,6 +53,8 @@ export function connectDiscovery({ installArticles, openArticle }) {
     }
   }
   function renderPreferences() {
+    preferenceSummary();
+    $('open-preferences').disabled = preferencesSaving;
     if (formInitialized) return;
     for (const [key, container, options] of [['categories', 'preference-categories', state.categories], ['publishers', 'preference-publishers', state.publishers]]) {
       $(container).replaceChildren();
@@ -58,13 +74,14 @@ export function connectDiscovery({ installArticles, openArticle }) {
       const button = node($('calibration-list'), 'button', article.title, 'calibration-choice');
       button.dataset.candidateId = article.id;
       button.type = 'button'; button.lang = 'en'; button.setAttribute('aria-pressed', String(article.interest === 1));
+      button.disabled = preferencesSaving;
       let busy = false;
       button.addEventListener('click', async () => {
         if (busy) return;
         busy = true; button.setAttribute('aria-busy', 'true');
         await keepFeedbackFocus(button, `.calibration-choice[data-candidate-id="${article.id}"]`, async () => {
-          try { await request('/api/feedback', { id: article.id, interest: article.interest === 1 ? 0 : 1 }); await load(); }
-          catch (e) { error(e.message); }
+          try { $('calibration-status').textContent = ''; await request('/api/feedback', { id: article.id, interest: article.interest === 1 ? 0 : 1 }); await load(); $('calibration-status').textContent = '취향 반영됨'; }
+          catch (e) { $('calibration-status').textContent = e.message; }
           finally { busy = false; button.removeAttribute('aria-busy'); }
         });
       });
@@ -77,15 +94,19 @@ export function connectDiscovery({ installArticles, openArticle }) {
   function renderArticles(articles, append = false) {
     if (!append) { $('article-list').replaceChildren(); shown = []; }
     shown.push(...articles);
-    if (!shown.length) node($('article-list'), 'p', view === 'saved' ? '읽고 싶은 글을 저장하면 여기에 모여요.' : '조건에 맞는 글이 없어요. 검색어나 제외 키워드를 바꿔보세요.', 'discovery-status');
+    if (!shown.length) node($('article-list'), 'p', $('article-search').value.trim() ? '검색 결과가 없어요. 다른 검색어를 입력해 주세요.' : view === 'saved' ? '읽고 싶은 글을 저장하면 여기에 모여요.' : '조건에 맞는 글이 없어요. 관심 설정을 바꿔보세요.', 'discovery-status');
     for (const article of articles) {
       const row = node($('article-list'), 'article', '', 'article-row');
       row.dataset.candidateId = article.id;
-      node(row, 'h2', article.title).lang = 'en';
-      node(row, 'p', [names(state.categories, article.category), names(state.publishers, article.publisher)].filter(Boolean).join(' · '), 'article-meta');
-      if (article.summary) node(row, 'p', article.summary.length > 220 ? `${article.summary.slice(0, 217)}…` : article.summary, 'article-summary').lang = 'en';
-      const actions = node(row, 'div', '', 'article-actions');
-      const prepare = node(actions, 'button', '읽기', 'primary-button prepare-reading');
+      const heading = node(row, 'h2', ''); heading.lang = 'en';
+      const prepare = node(heading, 'button', '', 'prepare-reading');
+      const title = node(prepare, 'span', article.title);
+      prepare.setAttribute('aria-label', `학습 글 읽기: ${article.title}`);
+      icon(prepare, 'M5 12h14m-6-6 6 6-6 6');
+      const meta = node(row, 'p', '', 'article-meta');
+      node(meta, 'span', names(state.categories, article.category));
+      const original = node(meta, 'a', names(state.publishers, article.publisher)); original.href = article.url; original.target = '_blank'; original.rel = 'noopener noreferrer'; original.setAttribute('aria-label', `${article.title} 원문, 새 탭`);
+      if (article.summary) node(row, 'p', article.summary, 'article-summary').lang = 'en';
       prepare.disabled = Boolean(generating);
       prepare.addEventListener('click', async () => {
         if (generating) return;
@@ -93,7 +114,7 @@ export function connectDiscovery({ installArticles, openArticle }) {
         const date = $('entry-date').value;
         row.setAttribute('aria-busy', 'true');
         document.querySelectorAll('.prepare-reading').forEach(button => { button.disabled = true; });
-        prepare.textContent = '준비 중…';
+        title.textContent = '학습 글 준비 중…';
         error('');
         $('discovery-status').textContent = '학습 글 준비 중…';
         try {
@@ -102,18 +123,19 @@ export function connectDiscovery({ installArticles, openArticle }) {
           $('discovery-status').textContent = '준비됨';
           if (document.body.dataset.stage === 'choose' && $('entry-date').value === date) openArticle(result.article);
         } catch (e) {
-          $('discovery-status').textContent = `모아둔 기사 ${state.total}편`;
           error(e.name === 'TimeoutError' ? '준비가 오래 걸리고 있어요. 잠시 뒤 다시 선택해 주세요.' : e.message);
         }
-        finally { generating = null; row.removeAttribute('aria-busy'); prepare.textContent = '읽기'; document.querySelectorAll('.prepare-reading').forEach(button => { button.disabled = false; }); }
+        finally { generating = null; row.removeAttribute('aria-busy'); title.textContent = article.title; document.querySelectorAll('.prepare-reading').forEach(button => { button.disabled = false; }); listStatus(); }
       });
       for (const [action, label, active, patch] of [
         ['save', article.saved ? '저장됨' : '저장', article.saved, { saved: !article.saved }]
       ]) {
-        const button = node(actions, 'button', label, 'text-button');
+        const button = node(row, 'button', '', 'icon-button article-save');
+        icon(button, 'M6 4h12v17l-6-4-6 4V4Z');
         button.dataset.feedbackAction = action;
         button.setAttribute('aria-pressed', String(active));
         button.setAttribute('aria-label', `${label}: ${article.title}`);
+        button.title = label;
         let busy = false;
         button.addEventListener('click', async () => {
           if (busy) return;
@@ -124,7 +146,6 @@ export function connectDiscovery({ installArticles, openArticle }) {
           });
         });
       }
-      const original = node(actions, 'a', '원문'); original.href = article.url; original.target = '_blank'; original.rel = 'noopener noreferrer'; original.setAttribute('aria-label', `${article.title} 원문, 새 탭`);
     }
   }
   async function renderList(append = false) {
@@ -134,7 +155,7 @@ export function connectDiscovery({ installArticles, openArticle }) {
     if (view === 'recommended' && !query) {
       renderArticles(state.recommendations);
       $('more-articles').hidden = true;
-      $('discovery-status').textContent = `모아둔 기사 ${state.total}편`;
+      listStatus();
     } else {
       try {
         const result = await request(`/api/candidates?${new URLSearchParams({ view: view === 'saved' ? 'saved' : 'all', q: query, page: String(page) })}`);
@@ -154,25 +175,62 @@ export function connectDiscovery({ installArticles, openArticle }) {
     $('discovery-status').textContent = '새 기사를 가져오는 중…';
     error('');
     try { state = await request('/api/feeds/refresh', {}); renderPreferences(); renderCalibration(); await renderList(); }
-    catch (e) { error('새 기사를 가져오지 못했어요. 저장된 글은 계속 사용할 수 있어요.'); }
+    catch (e) { listStatus(); error('새 기사를 가져오지 못했어요. 저장된 글은 계속 사용할 수 있어요.'); }
     finally { $('refresh-feeds').disabled = false; }
   }
   $('refresh-feeds').addEventListener('click', refresh);
+  $('open-preferences').addEventListener('click', () => {
+    if (!state) return;
+    formInitialized = false; renderPreferences();
+    $('preferences-status').textContent = ''; $('calibration-status').textContent = '';
+    $('preferences-status').classList.remove('is-error');
+    $('preference-details').open = false;
+    $('preferences-panel').showModal();
+    $('preferences-title').focus({ preventScroll: true });
+    document.querySelector('.preferences-body').scrollTop = 0;
+  });
+  $('close-preferences').addEventListener('click', () => $('preferences-panel').close());
+  function setSearch(open) {
+    $('article-search-panel').hidden = !open;
+    $('toggle-search').setAttribute('aria-expanded', String(open));
+    if (open) $('article-search').focus();
+    else {
+      clearTimeout(searchTimer); $('article-search').value = ''; page = 0;
+      $('toggle-search').focus(); if (state) renderList();
+    }
+  }
+  $('toggle-search').addEventListener('click', () => setSearch($('article-search-panel').hidden));
+  $('article-search').addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); setSearch(false); } });
   document.querySelectorAll('[data-discovery-view]').forEach(button => button.addEventListener('click', () => { view = button.dataset.discoveryView; page = 0; if (state) renderList(); }));
   $('article-search').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { page = 0; if (state) renderList(); }, 300); });
   $('more-articles').addEventListener('click', () => { page++; renderList(true); });
   $('preferences-form').addEventListener('submit', async event => {
     event.preventDefault();
-    const button = event.submitter || $('preferences-form').querySelector('[type=submit]');
-    button.disabled = true;
+    if (preferencesSaving) return;
     const split = value => value.split(',').map(v => v.trim()).filter(Boolean);
     const values = name => [...document.querySelectorAll(`#preferences-form input[name="${name}"]:checked`)].map(input => input.value);
+    const payload = { categories: values('categories'), publishers: values('publishers'), keywords: split($('preference-keywords').value), excluded: split($('preference-excluded').value), difficulty: $('preference-difficulty').value };
+    preferencesSaving = true;
+    $('open-preferences').disabled = true;
+    $('preferences-form').querySelectorAll('input,select,button').forEach(control => { control.disabled = true; });
+    $('preferences-status').classList.remove('is-error');
+    $('preferences-status').textContent = '저장 중…';
+    $('calibration-status').textContent = '';
+    let saved = false;
     try {
-      await request('/api/preferences', { categories: values('categories'), publishers: values('publishers'), keywords: split($('preference-keywords').value), excluded: split($('preference-excluded').value), difficulty: $('preference-difficulty').value });
-      $('preferences-status').textContent = '저장됨';
-      page = 0; await load();
-    } catch (e) { $('preferences-status').textContent = e.message; }
-    finally { button.disabled = false; }
+      const result = await request('/api/preferences', payload);
+      state.preferences = result.preferences; preferenceSummary();
+      $('preferences-status').textContent = '저장됨'; saved = true;
+    } catch (e) { $('preferences-status').textContent = e.message; $('preferences-status').classList.add('is-error'); }
+    finally {
+      preferencesSaving = false; $('open-preferences').disabled = false;
+      $('preferences-form').querySelectorAll('input,select,button').forEach(control => { control.disabled = false; });
+      if (saved) $('preferences-panel').close();
+    }
+    if (saved) {
+      page = 0;
+      try { await load(); } catch { error('관심 설정은 저장됐어요. 추천을 다시 불러오려면 새 글 확인을 눌러 주세요.'); }
+    }
   });
   (async () => {
     try {

@@ -32,38 +32,43 @@
     <section id="write-view" aria-label="영어 노트">
       <div id="library-view">
       <section id="discovery-panel" aria-labelledby="discovery-title">
-        <div class="discovery-heading"><h1 id="discovery-title">읽을거리</h1></div>
-        <details id="preferences-panel" class="preferences-panel">
-          <summary>관심 설정</summary>
+        <div class="discovery-heading"><h1 id="discovery-title">읽을거리</h1><button id="open-preferences" class="text-button" aria-haspopup="dialog" disabled>관심 설정</button></div>
+        <p id="preferences-summary" class="preferences-summary"></p>
+        <dialog id="preferences-panel" class="preferences-panel" aria-labelledby="preferences-title">
+          <div class="preferences-heading"><h2 id="preferences-title" tabindex="-1">관심 설정</h2><button id="close-preferences" class="icon-button" aria-label="관심 설정 닫기" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
           <form id="preferences-form">
-            <fieldset><legend>관심 분야</legend><div id="preference-categories" class="choice-options"></div></fieldset>
-            <fieldset><legend>선호 매체</legend><div id="preference-publishers" class="choice-options"></div></fieldset>
-            <div class="preference-inputs">
-              <label for="preference-keywords">관심 키워드<input id="preference-keywords" maxlength="500" placeholder="예: 창의성, 우주, AI"></label>
-              <label for="preference-excluded">제외할 키워드<input id="preference-excluded" maxlength="500" placeholder="쉼표로 구분"></label>
+            <div class="preferences-body">
+              <fieldset><legend>관심 분야</legend><div id="preference-categories" class="choice-options"></div></fieldset>
+              <label class="difficulty-field" for="preference-difficulty">읽기 난도<select id="preference-difficulty"><option value="easy">쉽게 · 약 120단어</option><option value="standard">조금 더 길게 · 약 160단어</option></select></label>
+              <details id="preference-details" class="preference-details"><summary>세부 설정</summary>
+                <div class="preference-inputs">
+                  <label for="preference-keywords">관심 키워드<input id="preference-keywords" maxlength="500" placeholder="예: 창의성, 우주, AI"></label>
+                  <label for="preference-excluded">제외할 키워드<input id="preference-excluded" maxlength="500" placeholder="쉼표로 구분"></label>
+                </div>
+                <fieldset><legend>선호 매체</legend><div id="preference-publishers" class="choice-options"></div></fieldset>
+                <details class="calibration-panel"><summary>제목으로 취향 고르기</summary><div id="calibration-list"></div></details>
+              </details>
             </div>
-            <label class="difficulty-field" for="preference-difficulty">읽기 난도<select id="preference-difficulty"><option value="easy">쉬운 문장 · 약 120단어</option><option value="standard">조금 더 길게 · 약 160단어</option></select></label>
-            <div class="preference-actions"><button class="primary-button" type="submit">설정 저장</button><span id="preferences-status" role="status"></span></div>
+            <div class="preference-actions"><div class="preference-notices"><span id="preferences-status" role="status"></span><span id="calibration-status" role="status"></span></div><button class="primary-button" type="submit">저장</button></div>
           </form>
-          <button id="refresh-feeds" class="text-button">기사 새로고침</button>
-          <details class="calibration-panel"><summary>제목으로 취향 고르기</summary><div id="calibration-list"></div></details>
-        </details>
+        </dialog>
         <div class="discovery-controls">
           <div class="discovery-tabs" role="group" aria-label="기사 목록"><button data-discovery-view="recommended" aria-pressed="true">추천</button><button data-discovery-view="all" aria-pressed="false">전체</button><button data-discovery-view="saved" aria-pressed="false">저장한 글</button></div>
-          <label class="sr-only" for="article-search">기사 검색</label><input id="article-search" type="search" placeholder="기사 검색" maxlength="100">
+          <button id="toggle-search" class="icon-button" aria-label="기사 검색" aria-expanded="false" aria-controls="article-search-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
         </div>
+        <div id="article-search-panel" hidden><label class="sr-only" for="article-search">기사 검색</label><input id="article-search" type="search" placeholder="제목이나 키워드 검색" maxlength="100"></div>
         <p id="discovery-status" class="discovery-status" role="status">기사를 불러오는 중…</p>
         <p id="discovery-error" class="inline-error" role="alert" hidden></p>
         <div id="article-list" class="article-list" aria-live="polite"></div>
         <button id="more-articles" class="text-button" hidden>더 보기</button>
 
       </section>
-      <details class="local-library"><summary>보관한 학습 글</summary>
+      <div class="library-tools"><details class="local-library"><summary>준비된 학습 글</summary>
         <div class="reading-picker">
           <div class="reading-field"><label for="category-select">분야</label><span class="select-wrap"><select id="category-select"></select></span></div>
           <div class="reading-field"><label for="topic-select">주제</label><span class="select-wrap"><select id="topic-select"></select></span></div>
         </div>
-        </details>
+        </details><button id="refresh-feeds" class="text-button">새 글 확인</button></div>
       </div>
       <aside id="resume-panel" class="resume-panel" hidden aria-label="쓰던 글 이어쓰기">
         <div><p id="resume-meta"></p><p id="resume-excerpt" lang="en"></p></div>

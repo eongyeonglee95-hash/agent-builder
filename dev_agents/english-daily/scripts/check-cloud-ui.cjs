@@ -48,6 +48,7 @@ const fs=require('node:fs/promises');
  }
  try{
   const a=await device('alice@example.test');
+  const initialTitle=await a.page.locator('#reading-title').textContent();
   await expect(a.page.locator('#more-question')).toBeHidden();
   const hint=a.page.locator('.hint-toggle').first();await hint.focus();await a.page.keyboard.press('Enter');await expect(hint).toHaveAttribute('aria-expanded','true');await a.page.keyboard.press('Space');await expect(hint).toHaveAttribute('aria-expanded','false');
   const first='I enjoy writing about my day before dinner.';await a.page.fill('#answer-0',first);await expect(a.page.locator('#more-question')).toBeVisible();
@@ -60,7 +61,7 @@ const fs=require('node:fs/promises');
   await a.page.click('#conflict-use-server');await expect(a.page.locator('#answer-0')).toHaveValue(newer);
   const serverRow=[...a.rows.values()].find(r=>r.value.answers?.[0]===newer);serverRow.value.revision='A revision from the other device.';serverRow.revision++;
   await a.page.locator('#revision-answer').evaluate(el=>{el.value='A different local revision.';el.dispatchEvent(new Event('input',{bubbles:true}));});
-  await a.page.reload();await expect(a.page.locator('#sync-conflict')).toBeVisible();await expect(a.page.locator('#conflict-context')).toContainText('Moon');await expect(a.page.locator('#conflict-local')).toContainText('A different local revision.');await expect(a.page.locator('#conflict-server')).toContainText('A revision from the other device.');
+  await a.page.reload();await expect(a.page.locator('#sync-conflict')).toBeVisible();await expect(a.page.locator('#conflict-context')).toContainText(initialTitle);await expect(a.page.locator('#conflict-local')).toContainText('A different local revision.');await expect(a.page.locator('#conflict-server')).toContainText('A revision from the other device.');
   await expect(a.page.locator('#conflict-title')).toBeFocused();
   assert.ok((await a.page.locator('#conflict-title').boundingBox()).y>0,'conflict heading starts in the viewport');
   await a.page.keyboard.press('Tab');await expect(a.page.locator('.conflict-options')).toBeFocused();await a.page.keyboard.press('End');
@@ -82,7 +83,7 @@ const fs=require('node:fs/promises');
   await switched.page.evaluate(async()=>{await(await import('/session.js')).apiFetch('/api/status')});
   await expect(switched.page.locator('#sync-conflict')).not.toBeVisible();await expect(switched.page.locator('#main')).toBeHidden();
   await switched.context.unroute('**/api/status');await switched.page.reload();await expect(switched.page.locator('body')).toHaveAttribute('data-auth','ready');
-  await switched.page.evaluate(()=>document.getElementById('sync-conflict').showModal());
+  await switched.page.click('#stage-choose');await switched.page.click('#open-preferences');await expect(switched.page.locator('#preferences-panel')).toBeVisible();
   assert.equal(await switched.page.evaluate(async()=>{
     const key=Object.keys(localStorage).find(k=>k.endsWith('-auth-token')),session=JSON.parse(localStorage.getItem(key));
     session.user.id='22222222-2222-4222-8222-222222222222';session.user.email='bob@example.test';
@@ -91,7 +92,7 @@ const fs=require('node:fs/promises');
     localStorage.setItem(key,JSON.stringify(session));
     try{await(await import('/session.js')).apiFetch('/api/notebook',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});return false;}catch{return true;}
   }),true,'a changed session cannot send the previous account draft');
-  await expect(switched.page.locator('#main')).toBeHidden();await expect(switched.page.locator('#sync-conflict')).not.toBeVisible();await expect(switched.page.locator('#auth-status')).toContainText('계정이 변경');assert.equal(b.rows.size,0);
+  await expect(switched.page.locator('#main')).toBeHidden();await expect(switched.page.locator('#preferences-panel')).not.toBeVisible();await expect(switched.page.locator('#auth-status')).toContainText('계정이 변경');assert.equal(b.rows.size,0);
   const failed=await browser.newContext();let attempts=0;await failed.route('**/api/auth/config',r=>{attempts++;return r.abort();});const failurePage=await failed.newPage();await failurePage.goto(base);await expect(failurePage.locator('#auth-status')).toContainText('앱에 연결하지 못했어요');await expect(failurePage.locator('#login-form')).toBeHidden();await failurePage.click('#auth-retry');await expect.poll(()=>attempts).toBe(2);
   assert.equal(aiCalls,0);console.log(JSON.stringify({status:'passed',checks:['invite login','account-isolated drafts','second device restore','stale write conflict','offline pending recovery','keyboard hint','conditional question action','revision-only conflict preview and keyboard scrolling','export includes unsynced local text','startup retry','export/logout','changed-session write guard'],live_api_calls:0}));
  }finally{await browser.close()}

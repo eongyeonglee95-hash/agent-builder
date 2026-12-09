@@ -2,7 +2,7 @@ let client, currentUser, authEpoch=0;
 const $=id=>document.getElementById(id);
 function hidePrivate() {
   authEpoch++;
-  if($('sync-conflict').open)$('sync-conflict').close();
+  document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
   document.body.dataset.auth='login';
 }
 function accountChanged() {
