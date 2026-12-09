@@ -51,7 +51,7 @@ const fs = require('node:fs/promises');
   try{
     await page.goto(base);await page.evaluate(()=>document.fonts.ready);
     await expect(page.locator('.question:visible')).toHaveCount(1);await expect(page.locator('#reading-panel')).toBeVisible();
-    assert.equal(await page.evaluate(()=>document.fonts.check('700 54px "Lora"')&&document.fonts.check('500 19px "Lora"')),true);
+    assert.equal(await page.evaluate(()=>document.fonts.check('700 28px "Pretendard"')&&document.fonts.check('500 18px "Pretendard"')),true);
     for(const removed of ['preview-button','edit-button','print-button','previous-day','next-day','today-button','show-korean','stage-review'])assert.equal(await page.locator(`#${removed}`).count(),0);
     await capture('desktop');await page.setViewportSize({width:390,height:844});await capture('mobile');
     await page.setViewportSize({width:320,height:844});await capture('320');

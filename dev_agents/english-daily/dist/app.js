@@ -11,7 +11,15 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
   let cloudNotebook;
   let conflictId;
   const ARTICLE_TOPICS = READING_ARTICLES.map(article => ({ id: article.id, name: article.titleKo, title: article.title, category: article.category, description: article.promptKo, questions: article.questions, article }));
-  const TOPICS = [...ARTICLE_TOPICS, ...window.WRITING_TOPICS.map(t => ({ ...t, category: 'daily' }))];
+  // The blank daily page: no reading, one open prompt, optional follow-ups.
+  const FREE_TOPIC = { id: 'free-diary', name: '자유롭게 쓰기', title: 'My day', category: 'daily', description: '', questions: [
+    ['What happened today?', '오늘 있었던 일을 편하게 써보세요. 한 문장이어도 괜찮아요.', 'Today, I…'],
+    ['How did it make you feel?', '그때 기분이 어땠나요?', 'It made me feel…'],
+    ['Why do you think it went that way?', '왜 그렇게 됐다고 생각하나요?', 'I think it was because…'],
+    ['What will you do next?', '다음에는 무엇을 할 건가요?', 'Next time, I will…']
+  ] };
+  const PROMPT_TOPICS = window.WRITING_TOPICS.map(t => ({ ...t, category: 'daily' }));
+  const TOPICS = [...ARTICLE_TOPICS, ...PROMPT_TOPICS, FREE_TOPIC];
   const CATEGORIES = [...READING_CATEGORIES, { id: 'daily', name: '내 일상 · 자유 작문' }];
   const STORAGE_KEY = `one-page-english.v1${user ? `:${user.id}` : ''}`;
   const $ = id => document.getElementById(id);
@@ -22,6 +30,11 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
   const hasText = entry => entry.answers.some(answer => answer.trim());
   const countEntry = entry => entry.answers.reduce((total, answer) => total + wordCount(answer), 0);
   const keyFor = (date, topicId) => `${date}:${topicId}`;
+  const MODE_KEY = `${STORAGE_KEY}:mode`;
+  const articleChoice = {};
+  const savedMode = () => { try { return localStorage.getItem(MODE_KEY) === 'free' ? 'free' : 'read'; } catch { return 'read'; } };
+  const saveMode = mode => { try { localStorage.setItem(MODE_KEY, mode); } catch {} };
+  const rotate = (list, date) => { const d = parseDate(date), offset = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 7)) / 86400000); return list[((offset % list.length) + list.length) % list.length]; };
   let selectedDate = dateKey();
   let topic = TOPICS[0];
   let entry;
@@ -64,12 +77,24 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
     document.body.dataset.readerCollapsed = String(readerCollapsed);
     $('study-workspace').classList.toggle('without-reading', !topic.article);
     $('toggle-reading').hidden = !topic.article;
-    $('toggle-reading').firstChild.textContent = readerCollapsed ? '읽을거리 보기' : '바로 쓰기';
+    $('toggle-reading').firstChild.textContent = readerCollapsed ? '글 보기' : '글 접기';
+    $('mode-read').setAttribute('aria-pressed', String(Boolean(topic.article)));
+    $('mode-free').setAttribute('aria-pressed', String(!topic.article));
+    syncToday();
     $('toggle-reading').setAttribute('aria-expanded', String(!readerCollapsed));
     $('stage-write').classList.remove('active');
     renderRecall();
     if (stage === 'review') renderCoach();
     if (scroll) window.scrollTo({ top: 0 });
+  }
+
+  function syncToday() {
+    if ($('stage-write').hasAttribute('aria-current')) $('nav-today').setAttribute('aria-current', 'page'); else $('nav-today').removeAttribute('aria-current');
+  }
+
+  function readingTopic(date) {
+    const written = Object.values(store.entries).filter(saved => saved.date === date && hasText(saved) && TOPICS.find(t => t.id === saved.topicId)?.article).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''))[0];
+    return articleChoice[date] || written?.topicId || rotate(ARTICLE_TOPICS, date).id;
   }
 
   function storageError(message) {
@@ -132,11 +157,8 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
   }
 
   function defaultTopic(date) {
-    const epoch = Date.UTC(2026, 11, 7);
-    const d = parseDate(date);
-    const offset = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - epoch) / 86400000);
-    const choices = category === 'all' ? ARTICLE_TOPICS : TOPICS.filter(t => t.category === category);
-    return choices[((offset % choices.length) + choices.length) % choices.length];
+    if (category === 'all' && savedMode() === 'free') return FREE_TOPIC;
+    return rotate(category === 'all' ? ARTICLE_TOPICS : TOPICS.filter(t => t.category === category && t !== FREE_TOPIC), date);
   }
 
   function openEntry(date, topicId) {
@@ -152,9 +174,10 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
     entry = store.entries[key] || { date, topicId: topic.id, answers: ['', '', '', ''], completed: false, updatedAt: null, firstSubmission: null, assessmentSubmission: null, hintsUsed: [] };
     store.entries[key] = entry;
     store.lastTopic[date] = topic.id;
+    if (topic.article) articleChoice[date] = topic.id;
     readerCollapsed = hasText(entry);
     $('entry-date').value = date;
-    $('session-date').textContent = parseDate(date).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
+    $('session-date').textContent = parseDate(date).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
     $('entry-date').max = dateKey();
     $('paper-date').textContent = parseDate(date).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
     $('topic-title').textContent = topic.title;
@@ -220,7 +243,7 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
       section.className = 'question';
       section.hidden = index >= entry.visibleQuestions;
       // Only static authored strings are used in this structure. User writing is assigned with .value/textContent.
-      section.innerHTML = `<div class="question-label"><label for="answer-${index}" lang="en"></label><button class="hint-toggle" type="button" aria-label="힌트" title="힌트" aria-expanded="false" aria-controls="hint-content-${index}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.8-2.5 2-2.5 3.5M12 16.5h.01"/></svg></button></div><div id="hint-content-${index}" class="hint-content" hidden><p class="hint-meaning"></p><p class="hint-start" lang="en"></p></div><textarea id="answer-${index}" lang="en" spellcheck="true" maxlength="20000" placeholder="Start with one sentence…"></textarea><div class="question-tools" hidden></div>`;
+      section.innerHTML = `<div class="question-label"><label for="answer-${index}" lang="en"></label><button class="hint-toggle" type="button" aria-expanded="false" aria-controls="hint-content-${index}">힌트</button></div><div id="hint-content-${index}" class="hint-content" hidden><p class="hint-meaning"></p><p class="hint-start" lang="en"></p></div><textarea id="answer-${index}" lang="en" spellcheck="true" maxlength="20000" placeholder="Start with one sentence…"></textarea><div class="question-tools" hidden></div>`;
       section.querySelector('label').textContent = english;
       section.querySelector('.hint-meaning').textContent = korean;
       section.querySelector('.hint-start').textContent = hint;
@@ -261,7 +284,8 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
   function updateCounts() {
     updateQuestionAction();
     const count = countEntry(entry);
-    $('word-count').textContent = count ? `${count} words` : '';
+    $('word-count').textContent = count ? `${count}단어` : '';
+    $('free-prompt').hidden = topic !== FREE_TOPIC || hasText(entry);
     $('download-button').disabled = !hasText(entry);
     renderCoach();
   }
@@ -311,7 +335,7 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
       strong.lang = 'en';
       strong.textContent = entryTopic.title;
       const detail = document.createElement('small');
-      detail.textContent = `${entryTopic.name} · ${countEntry(saved)} words`;
+      detail.textContent = `${entryTopic.name} · ${countEntry(saved)}단어`;
       title.append(strong, detail);
       const status = document.createElement('span');
       status.className = `entry-state${saved.completed ? ' completed' : ''}`;
@@ -373,7 +397,7 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
     $('review-button').textContent = $('coach-status').classList.contains('is-error') ? '다시 요청' : 'AI 피드백';
     $('review-button').hidden = coachBusy || Boolean(review);
     $('complete-button').disabled = coachBusy || (!review && (!coachAvailable || originalWords < 5));
-    $('complete-button').firstChild.textContent = review ? '피드백 보기' : '문장 다듬기';
+    $('complete-button').firstChild.textContent = review ? '피드백 보기' : '피드백 받기';
     $('writing-error').hidden = !coachChecked || coachAvailable || Boolean(review);
     $('writing-error').textContent = 'AI 연결 안 됨 · 글은 자동저장돼요.';
     if (!coachBusy && !$('coach-status').classList.contains('is-error')) {
@@ -551,6 +575,7 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
     $('stage-choose').removeAttribute('aria-current');
     $('nav-history').removeAttribute('aria-current');
     $(history ? 'nav-history' : stage === 'choose' ? 'stage-choose' : 'stage-write').setAttribute('aria-current', 'page');
+    syncToday();
     if (history) {
       persist();
       renderHistory();
@@ -652,6 +677,8 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
   openEntry(selectedDate);
   cloudNotebook?.schedule(0);
   route();
+  // On a desktop the page opens ready to type; phones keep the keyboard closed.
+  if (stage === 'write' && location.hash !== '#history' && matchMedia('(hover:hover) and (min-width:761px)').matches) $('answer-0').focus({ preventScroll: true });
   document.querySelectorAll('[data-stage-target]').forEach(button => button.addEventListener('click', () => { location.hash = 'write'; route(); persist(); setStage(button.dataset.stageTarget); }));
   $('category-select').addEventListener('change', event => {
     category = event.target.value;
@@ -663,6 +690,23 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
     setStage('write', { scroll: false });
     if (readerCollapsed) $('answer-0').focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
+  });
+  $('nav-today').addEventListener('click', event => { event.preventDefault(); goToday(); });
+  $('mode-read').addEventListener('click', () => {
+    saveMode('read');
+    if (!topic.article) openEntry(selectedDate, readingTopic(selectedDate));
+    setStage(hasText(entry) ? 'write' : 'read', { scroll: false });
+  });
+  $('mode-free').addEventListener('click', () => {
+    saveMode('free');
+    if (topic !== FREE_TOPIC) openEntry(selectedDate, FREE_TOPIC.id);
+    setStage('write', { scroll: false });
+    $('answer-0').focus({ preventScroll: true });
+  });
+  $('free-prompt').addEventListener('click', () => {
+    openEntry(selectedDate, rotate(PROMPT_TOPICS, selectedDate).id);
+    setStage('write', { scroll: false });
+    $('answer-0').focus({ preventScroll: true });
   });
   $('topic-select').addEventListener('change', event => {
     openEntry(selectedDate, event.target.value);

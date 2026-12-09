@@ -57,7 +57,7 @@ const files = new Map([
   ['/reading-catalog.mjs', ['reading-catalog.mjs', 'text/javascript; charset=utf-8']],
   ['/discovery.js', ['discovery.js', 'text/javascript; charset=utf-8']],
   ['/focus.css', ['focus.css', 'text/css; charset=utf-8']],
-  ['/fonts/lora.ttf', ['fonts/lora.ttf', 'font/ttf']],
+  ['/fonts/pretendard.woff2', ['fonts/pretendard.woff2', 'font/woff2']],
   ['/favicon.svg', ['favicon.svg', 'image/svg+xml']]
 ]);
 const messages = {
