@@ -199,6 +199,7 @@ export function connectDiscovery({ installArticles, openArticle }) {
       const frame = node(row, 'div', '', 'article-thumb');
       frame.dataset.thumbnailId = article.id; frame.dataset.shape = thumbnailShape(article.id);
       const image = document.createElement('img'); image.alt = ''; image.decoding = 'async'; frame.append(image);
+      node(frame, 'span', names(state.categories, article.category), 'category-overlay');
       if (thumbnailWatcher) thumbnailWatcher.observe(frame); else showThumbnail(frame);
       // Keep headlines short and in English; category is the quick visual cue.
       const heading = node(row, 'h2', ''); heading.lang = 'en';
@@ -208,7 +209,6 @@ export function connectDiscovery({ installArticles, openArticle }) {
       prepare.setAttribute('aria-label', `학습 글 읽기: ${article.title}`);
       icon(prepare, 'M5 12h14m-6-6 6 6-6 6');
       const meta = node(row, 'p', '', 'article-meta');
-      node(meta, 'span', names(state.categories, article.category));
       const original = node(meta, 'a', names(state.publishers, article.publisher)); original.href = article.url; original.target = '_blank'; original.rel = 'noopener noreferrer'; original.setAttribute('aria-label', `${article.title} 원문, 새 탭`);
       if (article.summary) node(row, 'p', article.summary, 'article-summary').lang = 'en';
       prepare.disabled = Boolean(generating);
