@@ -253,7 +253,7 @@
     return {top,groups:COURSES.map(([course,label])=>[label,ranked.filter(item=>item!==top&&courseOf(item.recipe)===course).slice(0,2)]).filter(([,items])=>items.length)};
   }
   function home() {
-    const recent=state.entries[0],recommended=pickByCourse(R.rank({recipes:all(),family:state.family,pantry:state.pantry,entries:state.entries,limit:Infinity}).items);
+    const recent=state.entries[0],recommended=pickByCourse(R.rank({recipes:all().filter(r=>!r.public||r.everyday),family:state.family,pantry:state.pantry,entries:state.entries,limit:Infinity}).items);
     return `<div class="home-intro"><h1>오늘 뭐 먹지?</h1></div>
       <form class="search-form" id="search-form"><label class="sr-only" for="search">만들고 싶은 요리나 재료</label><input id="search" name="query" type="search" maxlength="80" placeholder="먹고 싶은 거, 있는 재료" required enterkeyhint="search" autocomplete="off"><button aria-label="레시피 찾기" type="submit">${icon('search')}</button></form>
       <div class="home-pantry"><a href="#pantry">${icon('fridge')}냉장고 <span>${state.pantry.ingredients.length}개${urgentItems().length?` · 얼른 먹어요 ${urgentItems().length}개`:''}</span></a>${state.pantry.ingredients.length?`<button class="text-button" data-action="pantry-search">냉털하기 ${icon('chevron')}</button>`:`<a class="text-button" href="#pantry">재료 추가 ${icon('plus')}</a>`}</div>
