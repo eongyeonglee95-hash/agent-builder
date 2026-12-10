@@ -104,8 +104,9 @@ function hook(parent, article) {
   }
   return element;
 }
-export function connectDiscovery({ installArticles, openArticle }) {
+export function connectDiscovery({ installArticles, currentTopic, openArticle }) {
   let state, view = 'recommended', page = 0, generating = null, listingVersion = 0, searchTimer;
+  let readingTopic = '';
   let formInitialized = false, preferencesSaving = false;
   let shown = [];
   const names = (list, id) => list?.find(item => item.id === id)?.name || id;
@@ -193,7 +194,13 @@ export function connectDiscovery({ installArticles, openArticle }) {
     }
     $('article-list').classList.toggle('masonry-ready', Boolean(masonry));
     shown.push(...articles);
-    if (!shown.length) node($('article-list'), 'p', $('article-search').value.trim() ? '검색 결과가 없어요. 다른 검색어를 입력해 주세요.' : view === 'saved' ? '읽고 싶은 글을 저장하면 여기에 모여요.' : '조건에 맞는 글이 없어요. 관심 설정을 바꿔보세요.', 'discovery-status');
+    if (!shown.length) {
+      let message = '조건에 맞는 글이 없어요. 관심 설정을 바꿔보세요.';
+      if ($('article-search').value.trim()) message = '검색 결과가 없어요. 다른 검색어를 입력해 주세요.';
+      else if (readingTopic) message = view === 'saved' ? '이 분야에 저장한 글이 없어요.' : '아직 이 분야의 글이 없어요.';
+      else if (view === 'saved') message = '읽고 싶은 글을 저장하면 여기에 모여요.';
+      node($('article-list'), 'p', message, 'discovery-status');
+    }
     for (const article of articles) {
       const row = node($('article-list'), 'article', '', 'article-row');
       row.dataset.candidateId = article.id;
@@ -227,7 +234,7 @@ export function connectDiscovery({ installArticles, openArticle }) {
           const result = await request('/api/readings/prepare', { candidateId: article.id });
           installArticles([result.article]);
           $('discovery-status').textContent = '준비됨';
-          if (document.body.dataset.stage === 'choose' && $('entry-date').value === date) openArticle(result.article);
+          if (row.isConnected && !$('article-list').hidden && document.body.dataset.stage === 'choose' && $('entry-date').value === date) openArticle(result.article);
         } catch (e) {
           error(e.name === 'TimeoutError' ? '준비가 오래 걸리고 있어요. 잠시 뒤 다시 선택해 주세요.' : e.message);
         }
@@ -276,13 +283,14 @@ export function connectDiscovery({ installArticles, openArticle }) {
         if (generating) return;
         generating = article.id;
         const date = $('entry-date').value;
+        const previousTopic = currentTopic();
         card.setAttribute('aria-busy', 'true');
         title.textContent = '학습 글 준비 중…';
         $('strip-status').textContent = '';
         try {
           const result = await request('/api/readings/prepare', { candidateId: article.id });
           installArticles([result.article]);
-          if (document.body.dataset.stage === 'write' && $('entry-date').value === date) openArticle(result.article);
+          if (document.body.dataset.stage === 'write' && $('entry-date').value === date && currentTopic() === previousTopic) openArticle(result.article);
         } catch (e) {
           $('strip-status').textContent = e.name === 'TimeoutError' ? '준비가 오래 걸리고 있어요. 잠시 뒤 다시 선택해 주세요.' : e.message;
         } finally { generating = null; card.removeAttribute('aria-busy'); title.textContent = article.title; }
@@ -292,19 +300,45 @@ export function connectDiscovery({ installArticles, openArticle }) {
   async function renderList(append = false) {
     const version = ++listingVersion;
     const query = $('article-search').value.trim();
+    const nextPage = append ? page + 1 : 0;
+    const list = $('article-list');
+    const more = $('more-articles');
+    error('');
+    if (!$('reading-topics').childElementCount && state.categories.length) {
+      for (const { id } of [{ id: '' }, ...state.categories]) {
+        const button = node($('reading-topics'), 'button', id ? categoryName(id) : 'All topics');
+        button.type = 'button';
+        button.value = id;
+        button.setAttribute('aria-controls', 'article-list');
+      }
+      $('reading-topics').hidden = false;
+    }
+    for (const button of $('reading-topics').children) button.setAttribute('aria-pressed', String(button.value === readingTopic));
     document.querySelectorAll('[data-discovery-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.discoveryView === view)));
     if (view === 'recommended' && !query) {
       renderArticles(state.recommendations);
-      $('more-articles').hidden = true;
+      list.hidden = false;
+      list.removeAttribute('aria-busy');
+      more.hidden = true;
       listStatus();
     } else {
+      if (!append) { list.hidden = true; more.hidden = true; }
+      list.setAttribute('aria-busy', 'true');
+      more.disabled = true;
+      $('discovery-status').textContent = '불러오는 중…';
       try {
-        const result = await request(`/api/candidates?${new URLSearchParams({ view: view === 'saved' ? 'saved' : 'all', q: query, page: String(page) })}`);
+        const result = await request(`/api/candidates?${new URLSearchParams({ view: view === 'saved' ? 'saved' : 'all', category: readingTopic, q: query, page: String(nextPage) })}`);
         if (version !== listingVersion) return;
+        page = nextPage;
+        list.hidden = false;
         renderArticles(result.articles, append);
-        $('more-articles').hidden = !result.more;
+        more.hidden = !result.more;
         $('discovery-status').textContent = `${result.total}편`;
-      } catch (e) { if (version === listingVersion) error(e.message); }
+      } catch (e) {
+        if (version === listingVersion) { listStatus(); error(e.message); }
+      } finally {
+        if (version === listingVersion) { list.removeAttribute('aria-busy'); more.disabled = false; }
+      }
     }
   }
   async function load() {
@@ -342,9 +376,20 @@ export function connectDiscovery({ installArticles, openArticle }) {
   }
   $('toggle-search').addEventListener('click', () => setSearch($('article-search-panel').hidden));
   $('article-search').addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); setSearch(false); } });
-  document.querySelectorAll('[data-discovery-view]').forEach(button => button.addEventListener('click', () => { view = button.dataset.discoveryView; page = 0; if (state) renderList(); }));
+  $('reading-topics').addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    readingTopic = button.value;
+    if (readingTopic && view === 'recommended') view = 'all';
+    renderList();
+  });
+  document.querySelectorAll('[data-discovery-view]').forEach(button => button.addEventListener('click', () => {
+    view = button.dataset.discoveryView;
+    if (view === 'recommended') readingTopic = '';
+    if (state) renderList();
+  }));
   $('article-search').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { page = 0; if (state) renderList(); }, 300); });
-  $('more-articles').addEventListener('click', () => { page++; renderList(true); });
+  $('more-articles').addEventListener('click', () => renderList(true));
   $('preferences-form').addEventListener('submit', async event => {
     event.preventDefault();
     if (preferencesSaving) return;

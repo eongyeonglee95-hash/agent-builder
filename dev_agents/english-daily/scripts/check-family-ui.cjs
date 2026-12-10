@@ -62,8 +62,17 @@ const path = require('node:path');
     await expect(wife.locator('.daily-keep[aria-pressed=true]')).toHaveCount(0);
 
     // Each person's notebook is their own.
+    const topic = name => wife.getByRole('group', { name: 'Writing topics' }).getByRole('button', { name, exact: true });
+    await topic('Food').click();
+    await expect(wife.locator('label[for=answer-0]')).toHaveText('What is a meal you still remember?');
     await wife.fill('#answer-0', 'Only I can read this diary.');
+    await topic('Places').click();
+    await expect(wife.locator('#answer-0')).toHaveValue('');
     await wife.waitForTimeout(1500);
+    await wife.reload();
+    await expect(topic('Places')).toHaveAttribute('aria-pressed', 'true');
+    await topic('Food').click();
+    await expect(wife.locator('#answer-0')).toHaveValue('Only I can read this diary.');
     await husband.reload();
     await expect(husband.locator('#answer-0')).toHaveValue('');
     await husband.goto(`${base}/#history`);

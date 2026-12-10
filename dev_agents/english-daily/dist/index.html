@@ -38,7 +38,7 @@
     <section id="write-view" aria-label="영어 노트">
       <div id="library-view">
       <section id="discovery-panel" aria-labelledby="discovery-title">
-        <div class="discovery-heading"><h1 id="discovery-title">Reading</h1><button id="open-preferences" class="text-button" aria-haspopup="dialog" disabled>Topics</button></div>
+        <div class="discovery-heading"><h1 id="discovery-title">Reading</h1><button id="open-preferences" class="text-button" aria-haspopup="dialog" disabled>Preferences</button></div>
         <p id="preferences-summary" class="preferences-summary"></p>
         <dialog id="preferences-panel" class="preferences-panel" aria-labelledby="preferences-title">
           <div class="preferences-heading"><h2 id="preferences-title" tabindex="-1">관심 설정</h2><button id="close-preferences" class="icon-button" aria-label="관심 설정 닫기" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -62,6 +62,7 @@
           <div class="discovery-tabs" role="group" aria-label="Reading list"><button data-discovery-view="recommended" aria-pressed="true">For you</button><button data-discovery-view="all" aria-pressed="false">Explore</button><button data-discovery-view="saved" aria-pressed="false">Saved</button></div>
           <button id="toggle-search" class="icon-button" aria-label="기사 검색" aria-expanded="false" aria-controls="article-search-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
         </div>
+        <div id="reading-topics" class="topic-choices" role="group" aria-label="Reading topics" lang="en" hidden></div>
         <div id="article-search-panel" hidden><label class="sr-only" for="article-search">기사 검색</label><input id="article-search" type="search" placeholder="제목이나 키워드 검색" maxlength="100"></div>
         <p id="discovery-status" class="discovery-status" role="status">기사를 불러오는 중…</p>
         <p id="discovery-error" class="inline-error" role="alert" hidden></p>
@@ -116,13 +117,13 @@
             <div id="daily-result" role="region" aria-label="내 문장 피드백" tabindex="-1" hidden></div>
             <p id="daily-status" class="inline-error" role="status"></p>
           </section>
+          <div id="writing-topics" class="topic-choices" role="group" aria-label="Writing topics" lang="en" hidden></div>
           <article id="paper" class="paper">
             <header class="paper-heading"><p id="paper-date"></p><h1 id="topic-title"></h1></header>
             <div id="questions"></div><div id="prose-view" class="prose-view" hidden></div>
             <button id="more-question" class="add-question" aria-controls="questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>질문 추가</button>
           </article>
           <div class="writing-bottom"><div class="writing-status"><span id="save-status" role="status"></span><span id="word-count"></span><button id="sync-resolve" class="text-button" hidden>변경 확인</button></div><button id="complete-button" class="primary-button" disabled>피드백 받기</button></div>
-          <button id="free-prompt" class="free-prompt" type="button" hidden>다른 질문으로 바꾸기</button>
           <p id="writing-error" class="inline-error" role="status" hidden></p>
           <section id="picture-strip" class="picture-strip" aria-labelledby="strip-title">
             <div class="strip-head"><h2 id="strip-title">그림을 보고 쓰고 싶다면</h2><button id="strip-more" class="text-button" type="button">더 보기</button></div>
