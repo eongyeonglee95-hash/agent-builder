@@ -526,3 +526,15 @@ html:has(.registration-form) { scroll-padding-bottom:150px; }
 .use-left { margin-top: 10px; }
 .use-up { margin-top: 28px; }
 .use-up legend span { color: var(--muted); font-weight: 400; margin-left: 6px; }
+.course-label { margin: 22px 0 10px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.menu-section .section-heading + .course-label { margin-top: 4px; }
+
+/* Home by course: 국 / 반찬 / 한끼 요리, two equal cards each */
+.course-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 12px; }
+.course-grid .menu-card, .course-grid .menu-card:first-child { grid-column: auto; }
+.course-grid .menu-card .recipe-thumb, .course-grid .menu-card:first-child .recipe-thumb { aspect-ratio: 1.12; border-radius: 12px; margin-bottom: 10px; }
+.course-grid .menu-card h3, .course-grid .menu-card:first-child h3 { font-size: 16px; letter-spacing: -.01em; }
+.course-grid .menu-card .menu-time { font-size: 13px; color: var(--muted); }
+.course-grid .menu-card .menu-reason, .course-grid .menu-card:not(:first-child) .menu-reason { display: block; margin-top: 4px; font-size: 13px; }
+.course-grid .menu-card :is(.menu-ingredients,.menu-check,.menu-open) { display: none; }
+.course-label { margin: 26px 0 10px; font-size: 15px; font-weight: 700; color: var(--ink); }
