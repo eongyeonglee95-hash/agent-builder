@@ -4,7 +4,7 @@ import { DailySentence, cleanAnswer } from '../lib/daily.mjs';
 import { SENTENCES, koreaDay, sentenceFor } from '../lib/sentences.mjs';
 import { familyConfiguration, createFamilyAuth } from '../lib/family.mjs';
 
-const reply = { note: { better: 'I do not feel like doing anything today.', why: 'want to 대신 feel like를 쓰면 자연스러워요.' }, versions: [{ label: 'a', en: 'I do not want to do anything today.', why: '쉬운 말' }, { label: 'b', en: "I don't feel like doing anything today.", why: '흔한 말' }, { label: 'c', en: "I'm not up for anything today.", why: '친구끼리' }] };
+const reply = { note: { accuracy: 80, better: 'I do not feel like doing anything today.', why: 'want to 대신 feel like를 쓰면 자연스러워요.' }, versions: [{ label: 'a', en: 'I do not want to do anything today.', why: '쉬운 말' }, { label: 'b', en: "I don't feel like doing anything today.", why: '흔한 말' }, { label: 'c', en: "I'm not up for anything today.", why: '친구끼리' }] };
 const client = calls => ({ responses: { create: async request => { calls.push(request); return { status: 'completed', output_text: JSON.stringify(reply) }; } } });
 const me = { id: 'm1', name: '나' }, partner = { id: 'm2', name: '남편' };
 
@@ -23,7 +23,7 @@ test('other answers open only after writing, and the first line stays', async ()
   assert.deepEqual([before.mine, before.others, before.versions, before.waiting], [null, null, null, 1]);
   const after = await daily.answer(me, '  I want do nothing today. ');
   assert.equal(after.mine.text, 'I want do nothing today.');
-  assert.equal(after.mine.note.better, reply.note.better);
+  assert.deepEqual(after.mine.note, reply.note);
   assert.deepEqual(after.others, [{ name: '남편', text: 'I hate everything today.' }]);
   assert.deepEqual(after.versions.map(item => item.label), ['쉬운 말', '자연스러운 말', '원어민다운 말']);
   assert.equal(JSON.parse(calls.at(-1).input).learner, 'I want do nothing today.');

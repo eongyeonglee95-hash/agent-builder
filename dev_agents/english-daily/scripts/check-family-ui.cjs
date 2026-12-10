@@ -38,12 +38,12 @@ const path = require('node:path');
     }
     const wife = await person(0, { width: 1440, height: 900 });
     await expect(wife.locator('#daily-ko')).not.toBeEmpty();
-    await expect(wife.locator('#daily-submit')).toBeDisabled();
+    await expect(wife.getByRole('button', { name: 'Check', exact: true })).toBeDisabled();
     await expect(wife.locator('#daily-waiting')).toBeEmpty();
     await wife.fill('#daily-input', 'This is my first line.');
-    await wife.click('#daily-submit');
+    await wife.locator('#daily-input').press('Enter');
     await expect(wife.locator('.daily-mine .daily-en')).toHaveText('This is my first line.');
-    await expect(wife.locator('#daily-status')).toHaveText('AI 문장을 받지 못했어요. 내 문장은 저장했어요.');
+    await expect(wife.locator('#daily-status')).toHaveText('문장은 저장했어요. 피드백을 받으려면 다시 체크해 주세요.');
     await expect(wife.locator('#daily-form')).toBeHidden();
 
     const husband = await person(1, { width: 390, height: 844 });

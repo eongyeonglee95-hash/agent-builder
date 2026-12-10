@@ -8,10 +8,11 @@ import { Thumbnails, thumbnailPrompt, thumbnailShape } from '../lib/thumbnails.m
 const article = { id: 'abc123', title: 'A quiet  street\nin winter', summary: 'Snow and lamps.', category: 'travel' };
 const image = Buffer.alloc(2000, 7).toString('base64');
 
-test('thumbnail prompt carries the story and forbids text and people', () => {
+test('thumbnail prompt carries the story and distinguishes conceptual art from evidence', () => {
   const prompt = thumbnailPrompt(article);
   assert.match(prompt, /"A quiet street in winter"/);
-  assert.match(prompt, /muted teal/);
+  assert.match(prompt, /teal|ocean blue/);
+  assert.match(prompt, /not evidence/);
   assert.match(prompt, /No text/);
   assert.match(prompt, /no identifiable people/);
 });
