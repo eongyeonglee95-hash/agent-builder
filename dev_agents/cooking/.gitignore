@@ -4,3 +4,7 @@ fonts/
 .impeccable/review/
 mobile-site.tar.gz
 .data/
+
+# 로컬 비밀값(인증키 등)
+.env
+.env.local
