@@ -3,6 +3,7 @@ import { READING_ARTICLES, READING_CATEGORIES } from './reading-catalog.mjs';
 import { connectDiscovery, thumbnail } from './discovery.js';
 import { startSession, apiFetch as fetch, signOut, showStartupError } from './session.js';
 import { CloudNotebook } from './cloud-notebook.js';
+import { startDaily } from './daily.js';
 import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './learning-loop.mjs';
 
 (async () => {
@@ -75,6 +76,8 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
     $('toggle-reading').hidden = !topic.article;
     $('toggle-reading').firstChild.textContent = readerCollapsed ? '글 보기' : '글 접기';
     $('mode-free').hidden = !topic.article;
+    // Today's sentence belongs to today's blank page, not to a reading or an older day.
+    $('daily-card').dataset.away = Boolean(topic.article) || entry?.date !== dateKey();
     syncToday();
     renderSide();
     $('toggle-reading').setAttribute('aria-expanded', String(!readerCollapsed));
@@ -720,6 +723,7 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
     } catch { showStartupError(); return; }
   }
   document.body.dataset.auth = 'ready';
+  startDaily(fetch);
   openEntry(selectedDate);
   cloudNotebook?.schedule(0);
   route();

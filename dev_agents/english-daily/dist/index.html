@@ -6,7 +6,9 @@
   <title>하루 한 장 · 영어 노트</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="focus.css">
+  <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="하루 한 장">
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="focus.css"><link rel="stylesheet" href="daily.css">
   <script src="topics.js" defer></script><script src="app.js" type="module"></script>
 </head>
 <body data-stage="write" data-auth="loading">
@@ -14,6 +16,8 @@
   <section id="auth-view" aria-labelledby="login-title">
     <p class="auth-brand">하루 한 장</p><h1 id="login-title">로그인</h1>
     <form id="login-form"><label for="login-email">이메일</label><input id="login-email" type="email" autocomplete="username" required maxlength="254"><label for="login-password">비밀번호</label><input id="login-password" type="password" autocomplete="current-password" required maxlength="128"><button id="login-submit" class="primary-button" type="submit">로그인</button></form>
+    <form id="family-form" hidden><label for="family-passcode">암호</label><input id="family-passcode" type="password" autocomplete="current-password" required maxlength="200"><button id="family-submit" class="primary-button" type="submit">들어가기</button></form>
+    <div id="family-members" class="family-members" hidden></div>
     <p id="auth-status" role="alert"></p><button id="auth-retry" class="primary-button" hidden>다시 불러오기</button>
   </section>
   <dialog id="sync-conflict" aria-labelledby="conflict-title">
@@ -98,6 +102,14 @@
           <p class="reading-source">학습용 재구성 · <a id="reading-source" target="_blank" rel="noopener noreferrer"></a></p>
         </article>
         <section class="writing-area" aria-label="나의 글">
+          <section id="daily-card" class="daily-card" aria-labelledby="daily-label" hidden>
+            <p id="daily-label" class="daily-label">오늘의 한 문장 · 영어로 뭐라고 할까요?</p>
+            <h2 id="daily-ko"></h2>
+            <form id="daily-form"><label class="sr-only" for="daily-input">영어로 한 줄</label><textarea id="daily-input" lang="en" rows="2" maxlength="300" placeholder="영어로 한 줄. 틀려도 괜찮아요."></textarea>
+              <div class="daily-row"><span id="daily-waiting"></span><button id="daily-submit" class="primary-button" type="submit" disabled>다른 답 보기</button></div></form>
+            <div id="daily-result" hidden></div>
+            <p id="daily-status" class="inline-error" role="status"></p>
+          </section>
           <article id="paper" class="paper">
             <header class="paper-heading"><p id="paper-date"></p><h1 id="topic-title"></h1></header>
             <div id="questions"></div><div id="prose-view" class="prose-view" hidden></div>
@@ -131,6 +143,7 @@
       <details id="account-panel" class="account-panel" hidden><summary>계정</summary><p id="account-email"></p><div class="account-actions"><button id="export-data" class="text-button">내 기록 내려받기</button><button id="sign-out" class="text-button">로그아웃</button></div><p id="account-status" role="status"></p></details>
       <section id="practice-summary" class="practice-summary" aria-labelledby="practice-title" hidden><h2 id="practice-title">최근 7일의 노트</h2><p id="practice-count"></p><ol id="practice-days" aria-label="최근 7일의 작성과 복습 기록"></ol></section>
       <section id="sentence-notebook" class="sentence-notebook" aria-labelledby="sentence-notebook-title" hidden><div class="notebook-heading"><h2 id="sentence-notebook-title">내 문장의 변화</h2><span id="notebook-date"></span></div><div id="notebook-comparison"></div><details id="sentence-collection"><summary>피드백에서 모은 표현 <span id="sentence-count"></span></summary><div id="sentence-list"></div></details></section>
+      <details id="daily-book" class="daily-book" hidden><summary>하루 한 문장 모음</summary><div id="daily-book-list"></div></details>
       <div id="history-list"></div><details class="progress-details"><summary>학습 변화</summary><div id="history-progress" hidden></div></details>
     </section>
   </main>

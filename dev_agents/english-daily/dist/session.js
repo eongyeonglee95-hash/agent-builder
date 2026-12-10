@@ -1,4 +1,4 @@
-let client, currentUser, authEpoch=0;
+let client, currentUser, family=false, authEpoch=0;
 const $=id=>document.getElementById(id);
 function hidePrivate() {
   authEpoch++;
@@ -18,7 +18,7 @@ export async function apiFetch(path, options={}) {
   }
   const epoch=authEpoch,response=await fetch(path,{...options,headers});
   if(epoch!==authEpoch)throw new Error('account_changed');
-  if(response.status===401 && client){hidePrivate();$('auth-status').textContent='다시 로그인해 주세요. 작성 중인 글은 이 기기에 남아 있어요.';}
+  if(response.status===401 && (client||family)){hidePrivate();$('auth-status').textContent='다시 로그인해 주세요. 작성 중인 글은 이 기기에 남아 있어요.';}
   return response;
 }
 export function showStartupError() {
@@ -32,6 +32,7 @@ export async function startSession() {
     if(!response.ok)throw new Error('앱에 연결하지 못했어요. 새로고침해 주세요.');
     const config=await response.json();
     if(!config.enabled){document.body.dataset.auth='ready';return null;}
+    if(config.kind==='family')return startFamily();
     const{createClient}=await import('./vendor/supabase.js');
     client=createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
     client.auth.onAuthStateChange((_event,session)=>{
@@ -59,4 +60,43 @@ export async function startSession() {
     return currentUser;
   }catch{showStartupError();return false;}
 }
-export async function signOut(){await client?.auth.signOut({scope:'local'});location.reload();}
+// Family mode: one shared passcode, then pick who you are. The server keeps the sign-in in a cookie.
+async function startFamily() {
+  family=true;
+  const saved=await fetch('/api/auth/session',{signal:AbortSignal.timeout(10000)});
+  if(saved.status>=500)throw new Error('session_unavailable');
+  if(saved.ok){
+    currentUser=(await saved.json()).user;
+    $('account-email').textContent=currentUser.name;$('account-panel').hidden=false;
+    return currentUser;
+  }
+  const post=body=>fetch('/api/auth/family',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
+  const fail=async response=>{$('auth-status').textContent=(await response.json().catch(()=>({}))).error||'연결이 끊겼어요. 잠시 후 다시 해 주세요.';};
+  $('login-form').hidden=true;$('family-form').hidden=false;$('login-title').textContent='우리 집 암호';
+  $('family-form').addEventListener('submit',async event=>{
+    event.preventDefault();$('family-submit').disabled=true;$('auth-status').textContent='';
+    try {
+      const passcode=$('family-passcode').value,response=await post({passcode});
+      if(!response.ok)return await fail(response);
+      const{members}=await response.json();
+      $('family-form').hidden=true;$('login-title').textContent='누구세요?';
+      $('family-members').replaceChildren(...members.map((name,member)=>{
+        const button=document.createElement('button');
+        button.type='button';button.className='primary-button';button.textContent=name;
+        button.addEventListener('click',async()=>{
+          const chosen=await post({passcode,member}).catch(()=>null);
+          if(chosen?.ok)location.reload();else if(chosen)await fail(chosen);else $('auth-status').textContent='연결이 끊겼어요. 잠시 후 다시 해 주세요.';
+        });
+        return button;
+      }));
+      $('family-members').hidden=false;
+    }catch{$('auth-status').textContent='연결이 끊겼어요. 잠시 후 다시 해 주세요.';}
+    finally{$('family-submit').disabled=false;}
+  });
+  document.body.dataset.auth='login';
+  return false;
+}
+export async function signOut(){
+  if(family)await fetch('/api/auth/signout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{});
+  await client?.auth.signOut({scope:'local'});location.reload();
+}

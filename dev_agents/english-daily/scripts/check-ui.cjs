@@ -41,7 +41,7 @@ const fs = require('node:fs/promises');
         history=[row,...history.filter(r=>r.id!==row.id)];return reply({entryId:row.id,review,readingSources:row.readingSources,history});
       }
       case '/api/coach/revision':revision=body;if(releaseRevision===true)await new Promise(resolve=>{releaseRevision=resolve});return reply({updatedAt:new Date().toISOString()});
-      case '/api/thumbnail':case '/api/hooks':return r.fulfill({status:404,json:{error:'fixture'}});
+      case '/api/thumbnail':case '/api/hooks':case '/api/daily':return r.fulfill({status:404,json:{error:'fixture'}});
       case '/api/thumbnails/generate':return r.fulfill({status:429,json:{error:'fixture'}});
       default:throw new Error(`Unmocked endpoint ${url.pathname}`);
     }

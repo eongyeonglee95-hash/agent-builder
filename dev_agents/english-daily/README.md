@@ -78,3 +78,12 @@ Supabase Auth·PostgreSQL + Railway 구성과 환경변수는 [DEPLOY.md](DEPLOY
 `node scripts/check-learning-ui.cjs`는 기존 검사와 같은 Playwright 모듈 인자를 받아, 이어쓰기·개인 복습·수정본 증거·노트 집계·320–1440px 화면을 합성 데이터로 검증한다. 새 추천이나 복습을 위해 유료 AI를 추가 호출하지 않는다.
 
 `node scripts/check-discovery-ui.cjs`는 같은 모듈 인자를 받아 관심 설정의 저장·취소·실패·접힌 항목 보존, 제목 취향·북마크의 키보드 포커스, 검색·갱신 복구, 320–1440px 목록과 설정 창을 모의 데이터로 검사한다. 실제 개인 취향을 바꾸거나 유료 API를 호출하지 않는다.
+
+## 하루 한 문장과 가족 모드 · 2026-12-10
+
+- **하루 한 문장**: 첫 화면 맨 위에 한국어 한 문장이 매일 하나 나온다(한국 시간 자정에 바뀜, `lib/sentences.mjs`의 100문장을 차례로). 영어로 한 줄 쓰면 그제야 다른 사람의 문장, 내 문장을 고친 한 줄, AI가 쓴 세 가지(쉬운 말·자연스러운 말·원어민다운 말)가 열린다. 마음에 드는 문장은 `담기`로 모으고 `기록 → 하루 한 문장 모음`에서 다시 본다. 처음 쓴 문장은 고칠 수 없다. AI 호출은 한 사람이 하루 한 번이고 `DAILY_SENTENCE_LIMIT`(기본 5)로 막는다.
+- **가족 모드**: `FAMILY_PASSCODE`(8자 이상)와 `FAMILY_MEMBERS`(쉼표로 나눈 이름)를 주면 켜진다. 암호 하나로 들어와 이름을 고르고, 기기는 180일 동안 다시 묻지 않는다. 노트는 사람마다 따로 저장하고(`DATA_DIR/m1.sqlite`, `m2.sqlite` …) 하루 한 문장만 같이 본다(`DATA_DIR/daily.sqlite`). 암호를 10번 틀리면 15분 잠긴다. 암호를 바꾸면 모두 로그아웃된다.
+- **홈 화면에 추가**: `app.webmanifest`와 아이콘이 있어 휴대폰 홈 화면에 앱처럼 올릴 수 있다. 오프라인 동작은 없다.
+- 로컬에서 가족 모드로 보기: `FAMILY_PASSCODE=시험용암호 FAMILY_MEMBERS=이름1,이름2 DATA_DIR=.data/family npm run dev`
+- 검사: `node scripts/check-family-ui.cjs <Playwright 모듈 경로>`는 임시 폴더와 4193 포트로 서버를 직접 띄워 두 사람 흐름을 확인한다. AI 키를 비워 두므로 비용이 들지 않는다.
+- Fly.io 배포 절차는 [DEPLOY.md](DEPLOY.md)의 `가족 모드로 Fly.io에 올리기`를 본다. **아직 올리지 않았다.**

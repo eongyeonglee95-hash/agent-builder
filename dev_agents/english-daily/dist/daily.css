@@ -1,0 +1,32 @@
+/* Today's sentence, the family sign-in, and the sentence book. */
+.daily-card { margin:0 0 36px; padding:0 0 28px; border-bottom:1px solid var(--line); }
+.daily-card[data-away=true] { display:none; }
+.daily-label,.daily-who { margin:0; font-size:13px; color:var(--muted); }
+.daily-card h2 { margin:6px 0 16px; font-size:24px; font-weight:800; letter-spacing:-.02em; line-height:1.4; word-break:keep-all; }
+#daily-input { display:block; width:100%; min-height:64px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; font-size:18px; line-height:1.5; resize:none; }
+#daily-input:focus { outline:0; border-color:var(--ink); }
+.daily-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:10px; }
+.daily-row span { font-size:14px; color:var(--muted); }
+.daily-mine,.daily-line { padding:14px 0; border-top:1px solid var(--line); }
+.daily-mine { border-top:0; padding-top:0; }
+.daily-line { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.daily-en { margin:4px 0 0; font-size:18px; line-height:1.5; }
+.daily-why { margin:4px 0 0; font-size:14px; color:var(--muted); line-height:1.5; word-break:keep-all; }
+.daily-keep { flex:none; height:32px; padding:0 14px; border:0; border-radius:16px; background:#f2f4f6; font-size:13px; font-weight:600; cursor:pointer; }
+.daily-keep[aria-pressed=true] { background:#eaf1ff; color:#2962ee; }
+.daily-versions { border-top:1px solid var(--line); padding-top:12px; }
+.daily-versions summary { font-size:14px; color:var(--muted); cursor:pointer; padding-bottom:4px; }
+.daily-versions .daily-line:first-of-type { border-top:0; }
+#daily-status:empty { display:none; }
+
+.daily-book { border-top:1px solid var(--line); margin:24px 0; padding-top:8px; }
+.daily-book summary { cursor:pointer; font-weight:600; padding:8px 0; }
+.daily-day { padding:16px 0; border-top:1px solid var(--line); }
+.daily-day h3 { margin:4px 0 6px; font-size:17px; font-weight:700; }
+.daily-other { color:var(--muted); font-size:16px; }
+
+#family-form { display:grid; gap:8px; font-size:15px; }
+#family-form input { width:100%; margin-bottom:14px; }
+.family-members { display:grid; gap:10px; }
+.family-members button { width:100%; }
+@media print { .daily-card,.daily-book { display:none!important; } }

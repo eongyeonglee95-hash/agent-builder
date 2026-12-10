@@ -1,5 +1,36 @@
 # 가족용 온라인 배포
 
+## 가족 모드로 Fly.io에 올리기 · 2026-12-10
+
+상태: **설정만 준비했고 아직 올리지 않았다.** 부부 둘이 쓰는 용도라 아래 Supabase·Railway 구성 대신 요리 앱과 같은 방식(Fly.io 서버 1대 + 볼륨의 SQLite + 가족 암호)을 쓴다. 아래 Supabase 구성은 공개 가입이 필요해질 때를 위해 남겨 둔다.
+
+- 설정 파일은 `fly.toml`(앱 이름 `haru-hanjang`, 도쿄, shared-cpu-1x 512MB, 볼륨 `haru_data` → `/data`). 서버는 반드시 1대다.
+- 저장: `/data/m1.sqlite`, `/data/m2.sqlite`(사람별 노트·읽을거리·사용량), `/data/daily.sqlite`(하루 한 문장), `/data/thumbnails/`(그림). 볼륨이 없으면 다시 올릴 때 기록이 사라진다.
+- `FAMILY_PASSCODE`가 있으면 `NODE_ENV=production`이어도 Supabase 설정을 요구하지 않는다.
+- 컨테이너는 볼륨에 쓰기 위해 root로 실행한다.
+
+| 환경변수 | 용도 | 비밀 |
+| --- | --- | --- |
+| `FAMILY_PASSCODE` | 가족 암호, 8자 이상 | 비밀 |
+| `FAMILY_MEMBERS` | 고를 이름, 쉼표로 구분(최대 6명, 12자 이내). **순서가 저장 파일을 정하므로 나중에 순서를 바꾸지 않는다.** 사람을 더할 때는 끝에 붙인다 | 비공개 설정 |
+| `OPENAI_API_KEY` | 첨삭·읽기 글·그림·문장 비교 | 비밀 |
+| `APP_URL` | 앱 주소. `fly.toml`에 있음 | 아니오 |
+| `DATA_DIR` | 저장 폴더. `fly.toml`에 `/data` | 아니오 |
+
+```sh
+fly apps create haru-hanjang                       # 처음 한 번
+fly volumes create haru_data -r nrt -s 1 -a haru-hanjang
+fly secrets set -a haru-hanjang --stage FAMILY_PASSCODE='…' FAMILY_MEMBERS='이름1,이름2' OPENAI_API_KEY='…'   # 값은 채팅·Git에 남기지 않는다
+fly deploy --ha=false                              # 올리기, 다시 올리기
+fly logs -a haru-hanjang
+```
+
+- 안 쓰면 서버가 꺼지고 접속하면 다시 켜진다. 처음 열 때 몇 초 걸린다.
+- GitHub에 푸시해도 자동으로 올라가지 않는다.
+- 휴대폰: 주소 열기 → 암호 → 이름 → 공유 → 홈 화면에 추가.
+- 이 컴퓨터에 있던 기존 글(`.data/writing.sqlite`, 브라우저 저장분)은 자동으로 옮겨지지 않는다.
+- 올린 뒤 확인할 것: 암호 없이는 401, 두 기기에서 각자 로그인, 하루 한 문장 주고받기, 다시 올린 뒤 기록 유지, AI 비교 한 번.
+
 현재 코드는 Supabase Auth·PostgreSQL과 Railway 배포를 준비한 상태다. 실제 프로젝트 생성, 계정 등록, 비밀 환경변수 설정, 온라인 배포는 서비스 계정 연결 후 진행한다. 아직 운영 URL은 없다. 초기 대상은 초대한 계정이며 공개 회원가입·결제는 포함하지 않는다.
 
 ## 배포 구성

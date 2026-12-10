@@ -14,41 +14,53 @@ import { Discovery } from './lib/discovery.mjs';
 import { ReadingEditor } from './lib/reading-editor.mjs';
 import { Thumbnails } from './lib/thumbnails.mjs';
 import { Hooks } from './lib/hooks.mjs';
+import { DailySentence } from './lib/daily.mjs';
+import { familyConfiguration, createFamilyAuth } from './lib/family.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const env = loadEnvironment(root);
 const port = Number(env.PORT || 4180);
-const cloud = cloudConfiguration(env);
-const authenticate = createAuthenticator(cloud);
+// A family passcode selects family mode, even in production, so the cloud account settings are not required there.
+const cloud = env.FAMILY_PASSCODE ? { enabled: false } : cloudConfiguration(env);
+// Three ways to run: this computer only, a family passcode with one notebook file per person, or invited cloud accounts.
+const family = cloud.enabled ? { enabled: false } : familyConfiguration(env, port);
+const familyAuth = family.enabled ? createFamilyAuth(family) : null;
+const authenticate = familyAuth ? familyAuth.authenticate : createAuthenticator(cloud);
+const dataFile = resolve(root, env.DATA_PATH || '.data/writing.sqlite');
+const dataDir = env.DATA_DIR ? resolve(env.DATA_DIR) : dirname(dataFile);
+// The daily sentence is the one thing family members share, so it has its own file.
+const daily = cloud.enabled ? null : new DailySentence({ filename: resolve(dataDir, 'daily.sqlite'), model: env.READING_MODEL || undefined });
 const pool = cloud.enabled ? cloudPool(env) : null;
 const services = new Map();
 async function servicesFor(user) {
   const id = user?.id || 'local';
   if (!services.has(id)) {
     const task = (async () => {
-      const archive = cloud.enabled ? new WritingArchive(null, new PostgresDatabase(pool, user.id)) : new WritingArchive(resolve(root, env.DATA_PATH || '.data/writing.sqlite'));
+      const archive = cloud.enabled ? new WritingArchive(null, new PostgresDatabase(pool, user.id)) : new WritingArchive(family.enabled ? resolve(dataDir, `${user.id}.sqlite`) : dataFile);
       const coach = new EnglishCoach(archive, env);
       const discovery = new Discovery(archive);
       const editor = new ReadingEditor(discovery, coach.readings, coach.client, env);
       const notebook = new Notebook(archive);
-      const usage = new UsageBudget(archive, { review: Number(env.DAILY_REVIEW_LIMIT || 10), reading: Number(env.DAILY_READING_LIMIT || 5), thumbnail: Number(env.DAILY_THUMBNAIL_LIMIT || 40), hook: Number(env.DAILY_HOOK_LIMIT || 30) });
+      const usage = new UsageBudget(archive, { review: Number(env.DAILY_REVIEW_LIMIT || 10), reading: Number(env.DAILY_READING_LIMIT || 5), thumbnail: Number(env.DAILY_THUMBNAIL_LIMIT || 40), hook: Number(env.DAILY_HOOK_LIMIT || 30), daily: Number(env.DAILY_SENTENCE_LIMIT || 5) });
       // Article images live on local disk; the cloud schema has no place for them yet.
-      const thumbnails = cloud.enabled ? null : new Thumbnails({ dir: resolve(dirname(resolve(root, env.DATA_PATH || '.data/writing.sqlite')), 'thumbnails'), client: coach.client, discovery, model: env.IMAGE_MODEL || undefined });
+      const thumbnails = cloud.enabled ? null : new Thumbnails({ dir: resolve(dataDir, 'thumbnails'), client: coach.client, discovery, model: env.IMAGE_MODEL || undefined });
       if (thumbnails) thumbnails.authorizeUsage = () => usage.use('thumbnail');
       const hooks = cloud.enabled ? null : new Hooks({ discovery, client: coach.client, model: env.READING_MODEL || undefined });
       if (hooks) hooks.authorizeUsage = () => usage.use('hook');
       await Promise.all([coach.readings.ready, discovery.ready, notebook.ready, usage.ready]);
       coach.authorizeUsage = () => usage.use('review');
       editor.authorizeUsage = () => usage.use('reading');
-      return { archive, coach, discovery, editor, notebook, thumbnails, hooks };
+      if (daily) daily.client ||= coach.client;
+      return { archive, coach, discovery, editor, notebook, thumbnails, hooks, usage };
     })();
     services.set(id, task);
     task.catch(() => services.delete(id));
   }
   return services.get(id);
 }
-if (!cloud.enabled) await servicesFor(null);
-const origins = new Set(cloud.enabled ? [cloud.origin] : [`http://127.0.0.1:${port}`, `http://localhost:${port}`]);
+const signedIn = cloud.enabled || family.enabled;
+if (!signedIn) await servicesFor(null);
+const origins = new Set(cloud.enabled ? [cloud.origin] : family.enabled ? [family.origin] : [`http://127.0.0.1:${port}`, `http://localhost:${port}`]);
 const allowedHosts = new Set([...origins].map(origin => new URL(origin).host));
 const files = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
@@ -64,12 +76,19 @@ const files = new Map([
   ['/reading-catalog.mjs', ['reading-catalog.mjs', 'text/javascript; charset=utf-8']],
   ['/discovery.js', ['discovery.js', 'text/javascript; charset=utf-8']],
   ['/focus.css', ['focus.css', 'text/css; charset=utf-8']],
+  ['/daily.css', ['daily.css', 'text/css; charset=utf-8']],
+  ['/daily.js', ['daily.js', 'text/javascript; charset=utf-8']],
+  ['/app.webmanifest', ['app.webmanifest', 'application/manifest+json; charset=utf-8']],
+  ...['icon-180.png', 'icon-192.png', 'icon-512.png'].map(name => [`/icons/${name}`, [`icons/${name}`, 'image/png']]),
   ['/fonts/pretendard.woff2', ['fonts/pretendard.woff2', 'font/woff2']],
   ['/favicon.svg', ['favicon.svg', 'image/svg+xml']]
 ]);
 const messages = {
   authentication_required: '로그인이 필요해요. 작성 중인 글은 이 기기에 남아 있어요.',
   invitation_required: '초대된 계정으로 로그인해 주세요.',
+  family_passcode: '암호가 맞지 않아요.',
+  family_locked: '여러 번 틀렸어요. 15분 뒤에 다시 해 주세요.',
+  daily_answer: '영어로 한 줄 써 주세요.',
   invalid_notebook: '글을 저장하지 못했어요. 입력 내용을 확인해 주세요.',
   daily_limit: '오늘의 AI 사용 횟수를 모두 사용했어요. 글쓰기는 계속할 수 있어요.',
   invalid_preferences: '관심 설정을 확인해 주세요.',
@@ -130,14 +149,31 @@ const server = createServer(async (request, response) => {
       if (origin && !origins.has(origin)) return json(response, 403, { error: '현재 페이지에서 다시 시도해 주세요.' });
       if (!(request.headers['content-type'] || '').startsWith('application/json')) return json(response, 415, { error: 'JSON 요청이 필요합니다.' });
     }
-    if (request.method === 'GET' && pathname === '/api/auth/config') return json(response, 200, cloud.enabled ? { enabled: true, url: cloud.url, publishableKey: cloud.publishableKey } : { enabled: false });
+    if (request.method === 'GET' && pathname === '/api/auth/config') return json(response, 200, cloud.enabled ? { enabled: true, url: cloud.url, publishableKey: cloud.publishableKey } : family.enabled ? { enabled: true, kind: 'family' } : { enabled: false });
+    if (familyAuth && request.method === 'POST' && pathname === '/api/auth/family') {
+      const result = familyAuth.login(await readJSON(request, 2000));
+      if (result.cookie) response.setHeader('Set-Cookie', result.cookie);
+      return json(response, 200, result.cookie ? { user: result.user } : result);
+    }
+    if (familyAuth && request.method === 'POST' && pathname === '/api/auth/signout') {
+      response.setHeader('Set-Cookie', familyAuth.signOut());
+      return json(response, 200, { ok: true });
+    }
     let context;
     if (pathname.startsWith('/api/')) {
       const user = await authenticate(request);
       if (request.method === 'GET' && pathname === '/api/auth/session') return json(response, 200, { user });
-      context = await servicesFor(user);
+      context = { ...await servicesFor(user), member: user ? { id: user.id, name: user.name || user.email } : { id: 'local', name: '나' } };
     }
-    const { archive, coach, discovery, editor, notebook, thumbnails, hooks } = context || {};
+    const { archive, coach, discovery, editor, notebook, thumbnails, hooks, usage } = context || {};
+    if (pathname.startsWith('/api/daily')) {
+      if (!daily) return json(response, 404, { error: '하루 한 문장을 쓸 수 없는 환경이에요.' });
+      const member = context.member;
+      if (request.method === 'GET' && pathname === '/api/daily') return json(response, 200, await daily.view(member));
+      if (request.method === 'GET' && pathname === '/api/daily/book') return json(response, 200, await daily.book(member));
+      if (request.method === 'POST' && pathname === '/api/daily') return json(response, 200, await daily.answer(member, (await readJSON(request, 4000)).text, () => usage.use('daily')));
+      if (request.method === 'POST' && pathname === '/api/daily/keep') return json(response, 200, await daily.keep(member, await readJSON(request, 4000)));
+    }
     if (request.method === 'GET' && pathname === '/api/notebook') return json(response, 200, { records: await notebook.list() });
     if (request.method === 'POST' && pathname === '/api/notebook') {
       const result = await notebook.save(await readJSON(request, 300000));
@@ -204,9 +240,11 @@ const server = createServer(async (request, response) => {
 });
 
 server.requestTimeout = 240000;
-server.listen(port, cloud.enabled ? '0.0.0.0' : '127.0.0.1', () => console.log(`One Page English: ${cloud.enabled ? cloud.origin : `http://127.0.0.1:${port}`} · ${cloud.enabled ? 'invited accounts / Postgres' : 'local / SQLite'}`));
+const open = cloud.enabled || (family.enabled && !family.local);
+server.listen(port, open ? '0.0.0.0' : '127.0.0.1', () => console.log(`One Page English: ${cloud.enabled ? cloud.origin : family.enabled ? family.origin : `http://127.0.0.1:${port}`} · ${cloud.enabled ? 'invited accounts / Postgres' : family.enabled ? 'family passcode / SQLite' : 'local / SQLite'}`));
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close(async () => {
   for (const service of services.values()) { try { await (await service).archive.close(); } catch {} }
   await pool?.end();
+  try { await daily?.close(); } catch {}
   process.exit(0);
 }));

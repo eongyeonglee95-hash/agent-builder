@@ -34,7 +34,7 @@ const fs = require('node:fs/promises');
         return reply({articles:found,total:found.length,more:false});
       }
       case '/api/feeds/refresh':return failRefresh?route.fulfill({status:503,json:{error:'fixture'}}):reply(boot());
-      case '/api/thumbnail':case '/api/hooks':return route.fulfill({status:404,json:{error:'fixture'}});
+      case '/api/thumbnail':case '/api/hooks':case '/api/daily':return route.fulfill({status:404,json:{error:'fixture'}});
       case '/api/thumbnails/generate':return route.fulfill({status:429,json:{error:'fixture'}});
       default:throw new Error(`Unexpected API request: ${url.pathname}`);
     }
