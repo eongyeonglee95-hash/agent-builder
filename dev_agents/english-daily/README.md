@@ -32,7 +32,7 @@ npm run dev
 
 ## 읽을거리와 취향
 
-무료 RSS 7개에서 제목·요약·출처를 모은다: Smithsonian, ScienceDaily Psychology/Offbeat, Guardian Travel/Food, NASA, Ars Technica. 2026-12-07 첫 수집은 중복 제거 후 209편이었다. 앱을 열었을 때 마지막 확인이 6시간 이상 지났으면 갱신하고 실패하면 기존 목록을 유지한다. 서버가 꺼진 동안의 예약 수집은 없다.
+무료 RSS 18개에서 제목·요약·출처를 모은다: Smithsonian, ScienceDaily Psychology/Offbeat, Guardian Travel/Food, NASA, Ars Technica, 그리고 2026-12-10에 더한 연예·방송(Variety, NPR TV/Movies, BBC Entertainment, Guardian TV/Film/Music, The A.V. Club, Soompi)과 읽을거리(BBC Culture, Mental Floss). 같은 날 수집은 635편, 그중 연예·방송이 241편이었다. Reddit, National Geographic, Reader's Digest는 자동 접근을 막고 있어 넣지 않았다. 2026-12-07 첫 수집은 중복 제거 후 209편이었다. 앱을 열었을 때 마지막 확인이 6시간 이상 지났으면 갱신하고 실패하면 기존 목록을 유지한다. 서버가 꺼진 동안의 예약 수집은 없다.
 
 관심 설정 창에는 관심 분야와 읽기 난도를 먼저 보여 준다. 키워드·제외 키워드·매체·제목으로 취향 고르기는 `세부 설정`에서 연다. 기본 항목만 바꿔도 접힌 세부 설정을 보존하며 저장에 실패하면 입력을 유지한다. 닫기나 Escape는 저장하지 않은 폼 변경을 취소한다. 제목으로 취향을 고르는 동작은 즉시 반영된다. 관심에 가까운 글 두 편과 다른 분야 한 편을 목표로 추천하되 후보가 부족하면 가능한 글을 사용한다. 규칙 기반 추천이며 학습된 개인화 모델은 아니다. 이전 관심/어려움 피드백은 그대로 추천에 반영한다.
 

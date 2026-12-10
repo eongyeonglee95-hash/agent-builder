@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 // Mood per reading category; the card's placeholder tile uses the matching colour.
 const TONES = {
   psychology: 'soft lavender and dusk tones', science: 'deep green and morning-mist tones', technology: 'cool blue-grey tones',
-  culture: 'dusty rose and warm gallery light', travel: 'muted teal and overcast daylight', food: 'warm apricot and terracotta tones', life: 'sand, linen and late-afternoon light'
+  culture: 'dusty rose and warm gallery light', entertainment: 'warm coral and soft stage-light tones', travel: 'muted teal and overcast daylight', food: 'warm apricot and terracotta tones', life: 'sand, linen and late-afternoon light'
 };
 const SIZES = ['864x864', '768x960', '768x1152'];
 // The browser repeats this rule to reserve the card's shape before the image exists.

@@ -10,14 +10,27 @@ export const FEED_SOURCES = [
   { id: 'guardian-travel', name: 'The Guardian · Travel', publisher: 'guardian', url: 'https://www.theguardian.com/travel/rss', hosts: ['www.theguardian.com', 'theguardian.com'], categories: ['travel'] },
   { id: 'guardian-food', name: 'The Guardian · Food', publisher: 'guardian', url: 'https://www.theguardian.com/food/rss', hosts: ['www.theguardian.com', 'theguardian.com'], categories: ['food'] },
   { id: 'nasa', name: 'NASA', publisher: 'nasa', url: 'https://www.nasa.gov/feed/', hosts: ['www.nasa.gov', 'nasa.gov', 'science.nasa.gov'], categories: ['science'] },
-  { id: 'ars', name: 'Ars Technica', publisher: 'ars', url: 'https://feeds.arstechnica.com/arstechnica/index', hosts: ['feeds.arstechnica.com', 'arstechnica.com', 'www.arstechnica.com'], categories: ['technology'] }
+  { id: 'ars', name: 'Ars Technica', publisher: 'ars', url: 'https://feeds.arstechnica.com/arstechnica/index', hosts: ['feeds.arstechnica.com', 'arstechnica.com', 'www.arstechnica.com'], categories: ['technology'] },
+  // Entertainment and general-interest sources, each checked on 2026-12-10 for a working feed and readable article pages.
+  { id: 'variety', name: 'Variety', publisher: 'variety', url: 'https://variety.com/feed/', hosts: ['variety.com', 'www.variety.com'], categories: ['entertainment'] },
+  { id: 'npr-tv', name: 'NPR · Television', publisher: 'npr', url: 'https://feeds.npr.org/1138/rss.xml', hosts: ['feeds.npr.org', 'www.npr.org', 'npr.org'], categories: ['entertainment'] },
+  { id: 'npr-movies', name: 'NPR · Movies', publisher: 'npr', url: 'https://feeds.npr.org/1045/rss.xml', hosts: ['feeds.npr.org', 'www.npr.org', 'npr.org'], categories: ['entertainment'] },
+  { id: 'bbc-entertainment', name: 'BBC · Entertainment', publisher: 'bbc', url: 'https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml', hosts: ['feeds.bbci.co.uk', 'www.bbc.com', 'bbc.com', 'www.bbc.co.uk'], categories: ['entertainment'] },
+  { id: 'guardian-tv', name: 'The Guardian · TV', publisher: 'guardian', url: 'https://www.theguardian.com/tv-and-radio/rss', hosts: ['www.theguardian.com', 'theguardian.com'], categories: ['entertainment'] },
+  { id: 'guardian-film', name: 'The Guardian · Film', publisher: 'guardian', url: 'https://www.theguardian.com/film/rss', hosts: ['www.theguardian.com', 'theguardian.com'], categories: ['entertainment'] },
+  { id: 'guardian-music', name: 'The Guardian · Music', publisher: 'guardian', url: 'https://www.theguardian.com/music/rss', hosts: ['www.theguardian.com', 'theguardian.com'], categories: ['entertainment'] },
+  { id: 'avclub', name: 'The A.V. Club', publisher: 'avclub', url: 'https://www.avclub.com/rss.xml', hosts: ['www.avclub.com', 'avclub.com'], categories: ['entertainment'] },
+  { id: 'soompi', name: 'Soompi', publisher: 'soompi', url: 'https://www.soompi.com/feed', hosts: ['www.soompi.com', 'soompi.com'], categories: ['entertainment'] },
+  { id: 'bbc-culture', name: 'BBC · Culture', publisher: 'bbc', url: 'https://www.bbc.com/culture/feed.rss', hosts: ['www.bbc.com', 'bbc.com', 'www.bbc.co.uk'], categories: ['culture'] },
+  { id: 'mentalfloss', name: 'Mental Floss', publisher: 'mentalfloss', url: 'https://www.mentalfloss.com/posts.rss', hosts: ['www.mentalfloss.com', 'mentalfloss.com'], categories: ['culture', 'entertainment', 'science', 'psychology', 'food', 'travel', 'life'] }
 ];
-export const PUBLISHERS = [{ id: 'smithsonian', name: 'Smithsonian' }, { id: 'sciencedaily', name: 'ScienceDaily' }, { id: 'guardian', name: 'The Guardian' }, { id: 'nasa', name: 'NASA' }, { id: 'ars', name: 'Ars Technica' }];
+export const PUBLISHERS = [{ id: 'smithsonian', name: 'Smithsonian' }, { id: 'sciencedaily', name: 'ScienceDaily' }, { id: 'guardian', name: 'The Guardian' }, { id: 'nasa', name: 'NASA' }, { id: 'ars', name: 'Ars Technica' }, { id: 'variety', name: 'Variety' }, { id: 'npr', name: 'NPR' }, { id: 'bbc', name: 'BBC' }, { id: 'avclub', name: 'The A.V. Club' }, { id: 'soompi', name: 'Soompi' }, { id: 'mentalfloss', name: 'Mental Floss' }];
 export const CATEGORY_RULES = [
   ['technology', /\b(ai|artificial intelligence|robot|software|computer|chatgpt|technology|coding)\b/i],
   ['psychology', /\b(psychology|memory|brain|happiness|creative|creativity|emotion|sleep|mind)\b/i],
   ['food', /\b(food|recipe|cooking|restaurant|chocolate|coffee|meal|dinner)\b/i],
   ['travel', /\b(travel|holiday|tourism|tourist|destination|hotel|journey)\b/i],
+  ['entertainment', /\b(tv|television|sitcom|netflix|k-pop|k-drama|celebrity|actor|actress|singer|movies?|films?|album|box office|hollywood)\b/i],
   ['culture', /\b(art|museum|history|ancient|archaeolog\w*|music|film|movie|culture)\b/i],
   ['life', /\b(friendship|relationship|family|habit|workplace|career|community)\b/i]
 ];

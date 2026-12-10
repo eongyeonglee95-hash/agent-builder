@@ -5,6 +5,7 @@ export const READING_CATEGORIES = [
   { id: 'science', name: '과학·자연' },
   { id: 'technology', name: '기술·AI·일' },
   { id: 'culture', name: '문화·예술' },
+  { id: 'entertainment', name: '연예·방송' },
   { id: 'travel', name: '여행·장소' },
   { id: 'food', name: '음식·취향' },
   { id: 'life', name: '생활·관계' }

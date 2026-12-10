@@ -133,6 +133,7 @@ legend { font-size:15px; font-weight:700; margin-bottom:8px; padding:0; }
 .article-row[data-category=science] { --tile:#dff0e6; --tile-ink:#2f6b4a; }
 .article-row[data-category=technology] { --tile:#dfe9f7; --tile-ink:#2f5488; }
 .article-row[data-category=culture] { --tile:#f7e1e6; --tile-ink:#8a3f55; }
+.article-row[data-category=entertainment] { --tile:#fbe3d9; --tile-ink:#9a4a2e; }
 .article-row[data-category=travel] { --tile:#d9efef; --tile-ink:#2a6a6a; }
 .article-row[data-category=food] { --tile:#f8e6d6; --tile-ink:#8a5326; }
 .article-row[data-category=life] { --tile:#f3ecd9; --tile-ink:#72612a; }
