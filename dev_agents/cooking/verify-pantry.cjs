@@ -1,6 +1,13 @@
 const assert=require('node:assert/strict');
 const P=require('./mobile/pantry.js');
 assert.deepEqual(P.normalize(undefined),P.empty());
+{const now=new Date('2026-12-11T10:00:00');
+ assert.equal(P.freshness({name:'두부',addedAt:'2026-12-10'},now).useBy,'2026-12-14','Guessed date from usual days');
+ assert.equal(P.freshness({name:'배추김치',addedAt:'2026-12-01'},now).limit,30,'김치 beats 배추');
+ assert.equal(P.freshness({name:'오이피클',addedAt:'2026-11-01'},now).state,'ok','Pickles keep for months');
+ const pack=P.freshness({name:'두부',addedAt:'2026-12-01',useBy:'2026-12-12'},now);assert.equal(pack.state,'soon');assert.ok(!pack.guess,'Pack date wins over the guess');
+ assert.equal(P.normalize({ingredients:[{name:'우유',useBy:'2026-12-12'}]}).ingredients[0].useBy,'2026-12-12');
+ assert.equal(P.normalize({ingredients:[{name:'우유',useBy:'nope'}]}).ingredients[0].useBy,undefined);}
 assert.deepEqual(P.normalize({staples:[null,12,'간장',' 간장 '],ingredients:[null,{name:'간장'},{name:'계란',quantity:'3개'},{name:'달걀'}]}),{staples:['간장'],ingredients:[{name:'계란',quantity:'3개'}],updatedAt:null});
 const pantry={staples:['간장','참깨'],ingredients:[{name:'콩나물',quantity:'반 봉지'},{name:'쌀',quantity:'1컵'},{name:'달걀'}]};
 const match=P.match({ingredients:[{name:'콩나물'},{name:'쌀'},{name:'간장'},{name:'깨'},{name:'대파'},{name:'물'}]},pantry);

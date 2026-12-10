@@ -4,20 +4,22 @@
   const QUICK=['쌀','콩나물','달걀','두부','대파','양파','감자','당근','소고기','닭다리살','무','버섯'];
   const empty=()=>({staples:[],ingredients:[],updatedAt:null});
   // Rough fridge days counted from the day an item was put in. A guide only: the date on the pack comes first.
-  const SHELF=[['콩나물',2],['숙주',2],['다진고기',1],['닭',2],['생선',2],['고등어',2],['연어',2],['오징어',2],['새우',2],['조개',1],['바지락',1],['굴',2],
+  const SHELF=[['피클',90],['장아찌',90],['절임',60],['젓갈',60],['잼',60],['마요네즈',60],['케첩',60],['김치',30],['단무지',30],['깍두기',20],['콩나물',2],['숙주',2],['다진고기',1],['닭',2],['생선',2],['고등어',2],['연어',2],['오징어',2],['새우',2],['조개',1],['바지락',1],['굴',2],
     ['소고기',3],['돼지',3],['삼겹살',3],['목살',3],['시금치',3],['부추',3],['미나리',3],['순두부',3],['떡',3],['딸기',3],
     ['두부',4],['상추',4],['깻잎',4],['바나나',4],['쪽파',5],['버섯',5],['팽이',5],['오이',5],['애호박',5],['호박',5],['가지',5],['브로콜리',5],['토마토',5],['블루베리',5],['어묵',5],
     ['대파',7],['파프리카',7],['피망',7],['방울토마토',7],['우유',7],['햄',7],['베이컨',7],['새송이',7],['요거트',10],['요구르트',10],['무',10],['양배추',10],['배추',10],['단감',10],['귤',10],
-    ['당근',14],['고구마',14],['치즈',14],['달걀',21],['감자',21],['사과',21],['양파',30],['버터',30]].sort((a,b)=>b[0].length-a[0].length);
+    ['장조림',7],['반찬',4],['당근',14],['고구마',14],['치즈',14],['달걀',21],['감자',21],['사과',21],['양파',30],['버터',30]].sort((a,b)=>b[0].length-a[0].length);
   const dayOf=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value))?value:null;
   const today=(now=new Date())=>`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
   function shelfDays(name){const k=key(name);const hit=SHELF.find(([word])=>k.includes(word));return hit?hit[1]:null;}
   // 'over' past the usual days, 'soon' on the last day or the day before, 'ok' otherwise; null when we cannot tell.
   function freshness(item,now=new Date()){
+    const day=d=>Math.round((Date.parse(today(now))-Date.parse(d))/86400000),useBy=dayOf(item&&item.useBy);
+    if(useBy){const left=-day(useBy);return {age:null,limit:null,left,useBy,state:left<0?'over':left<=1?'soon':'ok'};}
     const added=dayOf(item&&item.addedAt);if(!added)return null;
-    const age=Math.max(0,Math.round((Date.parse(today(now))-Date.parse(added))/86400000)),limit=shelfDays(item.name);
+    const age=Math.max(0,day(added)),limit=shelfDays(item.name);
     if(limit==null)return {age,limit:null,left:null,state:'ok'};
-    const left=limit-age;return {age,limit,left,state:left<0?'over':left<=1?'soon':'ok'};
+    const left=limit-age,d=new Date(Date.parse(added)+limit*86400000);return {age,limit,left,useBy:d.toISOString().slice(0,10),guess:true,state:left<0?'over':left<=1?'soon':'ok'};
   }
   const clean=value=>typeof value==='string'?value.trim().replace(/\s+/g,' ').slice(0,60):'';
   function key(value){
@@ -28,7 +30,7 @@
     const p=empty(),seen=new Set();
     if(!input||typeof input!=='object')return p;
     for(const name of Array.isArray(input.staples)?input.staples:[]){const n=clean(name),k=key(n);if(k&&!seen.has(k)){p.staples.push(n);seen.add(k);}if(p.staples.length>=40)break;}
-    for(const item of Array.isArray(input.ingredients)?input.ingredients:[]){if(!item||typeof item!=='object')continue;const name=clean(item.name),k=key(name);if(k&&!seen.has(k)){const added=dayOf(item.addedAt);p.ingredients.push(added?{name,quantity:clean(item.quantity),addedAt:added}:{name,quantity:clean(item.quantity)});seen.add(k);}if(p.ingredients.length>=100)break;}
+    for(const item of Array.isArray(input.ingredients)?input.ingredients:[]){if(!item||typeof item!=='object')continue;const name=clean(item.name),k=key(name);if(k&&!seen.has(k)){const added=dayOf(item.addedAt),useBy=dayOf(item.useBy),entry={name,quantity:clean(item.quantity)};if(added)entry.addedAt=added;if(useBy)entry.useBy=useBy;p.ingredients.push(entry);seen.add(k);}if(p.ingredients.length>=100)break;}
     p.updatedAt=typeof input.updatedAt==='string'&&!Number.isNaN(Date.parse(input.updatedAt))?input.updatedAt:null;
     return p;
   }

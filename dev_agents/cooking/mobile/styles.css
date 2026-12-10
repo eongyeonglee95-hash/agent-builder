@@ -413,6 +413,9 @@ select.input { appearance:none; background-image:url("data:image/svg+xml,%3Csvg 
 .quantity-edit svg { width:15px; height:15px; }
 #pantry-edit-form { display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap; }
 #pantry-edit-form input { min-width:0; flex:1 1 90px; width:90px; }
+#pantry-edit-form label.field { flex:0 0 100%; margin:4px 0 -4px; font-size:13px; }
+#pantry-edit-form #pantry-edit-quantity { flex-basis:100%; }
+#pantry-edit-form #pantry-edit-useby { flex:1 1 100%; }
 .undo-row { display:flex; justify-content:space-between; gap:12px; align-items:center; background:var(--accent-soft); border-radius:12px; padding:4px 12px; margin-top:12px; font-size:14px; }
 .undo-row .text-button { flex-shrink:0; color:var(--ink); }
 .home-pantry { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; margin-top:16px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
