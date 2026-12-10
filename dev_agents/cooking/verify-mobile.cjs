@@ -35,7 +35,7 @@ const check = async (page, name) => {
     fs.writeFileSync(path.join(ROOT,`mobile/assets/icon-${size}.png`),Buffer.from(png,'base64'));
   }
   await page.reload(); await page.evaluate(()=>document.fonts.ready);
-  await check(page,'home'); await expect(page.locator('.menu-card')).toHaveCount(6); await capture(page,'mobile');
+  await check(page,'home'); await expect(page.locator('.menu-card')).toHaveCount(7); await capture(page,'mobile');
   await page.locator('#search').fill('간장닭조림');await page.locator('#search-form [type=submit]').click();
   await expect(page.getByRole('link',{name:/3개 레시피 한눈에 비교/})).toBeVisible();
   await page.getByRole('link',{name:/3개 레시피 한눈에 비교/}).click();
