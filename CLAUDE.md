@@ -13,3 +13,8 @@
 - 명령(pytest·uv·npm·scripts)은 해당 에이전트 폴더 안에서 실행한다. 예: `cd dev_agents/retire-together && uv run pytest`
 - 새 에이전트는 `dev_agents/<이름>/`에 README·PLAN·research/ 패턴으로 만든다.
 - `.claude/`(스킬·서브에이전트)와 `.agents/`(Codex 스킬)는 저장소 루트에 둔다. 둘이서은퇴용 스킬(`wiki-research`, `wiki-updater`)의 경로는 `dev_agents/retire-together/` 기준이다.
+
+## 화면·문서의 한글 문구
+
+- 사용자가 읽는 한글(앱 화면 문구, 안내문, 공유용 문서)을 새로 쓰거나 고칠 때는 `humanize-korean` 스킬(사용자 범위 플러그인 `humanize-korean@im-not-ai`)의 규칙으로 AI 티·번역투를 점검한다. 여러 문구를 한꺼번에 바꿀 때는 바꾸기 전에 고친 안을 먼저 보여 준다.
+- 버튼·라벨처럼 짧은 문구는 스킬의 긴 글 절차 대신 규칙만 적용한다: 한자어 명사 나열보다 동사, "~을 위해/~에 대해/~할 수 있어요" 남발 금지, 뜻이 같은 말은 한 가지로 통일.
