@@ -140,10 +140,10 @@ const check = async (page, name) => {
   const soyChip=familyPage.locator('[data-action="allergen"][data-index="2"][data-value="대두"]');
   await expect(soyChip).toBeFocused();await familyPage.keyboard.press('Enter');await expect(soyChip).toBeFocused();await expect(soyChip).toBeVisible();await expect(soyChip).toHaveAttribute('aria-pressed','false');await familyPage.keyboard.press('Enter');await expect(soyChip).toHaveAttribute('aria-pressed','true');
   await familyPage.locator('#member-toggle-0').click();await familyPage.locator('#member-fields-0 .member-note summary').click();await familyPage.locator('#member-note-0').fill('양념은 따로 담기');
-  await familyPage.getByRole('button',{name:'가족 기준 저장하기'}).click();await familyPage.reload();
+  await familyPage.getByRole('button',{name:'가족 입맛 저장하기'}).click();await familyPage.reload();
   await familyPage.goto(BASE+'#results?q='+encodeURIComponent('콩나물밥'));
   await expect(familyPage.locator('.candidate:not(.candidate-excluded)')).toHaveCount(0);
-  await expect(familyPage.getByText('현재 가족 기준으로 고를 후보가 없어요.',{exact:false})).toBeVisible();
+  await expect(familyPage.getByText('우리 가족이 먹을 수 있는 메뉴가 없어요.',{exact:false})).toBeVisible();
   await familyPage.locator('.excluded-list summary').click();await capture(familyPage,'v2-excluded');
   await familyPage.getByRole('link',{name:/한 번에 짓는 밥솥 콩나물밥/}).click();
   await expect(familyPage.getByRole('button',{name:'제외 재료가 있어 선택할 수 없어요'})).toBeDisabled();
@@ -157,7 +157,7 @@ const check = async (page, name) => {
   await expect(familyPage.getByLabel('아이',{exact:true})).toHaveCount(0);await familyPage.locator('.feedback-extra summary').click();await familyPage.getByLabel('나',{exact:true}).fill('양념 따로 하니 좋았어요.');await familyPage.getByRole('button',{name:'또 해요',exact:true}).click();await familyPage.getByRole('button',{name:'요리 노트에 남기기'}).click();
   await expect(familyPage.getByRole('heading',{name:'나의 한 줄'})).toBeVisible();await capture(familyPage,'v2-family-note');
   await familyPage.goto(BASE+'#family');await capture(familyPage,'v2-family');
-  await familyPage.goto(BASE+'#tour');await familyPage.evaluate(()=>{navigator.share=async data=>{window.capturedShare=data;};});await familyPage.getByRole('button',{name:'시안 링크 공유하기'}).click();
+  await familyPage.goto(BASE+'#tour');await familyPage.evaluate(()=>{navigator.share=async data=>{window.capturedShare=data;};});await familyPage.getByRole('button',{name:'주소 보내기'}).click();
   const shared=await familyPage.evaluate(()=>window.capturedShare);assert.equal(shared.url,'https://today-table-mobile-hw-1207.eongyeonglee95.chatgpt.site/#tour');assert.ok(!JSON.stringify(shared).includes('대두'));await capture(familyPage,'v2-tour');
   for(const width of [320,375,430,844,1440]){await familyPage.setViewportSize({width,height:width===844?390:900});for(const dest of ['results?q=콩나물밥','family','tour']){await familyPage.goto(BASE+'#'+dest);await check(familyPage,`v2 ${dest} ${width}`);}}
   await familyContext.setOffline(true);await familyPage.goto(BASE+'#results?q=콩나물밥');await familyPage.reload();await expect(familyPage.getByRole('heading',{name:'“콩나물밥” 레시피'})).toBeVisible();await familyContext.setOffline(false);

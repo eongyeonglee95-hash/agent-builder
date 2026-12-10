@@ -36,7 +36,7 @@
       if(previous?.rating==='good')reasons.push('지난번 맛있었어요');
       if(timeFit&&f.maxMinutes!==120)reasons.push(`${f.maxMinutes}분 기준에 맞아요`);
       if(toolFit)reasons.push(`${f.equipment} 요리`);
-      if(!reasons.length)reasons.push(r.menuNote||r.equipment&&`${r.equipment} 요리`||'내가 등록한 요리');
+      if(!reasons.length)reasons.push(r.menuNote||r.equipment&&`${r.equipment} 요리`||'내가 적은 요리');
       const item={key,dish:r.dish||r.title,recipe:r,score,have,review,reasons:reasons.slice(0,2),count:1};
       const existing=groups.get(key);
       if(!existing)groups.set(key,item);

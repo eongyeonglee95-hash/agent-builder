@@ -4,8 +4,8 @@ const kid=(allergens,status='specified')=>({id:'child',name:'아이',kind:'child
 const family=(...members)=>({...F.empty(),members});
 const sprout={ingredients:[{name:'콩나물'},{name:'간장'}]};
 assert.equal(F.assess(sprout,family(kid(['대두']))).blocked,true,'Soy ingredient excludes recipe');
-assert.equal(F.assess(sprout,family(kid(['밀']))).label,'원문·제품 확인 필요','Soy sauce brand ingredients remain unknown');
-assert.equal(F.assess({ingredients:[]},family(kid(['우유']))).label,'원문·제품 확인 필요','Missing ingredients cannot be treated as free of allergens');
+assert.equal(F.assess(sprout,family(kid(['밀']))).label,'원문·제품 표시 확인','Soy sauce brand ingredients remain unknown');
+assert.equal(F.assess({ingredients:[]},family(kid(['우유']))).label,'원문·제품 표시 확인','Missing ingredients cannot be treated as free of allergens');
 assert.equal(F.assess(sprout,F.empty()).unknown,true,'No family data is unknown');
 assert.equal(F.assess(sprout,family(kid([],'none'))).label,'재료 확인 필요','No reported allergy is not certification');
 assert.equal(F.assess({ingredients:[{name:'아몬드 가루'}]},family(kid(['기타 견과류']))).blocked,true);
