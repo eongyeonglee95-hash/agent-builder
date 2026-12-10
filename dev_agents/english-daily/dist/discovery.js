@@ -2,6 +2,14 @@ import { apiFetch as fetch } from './session.js';
 import { EDITORIAL_COVERS } from './editorial-covers.mjs';
 const $ = id => document.getElementById(id);
 const node = (parent, tag, text, className) => { const el = document.createElement(tag); el.textContent = text; if (className) el.className = className; parent.append(el); return el; };
+const shortTitle = value => {
+  const title = String(value || '').replace(/\s+/g, ' ').trim();
+  const lead = title.split(/\s(?:—|–|\|)\s|:\s/)[0].replace(/[.,;!?]+$/, '').trim();
+  if (lead.length <= 68) return lead;
+  const words = lead.split(' ');
+  if (words.length <= 10) return lead;
+  return `${words.slice(0, 9).join(' ')}…`;
+};
 const icon = (parent, path) => {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
@@ -192,11 +200,11 @@ export function connectDiscovery({ installArticles, openArticle }) {
       frame.dataset.thumbnailId = article.id; frame.dataset.shape = thumbnailShape(article.id);
       const image = document.createElement('img'); image.alt = ''; image.decoding = 'async'; frame.append(image);
       if (thumbnailWatcher) thumbnailWatcher.observe(frame); else showThumbnail(frame);
-      hook(row, article);
+      // Keep headlines short and in English; category is the quick visual cue.
       const heading = node(row, 'h2', ''); heading.lang = 'en';
       const prepare = node(heading, 'button', '', 'prepare-reading');
       prepare.title = article.title;
-      const title = node(prepare, 'span', article.title);
+      const title = node(prepare, 'span', shortTitle(article.title));
       prepare.setAttribute('aria-label', `학습 글 읽기: ${article.title}`);
       icon(prepare, 'M5 12h14m-6-6 6 6-6 6');
       const meta = node(row, 'p', '', 'article-meta');
@@ -221,7 +229,7 @@ export function connectDiscovery({ installArticles, openArticle }) {
         } catch (e) {
           error(e.name === 'TimeoutError' ? '준비가 오래 걸리고 있어요. 잠시 뒤 다시 선택해 주세요.' : e.message);
         }
-        finally { generating = null; row.removeAttribute('aria-busy'); title.textContent = article.title; document.querySelectorAll('.prepare-reading').forEach(button => { button.disabled = false; }); listStatus(); }
+        finally { generating = null; row.removeAttribute('aria-busy'); title.textContent = shortTitle(article.title); document.querySelectorAll('.prepare-reading').forEach(button => { button.disabled = false; }); listStatus(); }
       });
       for (const [action, label, active, patch] of [
         ['save', article.saved ? '저장됨' : '저장', article.saved, { saved: !article.saved }]
