@@ -30,10 +30,6 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
   const hasText = entry => entry.answers.some(answer => answer.trim());
   const countEntry = entry => entry.answers.reduce((total, answer) => total + wordCount(answer), 0);
   const keyFor = (date, topicId) => `${date}:${topicId}`;
-  const MODE_KEY = `${STORAGE_KEY}:mode`;
-  const articleChoice = {};
-  const savedMode = () => { try { return localStorage.getItem(MODE_KEY) === 'free' ? 'free' : 'read'; } catch { return 'read'; } };
-  const saveMode = mode => { try { localStorage.setItem(MODE_KEY, mode); } catch {} };
   const rotate = (list, date) => { const d = parseDate(date), offset = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 7)) / 86400000); return list[((offset % list.length) + list.length) % list.length]; };
   let selectedDate = dateKey();
   let topic = TOPICS[0];
@@ -78,9 +74,9 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
     $('study-workspace').classList.toggle('without-reading', !topic.article);
     $('toggle-reading').hidden = !topic.article;
     $('toggle-reading').firstChild.textContent = readerCollapsed ? '글 보기' : '글 접기';
-    $('mode-read').setAttribute('aria-pressed', String(Boolean(topic.article)));
-    $('mode-free').setAttribute('aria-pressed', String(!topic.article));
+    $('mode-free').hidden = !topic.article;
     syncToday();
+    renderSide();
     $('toggle-reading').setAttribute('aria-expanded', String(!readerCollapsed));
     $('stage-write').classList.remove('active');
     renderRecall();
@@ -92,9 +88,51 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
     if ($('stage-write').hasAttribute('aria-current')) $('nav-today').setAttribute('aria-current', 'page'); else $('nav-today').removeAttribute('aria-current');
   }
 
-  function readingTopic(date) {
-    const written = Object.values(store.entries).filter(saved => saved.date === date && hasText(saved) && TOPICS.find(t => t.id === saved.topicId)?.article).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''))[0];
-    return articleChoice[date] || written?.topicId || rotate(ARTICLE_TOPICS, date).id;
+  // The left column on a wide screen: the last seven days and every page written so far.
+  let sideSignature = '';
+  function renderSide() {
+    if (!entry) return;
+    const today = dateKey(), away = location.hash === '#history' || stage === 'choose';
+    const week = practiceWeek(store.entries, store.recalls, today);
+    const written = Object.values(store.entries).filter(hasText).sort((a, b) => b.date.localeCompare(a.date) || (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 40);
+    const rows = written.map(saved => ({ date: saved.date, topicId: saved.topicId, line: saved.answers.find(answer => answer.trim()).trim().slice(0, 80) }));
+    if (!rows.some(row => row.date === today)) rows.unshift({ date: today, topicId: null, line: '' });
+    for (const row of rows) row.current = !away && row.date === selectedDate && (!row.topicId || row.topicId === topic.id);
+    const signature = JSON.stringify([week.map(day => day.written), rows]);
+    if (signature === sideSignature) return;
+    sideSignature = signature;
+    $('side-week').replaceChildren();
+    week.forEach(day => {
+      const item = textNode($('side-week'), 'li', parseDate(day.date).toLocaleDateString('ko-KR', { weekday: 'short' }));
+      item.classList.toggle('done', day.written);
+      item.setAttribute('aria-label', `${day.date} ${day.written ? '작성' : '기록 없음'}`);
+      if (day.date === today) item.setAttribute('aria-current', 'date');
+    });
+    $('side-days').replaceChildren();
+    for (const row of rows) {
+      const rowTopic = TOPICS.find(t => t.id === row.topicId);
+      const button = textNode($('side-days'), 'button', '', 'side-day');
+      button.type = 'button';
+      const thumb = textNode(button, 'span', '', 'side-thumb');
+      thumb.dataset.category = rowTopic?.category || 'daily';
+      const candidateId = rowTopic?.article?.candidateId;
+      if (candidateId) thumbnail(candidateId, { create: false }).then(url => {
+        if (!url || !thumb.isConnected) return;
+        const image = document.createElement('img'); image.alt = ''; image.src = url; thumb.append(image);
+      });
+      const text = textNode(button, 'span', '', 'side-text');
+      const day = parseDate(row.date);
+      textNode(text, 'strong', row.date === today ? `오늘 · ${day.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })}` : day.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' }));
+      const line = textNode(text, 'span', row.line || '아직 안 썼어요');
+      if (row.line) line.lang = 'en';
+      if (row.current) button.setAttribute('aria-current', 'true');
+      button.addEventListener('click', () => {
+        openEntry(row.date, row.topicId || undefined);
+        location.hash = 'write';
+        route();
+        setStage(entry.completed ? 'review' : 'write');
+      });
+    }
   }
 
   function storageError(message) {
@@ -140,6 +178,7 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
     if (!storageHealthy) { cloudNotebook?.schedule(); return false; }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...store, category }));
+      renderSide();
       $('save-status').textContent = hasText(entry) ? (cloudNotebook ? '기기에 저장됨' : '저장됨') : '';
       cloudNotebook?.schedule();
       return true;
@@ -157,8 +196,9 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
   }
 
   function defaultTopic(date) {
-    if (category === 'all' && savedMode() === 'free') return FREE_TOPIC;
-    return rotate(category === 'all' ? ARTICLE_TOPICS : TOPICS.filter(t => t.category === category && t !== FREE_TOPIC), date);
+    // A new day opens on the blank page; a reading is something the writer picks.
+    if (category === 'all') return FREE_TOPIC;
+    return rotate(TOPICS.filter(t => t.category === category && t !== FREE_TOPIC), date);
   }
 
   function openEntry(date, topicId) {
@@ -174,7 +214,6 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
     entry = store.entries[key] || { date, topicId: topic.id, answers: ['', '', '', ''], completed: false, updatedAt: null, firstSubmission: null, assessmentSubmission: null, hintsUsed: [] };
     store.entries[key] = entry;
     store.lastTopic[date] = topic.id;
-    if (topic.article) articleChoice[date] = topic.id;
     readerCollapsed = hasText(entry);
     $('entry-date').value = date;
     $('session-date').textContent = parseDate(date).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
@@ -291,7 +330,7 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
     updateQuestionAction();
     const count = countEntry(entry);
     $('word-count').textContent = count ? `${count}단어` : '';
-    $('free-prompt').hidden = topic !== FREE_TOPIC || hasText(entry);
+    $('free-prompt').hidden = topic.category !== 'daily' || hasText(entry);
     $('download-button').disabled = !hasText(entry);
     renderCoach();
   }
@@ -586,6 +625,7 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
       persist();
       renderHistory();
     }
+    renderSide();
   }
 
   function goToday() {
@@ -698,22 +738,18 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
     window.scrollTo({ top: 0 });
   });
   $('nav-today').addEventListener('click', event => { event.preventDefault(); goToday(); });
-  $('mode-read').addEventListener('click', () => {
-    saveMode('read');
-    if (!topic.article) openEntry(selectedDate, readingTopic(selectedDate));
-    setStage(hasText(entry) ? 'write' : 'read', { scroll: false });
-  });
   $('mode-free').addEventListener('click', () => {
-    saveMode('free');
     if (topic !== FREE_TOPIC) openEntry(selectedDate, FREE_TOPIC.id);
     setStage('write', { scroll: false });
     $('answer-0').focus({ preventScroll: true });
   });
   $('free-prompt').addEventListener('click', () => {
-    openEntry(selectedDate, rotate(PROMPT_TOPICS, selectedDate).id);
+    const prompts = [FREE_TOPIC, ...PROMPT_TOPICS];
+    openEntry(selectedDate, prompts[(prompts.indexOf(topic) + 1) % prompts.length].id);
     setStage('write', { scroll: false });
     $('answer-0').focus({ preventScroll: true });
   });
+  $('strip-more').addEventListener('click', () => $('stage-choose').click());
   $('topic-select').addEventListener('change', event => {
     openEntry(selectedDate, event.target.value);
     setStage(topic.article && !hasText(entry) ? 'read' : 'write');

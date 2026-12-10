@@ -26,6 +26,8 @@
     <a id="stage-write" class="brand" href="#write" aria-label="하루 한 장 오늘">하루 한 장</a>
     <nav class="app-nav" aria-label="메뉴"><a href="#write" id="nav-today">오늘</a><button id="stage-choose" data-stage-target="choose" aria-pressed="false">읽을거리</button><a href="#history" id="nav-history">기록</a></nav>
     <p id="session-date" class="session-date"></p>
+    <ol id="side-week" class="side-week" aria-label="최근 7일 기록"></ol>
+    <div id="side-days" class="side-days" role="group" aria-label="내가 쓴 글"></div>
   </header>
   <main id="main" tabindex="-1">
     <div id="storage-alert" class="error-message" role="alert" hidden><p id="storage-error"></p><button id="download-button" class="text-button">글 내려받기</button></div>
@@ -83,7 +85,7 @@
       </details>
       <div id="study-workspace" class="study-workspace">
         <div class="workspace-bar">
-          <div class="modes" role="group" aria-label="쓰는 방식"><button id="mode-read" type="button" aria-pressed="true">읽고 쓰기</button><button id="mode-free" type="button" aria-pressed="false">자유롭게 쓰기</button></div>
+          <button id="mode-free" class="text-button" type="button" hidden>그림 없이 쓰기</button>
           <button id="toggle-reading" class="text-button reading-toggle" aria-controls="reading-panel" aria-expanded="true">글 접기</button>
         </div>
         <article id="reading-panel" class="reading-panel" hidden>
@@ -101,8 +103,12 @@
             <button id="more-question" class="add-question" aria-controls="questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>질문 추가</button>
           </article>
           <div class="writing-bottom"><div class="writing-status"><span id="save-status" role="status"></span><span id="word-count"></span><button id="sync-resolve" class="text-button" hidden>변경 확인</button></div><button id="complete-button" class="primary-button" disabled>피드백 받기</button></div>
-          <button id="free-prompt" class="free-prompt" type="button" hidden>뭘 쓸지 모르겠어요 — 질문 하나 받기</button>
+          <button id="free-prompt" class="free-prompt" type="button" hidden>다른 질문으로 바꾸기</button>
           <p id="writing-error" class="inline-error" role="status" hidden></p>
+          <section id="picture-strip" class="picture-strip" aria-labelledby="strip-title">
+            <div class="strip-head"><h2 id="strip-title">그림을 보고 쓰고 싶다면</h2><button id="strip-more" class="text-button" type="button">더 보기</button></div>
+            <div id="strip-list" class="strip-list"></div><p id="strip-status" class="inline-error" role="status"></p>
+          </section>
         </section>
       </div>
       <section class="coach-section" aria-labelledby="coach-title">

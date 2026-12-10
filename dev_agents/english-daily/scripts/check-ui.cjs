@@ -52,6 +52,9 @@ const fs = require('node:fs/promises');
   const storage=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('one-page-english.v1')));
   try{
     await page.goto(base);await page.evaluate(()=>document.fonts.ready);
+    // A new day opens on the blank page with pictures underneath; a reading is chosen.
+    await expect(page.locator('.question:visible')).toHaveCount(1);await expect(page.locator('#reading-panel')).toBeHidden();await expect(page.locator('#picture-strip')).toBeVisible();await expect(page.locator('.side-day')).toHaveCount(1);
+    await select(READING_ARTICLES[0].id);await expect(page.locator('#picture-strip')).toBeHidden();
     await expect(page.locator('.question:visible')).toHaveCount(1);await expect(page.locator('#reading-panel')).toBeVisible();
     assert.equal(await page.evaluate(()=>document.fonts.check('700 28px "Pretendard"')&&document.fonts.check('500 18px "Pretendard"')),true);
     for(const removed of ['preview-button','edit-button','print-button','previous-day','next-day','today-button','show-korean','stage-review'])assert.equal(await page.locator(`#${removed}`).count(),0);

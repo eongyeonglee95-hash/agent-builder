@@ -47,7 +47,7 @@ const assert=require('node:assert/strict');
   await page.screenshot({path:'.impeccable/review/learning-history-mobile.png',fullPage:true});
   for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:1000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'history overflow '+width);}
   await page.screenshot({path:'.impeccable/review/learning-history-desktop.png',fullPage:true});
-  await page.click('.brand');await page.setViewportSize({width:320,height:844});await page.click('#toggle-reading');await expect(page.locator('#answer-0')).toBeFocused();assert.ok((await page.locator('#answer-0').boundingBox()).y<844);await page.screenshot({path:'.impeccable/review/learning-focus-320.png',fullPage:true});
+  await page.click('.brand');await page.setViewportSize({width:320,height:844});await expect(page.locator('#reading-panel')).toBeHidden();assert.ok((await page.locator('#answer-0').boundingBox()).y<844);await page.screenshot({path:'.impeccable/review/learning-focus-320.png',fullPage:true});
   const lines=Array.from({length:14},(_,i)=>`A short line ${i+1}.`).join('\n');assert.ok(lines.length<600);
   const long=make(-1,{completed:true,assessmentSubmission:{answers:[lines,'','','']},revision:lines+'\nMy own ending.',revisionSavedAt:date(-1)+'T12:00:00Z'});
   const scrollCase=await setup([long],history);await scrollCase.page.setViewportSize({width:320,height:844});await scrollCase.page.click('#nav-history');

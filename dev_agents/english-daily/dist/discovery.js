@@ -196,6 +196,36 @@ export function connectDiscovery({ installArticles, openArticle }) {
       }
     }
   }
+  // Under the blank page: a few pictures to write about instead, never required.
+  function renderStrip() {
+    $('strip-list').replaceChildren();
+    const picks = [...state.recommendations, ...state.calibration.filter(a => !state.recommendations.some(b => b.id === a.id))].slice(0, 4);
+    for (const article of picks) {
+      const card = node($('strip-list'), 'button', '', 'strip-card');
+      card.type = 'button'; card.dataset.category = article.category;
+      const frame = node(card, 'span', '', 'article-thumb');
+      frame.dataset.thumbnailId = article.id;
+      const image = document.createElement('img'); image.alt = ''; image.decoding = 'async'; frame.append(image);
+      if (thumbnailWatcher) thumbnailWatcher.observe(frame); else showThumbnail(frame);
+      const title = node(card, 'strong', article.title); title.lang = 'en';
+      node(card, 'small', names(state.categories, article.category));
+      card.addEventListener('click', async () => {
+        if (generating) return;
+        generating = article.id;
+        const date = $('entry-date').value;
+        card.setAttribute('aria-busy', 'true');
+        title.textContent = '학습 글 준비 중…';
+        $('strip-status').textContent = '';
+        try {
+          const result = await request('/api/readings/prepare', { candidateId: article.id });
+          installArticles([result.article]);
+          if (document.body.dataset.stage === 'write' && $('entry-date').value === date) openArticle(result.article);
+        } catch (e) {
+          $('strip-status').textContent = e.name === 'TimeoutError' ? '준비가 오래 걸리고 있어요. 잠시 뒤 다시 선택해 주세요.' : e.message;
+        } finally { generating = null; card.removeAttribute('aria-busy'); title.textContent = article.title; }
+      });
+    }
+  }
   async function renderList(append = false) {
     const version = ++listingVersion;
     const query = $('article-search').value.trim();
@@ -216,13 +246,13 @@ export function connectDiscovery({ installArticles, openArticle }) {
   }
   async function load() {
     state = await request('/api/discovery');
-    renderPreferences(); renderCalibration(); await renderList();
+    renderPreferences(); renderCalibration(); renderStrip(); await renderList();
   }
   async function refresh() {
     $('refresh-feeds').disabled = true;
     $('discovery-status').textContent = '새 기사를 가져오는 중…';
     error('');
-    try { state = await request('/api/feeds/refresh', {}); renderPreferences(); renderCalibration(); await renderList(); }
+    try { state = await request('/api/feeds/refresh', {}); renderPreferences(); renderCalibration(); renderStrip(); await renderList(); }
     catch (e) { listStatus(); error('새 기사를 가져오지 못했어요. 저장된 글은 계속 사용할 수 있어요.'); }
     finally { $('refresh-feeds').disabled = false; }
   }
