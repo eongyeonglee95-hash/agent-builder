@@ -10,6 +10,7 @@
     const f=F.normalize(family),p=P.normalize(pantry),day=localDay(now),byId=new Map(recipes.map(r=>[r.id,r]));
     const staples=new Set([...P.STAPLES,...p.staples,'물','생수','마늘','국간장','양조간장','맛간장','굴소스','올리고당','액젓','멸치 액젓','후춧가루'].map(P.key));
     const owned=new Set(p.ingredients.map(i=>P.key(i.name)).filter(k=>!staples.has(k)));
+    const soon=new Map(p.ingredients.filter(i=>['soon','over'].includes(P.freshness(i,now)?.state)).map(i=>[P.key(i.name),i.name]));
     const history=new Map();
     for(const e of [...entries].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))){
       const r=byId.get(e.recipeId)||e.recipeSnapshot||{title:e.title};
@@ -22,7 +23,7 @@
       const review=F.assess(r,f);if(review.blocked){blockedCount++;continue;}
       const key=dishKey(r);if(!key)continue;
       const core=[...new Set((r.mainIngredients||r.ingredients.map(i=>i.name)).map(P.key).filter(k=>k&&!staples.has(k)))];
-      const have=core.filter(k=>owned.has(k)),coverage=core.length?have.length/core.length:0;
+      const have=core.filter(k=>owned.has(k)),coverage=core.length?have.length/core.length:0,rescue=have.filter(k=>soon.has(k));
       const knownTime=Number.isFinite(r.minutes)&&r.minutes>0;
       const timeFit=f.members.length>0&&knownTime&&(f.maxMinutes===120||r.minutes<=f.maxMinutes);
       const toolFit=f.members.length>0&&f.equipment!=='전체'&&r.equipment===f.equipment;
@@ -30,8 +31,9 @@
       const taste=previous?.rating==='good'?15:previous?.rating==='poor'?-20:0;
       const recency=age<3?35:age<7?15:0;
       // Day rotation is deliberately small: it cannot undo an allergen exclusion.
-      const score=45*coverage+Math.min(have.length,3)*2+(timeFit?18:0)+(toolFit?6:0)+taste-recency+(knownTime?2:0)+hash(`${day}:${key}`)%7;
+      const score=45*coverage+Math.min(have.length,3)*2+(timeFit?18:0)+(toolFit?6:0)+taste-recency+(knownTime?2:0)+Math.min(rescue.length,2)*12+hash(`${day}:${key}`)%7;
       const reasons=[];
+      if(rescue.length)reasons.push(`${soon.get(rescue[0])} 얼른 먹어요`);
       if(have.length)reasons.push(`주요 재료 ${have.length}개 있어요`);
       if(previous?.rating==='good')reasons.push('지난번 맛있었어요');
       if(timeFit&&f.maxMinutes!==120)reasons.push(`${f.maxMinutes}분 기준에 맞아요`);

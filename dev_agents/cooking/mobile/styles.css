@@ -505,3 +505,24 @@ html:has(.registration-form) { scroll-padding-bottom:150px; }
 .gate-sub { color: var(--muted, #62645e); font-size: 15px; line-height: 1.6; margin-bottom: 30px; }
 .gate .button { margin-top: 16px; }
 .gate .help { text-align: center; margin-top: 14px; }
+
+/* Fridge: soon-to-go items first */
+.fresh-section { margin-top: 20px; }
+.fresh-section h2, .pantry-rest-heading { font-size: 17px; margin: 0; }
+.pantry-rest-heading { margin-top: 28px; }
+.fresh-section .pantry-list { margin-top: 4px; }
+.fresh-section .help { margin-top: 0; }
+.pantry-list .fresh { font-size: 13px; color: var(--muted); }
+.pantry-list .fresh-soon { color: var(--ink); font-weight: 650; }
+.pantry-list .fresh-over { color: var(--error); font-weight: 650; }
+
+/* After the meal: take used items out of the fridge */
+.use-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.use-list li { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.use-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.use-row strong, .use-row span { display: block; }
+.use-row span { color: var(--muted); font-size: 13px; }
+.use-choice { display: flex; gap: 6px; flex-shrink: 0; }
+.use-left { margin-top: 10px; }
+.use-up { margin-top: 28px; }
+.use-up legend span { color: var(--muted); font-weight: 400; margin-left: 6px; }

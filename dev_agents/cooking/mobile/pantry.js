@@ -3,6 +3,22 @@
   const STAPLES=['소금','설탕','간장','참기름','식용유','후추','고춧가루','된장','고추장','식초','다진 마늘','참깨','들기름','맛술'];
   const QUICK=['쌀','콩나물','달걀','두부','대파','양파','감자','당근','소고기','닭다리살','무','버섯'];
   const empty=()=>({staples:[],ingredients:[],updatedAt:null});
+  // Rough fridge days counted from the day an item was put in. A guide only: the date on the pack comes first.
+  const SHELF=[['콩나물',2],['숙주',2],['다진고기',1],['닭',2],['생선',2],['고등어',2],['연어',2],['오징어',2],['새우',2],['조개',1],['바지락',1],['굴',2],
+    ['소고기',3],['돼지',3],['삼겹살',3],['목살',3],['시금치',3],['부추',3],['미나리',3],['순두부',3],['떡',3],['딸기',3],
+    ['두부',4],['상추',4],['깻잎',4],['바나나',4],['쪽파',5],['버섯',5],['팽이',5],['오이',5],['애호박',5],['호박',5],['가지',5],['브로콜리',5],['토마토',5],['블루베리',5],['어묵',5],
+    ['대파',7],['파프리카',7],['피망',7],['방울토마토',7],['우유',7],['햄',7],['베이컨',7],['새송이',7],['요거트',10],['요구르트',10],['무',10],['양배추',10],['배추',10],['단감',10],['귤',10],
+    ['당근',14],['고구마',14],['치즈',14],['달걀',21],['감자',21],['사과',21],['양파',30],['버터',30]].sort((a,b)=>b[0].length-a[0].length);
+  const dayOf=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value))?value:null;
+  const today=(now=new Date())=>`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  function shelfDays(name){const k=key(name);const hit=SHELF.find(([word])=>k.includes(word));return hit?hit[1]:null;}
+  // 'over' past the usual days, 'soon' on the last day or the day before, 'ok' otherwise; null when we cannot tell.
+  function freshness(item,now=new Date()){
+    const added=dayOf(item&&item.addedAt);if(!added)return null;
+    const age=Math.max(0,Math.round((Date.parse(today(now))-Date.parse(added))/86400000)),limit=shelfDays(item.name);
+    if(limit==null)return {age,limit:null,left:null,state:'ok'};
+    const left=limit-age;return {age,limit,left,state:left<0?'over':left<=1?'soon':'ok'};
+  }
   const clean=value=>typeof value==='string'?value.trim().replace(/\s+/g,' ').slice(0,60):'';
   function key(value){
     const name=clean(value).replace(/\s*\d.*$/,'').replace(/\s*\([^)]*\)\s*/g,'').replace(/\s/g,'').toLowerCase();
@@ -12,7 +28,7 @@
     const p=empty(),seen=new Set();
     if(!input||typeof input!=='object')return p;
     for(const name of Array.isArray(input.staples)?input.staples:[]){const n=clean(name),k=key(n);if(k&&!seen.has(k)){p.staples.push(n);seen.add(k);}if(p.staples.length>=40)break;}
-    for(const item of Array.isArray(input.ingredients)?input.ingredients:[]){if(!item||typeof item!=='object')continue;const name=clean(item.name),k=key(name);if(k&&!seen.has(k)){p.ingredients.push({name,quantity:clean(item.quantity)});seen.add(k);}if(p.ingredients.length>=100)break;}
+    for(const item of Array.isArray(input.ingredients)?input.ingredients:[]){if(!item||typeof item!=='object')continue;const name=clean(item.name),k=key(name);if(k&&!seen.has(k)){const added=dayOf(item.addedAt);p.ingredients.push(added?{name,quantity:clean(item.quantity),addedAt:added}:{name,quantity:clean(item.quantity)});seen.add(k);}if(p.ingredients.length>=100)break;}
     p.updatedAt=typeof input.updatedAt==='string'&&!Number.isNaN(Date.parse(input.updatedAt))?input.updatedAt:null;
     return p;
   }
@@ -32,7 +48,7 @@
     for(const raw of String(text||'').split(/[,\n]+/)){
       const name=clean(raw),k=key(name);if(!k)continue;
       if(seen.has(k)||p.ingredients.length>=100){skipped++;continue;}
-      p.ingredients.push({name,quantity:''});seen.add(k);added++;
+      p.ingredients.push({name,quantity:'',addedAt:today()});seen.add(k);added++;
     }
     return {pantry:p,added,skipped};
   }
@@ -40,7 +56,7 @@
     const p=normalize(input);if(!p.ingredients.length)return [];
     return recipes.filter(r=>match(r,{ingredients:p.ingredients}).have.length>0);
   }
-  const api={STAPLES,QUICK,empty,key,normalize,names,match,merge,addMany,usingIngredients};
+  const api={STAPLES,QUICK,SHELF,empty,key,normalize,names,match,merge,addMany,usingIngredients,today,shelfDays,freshness};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.TablePantry=api;
 })(typeof window==='undefined'?null:window);
