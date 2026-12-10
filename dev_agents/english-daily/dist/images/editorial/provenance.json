@@ -1,0 +1,26 @@
+[
+  {
+    "file": "drama-red-tv.jpg",
+    "candidateId": "b728939d139ae173708e3784",
+    "mode": "built-in image_gen",
+    "created": "2026-12-10",
+    "prompt": "Create one portrait 4:5 editorial still-life photograph for an English reading app, illustrating a story about Korean television drama popularity rankings. A small vintage cherry-red television on a pale butter-yellow floor, three plain unmarked VHS cassette cases stacked beside it and one loosely folded cobalt-blue velvet cushion. On the TV screen only a simple luminous pale-blue rectangle with a soft abstract silhouette, no recognizable show. A few scattered popcorn kernels, restrained and intentional. Overhead three-quarter camera angle, hard clean afternoon sun from upper left, distinct long shadows, tactile plastic and fabric, crisp main subject. Playful contemporary independent magazine art direction, rich but selective red-blue-yellow palette, generous breathing room, composition immediately readable as a small Pinterest card. No words, letters, numbers, brand marks, ranking charts, crowns, identifiable people or watermarks. This is a conceptual editorial cover, not a documentary photograph. Edge-to-edge image, not a website mockup, no border.",
+    "purpose": "Conceptual editorial cover; not a source photograph."
+  },
+  {
+    "file": "cinema-curtain-cat.jpg",
+    "candidateId": "7183ad750df9152d1dfa2f32",
+    "mode": "built-in image_gen",
+    "created": "2026-12-10",
+    "prompt": "Create one square conceptual editorial photograph for an independent film magazine, illustrating a director's interview about gentleness, performance, and a cat in a film. A softly lit tabby cat peeks through a narrow opening between heavy rich burgundy theatre curtains, looking directly at camera. Camera close and level with the cat's face; one amber eye and velvety fur are sharply resolved, folds of the theatre curtain create an expressive asymmetric framing. A thin pool of cool daylight on a dusty pale-blue painted wooden stage floor at the bottom. Quietly witty, elegant cinematic composition, subtle analog film texture with real fine detail, strong wine-red and blue color separation, dramatic directional light rather than an overall sepia wash. Only the cat and curtain and floor, no furniture clutter or prop collage. Beautiful small editorial card for a Pinterest-like reading collection. No text, letters, logos, famous people, borders, interface, or watermark. This is an invented symbolic cover; it does not reproduce the actual movie or its actors.",
+    "purpose": "Conceptual editorial cover; not a source photograph."
+  },
+  {
+    "file": "science-blue-observatory.jpg",
+    "candidateId": "085048f89c0c33349271d88d",
+    "mode": "built-in image_gen",
+    "created": "2026-12-10",
+    "prompt": "Create one tall portrait 2:3 conceptual editorial illustration for a thoughtful science magazine, on the subject of a terrestrial observatory spotting the distant Europa Clipper spacecraft. A small ivory-white astronomical observatory dome and geometric telescope silhouette sits on a terracotta mountain in the lowest fifth of the image. Most of the composition is expansive deep midnight-navy and brilliant cobalt sky with just a handful of sharply drawn cream stars and a tiny warm-orange dot far above. One subtle long diagonal cream beam of observation points toward the tiny dot, as a poetic visual metaphor, not a realistic laser. A delicate arc of a pale celestial body touches the upper-right edge. Confident hand-painted gouache and silk-screen print texture, crisp expressive edges, flat spacious composition with restrained texture, no 3D rendering, no blur, no nebula clutter. Elegant contemporary editorial art suitable for a Pinterest reading card. The primary visual is the scale between a little observatory and the great blue night. Not a factual depiction of NASA equipment or actual observation; conceptual illustration. No words, letters, numbers, equations, logos, labels, border, watermark or UI.",
+    "purpose": "Conceptual editorial cover; not a source photograph."
+  }
+]

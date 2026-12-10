@@ -78,3 +78,7 @@ Supabase Auth·PostgreSQL + Railway 구성과 환경변수는 [DEPLOY.md](DEPLOY
 `node scripts/check-learning-ui.cjs`는 기존 검사와 같은 Playwright 모듈 인자를 받아, 이어쓰기·개인 복습·수정본 증거·노트 집계·320–1440px 화면을 합성 데이터로 검증한다. 새 추천이나 복습을 위해 유료 AI를 추가 호출하지 않는다.
 
 `node scripts/check-discovery-ui.cjs`는 같은 모듈 인자를 받아 관심 설정의 저장·취소·실패·접힌 항목 보존, 제목 취향·북마크의 키보드 포커스, 검색·갱신 복구, 320–1440px 목록과 설정 창을 모의 데이터로 검사한다. 실제 개인 취향을 바꾸거나 유료 API를 호출하지 않는다.
+
+## Reading imagery update · 2026-12-10
+
+The Pinterest refinement replaces the earlier blank-tile fallback with compact text cards and expands recommendations to at most 12. Three exact-story covers are bundled for both local and cloud mode; other cloud covers still need storage/generation support. Existing local thumbnails remain cached, and future local generation uses varied subject-specific photography or illustration. See [imagery contract, prompts and runtime limits](research/pinterest-reading.md). Run `node scripts/check-editorial-ui.cjs <Playwright module path>` for the focused browser checks.

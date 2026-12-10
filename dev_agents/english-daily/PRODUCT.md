@@ -79,3 +79,7 @@ HTML/CSS/JavaScript 프런트엔드, Node HTTP 서버, 공식 OpenAI SDK. 로컬
 ## 카드의 출처와 주제 · 2026-12-10
 
 사용자는 그림이 어디서 왔는지, 어떤 주제인지가 더 재미있고 눈에 확 띄기를 원했다. 영어 제목만으로는 한눈에 주제를 알기 어렵다. 그림 아래 분야 색 띠에 분야와 출처 매체를 적고, 그 밑에 한국어 한 줄 소개를 크게 둔다. 소개는 제목과 요약에 있는 내용만 쓰고 과장 표현을 금지한다. 그림은 AI가 그린 것임을 밝힌다.
+
+## Pinterest reading collection · 2026-12-10
+
+The user asked for generated imagery with a Pinterest feel after continuing development with Claude. Preserve the approved white/Pretendard notebook and writing-first flow. Improve reading imagery with distinctive story-specific photos and illustrations, varied card heights, more recommendations, and compact source/category text. Three new covers are tied to their exact stories; the original publisher link remains separate from the AI cover.
