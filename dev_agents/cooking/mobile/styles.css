@@ -541,3 +541,29 @@ html:has(.registration-form) { scroll-padding-bottom:150px; }
 .course-grid .menu-card .menu-reason, .course-grid .menu-card:not(:first-child) .menu-reason { display: block; margin-top: 4px; font-size: 13px; }
 .course-grid .menu-card :is(.menu-ingredients,.menu-check,.menu-open) { display: none; }
 .course-label { margin: 26px 0 10px; font-size: 15px; font-weight: 700; color: var(--ink); }
+
+/* Fridge v2: start screen, one-line add, header actions */
+.pantry-sync { margin:4px 0 18px; color:var(--muted); }
+.pantry-start { padding:28px 0 8px; display:grid; gap:10px; }
+.pantry-start-title { font-size:20px; font-weight:700; margin:0; }
+.pantry-start .help { margin:0 0 8px; word-break:keep-all; }
+.pantry-start .scan-entry { margin:0; padding:0; border:0; }
+.pantry-start .scan-entry .help { margin-top:6px; font-size:13px; }
+.pantry-actions { display:flex; gap:8px; align-items:center; }
+.pantry-actions .button { min-height:40px; padding:0 14px; font-size:14px; width:auto; }
+.scan-compact { margin:0; padding:0; border:0; display:inline-flex; }
+.pantry-add { margin:4px 0 8px; }
+.pantry-add-row { display:flex; gap:8px; }
+.pantry-add-row .input { flex:1 1 auto; min-width:0; }
+.pantry-add-row .button { width:auto; flex:0 0 auto; padding:0 18px; }
+.pantry-add .help { margin:6px 0 0; font-size:13px; }
+.quiet-heading { font-size:14px; font-weight:600; color:var(--muted); margin:24px 0 10px; }
+.pantry-rest-heading { margin-top:24px; }
+.pantry-rest-heading h2, #fresh-heading { font-size:17px; }
+.pantry-qty { font-weight:400; color:var(--muted); font-size:14px; margin-left:4px; }
+.pantry-row-actions { display:flex; align-items:center; gap:2px; flex:0 0 auto; }
+.pantry-row-actions .icon-button { width:40px; min-height:40px; color:var(--muted); }
+.pantry-note { font-size:12px; margin-top:12px; word-break:keep-all; }
+.pantry-list .pantry-qty { display:inline; }
+.pantry-list li > .pantry-row-actions { flex:0 0 auto; }
+.pantry-staples-help { margin:0 0 14px; word-break:keep-all; }

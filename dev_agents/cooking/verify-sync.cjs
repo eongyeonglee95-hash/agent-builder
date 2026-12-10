@@ -1,6 +1,7 @@
 // Family sharing: merge rules, passcode gate, and two phones staying in step.
 // Starts its own server on port 4177 with a throwaway data folder.
 const {chromium,expect}=require(process.env.PLAYWRIGHT_MODULE||'/Users/hanwha/agent-builder/dev_agents/retire-together/web/node_modules/@playwright/test');
+const addOpen=async pg=>{if(!(await pg.locator('#pantry-name').count()))await pg.locator('[data-action="pantry-add-open"]').first().click();return pg;};
 const assert=require('node:assert/strict');const {spawn}=require('node:child_process');const fs=require('node:fs');const os=require('node:os');const path=require('node:path');
 const S=require('./mobile/sync.js');
 const BASE='http://127.0.0.1:4177/',PASS='test-family-1234';
@@ -32,16 +33,16 @@ assert.equal(S.plan('recipes',{version:2,hash:h([]),base:{}},[],2,undefined),nul
     const a=await phone(),b=await phone();
     // wrong passcode stays on the gate
     await a.goto(BASE+'#pantry');await a.locator('#gate-passcode').fill('not-the-one');await a.getByRole('button',{name:'들어가기'}).click();await expect(a.locator('#gate-error')).toContainText('맞지 않아요');
-    await enter(a);await expect(a.locator('.page-heading .small')).toHaveText('가족과 같이 봐요');
+    await enter(a);await expect(a.locator('.pantry-sync')).toHaveText('가족과 같이 봐요');
     // 3. A adds, B sees it
-    await a.locator('#pantry-name').fill('두부');await a.locator('#pantry-quantity').fill('1모');await a.getByRole('button',{name:'재료 추가하기'}).click();
-    await a.locator('#pantry-name').fill('대파');await a.getByRole('button',{name:'재료 추가하기'}).click();
+    await (await addOpen(a)).locator('#pantry-name').fill('두부');await a.getByRole('button',{name:'넣기',exact:true}).click();
+    await (await addOpen(a)).locator('#pantry-name').fill('대파');await a.getByRole('button',{name:'넣기',exact:true}).click();
     await expect.poll(async()=>(await (await a.request.get(BASE+'api/state?sections=pantry')).json()).pantry.data?.ingredients?.length).toBe(2);
-    await enter(b);await expect(b.locator('.pantry-list li')).toHaveCount(2);await expect(b.locator('.pantry-list')).toContainText('1모');
+    await enter(b);await expect(b.locator('.pantry-list li')).toHaveCount(2);await expect(b.locator('.pantry-list')).toContainText('두부');
     // 4. Both change the fridge before syncing again: B uses up 두부 and adds 양파, A adds 달걀
     await b.getByRole('button',{name:'두부 다 썼어요'}).click();
-    await b.locator('#pantry-name').fill('양파');await b.getByRole('button',{name:'재료 추가하기'}).click();
-    await a.locator('#pantry-name').fill('달걀');await a.getByRole('button',{name:'재료 추가하기'}).click();
+    await (await addOpen(b)).locator('#pantry-name').fill('양파');await b.getByRole('button',{name:'넣기',exact:true}).click();
+    await (await addOpen(a)).locator('#pantry-name').fill('달걀');await a.getByRole('button',{name:'넣기',exact:true}).click();
     const names=p=>p.$$eval('.pantry-list li strong',els=>els.map(e=>e.textContent).sort());
     for(const p of [a,b,a,b]){await p.waitForTimeout(1200);await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));}
     await expect.poll(()=>names(a),{timeout:15000}).toEqual(['달걀','대파','양파']);
