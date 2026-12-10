@@ -77,7 +77,7 @@
   try {
     const stored = localStorage.getItem(KEY);
     if (stored) { const parsed = JSON.parse(stored); if (!validState(parsed)) throw new Error(); state = {...blank(), ...parsed, family:F.normalize(parsed.family),pantry:P.normalize(parsed.pantry),selections:selectionHistory(parsed.selections)}; }
-  } catch { readError = '저장된 기록을 읽지 못했어요. 기존 데이터를 보호하기 위해 새 저장을 멈췄어요. 브라우저 저장 권한을 확인해 주세요.'; }
+  } catch { readError = '저장된 기록을 읽지 못했어요. 지금 기록이 지워질까 봐 저장을 멈췄어요. 브라우저 저장 권한을 확인해 주세요.'; }
   function toast(message) {
     const el = document.querySelector('#toast'); el.textContent = message; el.classList.add('visible');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('visible'), 3800);
@@ -118,7 +118,7 @@
   }
   function resultCard(r,blocked=false){
     const review=F.assess(r,state.family,eaters),selected=compareIds.includes(r.id);
-    return `<article class="candidate ${blocked?'candidate-excluded':''}"><div class="candidate-source">${r.external?sourceBadge(r):`<span class="source-monogram">${r.public?'식':r.house?'한':r.sample?'예':'내'}</span><span>${r.public?'식품안전나라':r.house?'우리집 한끼 레시피':r.sample?'예시 레시피':'내가 적은 레시피'}</span>`}</div>
+    return `<article class="candidate ${blocked?'candidate-excluded':''}"><div class="candidate-source">${r.external?sourceBadge(r):`<span class="source-monogram">${r.public?'식':r.house?'한':r.sample?'예':'내'}</span><span>${r.public?'식품안전나라':r.house?'우리집 한끼 레시피':r.sample?'예시 레시피':'우리 집 레시피'}</span>`}</div>
       <a class="candidate-main" href="${href('recipe',r.id)}">${recipeImage(r)}<div class="candidate-copy"><h2>${esc(r.title)}</h2><p class="candidate-time">${icon('clock')}<strong>${esc(recipeTime(r))}</strong><span>${esc(r.public||r.house?COURSES.find(c=>c[0]===courseOf(r))[1]:r.equipment||r.difficulty||'직접 등록')}</span></p><p class="candidate-ingredients"><span>주요 재료</span>${(r.mainIngredients||r.ingredients.slice(0,3).map(i=>i.name)).map(esc).join(' · ')}</p></div></a>
       ${r.difference?`<p class="candidate-difference">${esc(r.difference)}</p>`:''}${pantryMatch(r)}
       <div class="candidate-bottom">${review.blocked||review.members.some(m=>m.allergens.length)?`<span class="review-label ${review.blocked?'danger':''}">${icon('info')}${esc(review.label)}</span>`:'<span></span>'}${!blocked?`<button class="compare-toggle" data-action="toggle-compare" data-id="${esc(r.id)}" aria-pressed="${selected}" aria-label="${esc(r.title)} 비교 ${selected?'선택 해제':'선택'}">${icon(selected?'check':'plus')}${selected?'비교 선택됨':'비교할 레시피 선택'}</button>`:''}</div>
@@ -235,7 +235,7 @@
       ${familyUndo?`<div class="inline-undo" role="status"><span>${esc(familyUndo.member.name)} 삭제됨</span><button type="button" class="text-button" data-action="undo-member">되돌리기</button></div>`:''}
       <button type="button" class="text-button family-add" data-action="add-member" ${f.members.length>=6?'disabled':''}>${icon('plus')}함께 먹는 사람 추가</button>
       <details class="form-options family-options"><summary><span>요리 시간·도구<small>${f.maxMinutes===120?'시간 제한 없음':`${f.maxMinutes}분 안에`} · ${esc(f.equipment==='전체'?'모든 도구':f.equipment)}</small></span>${icon('chevron')}</summary><div class="two-fields"><div><label class="field" for="family-time">요리 시간</label><select class="input" id="family-time" data-family-key="maxMinutes">${[20,30,60,120].map(n=>`<option value="${n}" ${f.maxMinutes===n?'selected':''}>${n===120?'제한 없음':`${n}분 안에`}</option>`).join('')}</select></div><div><label class="field" for="family-equipment">조리도구</label><select class="input" id="family-equipment" data-family-key="equipment">${['전체','밥솥','냄비','팬'].map(v=>`<option ${f.equipment===v?'selected':''}>${v}</option>`).join('')}</select></div></div></details>
-      <div class="registration-footer"><button class="button yellow" type="submit">가족 입맛 저장하기</button><p class="help">적어 둔 대로 메뉴를 골라 드려요.</p></div></form>`;
+      <div class="registration-footer"><button class="button yellow" type="submit">가족 입맛 저장하기</button><p class="help">적은 대로 메뉴를 골라요.</p></div></form>`;
   }
   function tour(){
     return `<h1>가족에게 알려주기</h1>
@@ -308,7 +308,7 @@
       ${found.some(r=>r.external)?'<p class="source-footnote">직접 골라 둔 레시피</p>':''}
       ${fromPantry?'':webSearch(query)}
       ${!found.length&&!fromPantry?`<a class="button secondary section" href="#create?title=${encodeURIComponent(query)}">내 레시피 등록</a>`:''}
-      ${visible.length>1&&compareIds.length?`<div class="cta-dock compare-dock"><p aria-live="polite">${compareIds.length<2?'1개 더 선택해 주세요':'시간·재료·조리법을 나란히 보기'}</p><button class="button yellow" data-action="open-compare" ${compareIds.length<2?'disabled':''}>${icon('recipe')}선택한 ${compareIds.length}개 비교하기</button></div>`:''}${visible.length===3&&visible.every(r=>r.sample)?`<a class="text-button" href="#compare?ids=${visible.map(r=>encodeURIComponent(r.id)).join(',')}">3개 레시피 한눈에 비교</a>`:''}`;
+      ${visible.length>1&&compareIds.length?`<div class="cta-dock compare-dock"><p aria-live="polite">${compareIds.length<2?'1개 더 선택해 주세요':'시간·재료·조리법을 나란히 보기'}</p><button class="button yellow" data-action="open-compare" ${compareIds.length<2?'disabled':''}>${icon('recipe')}선택한 ${compareIds.length}개 비교하기</button></div>`:''}${visible.length===3&&visible.every(r=>r.sample)?`<a class="text-button" href="#compare?ids=${visible.map(r=>encodeURIComponent(r.id)).join(',')}">3개 나란히 보기</a>`:''}`;
   }
   function compare(params) {
     let items = (params.get('ids') || seeds.map(r=>r.id).join(',')).split(',').map(recipe).filter(Boolean).slice(0,3);
@@ -329,20 +329,20 @@
     const previous=latest(r.id); const factor=servings / (r.servings||2);
     return `${photo(r)?`<div class="detail-image"><img src="${esc(photo(r))}" alt="${esc(r.title)}${r.sample?' 예시 사진':''}"></div>`:''}
       <div class="detail-title"><h1>${esc(r.title)}</h1>${bookmark(r)}</div>${r.public?(r.tip?`<p class="lead">${esc(r.tip)}</p>`:''):`<p class="lead">${esc(r.description||'내 손으로 적어둔 우리 집 레시피.')}</p>`}${r.public?'':r.house?`<div class="meta"><span>${icon('clock')}${esc(paceLabel(r))}</span><span>${icon('people')}${esc(recipeServings(r))}</span></div>`:meta(r)}
-      <div class="pills"><span class="pill">${r.public?`식품안전나라 레시피 · ${COURSES.find(c=>c[0]===courseOf(r))[1]}`:r.house?`우리집 한끼 레시피 · ${COURSES.find(c=>c[0]===courseOf(r))[1]}`:r.sample?'예시 레시피 · AI가 만든 사진':`직접 등록 · ${visText(r.visibility)} 설정`}</span></div>
+      <div class="pills"><span class="pill">${r.public?`식품안전나라 레시피 · ${COURSES.find(c=>c[0]===courseOf(r))[1]}`:r.house?`우리집 한끼 레시피 · ${COURSES.find(c=>c[0]===courseOf(r))[1]}`:r.sample?'예시 레시피 · AI가 만든 사진':'우리 집 레시피'}</span></div>
       ${previous ? `<a href="${href('entry',previous.id)}" class="note-teaser">${icon('book')}<div><strong>지난번에 이렇게 남겼어요</strong><p>${esc(previous.next||advice(previous))}</p></div></a>`:''}
       <section class="section"><div class="section-heading"><h2>준비할 재료</h2>${r.public?'':`<div class="servings"><button data-action="servings" data-delta="-1" aria-label="인분 줄이기" ${servings<=1?'disabled':''}>${icon('minus')}</button><output aria-live="polite">${servings}인분</output><button data-action="servings" data-delta="1" aria-label="인분 늘리기" ${servings>=8?'disabled':''}>${icon('plus')}</button></div>`}</div>
       ${r.sample||r.house ? '' : r.public ? '<p class="help">분량은 원래 레시피에 적힌 그대로예요. 대개 1인분이에요.</p>' : '<p class="help">직접 적은 재료의 분량은 자동 환산하지 않아요. 필요한 만큼 조절해 주세요.</p>'}
       <ul class="ingredients">${r.ingredients.map(i=>`<li><span>${esc(i.name)}</span><span>${i.amount ? `${Number((i.amount*factor).toFixed(2))}${esc(i.unit)}` : esc(i.quantity||'')}</span></li>`).join('')}</ul></section>
       <section class="section"><h2>만드는 순서</h2><ol class="steps-list">${r.steps.map(s=>`<li><div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></li>`).join('')}</ol></section>
       ${r.source ? `<p class="small section">참고한 원문 <a class="source-link" href="${esc(safeUrl(r.source))}" target="_blank" rel="noopener noreferrer">링크 열기</a></p>` : ''}
-      ${r.public ? '<p class="small section">출처: 식품의약품안전처 식품안전나라 조리식품의 레시피 DB</p>' : r.house ? '<p class="small section">우리집 한끼가 직접 쓴 레시피예요. 불 세기와 익힘은 집 냄비에 맞춰 봐 주세요.</p>' : r.sample ? '<p class="small section">예시 레시피예요. 만들기 전에 재료와 익힘 상태를 확인해 주세요.</p>' : '<p class="small section">공개 범위는 아직 쓰이지 않아요. 가족만 봐요.</p>'}
+      ${r.public ? '<p class="small section">출처: 식품의약품안전처 식품안전나라 조리식품의 레시피 DB</p>' : r.house ? '<p class="small section">우리집 한끼가 직접 쓴 레시피예요. 불 세기와 익힘은 집 냄비에 맞춰 봐 주세요.</p>' : r.sample ? '<p class="small section">예시 레시피예요. 만들기 전에 재료와 익힘 상태를 확인해 주세요.</p>' : '<p class="small section">가족만 봐요.</p>'}
       ${pantryMatch(r,true)}${safetyPanel(r)}
       <div class="cta-dock"><button class="button primary" data-action="start" data-id="${esc(r.id)}" ${F.assess(r,state.family,eaters).blocked?'disabled':''}>${icon('pan')}${F.assess(r,state.family,eaters).blocked?'제외 재료가 있어 선택할 수 없어요':previous?'지난 기록 참고해서 다시 만들기':'이 레시피로 만들기'}</button></div>
       ${!r.sample&&!r.public&&!r.house?`<a class="button secondary" href="#create?edit=${encodeURIComponent(r.id)}">레시피 수정하기</a>`:''}`;
   }
   function cook() {
-    const a=state.active; if (!a) return empty('지금 만들고 있는 요리가 없어요','마음에 드는 레시피를 고르면<br>한 단계씩 함께 만들 수 있어요.');
+    const a=state.active; if (!a) return empty('지금 만들고 있는 요리가 없어요','마음에 드는 레시피를 고르면<br>한 단계씩 따라 하면 돼요.');
     const r=a.recipeSnapshot || recipe(a.recipeId); if (!r) return notFound();
     if(F.assess(r,state.family,a.eaters||[]).blocked)return `<h1>가족 입맛을<br>다시 확인해 주세요.</h1>${safetyPanel(r)}<a class="button primary section" href="#results?q=${encodeURIComponent(r.dish||r.title)}">다른 메뉴 보기</a><a class="button secondary" href="#feedback">이미 만든 요리 기록하기</a>`;
     const index=Math.min(Math.max(a.step||0,0),r.steps.length-1), step=r.steps[index];
@@ -354,7 +354,7 @@
       <details class="notice"><summary>재료 다시 보기</summary><ul class="ingredients">${r.ingredients.map(i=>`<li><span>${esc(i.name)}</span><span>${i.amount?`${Number((i.amount*a.servings/r.servings).toFixed(2))}${esc(i.unit)}`:esc(i.quantity||'')}</span></li>`).join('')}</ul></details>
       <label class="field" for="actual">레시피와 다르게 했나요? <span>선택</span></label><textarea id="actual" class="input" maxlength="2000" placeholder="예: 설탕은 반만, 대파 대신 양파를 넣었어요.">${esc(a.actual||'')}</textarea><p class="help" id="actual-status">바꾼 방법은 이 기기에 자동 저장돼요.</p>
       <div class="step-controls"><button class="button secondary" data-action="step" data-delta="-1" ${index===0?'disabled':''}>이전 단계</button>${index===r.steps.length-1?'<a class="button yellow" href="#feedback">다 만들었어요</a>':'<button class="button primary" data-action="step" data-delta="1">다음 단계</button>'}</div>
-      <p class="small section">중간에 나가도 여기서 이어 만들 수 있어요.</p>`;
+      <p class="small section">중간에 나가도 여기서 이어서 하면 돼요.</p>`;
   }
   const tasteOptions=['간이 딱 좋아요','조금 달아요','조금 짜요','싱거워요','식감이 아쉬워요'];
   // Fridge items this dish used, so they can come out of the fridge after the meal.
@@ -368,7 +368,7 @@
     return `<fieldset class="form-section use-up"><legend class="field-label">냉장고 비우기 <span>쓴 만큼 빼요</span></legend><ul class="use-list">${items.map(i=>{const k=P.key(i.name),kept=use[k]==='left';return `<li><div class="use-row"><div><strong>${esc(i.name)}</strong>${i.quantity?`<span>${esc(i.quantity)}</span>`:''}</div><div class="use-choice" role="group" aria-label="${esc(i.name)}"><button type="button" class="chip" data-action="use-up" data-key="${esc(k)}" data-value="used" aria-pressed="${!kept}">다 썼어요</button><button type="button" class="chip" data-action="use-up" data-key="${esc(k)}" data-value="left" aria-pressed="${kept}">남았어요</button></div></div>${kept?`<label class="sr-only" for="left-${esc(k)}">${esc(i.name)} 남은 양</label><input id="left-${esc(k)}" class="input use-left" data-left-key="${esc(k)}" maxlength="60" value="${esc(left[k]??i.quantity??'')}" placeholder="남은 양 (선택)">`:''}</li>`;}).join('')}</ul></fieldset>`;
   }
   function feedback() {
-    if (!state.active) return empty('기록할 요리를 먼저 골라주세요','레시피에서 만들기를 시작하면<br>바꾼 방법과 평가를 같이 남길 수 있어요.');
+    if (!state.active) return empty('기록할 요리를 먼저 골라주세요','레시피에서 만들기를 시작하면<br>뭘 바꿨는지, 맛은 어땠는지 같이 남겨요.');
     const f=state.feedback;
     return `<h1>요리 기록</h1><p class="lead">${esc(state.active.title)}</p><form id="feedback-form" novalidate>
       <fieldset class="form-section"><legend class="field-label">평가</legend><div class="ratings">${[['good','smile','또 해요'],['okay','neutral','그럭저럭'],['poor','sad','다신 안 해요']].map(([key,symbol,label])=>`<button type="button" class="rating" data-action="rate" data-value="${key}" aria-pressed="${f.rating===key}">${icon(symbol)}${label}</button>`).join('')}</div><p id="rating-error" class="field-error" role="alert"></p></fieldset>
@@ -551,7 +551,7 @@
     }
     if(action==='staple'){
       const exists=state.pantry.staples.some(s=>P.key(s)===P.key(value));
-      if(!exists&&state.pantry.staples.length>=40){toast('양념는 40개까지 저장할 수 있어요.');return;}
+      if(!exists&&state.pantry.staples.length>=40){toast('양념은 40개까지 넣을 수 있어요.');return;}
       if(savePantry({staples:exists?state.pantry.staples.filter(s=>P.key(s)!==P.key(value)):[...state.pantry.staples,value],ingredients:state.pantry.ingredients.filter(i=>P.key(i.name)!==P.key(value))})){
         refreshControl(button,exists&&!P.STAPLES.includes(value)?'#staple-name':undefined);toast(exists?'양념 체크를 해제했어요.':'기본 양념를 저장했어요.');
       }
@@ -599,7 +599,7 @@
   document.addEventListener('submit',event=>{
     if(event.target.id==='pantry-bulk-form'){
       event.preventDefault();const result=P.addMany(state.pantry,bulkInput);
-      if(!result.added){toast('새로 추가할 재료가 없어요. 중복이나 100개 제한을 확인해 주세요.');return;}
+      if(!result.added){toast('이미 다 들어 있어요. 냉장고에는 100개까지 넣을 수 있어요.');return;}
       if(savePantry({ingredients:result.pantry.ingredients})){bulkInput='';refreshControl(event.target,'#pantry-name');toast(`${result.added}개 추가${result.skipped?` · 중복·제한 ${result.skipped}개 건너뜀`:''}`);}return;
     }
     if(event.target.id==='pantry-edit-form'&&pantryEdit){
@@ -614,7 +614,7 @@
       event.preventDefault();const name=stapleInput.trim().replace(/\s+/g,' ').slice(0,60),k=P.key(name);
       if(!k){document.querySelector('#staple-error').textContent='양념 이름을 적어주세요.';return;}
       if(P.names(state.pantry).some(n=>P.key(n)===k)){document.querySelector('#staple-error').textContent='냉장고에 이미 저장된 재료예요.';return;}
-      if(state.pantry.staples.length>=40){document.querySelector('#staple-error').textContent='양념는 40개까지 저장할 수 있어요.';return;}
+      if(state.pantry.staples.length>=40){document.querySelector('#staple-error').textContent='양념은 40개까지 넣을 수 있어요.';return;}
       if(savePantry({staples:[...state.pantry.staples,name]})){stapleInput='';refreshControl(event.target,'#staple-name');toast('기본 양념를 저장했어요.');}return;
     }
     if(event.target.id==='family-form'){
