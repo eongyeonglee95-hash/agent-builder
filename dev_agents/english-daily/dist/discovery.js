@@ -10,6 +10,8 @@ const shortTitle = value => {
   if (words.length <= 10) return lead;
   return `${words.slice(0, 9).join(' ')}…`;
 };
+const categoryLabels = { psychology:'Mind & life', science:'Science', technology:'Tech', culture:'Culture', entertainment:'Pop culture', travel:'Travel', food:'Food', life:'Living' };
+const categoryName = id => categoryLabels[id] || id;
 const icon = (parent, path) => {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
@@ -199,7 +201,7 @@ export function connectDiscovery({ installArticles, openArticle }) {
       const frame = node(row, 'div', '', 'article-thumb');
       frame.dataset.thumbnailId = article.id; frame.dataset.shape = thumbnailShape(article.id);
       const image = document.createElement('img'); image.alt = ''; image.decoding = 'async'; frame.append(image);
-      node(frame, 'span', names(state.categories, article.category), 'category-overlay');
+      node(frame, 'span', categoryName(article.category), 'category-overlay');
       if (thumbnailWatcher) thumbnailWatcher.observe(frame); else showThumbnail(frame);
       // Keep headlines short and in English; category is the quick visual cue.
       const heading = node(row, 'h2', ''); heading.lang = 'en';

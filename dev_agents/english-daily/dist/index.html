@@ -34,7 +34,7 @@
     <section id="write-view" aria-label="영어 노트">
       <div id="library-view">
       <section id="discovery-panel" aria-labelledby="discovery-title">
-        <div class="discovery-heading"><h1 id="discovery-title">읽을거리</h1><button id="open-preferences" class="text-button" aria-haspopup="dialog" disabled>관심 설정</button></div>
+        <div class="discovery-heading"><h1 id="discovery-title">Reading</h1><button id="open-preferences" class="text-button" aria-haspopup="dialog" disabled>Topics</button></div>
         <p id="preferences-summary" class="preferences-summary"></p>
         <dialog id="preferences-panel" class="preferences-panel" aria-labelledby="preferences-title">
           <div class="preferences-heading"><h2 id="preferences-title" tabindex="-1">관심 설정</h2><button id="close-preferences" class="icon-button" aria-label="관심 설정 닫기" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -55,7 +55,7 @@
           </form>
         </dialog>
         <div class="discovery-controls">
-          <div class="discovery-tabs" role="group" aria-label="기사 목록"><button data-discovery-view="recommended" aria-pressed="true">추천</button><button data-discovery-view="all" aria-pressed="false">전체</button><button data-discovery-view="saved" aria-pressed="false">저장한 글</button></div>
+          <div class="discovery-tabs" role="group" aria-label="Reading list"><button data-discovery-view="recommended" aria-pressed="true">For you</button><button data-discovery-view="all" aria-pressed="false">Explore</button><button data-discovery-view="saved" aria-pressed="false">Saved</button></div>
           <button id="toggle-search" class="icon-button" aria-label="기사 검색" aria-expanded="false" aria-controls="article-search-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
         </div>
         <div id="article-search-panel" hidden><label class="sr-only" for="article-search">기사 검색</label><input id="article-search" type="search" placeholder="제목이나 키워드 검색" maxlength="100"></div>
@@ -63,7 +63,7 @@
         <p id="discovery-error" class="inline-error" role="alert" hidden></p>
         <div id="article-list" class="article-list" aria-live="polite"></div>
         <button id="more-articles" class="text-button" hidden>더 보기</button>
-        <p class="picture-note">AI가 만든 표지 · 매체명을 누르면 원문</p>
+        <p class="picture-note">AI illustrated covers · Publisher links open the original stories</p>
 
       </section>
       <div class="library-tools"><details class="local-library"><summary>준비된 학습 글</summary>
