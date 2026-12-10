@@ -89,7 +89,20 @@
     catch { toast('저장 공간이 부족하거나 저장이 차단됐어요. 사진을 줄이거나 브라우저 설정을 확인해 주세요.'); return false; }
   }
   const href = (page, rid) => `#${page}?id=${encodeURIComponent(rid)}`;
-  const recipeTime=r=>r.timeLabel||(r.minutes?`${r.minutes}분${r.external?' 이내':''}`:r.public&&r.method?r.method:'시간 미표기');
+  // 시간이 안 적힌 레시피는 메뉴 이름과 단계 수로 어림잡는다. 화면에는 뚝딱 / 30분쯤 / 1시간 넘게만 보여 준다.
+  function estMinutes(r){
+    if(Number.isFinite(r.minutes)&&r.minutes>0)return r.minutes;
+    const t=String(r.dish||r.title||'').replace(/\s/g,'');
+    const base=/(갈비찜|갈비구이|수육|보쌈|삼계탕|곰탕|곰국|사골국|전골|육개장|장조림|족발|닭볶음탕|찜닭)$/.test(t)?70
+      :/(찜|조림)$/.test(t)&&!/계란찜|달걀찜/.test(t)?35
+      :/(김밥|국수|죽|수제비|만두)/.test(t)?30
+      :/(국|찌개|탕)$/.test(t)?25
+      :/(무침|나물|겉절이|샐러드|계란찜|달걀찜|주먹밥|비빔밥|볶음밥|덮밥|토스트)/.test(t)?12
+      :/(볶음|구이|전|부침)$/.test(t)?15:25;
+    return base+Math.max(0,(r.steps?.length||0)-5)*3;
+  }
+  const paceLabel=r=>{const m=estMinutes(r);return m<=15?'뚝딱':m<=45?'30분쯤':'1시간 넘게';};
+  const recipeTime=r=>r.timeLabel||(r.minutes?`${r.minutes}분${r.external?' 이내':''}`:r.public?paceLabel(r):'시간 미표기');
   const recipeServings=r=>r.servingsLabel||(r.servings?`${r.servings}인분`:'인분 미표기');
   const sourceLabel=r=>[r.sourceName,r.author&&r.author!==r.sourceName?r.author:'',r.sourceLanguage==='en'?'영문':''].filter(Boolean).join(' · ');
   function sourceBadge(r){return `<span class="source-monogram ${r.sourceType==='video'?'video':''}">${esc(r.sourceMark||'만')}</span><span>${esc(sourceLabel(r))}</span>`;}
@@ -238,7 +251,7 @@
   function menuCard(item,index){
     const r=item.recipe;
     return `<a class="menu-card" href="${r.public&&item.count===1?`${href('recipe',r.id)}&from=home`:`#results?q=${encodeURIComponent(item.dish)}`}" aria-label="${esc(item.dish)} 레시피 보기">
-      ${recipeImage(r)}<h3>${esc(item.dish)}</h3><p class="menu-time">${r.minutes||r.timeLabel?icon('clock'):''}${esc(recipeTime(r))}</p>
+      ${recipeImage(r)}<h3>${esc(item.dish)}</h3><p class="menu-time">${icon('clock')}${esc(paceLabel(r))}</p>
       <p class="menu-ingredients">${(r.mainIngredients||r.ingredients.slice(0,3).map(i=>i.name)).map(esc).join(' · ')}</p>
       <p class="menu-reason">${esc(index===0&&item.have.length?`냉장고 속 ${fridgeNames(item).join('·')}${item.have.length>3?' 등':''}${withRo(item.have.length>3?'등':fridgeNames(item).at(-1))} 만들어요`:item.reasons[0])}</p>
       ${item.review.members.some(m=>m.allergens.length)?'<p class="menu-check">원문·제품 표시 확인</p>':''}
@@ -246,6 +259,8 @@
   }
   // 오늘의 한끼: 국 2, 반찬 2, 한끼 요리 2. 모자란 칸은 비워 둔다.
   // 맨 위에 오늘 가장 잘 맞는 하나를 크게, 그 아래 국·반찬·한끼 요리 2개씩(맨 위 메뉴는 빼고).
+  // 평일에는 1시간 넘게 걸리는 메뉴를 빼고, 토·일에는 같이 추천한다.
+  const weekend=()=>[0,6].includes(new Date().getDay());
   function pickByCourse(ranked){
     // 냉장고 재료를 가장 많이 쓰는 메뉴를 맨 위로. 냉장고가 비었으면 그냥 1등.
     const fridge=ranked.filter(item=>item.have.length>=Math.min(2,Math.max(...ranked.map(x=>x.have.length))));
@@ -253,7 +268,7 @@
     return {top,groups:COURSES.map(([course,label])=>[label,ranked.filter(item=>item!==top&&courseOf(item.recipe)===course).slice(0,2)]).filter(([,items])=>items.length)};
   }
   function home() {
-    const recent=state.entries[0],recommended=pickByCourse(R.rank({recipes:all().filter(r=>!r.public||r.everyday),family:state.family,pantry:state.pantry,entries:state.entries,limit:Infinity}).items);
+    const recent=state.entries[0],recommended=pickByCourse(R.rank({recipes:all().filter(r=>(!r.public||r.everyday)&&(weekend()||estMinutes(r)<=45)),family:state.family,pantry:state.pantry,entries:state.entries,limit:Infinity}).items);
     return `<div class="home-intro"><h1>오늘 뭐 먹지?</h1></div>
       <form class="search-form" id="search-form"><label class="sr-only" for="search">만들고 싶은 요리나 재료</label><input id="search" name="query" type="search" maxlength="80" placeholder="먹고 싶은 거, 있는 재료" required enterkeyhint="search" autocomplete="off"><button aria-label="레시피 찾기" type="submit">${icon('search')}</button></form>
       <div class="home-pantry"><a href="#pantry">${icon('fridge')}냉장고 <span>${state.pantry.ingredients.length}개${urgentItems().length?` · 얼른 먹어요 ${urgentItems().length}개`:''}</span></a>${state.pantry.ingredients.length?`<button class="text-button" data-action="pantry-search">냉털하기 ${icon('chevron')}</button>`:`<a class="text-button" href="#pantry">재료 추가 ${icon('plus')}</a>`}</div>
