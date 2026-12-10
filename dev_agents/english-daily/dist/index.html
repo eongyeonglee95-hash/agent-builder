@@ -2,19 +2,19 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff"><meta name="description" content="읽고, 나의 영어로 쓰는 매일의 한 페이지.">
-  <title>하루 한 장 · 영어 노트</title>
+  <meta name="theme-color" content="#ffffff"><meta name="description" content="Read a little. Write your own English. Every day.">
+  <title>Daily Draft · English writing, every day</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png">
-  <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="하루 한 장">
+  <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Daily Draft">
   <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="focus.css"><link rel="stylesheet" href="daily.css">
   <script src="topics.js" defer></script><script src="app.js" type="module"></script>
 </head>
 <body data-stage="write" data-auth="loading">
   <div id="boot-status" role="status">불러오는 중…</div>
   <section id="auth-view" aria-labelledby="login-title">
-    <p class="auth-brand">하루 한 장</p><h1 id="login-title">로그인</h1>
+    <p class="auth-brand">Daily Draft</p><h1 id="login-title">로그인</h1>
     <form id="login-form"><label for="login-email">이메일</label><input id="login-email" type="email" autocomplete="username" required maxlength="254"><label for="login-password">비밀번호</label><input id="login-password" type="password" autocomplete="current-password" required maxlength="128"><button id="login-submit" class="primary-button" type="submit">로그인</button></form>
     <form id="family-form" hidden><label for="family-passcode">암호</label><input id="family-passcode" type="password" autocomplete="current-password" required maxlength="200"><button id="family-submit" class="primary-button" type="submit">들어가기</button></form>
     <div id="family-members" class="family-members" hidden></div>
@@ -27,7 +27,7 @@
   </dialog>
   <a class="skip-link" href="#main">본문으로 이동</a>
   <header class="appbar">
-    <a id="stage-write" class="brand" href="#write" aria-label="하루 한 장 오늘">하루 한 장</a>
+    <a id="stage-write" class="brand" href="#write" aria-label="Daily Draft · Today">Daily Draft</a>
     <nav class="app-nav" aria-label="메뉴"><a href="#write" id="nav-today">오늘</a><button id="stage-choose" data-stage-target="choose" aria-pressed="false">읽을거리</button><a href="#history" id="nav-history">기록</a></nav>
     <p id="session-date" class="session-date"></p>
     <ol id="side-week" class="side-week" aria-label="최근 7일 기록"></ol>
@@ -38,7 +38,7 @@
     <section id="write-view" aria-label="영어 노트">
       <div id="library-view">
       <section id="discovery-panel" aria-labelledby="discovery-title">
-        <div class="discovery-heading"><h1 id="discovery-title">읽을거리</h1><button id="open-preferences" class="text-button" aria-haspopup="dialog" disabled>관심 설정</button></div>
+        <div class="discovery-heading"><h1 id="discovery-title">Reading</h1><button id="open-preferences" class="text-button" aria-haspopup="dialog" disabled>Topics</button></div>
         <p id="preferences-summary" class="preferences-summary"></p>
         <dialog id="preferences-panel" class="preferences-panel" aria-labelledby="preferences-title">
           <div class="preferences-heading"><h2 id="preferences-title" tabindex="-1">관심 설정</h2><button id="close-preferences" class="icon-button" aria-label="관심 설정 닫기" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -59,7 +59,7 @@
           </form>
         </dialog>
         <div class="discovery-controls">
-          <div class="discovery-tabs" role="group" aria-label="기사 목록"><button data-discovery-view="recommended" aria-pressed="true">추천</button><button data-discovery-view="all" aria-pressed="false">전체</button><button data-discovery-view="saved" aria-pressed="false">저장한 글</button></div>
+          <div class="discovery-tabs" role="group" aria-label="Reading list"><button data-discovery-view="recommended" aria-pressed="true">For you</button><button data-discovery-view="all" aria-pressed="false">Explore</button><button data-discovery-view="saved" aria-pressed="false">Saved</button></div>
           <button id="toggle-search" class="icon-button" aria-label="기사 검색" aria-expanded="false" aria-controls="article-search-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
         </div>
         <div id="article-search-panel" hidden><label class="sr-only" for="article-search">기사 검색</label><input id="article-search" type="search" placeholder="제목이나 키워드 검색" maxlength="100"></div>
@@ -67,7 +67,7 @@
         <p id="discovery-error" class="inline-error" role="alert" hidden></p>
         <div id="article-list" class="article-list" aria-live="polite"></div>
         <button id="more-articles" class="text-button" hidden>더 보기</button>
-        <p class="picture-note">그림은 기사 내용을 보고 AI가 그렸어요. 띠에 적힌 곳이 글의 출처예요.</p>
+        <p class="picture-note">AI illustrated covers · Publisher links open the original stories</p>
 
       </section>
       <div class="library-tools"><details class="local-library"><summary>준비된 학습 글</summary>
