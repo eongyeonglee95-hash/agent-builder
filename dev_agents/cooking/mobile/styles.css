@@ -501,6 +501,7 @@ html:has(.registration-form) { scroll-padding-bottom:150px; }
 .gate { position: fixed; inset: 0; z-index: 50; background: var(--paper); display: flex; justify-content: center; overflow-y: auto; }
 .gate form { width: 100%; max-width: 480px; padding: calc(72px + env(safe-area-inset-top)) var(--gutter) 40px; }
 .gate-brand { font-size: 19px; font-weight: 800; letter-spacing: -.04em; margin-bottom: 28px; }
-.gate h1 { font-size: 26px; margin-bottom: 28px; }
+.gate h1 { font-size: 30px; line-height: 1.35; margin-bottom: 10px; }
+.gate-sub { color: var(--muted, #62645e); font-size: 15px; line-height: 1.6; margin-bottom: 30px; }
 .gate .button { margin-top: 16px; }
 .gate .help { text-align: center; margin-top: 14px; }

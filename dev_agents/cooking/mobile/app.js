@@ -228,7 +228,7 @@
       <span class="menu-open">${index===0?`${icon('pan')}이걸로 뚝딱`:`${item.count>1?`레시피 ${item.count}개 보기`:'레시피 보기'}${icon('chevron')}`}</span></a>`;
   }
   function home() {
-    const recent=state.entries[0],recommended=R.rank({recipes:all(),family:state.family,pantry:state.pantry,entries:state.entries});
+    const recent=state.entries[0],recommended=R.rank({recipes:all(),family:state.family,pantry:state.pantry,entries:state.entries,limit:6});
     return `<div class="home-intro"><h1>오늘 뭐 먹지?</h1></div>
       <form class="search-form" id="search-form"><label class="sr-only" for="search">만들고 싶은 요리나 재료</label><input id="search" name="query" type="search" maxlength="80" placeholder="먹고 싶은 거, 있는 재료" required enterkeyhint="search" autocomplete="off"><button aria-label="레시피 찾기" type="submit">${icon('search')}</button></form>
       <div class="home-pantry"><a href="#pantry">${icon('fridge')}냉장고 <span>${state.pantry.ingredients.length}개</span></a>${state.pantry.ingredients.length?`<button class="text-button" data-action="pantry-search">냉털하기 ${icon('chevron')}</button>`:`<a class="text-button" href="#pantry">재료 추가 ${icon('plus')}</a>`}</div>

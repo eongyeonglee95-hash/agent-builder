@@ -68,7 +68,7 @@
     let el=document.querySelector('#gate');
     if(!el){
       el=document.createElement('div');el.id='gate';el.className='gate';
-      el.innerHTML='<form id="gate-form"><p class="gate-brand">우리집 한끼</p><h1>가족 암호를 입력해 주세요</h1><label class="field" for="gate-passcode">가족 암호</label><input class="input" id="gate-passcode" type="password" autocomplete="current-password" maxlength="200" required><p class="field-error" id="gate-error" role="alert"></p><button class="button primary" type="submit">들어가기</button><p class="help">한 번 들어오면 이 휴대폰에서는 다시 묻지 않아요.</p></form>';
+      el.innerHTML='<form id="gate-form"><p class="gate-brand">우리집 한끼</p><h1>우리 식구만<br>들어와요</h1><p class="gate-sub">가족 암호 하나로 냉장고와 레시피를 같이 봐요.</p><label class="field" for="gate-passcode">가족 암호</label><input class="input" id="gate-passcode" type="password" autocomplete="current-password" maxlength="200" required><p class="field-error" id="gate-error" role="alert"></p><button class="button primary" type="submit">들어가기</button><p class="help">한 번 들어오면 이 휴대폰에서는 다시 묻지 않아요.</p></form>';
       document.body.append(el);
       el.querySelector('form').addEventListener('submit',async event=>{
         event.preventDefault();event.stopPropagation();
