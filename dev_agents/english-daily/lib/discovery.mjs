@@ -80,7 +80,7 @@ export class Discovery {
     const row = await this.db.prepare('SELECT c.*,COALESCE(f.interest,0) AS interest,COALESCE(f.hard,0) AS hard,COALESCE(f.saved,0) AS saved,f.read_at FROM article_candidates c LEFT JOIN article_feedback f ON c.id=f.candidate_id WHERE c.id=?').get(id);
     return row ? this.unpack(row) : null;
   }
-  unpack(row) { return { id: row.id, url: row.url, title: row.title, summary: row.summary, sourceId: row.source_id, publisher: row.publisher, category: row.category, tags: JSON.parse(row.tags), publishedAt: row.published_at, firstSeen: row.first_seen, interest: row.interest || 0, hard: Boolean(row.hard), saved: Boolean(row.saved), readAt: row.read_at, bodyStatus: row.body_status }; }
+  unpack(row) { return { id: row.id, url: row.url, title: row.title, summary: row.summary, sourceId: row.source_id, publisher: row.publisher, category: row.category, tags: JSON.parse(row.tags), publishedAt: row.published_at, firstSeen: row.first_seen, interest: row.interest || 0, hard: Boolean(row.hard), saved: Boolean(row.saved), readAt: row.read_at, bodyStatus: row.body_status, hookKo: row.hook_ko || '' }; }
   async feedback(raw) {
     if (!raw || typeof raw.id !== 'string' || !(await this.get(raw.id))) throw new Error('invalid_candidate');
     const prior = await this.get(raw.id);

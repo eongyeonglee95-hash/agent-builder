@@ -53,6 +53,34 @@ function showThumbnail(frame) {
     image.src = url;
   });
 }
+// Korean one-liners for cards: shown when stored, otherwise asked for a dozen at a time and never required.
+const hookWaiting = new Map();
+let hookTimer, hooksOff = false;
+async function flushHooks() {
+  while (hookWaiting.size && !hooksOff) {
+    const ids = [...hookWaiting.keys()].slice(0, 12);
+    const targets = ids.map(id => [id, hookWaiting.get(id)]);
+    ids.forEach(id => hookWaiting.delete(id));
+    try {
+      const { hooks } = await request('/api/hooks', { ids });
+      for (const [id, elements] of targets) if (hooks[id]) elements.forEach(element => showHook(element, hooks[id]));
+    } catch { hooksOff = true; hookWaiting.clear(); }
+  }
+}
+function showHook(element, text) {
+  if (!element.isConnected) return;
+  element.textContent = text;
+  element.parentElement.classList.add('has-hook');
+}
+function hook(parent, article) {
+  const element = node(parent, 'p', '', 'article-hook');
+  if (article.hookKo) showHook(element, article.hookKo);
+  else if (!hooksOff) {
+    hookWaiting.set(article.id, [...(hookWaiting.get(article.id) || []), element]);
+    clearTimeout(hookTimer); hookTimer = setTimeout(flushHooks, 80);
+  }
+  return element;
+}
 export function connectDiscovery({ installArticles, openArticle }) {
   let state, view = 'recommended', page = 0, generating = null, listingVersion = 0, searchTimer;
   let formInitialized = false, preferencesSaving = false;
@@ -142,9 +170,9 @@ export function connectDiscovery({ installArticles, openArticle }) {
       row.dataset.category = article.category;
       const frame = node(row, 'div', '', 'article-thumb');
       frame.dataset.thumbnailId = article.id; frame.dataset.shape = thumbnailShape(article.id);
-      node(frame, 'span', names(state.categories, article.category));
       const image = document.createElement('img'); image.alt = ''; image.decoding = 'async'; frame.append(image);
       if (thumbnailWatcher) thumbnailWatcher.observe(frame); else showThumbnail(frame);
+      hook(row, article);
       const heading = node(row, 'h2', ''); heading.lang = 'en';
       const prepare = node(heading, 'button', '', 'prepare-reading');
       const title = node(prepare, 'span', article.title);
@@ -207,8 +235,10 @@ export function connectDiscovery({ installArticles, openArticle }) {
       frame.dataset.thumbnailId = article.id;
       const image = document.createElement('img'); image.alt = ''; image.decoding = 'async'; frame.append(image);
       if (thumbnailWatcher) thumbnailWatcher.observe(frame); else showThumbnail(frame);
+      const band = node(card, 'span', '', 'article-meta');
+      node(band, 'span', names(state.categories, article.category)); node(band, 'span', names(state.publishers, article.publisher));
+      hook(card, article);
       const title = node(card, 'strong', article.title); title.lang = 'en';
-      node(card, 'small', names(state.categories, article.category));
       card.addEventListener('click', async () => {
         if (generating) return;
         generating = article.id;

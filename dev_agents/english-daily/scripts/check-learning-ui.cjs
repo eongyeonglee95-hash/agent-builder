@@ -20,7 +20,7 @@ const assert=require('node:assert/strict');
    if(path==='/api/readings')return reply({articles:[]});
    if(path==='/api/discovery')return reply({preferences:{categories:[],publishers:[],keywords:[],excluded:[],difficulty:'easy'},categories:READING_CATEGORIES,publishers:[],calibration:[],recommendations:[],sources:[],total:0,stale:false});
    if(path.startsWith('/api/coach/'))aiCalls++;
-   if(path.startsWith('/api/thumbnail'))return r.fulfill({status:404,json:{error:'fixture'}});
+   if(path.startsWith('/api/thumbnail')||path==='/api/hooks')return r.fulfill({status:404,json:{error:'fixture'}});
    throw Error('Unmocked '+path);
   });
   const page=await context.newPage();page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(base);await expect(page.locator('#answer-0')).toBeVisible();await page.evaluate(()=>document.fonts.ready);return{page,context,errors};

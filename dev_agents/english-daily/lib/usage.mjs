@@ -1,6 +1,6 @@
 export class UsageBudget {
-  constructor(archive, { review = 10, reading = 5, thumbnail = 40 } = {}) {
-    this.db=archive.db; this.limits={review,reading,thumbnail};
+  constructor(archive, { review = 10, reading = 5, thumbnail = 40, hook = 30 } = {}) {
+    this.db=archive.db; this.limits={review,reading,thumbnail,hook};
     if(Object.values(this.limits).some(v=>!Number.isSafeInteger(v)||v<1||v>100))throw new Error('Invalid AI daily limits');
     this.ready=this.db.remote?Promise.resolve():this.db.exec('CREATE TABLE IF NOT EXISTS ai_usage (day TEXT NOT NULL,kind TEXT NOT NULL,used INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(day,kind))');
   }

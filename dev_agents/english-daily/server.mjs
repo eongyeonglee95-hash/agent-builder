@@ -13,6 +13,7 @@ import { EnglishCoach } from './lib/coach.mjs';
 import { Discovery } from './lib/discovery.mjs';
 import { ReadingEditor } from './lib/reading-editor.mjs';
 import { Thumbnails } from './lib/thumbnails.mjs';
+import { Hooks } from './lib/hooks.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const env = loadEnvironment(root);
@@ -30,14 +31,16 @@ async function servicesFor(user) {
       const discovery = new Discovery(archive);
       const editor = new ReadingEditor(discovery, coach.readings, coach.client, env);
       const notebook = new Notebook(archive);
-      const usage = new UsageBudget(archive, { review: Number(env.DAILY_REVIEW_LIMIT || 10), reading: Number(env.DAILY_READING_LIMIT || 5), thumbnail: Number(env.DAILY_THUMBNAIL_LIMIT || 40) });
+      const usage = new UsageBudget(archive, { review: Number(env.DAILY_REVIEW_LIMIT || 10), reading: Number(env.DAILY_READING_LIMIT || 5), thumbnail: Number(env.DAILY_THUMBNAIL_LIMIT || 40), hook: Number(env.DAILY_HOOK_LIMIT || 30) });
       // Article images live on local disk; the cloud schema has no place for them yet.
       const thumbnails = cloud.enabled ? null : new Thumbnails({ dir: resolve(dirname(resolve(root, env.DATA_PATH || '.data/writing.sqlite')), 'thumbnails'), client: coach.client, discovery, model: env.IMAGE_MODEL || undefined });
       if (thumbnails) thumbnails.authorizeUsage = () => usage.use('thumbnail');
+      const hooks = cloud.enabled ? null : new Hooks({ discovery, client: coach.client, model: env.READING_MODEL || undefined });
+      if (hooks) hooks.authorizeUsage = () => usage.use('hook');
       await Promise.all([coach.readings.ready, discovery.ready, notebook.ready, usage.ready]);
       coach.authorizeUsage = () => usage.use('review');
       editor.authorizeUsage = () => usage.use('reading');
-      return { archive, coach, discovery, editor, notebook, thumbnails };
+      return { archive, coach, discovery, editor, notebook, thumbnails, hooks };
     })();
     services.set(id, task);
     task.catch(() => services.delete(id));
@@ -72,6 +75,7 @@ const messages = {
   invalid_preferences: '관심 설정을 확인해 주세요.',
   invalid_candidate: '기사를 찾을 수 없어요. 목록을 새로 불러와 주세요.',
   thumbnail_unavailable: '이 글의 그림을 만들지 못했어요.',
+  hook_unavailable: '한 줄 소개를 만들지 못했어요.',
   invalid_feedback: '선택을 저장하지 못했어요. 다시 시도해 주세요.',
   invalid_revision: '평가된 원문을 먼저 선택해 주세요. 고쳐 쓴 글은 18,000자까지 저장할 수 있어요.',
   article_unavailable: '기사 본문을 가져올 수 없어요. 원문을 열거나 다른 글을 골라 주세요.',
@@ -133,7 +137,7 @@ const server = createServer(async (request, response) => {
       if (request.method === 'GET' && pathname === '/api/auth/session') return json(response, 200, { user });
       context = await servicesFor(user);
     }
-    const { archive, coach, discovery, editor, notebook, thumbnails } = context || {};
+    const { archive, coach, discovery, editor, notebook, thumbnails, hooks } = context || {};
     if (request.method === 'GET' && pathname === '/api/notebook') return json(response, 200, { records: await notebook.list() });
     if (request.method === 'POST' && pathname === '/api/notebook') {
       const result = await notebook.save(await readJSON(request, 300000));
@@ -164,6 +168,10 @@ const server = createServer(async (request, response) => {
       if (!image) return json(response, 404, { error: '그림이 아직 없어요.' });
       response.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=31536000, immutable' });
       return response.end(image);
+    }
+    if (request.method === 'POST' && pathname === '/api/hooks') {
+      if (!hooks) return json(response, 404, { error: '한 줄 소개를 만들 수 없는 환경이에요.' });
+      return json(response, 200, await hooks.write((await readJSON(request)).ids));
     }
     if (request.method === 'POST' && pathname === '/api/thumbnails/generate') {
       if (!thumbnails) return json(response, 404, { error: '그림을 만들 수 없는 환경이에요.' });

@@ -37,7 +37,7 @@ const fs=require('node:fs/promises');
    if(path==='/api/candidates')return reply({articles:[],total:0,more:false});
    if(path==='/api/export')return reply({format:'fixture',data:[...rows.values()]});
    if(path.includes('/coach/')||path.includes('/prepare'))aiCalls++;
-   if(path.startsWith('/api/thumbnail'))return r.fulfill({status:404,json:{error:'fixture'}});
+   if(path.startsWith('/api/thumbnail')||path==='/api/hooks')return r.fulfill({status:404,json:{error:'fixture'}});
    throw new Error(`Unmocked ${path}`);
   });
   const page=await context.newPage();page.setDefaultTimeout(10000);
