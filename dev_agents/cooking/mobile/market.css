@@ -31,15 +31,41 @@ h2 {font-size:20px}
 .home-pantry > a svg,.home-pantry .text-button,.menu-section > .section-heading a {color:var(--action)}
 .menu-section {margin-top:22px}
 .menu-section > .section-heading {margin-bottom:12px}
-/* Two columns flow in reading order, with image proportions varied like a saved recipe board. */
-.home-feed {columns:2;column-gap:14px}
-.home-feed .menu-card {display:inline-block;width:100%;margin:0 0 24px;break-inside:avoid;vertical-align:top;border-radius:0}
-.menu-visual {position:relative;display:block;width:100%;margin-bottom:10px}
-.home-feed .menu-card .recipe-thumb,.home-feed .menu-card:first-child .recipe-thumb {display:block;width:100%;height:auto;aspect-ratio:4/5;margin:0;border-radius:14px}
-.home-feed .menu-card:nth-child(3n+2) .recipe-thumb {aspect-ratio:1}
-.home-feed .menu-card:nth-child(3n) .recipe-thumb {aspect-ratio:5/6}
-.menu-category {position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border-radius:7px;background:white;color:var(--ink);font-size:12px;font-weight:650;line-height:1.3}
-.menu-category .icon {width:14px;height:14px}
+/* Equal square photos keep the dish and its neighbors at the same scale. */
+.home-feed {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
+.home-feed .menu-card {display:block;grid-column:auto;min-width:0;width:100%;margin:0;border-radius:0}
+.menu-visual {position:relative;display:block;width:100%;margin-bottom:9px}
+.home-feed .menu-card .recipe-thumb,.home-feed .menu-card:first-child .recipe-thumb {
+  display:block;width:100%;height:auto;aspect-ratio:1;margin:0;border-radius:12px;background-color:#f4ead9
+}
+/* The center of a source photograph sits inside the same photographed vessel as the samples. */
+.menu-visual[data-vessel="sidePlate"] {
+  --dish-frame:url('assets/tableware/side-plate.jpg');--food-width:24%;--food-height:24%;--food-y:50%;--food-edge:84%
+}
+.menu-visual[data-vessel="soupPot"] {
+  --dish-frame:url('assets/tableware/soup-pot.jpg');--food-width:23%;--food-height:23%;--food-y:49%;--food-edge:97%
+}
+.menu-visual[data-vessel="riceBowl"] {
+  --dish-frame:url('assets/tableware/rice-bowl.jpg');--food-width:25%;--food-height:25%;--food-y:50%;--food-edge:90%
+}
+.home-feed .menu-visual[data-plate-source] .recipe-thumb,
+.home-feed .menu-visual .recipe-thumb:has(img[src$="assets/market/basket.jpg"]) {
+  background:var(--dish-frame) center/cover no-repeat
+}
+.menu-visual[data-plate-source] .recipe-thumb img {
+  --food-mask:radial-gradient(ellipse var(--food-width) var(--food-height) at 50% var(--food-y),#000 var(--food-edge),transparent 100%);
+  transform:scale(1.45);-webkit-mask-image:var(--food-mask);mask-image:var(--food-mask)
+}
+.menu-visual .recipe-thumb img[src$="assets/market/basket.jpg"] {visibility:hidden}
+.menu-category {
+  position:absolute;top:5px;left:5px;display:inline-flex;align-items:center;gap:3px;
+  padding:2px 6px 2px 3px;border-radius:8px;background:#fffaf0f5;color:#604329;
+  font-size:11px;line-height:1.25;font-weight:700
+}
+.menu-category .icon {width:22px;height:22px;stroke:currentColor;stroke-width:1.45}
+[data-vessel="soupPot"] .menu-category {color:#3e5638}
+[data-vessel="riceBowl"] .menu-category {color:#354c72}
+.menu-visual .thumb-credit {left:auto;right:5px;background:#fffaf0eb;color:#584a3b;font-weight:500}
 .home-feed .menu-card h3,.home-feed .menu-card:first-child h3 {font-size:16px;line-height:1.4;letter-spacing:-.02em;margin:0 0 5px}
 .home-feed .menu-card .menu-time {font-size:12px;margin:0;color:var(--muted)}
 .home-feed .menu-card .menu-ingredients {display:block;font-size:12px;line-height:1.5;margin:5px 0 0;color:var(--muted)}

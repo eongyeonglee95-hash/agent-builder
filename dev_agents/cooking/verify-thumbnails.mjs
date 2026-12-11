@@ -18,7 +18,9 @@ const first = new Thumbnails(env,dir,provider);
 const second = new Thumbnails(env,dir,provider);
 try {
   assert.equal(await first.resolve('ingredient',' 계란 '),'assets/market/eggs.jpg');
-  assert.equal(await first.resolve('dish','달걀 볶음밥'),'assets/egg-rice.jpg');
+  assert.equal(await first.resolve('dish','달걀 볶음밥'),'assets/tableware/egg-rice.jpg');
+  assert.equal(await first.resolve('dish','된장 두부찌개',false),'assets/tableware/tofu-stew.jpg');
+  assert.equal(await first.resolve('dish','고등어구이',false),'assets/tableware/grilled-mackerel.jpg');
   assert.equal(await first.resolve('ingredient','연근',false),null);
   assert.equal(calls,0);
   const [a,b] = await Promise.all([first.resolve('ingredient','연 근'),first.resolve('ingredient','연근')]);

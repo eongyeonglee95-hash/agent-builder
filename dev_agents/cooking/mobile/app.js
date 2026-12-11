@@ -23,6 +23,9 @@
     people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m3 9v-2a5 5 0 0 0-3-4"/>',
     bookmark:'<path d="M6 3h12v18l-6-4-6 4V3Z"/>',
     check:'<path d="m5 12 4 4L19 6"/>',
+    soupPot:'<path fill="#a4ba99" d="M4.8 10.2h14.4v5.2a4 4 0 0 1-4 4H8.8a4 4 0 0 1-4-4z"/><path d="M4.5 11H2.8a1.5 1.5 0 0 0 0 3h2m14.7-3h1.7a1.5 1.5 0 0 1 0 3h-2M4 10.1h16M9.2 7c1.5-1.6-1.5-2 0-3.6m5.2 3.6c1.5-1.6-1.5-2 0-3.6"/>',
+    sidePlate:'<path fill="#fff2d4" d="M8.2 4.3Q12 .7 15.8 4.3q4.8-.7 4.6 4.2 4 3.6.2 7.2.1 5-4.8 4.2-3.8 3.7-7.6 0-5 .8-4.8-4.2-3.6-3.6.2-7.2-.2-4.9 4.6-4.2Z"/><path d="M7.6 13.3q4.2 3.8 8.8-.5"/><path fill="#d78b49" d="M8.9 10.2q2.4-3.9 6.1-1.1-2.2 3.5-6.1 1.1Z"/>',
+    riceBowl:'<path fill="#fff8e7" d="M4.4 10.8Q4 7.5 7.1 7q1-3.5 4.1-2.1 2.6-2.3 4.3.4 3.7-.4 3.9 3.2l.2 2.5Z"/><path fill="#a9bbd8" d="M3 10.5h18q-.8 6.8-7.1 8.7l.8 1.5H9.3l.8-1.5Q3.8 17.4 3 10.5Z"/><path d="M4 13h16m-10-5 .8-.4m4 .6.8.3"/>',
     pan:'<circle cx="10" cy="14" r="7"/><path d="m15 9 6-6m-1-1 2 2M7 3v2m4-3v3"/>',
     plate:'<circle cx="12" cy="12" r="7"/><path d="M2 3v6m-1-6v4q0 2 2 2V21m19-18v18m0-18q-4 2-4 8h4"/>',
     note:'<path d="M20 14v6H4V4h9m-3 10 1-4 8-8 3 3-8 8-4 1Z"/>',
@@ -40,6 +43,7 @@
   const all = () => [...state.recipes, ...catalogue, ...houseRecipes, ...publicRecipes, ...seeds];
   // 국 / 반찬 / 한끼 요리. 공공 레시피는 원래 분류를 쓰고, 나머지는 이름으로 가늠한다.
   const courseOf = r => r.course || (/(국|찌개|탕|전골)$/.test(r.dish||r.title||'')?'국':/(조림|볶음|무침|나물|전|찜|구이|말이|김치|겉절이)$/.test(r.dish||r.title||'')?'반찬':'한끼');
+  const tableware={국:'soupPot',반찬:'sidePlate',한끼:'riceBowl'};
   const COURSES=[['국','국'],['반찬','반찬'],['한끼','한끼 요리']];
   const recipe = rid => all().find(r => r.id === rid);
   const photo = r => (r.public&&/^https:\/\/www\.foodsafetykorea\.go\.kr\//.test(r.photo||'')?r.photo:'') || ['assets/soy-chicken.png','assets/sprout-rice-thumb.jpg','assets/sprout-beef.jpg','assets/sprout-radish.jpg','assets/sprout-dallae.jpg','assets/egg-rice.jpg','assets/soy-tofu.jpg','assets/seaweed-soup.jpg'].includes(r.photo) || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo || '') ? r.photo : '';
@@ -305,9 +309,15 @@
   const withRo=w=>{const c=String(w||'').charCodeAt(String(w||'').length-1)-0xAC00;return c<0||c>11171||c%28===0||c%28===8?'로':'으로';};
   const fridgeNames=item=>item.have.slice(0,3).map(k=>state.pantry.ingredients.find(i=>P.key(i.name)===k)?.name||k);
   function menuCard(item,index){
-    const r=item.recipe;
-    return `<a class="menu-card" href="${(r.public||r.house)&&item.count===1?`${href('recipe',r.id)}&from=home`:`#results?q=${encodeURIComponent(item.dish)}`}" aria-label="${esc(item.dish)} 레시피 보기">
-      <span class="menu-visual">${recipeImage(r)}<span class="menu-category">${icon(courseOf(r)==='국'?'plate':courseOf(r)==='반찬'?'pan':'plate')}${esc(courseOf(r))}</span></span><h3>${esc(item.dish)}</h3><p class="menu-time">${icon('clock')}${esc(paceLabel(r))}</p>
+    const r=item.recipe, course=courseOf(r), vessel=tableware[course]||'riceBowl';
+    const sample=window.FoodPhotos.tableSample(item.dish);
+    const personalPhoto=!r.external&&!r.public&&!r.house&&!r.sample&&photo(r);
+    const plateSource=!sample && (r.public||r.external) && thumbnail(r);
+    const menuPhoto=sample&&!personalPhoto
+      ? foodPhoto('dish',item.dish,{source:sample,credit:'AI 예시'})
+      : recipeImage(r);
+    return `<a class="menu-card" href="${(r.public||r.house)&&item.count===1?`${href('recipe',r.id)}&from=home`:`#results?q=${encodeURIComponent(item.dish)}`}" aria-label="${esc(item.dish)} 레시피 보기" aria-describedby="menu-course-${index}">
+      <span class="menu-visual" data-vessel="${vessel}" ${plateSource?'data-plate-source':''}>${menuPhoto}<span id="menu-course-${index}" class="menu-category">${icon(vessel)}${esc(course)}</span></span><h3>${esc(item.dish)}</h3><p class="menu-time">${icon('clock')}${esc(paceLabel(r))}</p>
       <p class="menu-ingredients">${(r.mainIngredients||r.ingredients.slice(0,3).map(i=>i.name)).map(esc).join(' · ')}</p>
       <p class="menu-reason">${esc(index===0&&item.rescue?.length?`${item.reasons[0]}. 오늘 먼저 써요`:index===0&&item.have.length?`냉장고 속 ${fridgeNames(item).join('·')}${item.have.length>3?' 등':''}${withRo(item.have.length>3?'등':fridgeNames(item).at(-1))} 만들어요`:item.reasons[0])}</p>
       ${item.review.members.some(m=>m.allergens.length)?'<p class="menu-check">원문·제품 표시 확인</p>':''}

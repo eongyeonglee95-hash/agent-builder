@@ -1,10 +1,13 @@
-const CACHE = 'table-home-feed-v1';
+const CACHE = 'table-home-ceramics-v1';
 const FILES = ['./', './index.html', './styles.css', './market.css', './food-photos.js', './thumbnail-view.js', './data.js', './catalogue.js', './weekend-recipes.js', './public-recipes.js', './family.js', './pantry.js', './shopping.js', './app.js', './sync.js', './recommendations.js', './manifest.webmanifest', './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png', './assets/soy-chicken.png', './assets/sprout-rice.png', './assets/sprout-rice-thumb.jpg', './assets/soy-chicken-thumb.jpg', './assets/sprout-beef.jpg', './assets/sprout-radish.jpg', './assets/sprout-dallae.jpg', './assets/egg-rice.jpg', './assets/soy-tofu.jpg', './assets/seaweed-soup.jpg', './assets/market/apple.jpg', './assets/market/basket.jpg', './assets/market/cabbage.jpg', './assets/market/carrot.jpg', './assets/market/cucumber.jpg', './assets/market/eggs.jpg', './assets/market/garlic.jpg', './assets/market/milk.jpg', './assets/market/mushroom.jpg', './assets/market/onion.jpg', './assets/market/potato.jpg', './assets/market/scallions.jpg', './assets/market/soy-sauce.jpg', './assets/market/sprouts.jpg', './assets/market/table.jpg', './assets/market/tofu.jpg', './assets/market/tomato.jpg', './assets/market/beef.jpg', './assets/market/chicken.jpg', './assets/market/fsk-137.jpg', './assets/market/fsk-216.jpg', './assets/market/fsk-329.jpg', './assets/market/fsk-37.jpg', './assets/market/fsk-873.jpg', './assets/market/radish.jpg', './assets/market/rice.jpg'];
+
+const DISH_PHOTOS = ['soy-tofu', 'grilled-mackerel', 'kimchi-cabbage', 'doenjang-soup', 'tofu-stew', 'seaweed-soup', 'egg-rice', 'chicken-rice', 'sprout-rice', 'side-plate', 'soup-pot', 'rice-bowl'];
+FILES.push(...DISH_PHOTOS.map(name => './assets/tableware/' + name + '.jpg'));
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => (key.startsWith('table-preview-') || key.startsWith('table-market-')) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => (key.startsWith('table-preview-') || key.startsWith('table-market-') || key.startsWith('table-home-')) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);

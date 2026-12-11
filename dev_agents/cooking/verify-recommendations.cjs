@@ -46,6 +46,14 @@ async function shot(p,name,selector){
 (async()=>{
  const b=await chromium.launch({channel:'chromium-headless-shell'}),context=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto(BASE);await expect(p.locator('.brand')).toContainText('우리집 한끼');await expect(p.locator('.menu-card')).toHaveCount(7);await expect(p.locator('.course-label')).toHaveCount(0);await expect(p.locator('.menu-visual .menu-category')).toHaveCount(7);
+ const tableware={soupPot:'국',sidePlate:'반찬',riceBowl:'한끼'};
+ for(const tile of await p.locator('.menu-visual').all()){
+  assert.equal(await tile.locator('.menu-category').innerText(),tableware[await tile.getAttribute('data-vessel')]);
+  const box=await tile.boundingBox();assert.ok(Math.abs(box.width-box.height)<1,'Same square crop for every vessel');
+ }
+ const [left,right]=await Promise.all([0,1].map(i=>p.locator('.menu-visual').nth(i).boundingBox()));
+ assert.ok(Math.abs(left.y-right.y)<1 && Math.abs(left.width-right.width)<1,'Compare the first two dishes side by side');
+
  const links=await p.locator('.menu-card').evaluateAll(els=>els.map(x=>x.getAttribute('href')));
  for(const link of links){await p.locator(`.menu-card[href="${link}"]`).click();await expect(p.locator('.candidate, .detail-title').first()).toBeVisible();await p.getByRole('link',{name:'이전 화면',exact:true}).click();await expect(p.locator('.menu-card')).toHaveCount(7);}
  for(const [width,height]of [[320,740],[375,812],[390,844],[430,932],[844,390],[1440,1000]]){

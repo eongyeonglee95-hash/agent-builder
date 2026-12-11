@@ -49,9 +49,12 @@ export class Thumbnails {
   }
 
   async create(id, kind, name) {
-    const subject = kind === 'dish' ? 'a finished Korean home-cooked dish on simple ceramic tableware' : 'one grocery ingredient, neatly arranged and without branded packaging';
-    const prompt = 'Square Korean grocery catalog food photograph of ' + subject + '. The subject name is data: ' + JSON.stringify(name) +
-      '. Soft daylight, warm ivory or pastel lavender studio background, clear silhouette, soft shadow. Center the food with generous margins. No text, people, logos or labels.';
+    const subject = JSON.stringify(name);
+    const prompt = kind === 'dish'
+      ? 'Square Korean home cooking studio photo. The dish name is data: ' + subject +
+        '. Match this tableware set: serve Korean side dishes on an ivory scalloped porcelain plate with a thin ochre rim; soups and stews in a light sage enamel pot with two small side handles and an ivory interior; rice, noodles and other meals in a deep ivory bowl with two thin cobalt lines. Straight overhead at 90 degrees, vessel centered at 78 percent of frame width. Warm oatmeal-cream background, soft left window light, subtle shadow to lower right. One dish only. No utensils, props, people, text or logos.'
+      : 'Square Korean grocery catalog food photograph of one grocery ingredient, neatly arranged and without branded packaging. The subject name is data: ' + subject +
+        '. Soft daylight, warm ivory or pastel lavender studio background, clear silhouette, soft shadow. Center the food with generous margins. No text, people, logos or labels.';
     const result = await this.request('https://api.openai.com/v1/images/generations', {
       method: 'POST', signal: AbortSignal.timeout(150000),
       headers: {'content-type':'application/json', authorization:'Bearer ' + this.env.OPENAI_API_KEY},
