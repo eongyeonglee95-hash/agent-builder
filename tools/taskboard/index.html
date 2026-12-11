@@ -131,6 +131,15 @@ const $=s=>document.querySelector(s);
 const whoCls=w=>/claude/i.test(w||'')?'claude':/codex|gpt/i.test(w||'')?'codex':'';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const plain=s=>esc(s).replace(/`([^`]+)`/g,'$1');
+function stepLinks(value){
+  const pattern=/\[([^\]\n]+)\]\((https:\/\/[^\s()<>"]+)\)/g;
+  let html='',end=0;
+  for(const m of value.matchAll(pattern)){
+    html+=plain(value.slice(end,m.index))+`<a href="${esc(m[2])}" target="_blank" rel="noopener noreferrer">${esc(m[1])}</a>`;
+    end=m.index+m[0].length;
+  }
+  return html+plain(value.slice(end));
+}
 const chev='<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const backIcon='<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const COLORS={cooking:['#fff4e6','#e8590c'],'retire-together':['#e8f3ff','#1b64da'],'english-daily':['#e6fcf5','#0ca678'],saju:['#fff0f0','#e03131'],tarot:['#f3f0ff','#7048e8']};
@@ -209,7 +218,7 @@ function openDrawer(id){
     <div class="cap">${esc(a.name)} · ${t.group?esc(t.group):TAG[t.cat]||''}${t.id?` · ${esc(t.id)}`:''}${t.who&&!/추천/.test(t.who)?` · 담당 ${esc(t.who)}`:''}</div>
     <h3>${plain(title)}</h3>${extra?`<p class="desc">${plain(extra)}</p>`:''}
     ${t.stage!=='mine'?`<h4>지금 어느 단계</h4><div class="track">${STAGES.map(([k,n],i)=>`<div class="${i<si?'past':i===si?'cur':''}">${n}</div>`).join('')}</div>`:''}
-    ${p.n?`<h4>세부 단계 · ${p.n}개 중 ${p.ok}개 끝남</h4><ol class="steps">${t.steps.map((x,i)=>`<li class="${x.startsWith('✓')?'ok':i===ci?'cur':''}">${plain(x.replace(/^✓\s*/,''))}${i===ci?'<span class="tag-now">지금</span>':''}</li>`).join('')}</ol>`:t.stage==='todo'?'<h4>세부 단계</h4><p class="desc">아직 시작 전이에요. 시작하면 여기에 단계가 생겨요.</p>':''}
+    ${p.n?`<h4>세부 단계 · ${p.n}개 중 ${p.ok}개 끝남</h4><ol class="steps">${t.steps.map((x,i)=>`<li class="${x.startsWith('✓')?'ok':i===ci?'cur':''}">${stepLinks(x.replace(/^✓\s*/,''))}${i===ci?'<span class="tag-now">지금</span>':''}</li>`).join('')}</ol>`:t.stage==='todo'?'<h4>세부 단계</h4><p class="desc">아직 시작 전이에요. 시작하면 여기에 단계가 생겨요.</p>':''}
     ${t.note&&!t.group?`<h4>메모</h4><p class="desc">${plain(t.note)}</p>`:''}${t.files?`<h4>고치는 곳</h4><p class="desc">${plain(t.files)}</p>`:''}`;
   $('#drawer').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');$('#shade').classList.add('on');
 }
