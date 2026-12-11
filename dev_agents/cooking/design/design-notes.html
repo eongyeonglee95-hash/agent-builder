@@ -29,8 +29,6 @@ nav{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid va
 nav a{display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 10px;border-radius:8px;text-decoration:none;font-size:15px}
 nav a:hover{background:var(--card)}
 nav a[aria-current=page]{background:var(--card);font-weight:700;box-shadow:inset 3px 0 0 var(--tomato)}
-nav a .dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--line)}
-nav a .dot.check{background:var(--amber)}nav a .dot.now{background:var(--tomato)}
 main{padding:clamp(22px,4vw,48px) clamp(16px,4vw,56px) 80px;max-width:1180px}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 8px;font-weight:800;text-wrap:balance}
 h2{font-size:21px;margin:34px 0 8px;font-weight:800}
@@ -38,44 +36,41 @@ h3{font-size:16px;margin:0 0 4px;font-weight:700}
 p{margin:0 0 10px}.lead{color:var(--muted);max-width:68ch;font-size:17px}
 .kicker{font-size:13px;font-weight:700;color:var(--tomato);margin-bottom:6px}
 ul.rules{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;max-width:74ch}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.box h3{display:flex;gap:8px;align-items:baseline}
-.box .tag{font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;background:var(--shelf);color:var(--muted)}
-.tag.on{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
-.tag.plan{background:var(--tomato-soft);color:var(--tomato)}
-.box ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px;font-size:15px}
 code{font-size:13px;background:var(--shelf);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
-/* 필름 띠: 단계별 화면 */
-.strip{display:flex;gap:0;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x proximity;margin-top:6px}
-.fr{flex:0 0 188px;display:flex;flex-direction:column;gap:4px;scroll-snap-align:start;position:relative}
-.fr+.fr{margin-left:28px}
-.fr+.fr::before{content:"";position:absolute;left:-26px;top:150px;width:22px;border-top:1.5px solid var(--muted);opacity:.5}
-.fr+.fr::after{content:"";position:absolute;left:-8px;top:146px;border:4.5px solid transparent;border-left:6px solid var(--muted);opacity:.5}
-.when{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.shot{display:block;aspect-ratio:390/620;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--shelf)}
-.shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-.shot.none{display:grid;place-items:center;font-size:13px;color:var(--muted);border-style:dashed;background:transparent}
-.fr b{font-size:15px;line-height:1.35}.fr small{font-size:13px;color:var(--muted);line-height:1.45}
-.st{align-self:flex-start;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;margin-top:2px}
-.s-done .st{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
-.s-check .shot{outline:2px solid var(--amber);outline-offset:2px}.s-check .st{background:color-mix(in srgb,var(--amber) 15%,transparent);color:var(--amber)}
-.s-made .st{background:var(--shelf);color:var(--ink)}
-.s-now .shot{outline:2px solid var(--tomato);outline-offset:2px}.s-now .st{background:var(--tomato);color:#fff}
-.s-todo .st,.s-later .st{background:var(--shelf);color:var(--muted)}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-top:6px}
-.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
-/* 기능 지도 */
-.map{display:grid;gap:14px;margin-top:18px}
-.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
-.node{position:relative;display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:100%}
-.node img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;border-radius:8px;display:block;margin-bottom:8px;background:var(--shelf)}
-.node b{display:block;font-size:16px}.node small{color:var(--muted);font-size:13px}
-.flow .node+.node::before{content:"→";position:absolute;left:-19px;top:42%;color:var(--muted);font-weight:700}
-.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.pillar{display:block;text-decoration:none;border-radius:12px;padding:14px 16px;background:var(--shelf);border-bottom:4px solid var(--line)}
-.pillar b{font-size:16px}.pillar small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.base-label{font-size:13px;color:var(--muted);font-weight:700}
+/* 캔버스: Figma처럼 화면을 쓰는 순서대로 */
+.canvas{margin:14px calc(-1*clamp(16px,4vw,56px)) 0;padding:22px clamp(16px,4vw,56px) 8px;background:var(--shelf);background-image:radial-gradient(color-mix(in srgb,var(--muted) 28%,transparent) 1px,transparent 1px);background-size:18px 18px;border-block:1px solid var(--line)}
+.lane{padding-bottom:18px}.lane+.lane{border-top:1px dashed var(--line);padding-top:18px}
+.lane-name{display:inline-flex;gap:8px;align-items:baseline;text-decoration:none;font-weight:800;font-size:17px;margin-bottom:10px}
+.lane-name span{font-size:13px;font-weight:500;color:var(--muted)}.lane-name:hover{text-decoration:underline}
+.row{display:flex;align-items:flex-start;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x proximity}
+.fr{flex:0 0 172px;margin:0;display:flex;flex-direction:column;gap:6px;scroll-snap-align:start}
+.big .fr{flex-basis:236px}
+.fname{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-weight:600}
+.fname span{color:var(--ink);font-weight:800}
+.fname em{font-style:normal;color:var(--tomato);font-weight:700}
+.shot{display:block;overflow:hidden}.shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.fr .shot{aspect-ratio:390/844;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:0 1px 2px rgb(0 0 0/.06)}
+.fr.draft .shot{border:1.5px dashed var(--tomato)}
+.fr small{font-size:13px;color:var(--muted);line-height:1.45}
+.arrow{flex:0 0 28px;align-self:center;height:0;border-top:1.5px solid var(--muted);opacity:.5;margin-top:-30px;position:relative}
+.arrow::after{content:"";position:absolute;right:-1px;top:-5px;border:4px solid transparent;border-left:6px solid var(--muted)}
+.info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px;margin-top:8px}.info.one{grid-template-columns:minmax(0,1fr)}
+/* 남은 일 목록 */
+.tasks{list-style:none;margin:8px 0 0;padding:0;display:grid}
+.tasks li{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.tasks li:last-child{border-bottom:1px solid var(--line)}
+.tasks a{text-decoration:none}.tasks a:hover b{text-decoration:underline}
+.st{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.st-now{color:var(--tomato)}.st-check{color:var(--amber)}.st-doing,.st-made{color:var(--ink)}
+.code{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:500}
+h2 .code{margin-left:6px}
+.files{margin-top:34px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.todo-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+/* 첫 페이지 */
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:8px}
+.pillar{display:block;text-decoration:none;padding:10px 0;border-top:2px solid var(--ink)}
+.pillar b{font-size:16px}.pillar small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+nav a .ask{margin-left:auto;font-size:11px;font-weight:700;color:var(--tomato);white-space:nowrap}
 table{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--muted);font-weight:700}
 .palette{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.sw{width:118px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);font-size:13px}.sw i{display:block;height:40px}.sw span{display:block;padding:6px 9px;color:var(--muted)}.sw b{display:block;color:var(--ink)}
 .steps{counter-reset:s;display:grid;gap:8px;margin-top:10px;padding:0;list-style:none}.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:700}
@@ -103,8 +98,10 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:44px;
   nav{position:sticky;top:0;z-index:5;height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line)}
   .brand,.brand-sub{display:none}.grp{display:none}
   nav a{flex:none;min-height:40px;font-size:14px}nav a[aria-current=page]{box-shadow:inset 0 -3px 0 var(--tomato)}
-  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow .node:nth-child(3)::before{display:none}
-  .grid2,.pillars{grid-template-columns:minmax(0,1fr)}
+  .pillars,.todo-two,.info{grid-template-columns:minmax(0,1fr)}
+  .info>div+div h2{margin-top:34px}
+  .fr{flex-basis:150px}.big .fr{flex-basis:200px}
+  nav a .ask{display:none}
 }
 @media(prefers-reduced-motion:no-preference){main>section{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 </style>
@@ -115,126 +112,106 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:44px;
 <main id="main">
 
 <section id="v-overview" data-view="overview">
-  <div class="kicker">한눈에</div>
-  <h1>가족이 같이 보는 냉장고에서 오늘 저녁을 정한다</h1>
-  <p class="lead">아이를 키우는 맞벌이 가족이 평일 저녁 6시의 "뭐 먹지, 뭐 남았지"를 3초 안에 풀고 남은 재료를 버리지 않게 하는 웹 앱이에요. 12월 11일 이 한 줄로 정했고 화면도 기능도 이 기준을 따라요.</p>
-  <div class="map">
-    <div class="flow" id="flow"></div>
-    <div class="base-label">그 밑에 깔린 세 기획 축</div>
-    <div class="pillars">
-      <a class="pillar" href="#family"><b>가족</b><small>같은 냉장고·장보기를 같이 봐요. 알레르기는 저장한 것만 걸러요</small></a>
-      <a class="pillar" href="#experts"><b>전문가 레시피</b><small>출처가 있는 레시피만. 원문은 링크로, 본문은 옮기지 않아요</small></a>
-      <a class="pillar" href="#calendar"><b>캘린더</b><small>평일엔 빨리 되는 요리, 주말·공휴일엔 오래 걸리는 요리까지</small></a>
-    </div>
+  <h1>우리집 한끼</h1>
+  <p class="lead">맞벌이 가족이 평일 저녁에 냉장고를 보고 오늘 뭘 해 먹을지 정하는 웹 앱이에요. 기한이 가까운 재료부터 쓰게 권하고 모자란 재료는 가족이 같은 장보기 목록에 담아요.</p>
+  <div class="todo-two">
+    <div><h2>정해 주실 것</h2><ul class="tasks" id="ask-now"></ul></div>
+    <div><h2>휴대폰으로 봐 주실 것</h2><ul class="tasks" id="ask-check"></ul></div>
   </div>
-  <h2>원칙 다섯 가지</h2>
+  <h2>앱 화면</h2>
+  <p class="note">앱 아래 메뉴 순서대로 한 줄씩, 쓰는 순서대로 늘어놓았어요. 12월 11일 지금 코드를 예시 데이터로 찍었고, 점선 테두리는 아직 앱에 없는 시안이에요.</p>
+  <div id="board"></div>
+  <h2>기획 축</h2>
+  <div class="pillars">
+    <a class="pillar" href="#family"><b>가족</b><small>한 냉장고와 장보기 목록을 가족이 같이 봐요. 알레르기는 저장한 것만 걸러요.</small></a>
+    <a class="pillar" href="#experts"><b>전문가 레시피</b><small>출처가 있는 레시피만 써요. 본문은 옮기지 않고 원문으로 연결해요.</small></a>
+    <a class="pillar" href="#calendar"><b>캘린더</b><small>평일엔 빨리 되는 요리를, 주말과 공휴일엔 오래 걸리는 요리도 권해요.</small></a>
+  </div>
+  <h2>지키는 것</h2>
   <ul class="rules">
-    <li><b>냉장고에서 시작한다.</b> 검색보다 집에 있는 재료가 먼저예요.</li>
-    <li><b>왜 권하는지 한 줄로 말한다.</b> "냉장실 두부, 내일까지", "김만 사면 돼요"처럼요.</li>
-    <li><b>가족이 같이 쓴다.</b> 누가 장을 봐도 같은 냉장고, 같은 장보기 목록을 봐요.</li>
-    <li><b>팔지 않는다.</b> 광고도 판매도 없이 가족 편에만 서요.</li>
-    <li><b>쌓일수록 우리 집 맛이 된다.</b> 해 먹은 기록과 가족 입맛이 다음 추천에 들어가요.</li>
+    <li>집에 있는 재료로 시작해요. 검색은 그다음이에요.</li>
+    <li>권하는 이유를 카드에 한 줄로 적어요. "냉장실 두부, 내일까지", "김만 사면 돼요" 같은 식이에요.</li>
+    <li>가족 누가 장을 봐도 같은 냉장고와 같은 목록을 봐요.</li>
+    <li>광고와 판매는 넣지 않아요.</li>
+    <li>해 먹은 기록과 평가가 다음 추천에 들어가요.</li>
   </ul>
-  <h2>안 하는 것</h2>
-  <p>장보기 판매·광고, 알레르기 안전 판정·질환 식단, 칼로리·다이어트 관리, 혼자 쓰는 레시피 보관함.</p>
+  <h2>하지 않는 것</h2>
+  <p>장보기 판매·광고, 알레르기 안전 판정, 질환 식단, 칼로리·다이어트 관리, 혼자 쓰는 레시피 보관함.</p>
 </section>
 
 <section id="v-feature" data-view="feature" hidden></section>
 
-<section id="v-family" data-view="family" hidden>
-  <div class="kicker">기획 축 · 가족</div>
-  <h1>한 가족이 한 냉장고를 같이 본다</h1>
-  <p class="lead">처음 기획(12/7)은 "가족 일정에 맞춘 식사 계획"이었어요. 12/9에 우리 가족이 매일 쓰는 앱으로 바꾸면서 가족은 <b>같이 보는 냉장고</b>와 <b>함께 먹는 사람 기준</b>으로 남았어요.</p>
-  <div class="grid2">
-    <div class="box"><h3>지금 동작해요 <span class="tag on">운영 중</span></h3><ul>
-      <li>가족 암호 하나로 두 휴대폰이 같은 냉장고·가족 기준·레시피·요리 기록·장보기를 봐요.</li>
-      <li>두 사람이 같은 목록을 고치면 항목 단위로 합쳐요. 같은 항목을 둘 다 고치면 나중 것이 남아요.</li>
-      <li>가족은 8명까지. 오늘 함께 먹는 사람을 골라 추천을 바꿔요.</li>
-      <li>알레르기는 표시 대상 21가지에서 골라요. <b>안 적은 것과 "없음"을 구분</b>하고, 저장한 기준만 추천에 써요.</li>
-      <li>요리 중 진행 상태와 쓰다 만 레시피·평가는 그 기기에만 남아요.</li>
-    </ul></div>
-    <div class="box"><h3>이렇게 녹였어요</h3><ul>
-      <li><b>디자인</b>: 가족은 이름·구성·알레르기 요약만 먼저, 한 사람씩 펼쳐 고쳐요. 공유 주소에는 가족 정보를 넣지 않아요.</li>
-      <li><b>RAG·추천</b>: 알려진 제외 재료가 든 레시피는 점수 계산 전에 먼저 빼요. 못 찾은 걸 "안전"으로 보지 않아요.</li>
-      <li><b>보안</b>: 암호는 해시로 비교하고 기기마다 서명한 쿠키(180일). 10번 틀리면 15분 잠겨요. 암호를 바꾸면 모든 기기가 로그아웃돼요.</li>
-      <li><b>한계</b>: 암호 하나를 같이 써서 누가 고쳤는지는 남지 않아요.</li>
-    </ul></div>
-  </div>
-  <h2>코드</h2>
-  <p><code>mobile/family.js</code> 가족 기준·알레르기 단서 · <code>mobile/sync.js</code> 기기 맞춤 · <code>lib/gate.mjs</code> 가족 암호 · <code>lib/store.mjs</code> 공유 저장(SQLite, 구역 7개)</p>
-</section>
-
 <section id="v-experts" data-view="experts" hidden>
-  <div class="kicker">기획 축 · 전문가 레시피</div>
-  <h1>출처가 분명한 레시피만 권한다</h1>
-  <p class="lead">처음 기획의 A안은 "가족이 팔로우한 요리 전문가의 레시피"였어요. 전문가 20명을 조사해 노션 전문가 DB에 모았어요. 제휴는 아직 정해지지 않았어요. 지금 앱은 이용 범위가 분명한 공개 레시피로 같은 원칙을 지켜요.</p>
-  <div class="grid2">
-    <div class="box"><h3>지금 동작해요 <span class="tag on">운영 중</span></h3><ul>
-      <li>식품안전나라 "조리식품의 레시피 DB" 공공데이터 402개를 받아 넣었어요(<code>scripts/import-foodsafety.mjs</code>). API 키는 <code>.env.local</code>에만 있고 결과 파일엔 없어요.</li>
-      <li>만개의레시피·우리의식탁·YouTube·Maangchi 레시피는 제목·작성자·확인한 조건만 요약하고 원문으로 연결해요. 조리 본문과 사진은 옮기지 않아요.</li>
-      <li>우리 집 주말 레시피 13개(갈비찜·수육·김치찜…)와 직접 등록한 레시피.</li>
-      <li>앱이 만든 요리 사진은 "AI 예시"로 표시해요.</li>
-    </ul></div>
-    <div class="box"><h3>전문가와 일할 때 정한 것 <span class="tag plan">기획</span></h3><ul>
-      <li>판권은 사지 않아요. 전문가별 레시피 30~50개, 6개월, 베타 참여자만 보는 <b>기간 한정·비독점 이용허락</b>. 모델 학습은 하지 않아요.</li>
-      <li>출처 없는 메뉴엔 전문가 이름을 붙이지 않고 따로 표시해요.</li>
-      <li>시안에선 실명과 닮은 얼굴 대신 가명("한식 전문가 A")과 중립 그림.</li>
-      <li>이용허락이 끝나거나 철회되면 후보와 캐시에서 바로 빼요. 원문 RAG는 허락받은 뒤에만.</li>
-    </ul></div>
-  </div>
+  <div class="kicker">기획 축</div>
+  <h1>전문가 레시피</h1>
+  <p class="lead">처음 기획의 A안은 가족이 팔로우하는 요리 전문가의 레시피를 권하는 것이었어요. 전문가 20명을 조사해 노션에 모아 뒀고 제휴는 아직 정하지 않았어요. 지금은 이용 범위가 분명한 공개 레시피만 써요.</p>
+  <h2>지금 되는 것</h2>
+  <ul class="rules">
+    <li>식품안전나라 공공데이터 "조리식품의 레시피 DB"에서 402개를 받아 넣었어요(<code>scripts/import-foodsafety.mjs</code>). API 키는 <code>.env.local</code>에만 두고 결과 파일엔 넣지 않았어요.</li>
+    <li>만개의레시피, 우리의식탁, YouTube, Maangchi 레시피는 제목·작성자·확인한 조건만 적고 원문으로 연결해요. 조리 본문과 사진은 옮기지 않아요.</li>
+    <li>우리 집 주말 레시피 13개(갈비찜, 수육, 김치찜 등)와 직접 넣은 레시피도 있어요.</li>
+    <li>앱이 만든 요리 사진엔 "AI 예시"라고 적어요.</li>
+  </ul>
+  <h2>전문가와 일하게 되면</h2>
+  <ul class="rules">
+    <li>판권은 사지 않아요. 전문가마다 레시피 30~50개를 6개월 동안 베타 참여자에게만 보여 주는 비독점 이용허락을 받아요. 모델 학습엔 쓰지 않아요.</li>
+    <li>출처가 없는 메뉴엔 전문가 이름을 붙이지 않아요.</li>
+    <li>시안에선 실명이나 닮은 얼굴 대신 "한식 전문가 A" 같은 가명과 중립적인 그림을 써요.</li>
+    <li>이용허락이 끝나거나 철회되면 추천 후보와 캐시에서 바로 빼요. 원문을 RAG로 찾는 건 허락을 받은 뒤에만 해요.</li>
+  </ul>
 </section>
 
 <section id="v-calendar" data-view="calendar" hidden>
-  <div class="kicker">기획 축 · 캘린더</div>
-  <h1>오늘이 무슨 날인지 보고 권한다</h1>
-  <p class="lead">처음 기획의 C안은 가족 캘린더를 읽어 집밥 먹을 날 3일을 고르고 담당까지 제안하는 것이었어요. 실제 일정 수집은 첫 버전에서 빼기로 했고 지금은 <b>날짜와 요일</b>만 써요.</p>
-  <div class="grid2">
-    <div class="box"><h3>지금 동작해요 <span class="tag on">운영 중</span></h3><ul>
-      <li>평일엔 45분 넘게 걸리는 요리를 첫 화면 추천에서 빼요. 토·일과 공휴일(대체공휴일 포함, 2026~2027년 목록)엔 같이 권해요.</li>
-      <li>카드에 "뚝딱 · 30분쯤 · 1시간 넘게"로 걸리는 시간을 보여요. 원문에 시간이 없으면 0분으로 치지 않아요.</li>
-      <li>재료 기한은 기기의 오늘 날짜로 세고 날이 바뀐 뒤 앱을 다시 열면 남은 날을 새로 계산해요.</li>
-      <li>3일 안에 해 먹은 요리는 덜 권해요(7일 안은 조금 덜).</li>
-    </ul></div>
-    <div class="box"><h3>캘린더를 붙인다면 <span class="tag plan">기획</span></h3><ul>
-      <li>앱은 캘린더의 시간·공개한 제목만 알고 실제 귀가 시각이나 먹은 것은 몰라요.</li>
-      <li>가족 이름·일정 본문·대화 원문은 수집하지 않아요.</li>
-      <li>집밥 가능한 날이 없으면 조용히 "이번 주는 쉬어갈게요" 한 줄. 빈 캘린더를 여유로 보지 않아요.</li>
-      <li>공휴일 목록은 해마다 늘려야 해요(<code>mobile/app.js</code>의 HOLIDAYS).</li>
-    </ul></div>
-  </div>
+  <div class="kicker">기획 축</div>
+  <h1>캘린더</h1>
+  <p class="lead">처음 기획의 C안은 가족 캘린더를 읽어 집밥 먹을 날 3일과 담당을 정해 주는 것이었어요. 일정을 가져오는 건 첫 버전에서 뺐고 지금은 날짜와 요일만 봐요.</p>
+  <h2>지금 되는 것</h2>
+  <ul class="rules">
+    <li>평일엔 45분 넘게 걸리는 요리를 첫 화면 추천에서 빼요. 토·일과 공휴일(대체공휴일 포함, 2026~2027년)엔 같이 권해요.</li>
+    <li>카드에 걸리는 시간을 "뚝딱", "30분쯤", "1시간 넘게"로 적어요. 원문에 시간이 없으면 0분으로 치지 않아요.</li>
+    <li>재료 기한은 기기의 오늘 날짜로 계산해요. 날이 바뀐 뒤 앱을 열면 남은 날을 다시 계산해요.</li>
+    <li>3일 안에 해 먹은 요리는 덜 권하고 7일 안에 먹은 요리도 조금 덜 권해요.</li>
+  </ul>
+  <h2>캘린더를 붙이게 되면</h2>
+  <ul class="rules">
+    <li>앱은 일정의 시간과 공개한 제목만 알아요. 실제로 몇 시에 들어왔는지, 뭘 먹었는지는 몰라요.</li>
+    <li>가족 이름, 일정 본문, 대화 원문은 가져오지 않아요.</li>
+    <li>집밥 먹을 날이 없는 주엔 "이번 주는 쉬어갈게요" 한 줄만 보여요. 일정이 비어 있다고 한가하다고 보지 않아요.</li>
+    <li>공휴일 목록은 해마다 늘려야 해요(<code>mobile/app.js</code>의 HOLIDAYS).</li>
+  </ul>
 </section>
 
 <section id="v-design" data-view="design" hidden>
   <div class="kicker">디자인</div>
-  <h1>사는 곳은 마켓처럼, 먹는 곳은 잡지처럼</h1>
-  <p class="lead">냉장고·장보기는 재고조사에 컬리처럼 칸별·사진·남은 날 한 줄로, 추천은 Picnic처럼 사진 격자에 이유 한 줄, 고른 레시피는 Mela처럼 큰 사진과 명조 제목으로 보여요. 캐릭터는 양념 선반과 빈 화면에만 나오는 조연이에요.</p>
+  <h1>디자인 과정</h1>
+  <p class="lead">냉장고와 장보기는 마켓 앱처럼 칸과 사진으로, 추천과 레시피는 요리 잡지처럼 큰 사진으로 보여요. 냉장고는 컬리, 추천은 Picnic, 레시피는 Mela를 참고했어요. 캐릭터는 양념 선반과 빈 화면에만 써요.</p>
   <div class="palette">
     <div class="sw"><i style="background:#fbf8f3"></i><span><b>따뜻한 흰색</b>바탕</span></div>
     <div class="sw"><i style="background:#1f1b16"></i><span><b>먹색</b>글자·주요 버튼</span></div>
     <div class="sw"><i style="background:#d9573b"></i><span><b>토마토</b>요리 시작·급한 것</span></div>
-    <div class="sw"><i style="background:#5b7a5f"></i><span><b>초록</b>"있어요"만</span></div>
+    <div class="sw"><i style="background:#5b7a5f"></i><span><b>초록</b>"있어요"에만</span></div>
     <div class="sw"><i style="background:#eef3f6"></i><span><b>냉동실</b>칸 바탕</span></div>
-    <div class="sw"><i style="background:#f4ece0"></i><span><b>찬장 선반</b>실온 칸</span></div>
+    <div class="sw"><i style="background:#f4ece0"></i><span><b>찬장</b>실온 칸 바탕</span></div>
   </div>
-  <h2>디자인이 앱에 들어가는 순서</h2>
+  <h2>시안이 앱에 들어가기까지</h2>
   <ol class="steps">
-    <li><span><b>자료조사</b> · 잘 만든 해외 앱을 화면과 같이 모아요(자료조사 탭).</span></li>
-    <li><span><b>챌린지</b> · 바꾸고 싶은 걸 적으면 Claude가 시안으로 답해요(챌린지 탭).</span></li>
-    <li><span><b>시안</b> · <code>design/*.html</code>에 휴대폰 크기 시안을 나란히 만들고 고르실 것만 여쭤요.</span></li>
-    <li><span><b>토큰</b> · 색과 글꼴은 <code>mobile/identity.css</code> 한 파일에서만 정해요. 나중에 디자인 시스템이 돼요.</span></li>
-    <li><span><b>검수</b> · 320·390·430px로 찍어서 직접 열어 보고 칸반 카드 아래에 캡처와 확인할 것을 붙여요.</span></li>
-    <li><span><b>휴대폰 확인</b> · 실제 휴대폰에서 보시고 괜찮으면 완료로 옮겨요.</span></li>
+    <li><span><b>자료조사</b> 잘 만든 해외 앱을 화면과 같이 모아요.</span></li>
+    <li><span><b>챌린지</b> 바꾸고 싶은 걸 적으면 Claude가 시안으로 답해요.</span></li>
+    <li><span><b>시안</b> <code>design/*.html</code>에 휴대폰 크기로 나란히 만들고 고르실 것만 여쭤요.</span></li>
+    <li><span><b>색과 글꼴</b> <code>mobile/identity.css</code> 한 파일에서만 정해요.</span></li>
+    <li><span><b>검수</b> 320·390·430px 화면을 찍어 칸반 카드 아래에 붙여요.</span></li>
+    <li><span><b>휴대폰 확인</b> 실제 휴대폰에서 보시고 괜찮으면 끝으로 옮겨요.</span></li>
   </ol>
   <h2>하지 않는 것</h2>
-  <p>이유 없는 그라데이션, 과한 그림자·둥근 상자, 장식 이모지, 의미 없는 배지, 반쯤 빈 격자 줄. 출처나 "AI 예시" 같은 사실 표시는 남겨요.</p>
-  <h2>공통 디자인 진행</h2>
-  <div class="strip" id="strip-common"></div>
+  <p>이유 없는 그라데이션, 과한 그림자와 둥근 상자, 장식 이모지, 뜻 없는 배지, 반쯤 빈 격자 줄. 출처나 "AI 예시" 같은 사실 표시는 남겨요.</p>
+  <h2>남은 일</h2>
+  <ul class="tasks" id="design-todo"></ul>
 </section>
 
 <section id="v-challenges" data-view="challenges" hidden>
-  <div class="kicker">디자인 · 챌린지</div>
-  <h1>바꾸고 싶은 걸 적어 주세요</h1>
-  <p class="lead">마음에 안 드는 것, 따라 하고 싶은 앱을 적으면 Claude가 시안을 만들어 여기에 답을 달아요.</p>
+  <div class="kicker">디자인</div>
+  <h1>챌린지</h1>
+  <p class="lead">바꾸고 싶은 화면이나 따라 하고 싶은 앱을 적어 주세요. Claude가 시안을 만들어 답을 달아요.</p>
   <form id="add" hidden>
     <div><label for="ch-title">무엇을 바꿀까요</label><input id="ch-title" maxlength="80" placeholder="예: 냉장고를 크림색으로 고급지게" required></div>
     <div><label for="ch-detail">자세히 (없어도 돼요)</label><textarea id="ch-detail" maxlength="1000" placeholder="예: 컬리 앱처럼 사진이 크게 보였으면 좋겠어요"></textarea></div>
@@ -245,105 +222,110 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:44px;
 </section>
 
 <section id="v-research" data-view="research" hidden>
-  <div class="kicker">디자인 · 자료조사</div>
-  <h1>잘 만든 앱에서 가져올 것</h1>
-  <div class="box" style="margin-top:12px"><h3>조사해 보니 (12월 11일)</h3><ul>
-    <li><b>돈은 장보기(파는 쪽)에서 벌어요.</b> Instacart는 2025년 매출 약 5조 원에 흑자, Picnic은 약 3조 원이지만 아직 적자예요. 레시피·냉장고 앱(Crouton, Mela, NoWaste)은 혼자 만드는 작은 앱이에요.</li>
-    <li><b>잘 되는 앱의 한 방은 하나씩이에요.</b> Crouton은 요리 중 화면, Mela는 디자인, Picnic은 앱이 곧 마트.</li>
-    <li><b>우리 한 방 후보: 냉장고 → 오늘 메뉴 → 장보기가 가족 안에서 한 번에 이어지는 것.</b> 조사한 앱 중 셋을 다 잇고 가족이 같이 쓰는 앱은 없었어요.</li>
-    <li>핵심 사용자는 초등~10대 자녀를 둔 30~40대 여성일 가능성이 커요. 남편·자녀는 냉장고 확인·장보기로 끌어들여요.</li>
-  </ul></div>
+  <div class="kicker">디자인</div>
+  <h1>자료조사</h1>
+  <h2>12월 11일에 알게 된 것</h2>
+  <ul class="rules">
+    <li><b>돈은 장보기에서 벌어요.</b> Instacart는 2025년 매출이 약 5조 원이고 흑자예요. Picnic은 약 3조 원인데 아직 적자예요. Crouton, Mela, NoWaste 같은 레시피·냉장고 앱은 혼자 만드는 작은 앱이에요.</li>
+    <li><b>잘 되는 앱은 내세우는 게 하나씩 있어요.</b> Crouton은 요리 중 화면, Mela는 디자인, Picnic은 앱 자체가 마트예요.</li>
+    <li><b>우리가 내세울 후보는 냉장고에서 오늘 메뉴, 장보기까지 가족 안에서 한 번에 이어지는 것이에요.</b> 조사한 앱 중에 셋을 다 잇고 가족이 같이 쓰는 앱은 없었어요.</li>
+    <li>주로 쓸 사람은 초등학생~10대 자녀를 둔 30~40대 여성일 가능성이 커요. 남편과 아이는 냉장고 확인과 장보기로 끌어들여요.</li>
+  </ul>
+  <h2>앱별로</h2>
   <div class="refs" id="refs"><p class="empty">자료를 불러오는 중이에요.</p></div>
 </section>
 
 <section id="v-guide" data-view="guide" hidden>
-  <div class="kicker">개발 가이드 · 구조와 데이터</div>
-  <h1>서버 하나, SQLite 파일 하나, 웹 앱 하나</h1>
-  <p class="lead">한국은 안드로이드가 많아서 기기를 가리지 않는 웹 앱으로 가요. 추가 패키지 없는 Node 서버 하나가 화면, 사진 읽기, 가족 공유 저장을 모두 맡아요.</p>
+  <div class="kicker">개발 가이드</div>
+  <h1>구조와 데이터</h1>
+  <p class="lead">한국은 안드로이드 사용자가 많아서 기기를 가리지 않는 웹 앱으로 만들었어요. 추가 패키지 없는 Node 서버 하나가 화면, 사진 읽기, 가족 공유 저장을 맡아요.</p>
   <table class="stack"><thead><tr><th>부분</th><th>파일</th><th>하는 일</th></tr></thead><tbody>
     <tr><td>화면</td><td><code>mobile/app.js</code>, <code>index.html</code></td><td>모든 화면을 문자열로 그려요. 주소의 # 뒤로 화면을 나눠요.</td></tr>
-    <tr><td>색·글꼴</td><td><code>mobile/identity.css</code></td><td>market.css 뒤에 읽어서 덮어요. 색은 여기서만.</td></tr>
-    <tr><td>냉장고</td><td><code>mobile/pantry.js</code></td><td>이름 맞추기, 보관 장소, 남은 날 계산, 냉털 결과 나누기</td></tr>
-    <tr><td>추천</td><td><code>mobile/recommendations.js</code></td><td>브라우저에서 계산하는 점수 순위(아래 RAG와 AI)</td></tr>
+    <tr><td>색·글꼴</td><td><code>mobile/identity.css</code></td><td>market.css 다음에 읽어서 덮어써요. 색은 여기서만 정해요.</td></tr>
+    <tr><td>냉장고</td><td><code>mobile/pantry.js</code></td><td>재료 이름 맞추기, 둘 곳, 남은 날, 냉털 결과 나누기</td></tr>
+    <tr><td>추천</td><td><code>mobile/recommendations.js</code></td><td>브라우저에서 점수를 매겨 순서를 정해요.</td></tr>
     <tr><td>가족</td><td><code>mobile/family.js</code></td><td>가족 기준, 알레르기 단서 비교</td></tr>
-    <tr><td>장보기·양념</td><td><code>mobile/shopping.js</code>, <code>seasoning.js</code></td><td>목록 담기·샀어요→냉장고, 양념 24가지</td></tr>
-    <tr><td>동기화</td><td><code>mobile/sync.js</code> ↔ <code>lib/store.mjs</code></td><td>구역 7개(냉장고·가족·레시피·기록·저장·지난 선택·장보기)를 버전으로 맞춰요</td></tr>
+    <tr><td>장보기·양념</td><td><code>mobile/shopping.js</code>, <code>seasoning.js</code></td><td>담기, 샀어요→냉장고, 양념 24가지</td></tr>
+    <tr><td>동기화</td><td><code>mobile/sync.js</code>, <code>lib/store.mjs</code></td><td>냉장고·가족·레시피·기록·저장·지난 선택·장보기 7구역을 버전으로 맞춰요.</td></tr>
     <tr><td>서버</td><td><code>server.mjs</code>, <code>lib/*.mjs</code></td><td>가족 암호, 사진 읽기, 사진 만들기, 저장</td></tr>
     <tr><td>오프라인</td><td><code>mobile/sw.js</code></td><td>화면 파일을 저장해 둬요. 화면이 바뀌면 캐시 이름을 올려요.</td></tr>
   </tbody></table>
   <h2>올리기</h2>
   <ul class="rules">
-    <li>Fly.io 도쿄, 서버 1대(<code>fly deploy --ha=false</code>). SQLite 파일 하나라 반드시 1대예요. 데이터는 볼륨 <code>/data</code>에 있고 하루 한 번 자동 복사본 5개를 둬요.</li>
-    <li>커밋된 것만 올려요. 다른 작업자의 커밋 안 한 파일이 섞이지 않게 깨끗한 복사본에서 올려요.</li>
+    <li>Fly.io 도쿄에 서버 1대로 올려요(<code>fly deploy --ha=false</code>). SQLite 파일 하나를 쓰기 때문에 꼭 1대여야 해요. 데이터는 볼륨 <code>/data</code>에 있고 하루 한 번 복사본을 만들어 5개까지 둬요.</li>
+    <li>커밋한 것만 올려요. 다른 작업자가 커밋하지 않은 파일이 섞이지 않게 깨끗한 복사본에서 올려요.</li>
     <li>GitHub에 푸시해도 자동으로 올라가지 않아요. 푸시는 사용자가 말할 때 한 번에 해요.</li>
   </ul>
   <h2>테스트</h2>
-  <p>화면마다 <code>verify-*.cjs</code>가 있어요. 320·390·430px에서 Playwright로 실제로 눌러 보고 운영 데이터는 읽지도 쓰지도 않아요(<code>/api</code>는 가짜 응답).</p>
+  <p>화면마다 <code>verify-*.cjs</code>가 있어요. Playwright로 320·390·430px 화면을 실제로 눌러 봐요. <code>/api</code>는 가짜 응답이라 운영 데이터를 읽거나 바꾸지 않아요.</p>
 </section>
 
 <section id="v-rag" data-view="rag" hidden>
-  <div class="kicker">개발 가이드 · RAG와 AI</div>
-  <h1>근거 없으면 추측하지 않는다</h1>
-  <p class="lead">지금 추천은 정해진 점수로 브라우저에서 계산해요. RAG는 아직 없어요. 같은 날 같은 냉장고면 순서가 같아요. "뭐 해 먹지?" 물어보는 RAG(A-5)는 이 규칙을 그대로 지키며 붙일 계획이에요.</p>
-  <div class="grid2">
-    <div class="box"><h3>지금 추천 점수 <span class="tag on">운영 중</span></h3><ul>
-      <li>알려진 제외 재료가 든 레시피는 <b>먼저 빼요</b>.</li>
-      <li>주요 재료를 가진 비율 최대 45점, 가진 수 최대 6점. 양념만 있는 건 점수를 안 올려요.</li>
-      <li>기한 하루 이틀 남은 재료를 쓰면 1개당 25점(2개까지). 카드에 "냉장실 두부, 내일까지".</li>
-      <li>가족 시간 기준 18점, 도구 6점, 지난 평가 좋음 15점·아쉬움 −20점, 3일 안에 먹음 −35점·7일 안 −15점.</li>
-      <li>가중치는 시안 가정이에요. 영양·의학 모델이 아니에요.</li>
-    </ul></div>
-    <div class="box"><h3>RAG를 붙이면 <span class="tag plan">A-5 · 할 일</span></h3><ul>
-      <li>찾는 곳: 우리 집 레시피, 이용 가능한 레시피, 직접 쓴 요리 기록만. 같은 SQLite를 써요.</li>
-      <li>답마다 출처와 메모 날짜를 붙여요.</li>
-      <li>제외 재료는 검색 전에 규칙으로 먼저 걸러요. 재료 정보가 모자라면 "확인 필요"로 남겨요.</li>
-      <li>고치거나 지운 기록은 검색에도 바로 반영해요.</li>
-      <li>D-3에서 같은 질문으로 지금 추천과 비교해요: 근거 정확도, 응답 시간, 호출 비용.</li>
-    </ul></div>
-    <div class="box"><h3>사진 읽기 <span class="tag on">운영 중</span></h3><ul>
-      <li>영수증·주문 화면·장 본 사진에서 재료와 양을 읽어 확인 화면에 보여 줘요. 고르고 고친 것만 냉장고에 들어가요.</li>
-      <li>보이지 않는 양은 지어내지 않고 빈칸. 상표·원산지는 빼고 재료 이름만.</li>
-      <li>사진은 저장하지 않아요. 하루 30번까지.</li>
-    </ul></div>
-    <div class="box"><h3>사진 만들기 <span class="tag on">운영 중</span></h3><ul>
-      <li>요리 사진은 기준 사진의 그릇·바닥색·각도를 따라 만들어요. 재료·양념 사진은 상표·글자 없이.</li>
-      <li>한 번 만든 사진은 저장해 두고 다시 써요. 같은 이름을 동시에 요청해도 한 장만 만들어요. 하루 24장까지.</li>
-    </ul></div>
-  </div>
+  <div class="kicker">개발 가이드</div>
+  <h1>RAG와 AI</h1>
+  <p class="lead">지금 추천은 정해진 점수표로 브라우저에서 계산해요. RAG는 아직 붙이지 않았어요. 냉장고와 날짜가 같으면 순서도 늘 같아요. "뭐 해 먹지?"에 답하는 RAG(A-5)도 아래 규칙을 그대로 따를 거예요.</p>
+  <h2>지금 추천 점수</h2>
+  <ul class="rules">
+    <li>제외 재료가 든 레시피는 점수를 매기기 전에 빼요.</li>
+    <li>주요 재료를 가진 비율로 최대 45점, 가진 개수로 최대 6점을 줘요. 양념만 맞는 건 점수가 오르지 않아요.</li>
+    <li>기한이 하루 이틀 남은 재료를 쓰면 하나에 25점, 두 개까지 줘요. 이때 카드에 "냉장실 두부, 내일까지"가 붙어요.</li>
+    <li>가족 시간 기준 18점, 도구 6점, 지난 평가가 좋으면 15점이고 아쉬우면 −20점이에요. 3일 안에 먹었으면 −35점, 7일 안이면 −15점이에요.</li>
+    <li>가중치는 시안 단계의 가정이에요. 영양이나 의학 근거로 정한 값이 아니에요.</li>
+  </ul>
+  <h2>RAG를 붙이게 되면 <span class="code">A-5</span></h2>
+  <ul class="rules">
+    <li>찾는 곳은 우리 집 레시피, 이용해도 되는 레시피, 직접 쓴 요리 기록 세 가지예요. 같은 SQLite를 써요.</li>
+    <li>답마다 출처와 기록한 날짜를 붙여요.</li>
+    <li>제외 재료는 검색하기 전에 규칙으로 먼저 걸러요. 재료 정보가 모자라면 "확인 필요"로 남겨요.</li>
+    <li>기록을 고치거나 지우면 검색 결과에도 바로 반영해요.</li>
+    <li>같은 질문으로 지금 추천과 비교해 봐요(D-3). 근거가 맞는지, 답이 얼마나 빨리 오는지, 호출 비용이 얼마인지를 봐요.</li>
+  </ul>
+  <h2>사진 읽기</h2>
+  <ul class="rules">
+    <li>영수증, 주문 화면, 장 본 사진에서 재료와 양을 읽어 확인 화면에 보여 줘요. 고르고 고친 것만 냉장고에 들어가요.</li>
+    <li>사진에 안 보이는 양은 지어내지 않고 비워 둬요. 상표와 원산지는 빼고 재료 이름만 적어요.</li>
+    <li>사진은 저장하지 않아요. 하루 30번까지 읽어요.</li>
+  </ul>
+  <h2>사진 만들기</h2>
+  <ul class="rules">
+    <li>요리 사진은 기준 사진의 그릇, 바닥색, 각도를 따라 만들어요. 재료와 양념 사진엔 상표나 글자를 넣지 않아요.</li>
+    <li>한 번 만든 사진은 저장해 두고 다시 써요. 같은 이름을 동시에 요청해도 한 장만 만들어요. 하루 24장까지예요.</li>
+  </ul>
 </section>
 
 <section id="v-security" data-view="security" hidden>
-  <div class="kicker">개발 가이드 · 보안</div>
-  <h1>비밀번호는 저장하지 않는다</h1>
-  <p class="lead">가족 데이터는 서버 한 곳에 두되 필요한 것만 받고 남기지 않아요. 아래는 지금 지키는 것과, 쇼핑몰 연결 전에 확인할 것이에요.</p>
-  <div class="grid2">
-    <div class="box"><h3>지금 지키는 것 <span class="tag on">운영 중</span></h3><ul>
-      <li>가족 암호는 8자 이상. 해시로 비교하고 시간 차로 새지 않게 비교해요. 10번 틀리면 15분 잠겨요.</li>
-      <li>암호·API 키는 채팅·Git에 남기지 않고 호스팅 화면에만 넣어요.</li>
-      <li>재료 사진은 읽고 버려요. 공유 주소에는 가족 정보가 없어요.</li>
-      <li>알레르기는 "안전하다"고 판정하지 않아요. 원문·제품 표시·교차접촉은 확인 필요로 남겨요.</li>
-      <li>테스트는 가짜 재료로만, 운영 데이터 변경 없이.</li>
-    </ul></div>
-    <div class="box"><h3>쇼핑몰 연결 <span class="tag plan">A-6 · A-12</span></h3><ul>
-      <li>컬리 로그인은 사용자가 직접 해요. 주문은 읽기만, 주문·취소·설정은 건드리지 않아요.</li>
-      <li>쇼핑몰 권한은 아이폰 키체인에만, 본인 인증 뒤에 꺼내고 새 기기로 복원되지 않게.</li>
-      <li>가족 동기화·백업·AI 입력·오류 기록에 토큰과 주문 원문을 넣지 않아요.</li>
-      <li>"연결 끊기"는 바로 멈추고 끊기 직전에 시작한 조회가 늦게 끝나도 냉장고에 넣지 않아요.</li>
-      <li>컬리·SSG가 개인 주문 조회만 따로 허락하는지는 아직 확인 못 했어요.</li>
-    </ul></div>
-  </div>
+  <div class="kicker">개발 가이드</div>
+  <h1>보안</h1>
+  <p class="lead">가족 데이터는 서버 한 곳에만 두고 꼭 필요한 것만 받아요.</p>
+  <h2>지금 지키는 것</h2>
+  <ul class="rules">
+    <li>가족 암호는 8자 이상이에요. 해시로 비교하고 비교에 걸린 시간으로 암호가 드러나지 않게 했어요. 10번 틀리면 15분 잠겨요.</li>
+    <li>암호와 API 키는 채팅이나 Git에 남기지 않고 호스팅 설정에만 넣어요.</li>
+    <li>재료 사진은 읽고 나서 버려요. 공유 주소엔 가족 정보가 없어요.</li>
+    <li>알레르기에 대해 "안전하다"고 판정하지 않아요. 원문, 제품 표시, 교차오염은 "확인 필요"로 남겨요.</li>
+    <li>테스트는 가짜 재료로만 하고 운영 데이터는 건드리지 않아요.</li>
+  </ul>
+  <h2>쇼핑몰 연결 <span class="code">A-6 · A-12</span></h2>
+  <ul class="rules">
+    <li>컬리 로그인은 사용자가 직접 해요. 앱은 주문 내역을 읽기만 하고 주문, 취소, 설정은 건드리지 않아요.</li>
+    <li>쇼핑몰 권한은 아이폰 키체인에만 두고 본인 인증 뒤에 꺼내요. 새 기기로 복원되지 않게 해요.</li>
+    <li>가족 동기화, 백업, AI 입력, 오류 기록에 토큰과 주문 원문을 넣지 않아요.</li>
+    <li>"연결 끊기"를 누르면 바로 멈춰요. 끊기 직전에 시작한 조회가 늦게 끝나도 냉장고에 넣지 않아요.</li>
+    <li>컬리와 SSG가 개인 주문 조회만 따로 허락하는지는 아직 확인하지 못했어요.</li>
+  </ul>
 </section>
 
 <section id="v-workflow" data-view="workflow" hidden>
-  <div class="kicker">개발 가이드 · 일하는 방식</div>
-  <h1>Claude와 Codex가 보드 하나로 같이 만든다</h1>
+  <div class="kicker">개발 가이드</div>
+  <h1>일하는 방식</h1>
+  <p class="lead">Claude와 Codex가 <code>TASKS.md</code> 보드 하나를 같이 봐요.</p>
   <ol class="steps">
-    <li><span><b>보드</b> · <code>TASKS.md</code>가 할 일 보드예요(로컬 <code>http://127.0.0.1:4176</code>). 카드마다 담당·단계·고치는 파일이 있어요.</span></li>
-    <li><span><b>담당</b> · 다른 담당의 카드와 파일은 가져오지 않아요. 넘길 땐 보드에 인계를 적어요.</span></li>
-    <li><span><b>단계</b> · 한 단계가 끝나면 다음 단계로 이어가요. 실제로 확인한 단계에만 ✓를 붙여요. 코드·테스트·올리기·휴대폰 확인을 구분해요.</span></li>
-    <li><span><b>결정</b> · 제품 결정만 여쭤요. 예시 화면을 같이 보여 드려요.</span></li>
-    <li><span><b>문구</b> · 화면 한글은 humanize-korean 규칙으로 번역투·AI 티를 점검해요.</span></li>
-    <li><span><b>확인</b> · 휴대폰 확인은 사람이 해요. "확인해 주세요"에 두고, 보신 뒤에 완료로 옮겨요.</span></li>
+    <li><span><b>보드</b> 로컬 <code>http://127.0.0.1:4176</code>에서 열어요. 카드마다 담당, 단계, 고치는 파일이 적혀 있어요.</span></li>
+    <li><span><b>담당</b> 다른 담당의 카드와 파일은 가져오지 않아요. 넘길 땐 보드에 인계를 적어요.</span></li>
+    <li><span><b>단계</b> 한 단계가 끝나면 다음 단계로 넘어가요. 실제로 확인한 단계에만 ✓를 붙이고, 코드·테스트·올리기·휴대폰 확인을 따로 적어요.</span></li>
+    <li><span><b>결정</b> 제품에 관한 결정만 여쭤요. 예시 화면을 같이 보여 드려요.</span></li>
+    <li><span><b>문구</b> 화면에 나가는 한글은 humanize-korean 규칙으로 번역투와 AI 티를 점검해요.</span></li>
+    <li><span><b>확인</b> 휴대폰 확인은 사람이 해요. "확인해 주세요"에 두었다가 보신 뒤에 끝으로 옮겨요.</span></li>
   </ol>
 </section>
 
@@ -355,44 +337,52 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:44px;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const B=id=>'/_blob/'+id;
-const IMG={fridge0:'0705a8719d1de1a0588add1cb12366b2',fridge1:'b18549057f47fc6e59b1cb8797133434',fridge2:'f86141c284ee51c59826a57e628976c5',fridge3:'e1b04ea7105bfd09a7713d2c9c5dfdc4',fridge4:'e54684bd228f2dd38fa46d5b8923c48e',fridge5:'a39ffbcc59012d314637a84dc9716c93',fridge6:'971b9562def2341ff6a720e1d9f80fe0',home0:'7c3c1c8c4be7a14c3ea4453bc8081e66',home1:'af6905446439c9ae3380db2d268c26f0',home2:'a198dbf83e75fe8eec197b7f3ae94723',home3:'5dd7d936c3b4b972dbecf5373e3d33a3',home4:'253e9536bdd6a16ce38aa5544fe75f85',home5:'40a6956d0833136a2d669b843a595963',home6:'58808b9734f86f0e56a2d4f7166bc239',results0:'c23f04135160a0bd47fb048f96b106f4',results1:'dc28dc03d8372deacf914c524a84edf8',recipe0:'87595b9250fe6deb31ac334c683b5689',recipe1:'ace30628616df5f6410a21443a3e337c',staples0:'a0609b620397afc4ad5df31947f3d667',staples1:'3a199daa271d5458f6a465b9d6951bd3',shopping0:'59b6594a9e6f292b178a3046360374de',seasoning:'3265eb99bae2b604e3f8c619ed3daaa1',identity:'69fa91db76ce803d7fa76c77ceadc2db'};
-const ST={done:'끝',check:'확인해 주세요',made:'만듦 · 안 올림',now:'시안 나옴',todo:'할 일',plan:'기획',doing:'만드는 중',later:'나중에'};
-const CL={done:'s-done',check:'s-check',made:'s-made',now:'s-now',todo:'s-todo',plan:'s-todo',doing:'s-made',later:'s-later'};
-// [언제·카드, 제목, 설명, 상태, 그림]
+const IMG={fridge0:'0705a8719d1de1a0588add1cb12366b2',fridge1:'b18549057f47fc6e59b1cb8797133434',fridge2:'f86141c284ee51c59826a57e628976c5',fridge3:'e1b04ea7105bfd09a7713d2c9c5dfdc4',fridge4:'e54684bd228f2dd38fa46d5b8923c48e',fridge5:'a39ffbcc59012d314637a84dc9716c93',fridge6:'971b9562def2341ff6a720e1d9f80fe0',home0:'7c3c1c8c4be7a14c3ea4453bc8081e66',home1:'af6905446439c9ae3380db2d268c26f0',home2:'a198dbf83e75fe8eec197b7f3ae94723',home3:'5dd7d936c3b4b972dbecf5373e3d33a3',home4:'253e9536bdd6a16ce38aa5544fe75f85',home5:'40a6956d0833136a2d669b843a595963',home6:'58808b9734f86f0e56a2d4f7166bc239',results0:'c23f04135160a0bd47fb048f96b106f4',results1:'dc28dc03d8372deacf914c524a84edf8',recipe0:'87595b9250fe6deb31ac334c683b5689',recipe1:'ace30628616df5f6410a21443a3e337c',staples0:'a0609b620397afc4ad5df31947f3d667',staples1:'3a199daa271d5458f6a465b9d6951bd3',shopping0:'59b6594a9e6f292b178a3046360374de',seasoning:'3265eb99bae2b604e3f8c619ed3daaa1',identity:'69fa91db76ce803d7fa76c77ceadc2db',notes0:'1b014e272476788a13b9af200ef8612b',notes1:'2c5d413dd6fe756a72443dd2c281011a',shelf0:'c2026746f98a269aa906718b69dd5923',family0:'682512f9f24138f01988c1004d2420e5'};
+const ST={check:'휴대폰 확인',now:'정해 주세요',made:'만들어 둠',todo:'할 일',plan:'기획',doing:'만드는 중',later:'나중에'};
+const F=id=>'/_blob/'+id;
+// 앱 아래 메뉴 다섯 개. flow: 쓰는 순서대로 [화면 이름, 한 줄, 그림 id, 표시?]
 const FEATURES={
- fridge:{nav:'냉장고',dot:'check',kicker:'기능 · 냉장고',title:'넣어 둔 곳 그대로, 급한 건 칸 맨 앞',lead:'냉장고 화면은 재고조사처럼 칸별로 보여요. 사진 한 장으로 넣고 남은 날을 사진 위에 적어요. 기한 가까운 재료를 칸 맨 앞에 둬요.',
-  steps:[['12/9 · 처음','재료 목록','이름을 넣고 한 줄씩. 사진 없음','done','fridge0'],['12/11 아침 · B-0','얼른 먹어요를 위로','기한 가까운 재료 먼저, 날짜 한 줄','done','fridge1'],['12/11 · B-5','칸으로 나누기','얼른 먹어요·냉장·냉동·실온, 사진 칩','done','fridge2'],['12/11 · B-1','사진 위에 남은 날','종류끼리 모으고 "1일 남음"을 위에','done','fridge3'],['12/11 · B-10','D-3·D-7 띠','남은 날짜로 묶기(Codex). 다음 단계에서 뺐어요','done','fridge4'],['지금 운영 · A-2','넣어 둔 곳으로','냉동실·냉장실 한 몸통, 아래 찬장 선반','check','fridge5'],['B-9','종류별 색','채소·정육·수산… 칸 안을 종류로 묶기','made','fridge6'],['B-11','무·양배추·버섯은 채소로','분류와 바탕색 맞추기','todo'],['A-11','제품별 소비기한 찾기','식품안전나라 공공 API(남편 요청)','plan']],
-  how:['사진 넣기: 서버가 AI로 재료와 양을 읽고, 확인 화면에서 고른 것만 넣어요.','남은 날: 포장 날짜가 있으면 그 날짜, 없으면 넣은 날부터 재료별 보통 며칠로 "예상"을 붙여요. 냉동은 세지 않아요.','보관 장소는 재료 이름으로 먼저 정하고(만두→냉동, 감자→실온) 누르면 바꿀 수 있어요.','다 썼어요를 누르면 빠지고 되돌릴 수 있어요.'],
-  files:'mobile/pantry.js · mobile/app.js(pantryLists) · lib/scan.mjs · verify-shelf-dates.cjs'},
- home:{nav:'첫 화면 추천',dot:'check',kicker:'기능 · 첫 화면 추천',title:'왜 권하는지 한 줄로',lead:'첫 화면은 냉장고 재료를 가장 많이 쓰는 요리를 맨 위에 크게, 기한 가까운 재료를 쓰는 요리는 더 먼저 보여요.',
-  steps:[['12/9 · 처음','이런 메뉴 어때요?','두 칸 카드, 레시피 보기 링크','done','home0'],['12/10','큰 추천 하나 + 뚝딱','냉장고 재료 쓰는 메뉴 하나를 크게','done','home1'],['12/11 · B-7','사진 목록','국·반찬·한끼 표시를 사진 안에','done','home2'],['12/11 · B-7','같은 그릇에 담기','그릇 속 사진은 운영 서버에서 만들어져 여기선 빈 그릇','done','home3'],['12/11 · B-7','통째 요리 사진','잘라 붙이던 사진을 통째로','done','home4'],['12/11 · B-9','따뜻한 흰 바탕·명조','첫 카드는 크게, 요리 이름만 명조','done','home5'],['지금 운영 · A-2','기한 재료 이유 한 줄','"냉장실 두부, 내일까지" 토마토색','check','home6'],['B-9','Picnic처럼','다 있는지, 하나만 사면 되는지','todo'],['B-2','3초 안에 고르기','추천 하나 크게, 바꿀 메뉴 둘','todo'],['B-3','사진 없는 레시피 카드','주말 레시피 13개','todo']],
-  how:['점수는 브라우저에서 계산해요(개발 가이드 › RAG와 AI).','평일엔 45분 넘는 요리를 빼고, 주말·공휴일엔 같이 권해요(기획 축 › 캘린더).','기한 재료를 쓰는 카드마다 요리 이름 위에 "냉장실 두부, 내일까지"를 토마토색으로 붙여요.','홀수 개면 첫 카드를 넓게 해서 반쯤 빈 줄을 안 남겨요.'],
-  files:'mobile/recommendations.js · mobile/app.js(menuCard, pickHomeMenus) · verify-recommendations.cjs'},
- cook:{nav:'냉털·레시피·요리',dot:'check',kicker:'기능 · 냉털·레시피·요리',title:'있는 재료로, 한두 가지만 사면, 장 보고 나서',lead:'냉장고에서 "이 재료로 뭐 해 먹지"를 누르면 바로 되는 것과 조금만 사면 되는 것을 나눠 보여 줘요. 고른 레시피는 큰 사진과 재료마다 있어요/없어요로 보여요.',
-  steps:[['12/11 아침','냉털 결과','찾은 레시피를 한 줄로','done','results0'],['A-3','결과 나누기','있는 재료로 / 한두 가지만 사면 / 장 보고 나서','check','results1'],['B-9 전','레시피 화면','사진·제목·냉장고와 비교','done','recipe0'],['B-9','Mela처럼','사진 꽉 차게, 명조 제목, 시간·인분 한 줄','made','recipe1'],['A-7','요리 끝나면 재료 빼기','"다 썼어요" 누른 것만 빠져요','check'],['A-5','"뭐 해 먹지?" 묻기','레시피·냉장고·지난 기록에서 근거와 같이','todo']],
-  how:['없는 재료 0개면 "있는 재료로", 1~2개면 "한두 가지만 사면". 소금·간장 같은 기본 양념은 따로 "양념 확인".','요리 중엔 단계별로 넘기고 끝나면 쓴 재료만 골라 냉장고에서 빼요.','먹고 나면 또 해요·그럭저럭·다신 안 해요로 짧게 남기면 다음 추천에 들어가요.'],
-  files:'mobile/pantry.js(sortOut) · mobile/app.js · verify-split.cjs · verify-use-up.cjs'},
- shopping:{nav:'장보기',dot:'now',kicker:'기능 · 장보기',title:'모자란 것만, 가족이 같이',lead:'레시피에서 없는 재료를 담고 산 것은 바로 냉장고로 들어가요. 누가 장을 봐도 같은 목록이에요.',
-  steps:[['A-4','담기·샀어요·가족 공유','목록 코드와 테스트. 화면은 아직','done'],['A-4 · 시안','장보기 화면','레시피에서 담기, 냉장고 아래 "장볼 것". 보고 정해 주세요','now','shopping0'],['A-4','화면 만들고 올리기','시안 고르시면','todo'],['A-6 · A-12','컬리·SSG 주문 가져오기','로그인은 직접, 읽기만(Codex)','doing']],
-  how:['이미 냉장고에 있는 건 담지 않아요.','샀어요를 누르면 냉장고로 옮겨요.','주문 가져오기는 개발 가이드 › 보안의 쇼핑몰 연결 규칙을 따라요.'],
-  files:'mobile/shopping.js · verify-shopping.cjs · design/shopping-draft.html · ios/ShoppingWallet'},
- seasoning:{nav:'양념',dot:'now',kicker:'기능 · 양념',title:'양념도 냉장고처럼, 떨어지면 장볼 것에',lead:'기본 양념 24가지를 선반에 뒀어요. 다음은 실물 병으로 바꿀지, 남은 양·장보기를 어떻게 이을지 정할 차례예요.',
-  steps:[['12/11 아침','체크 칩','양념 이름을 칩으로 켜고 끄기','done','staples0'],['B-8','캐릭터 양념 선반','24가지, 한 번에 다 담기·되돌리기','done','staples1'],['B-12 · 시안','실물 병','캐릭터와 비교해서 골라 주세요','now','seasoning'],['B-12','둘 곳 나누기','냉장고 문 칸 · 찬장 선반','todo'],['B-12','남은 양 세 단계','넉넉해요 · 조금 남았어요 · 다 썼어요','todo'],['B-12 · A-4','떨어지면 장볼 것에','다 쓰면 바로 담기','todo'],['B-12','추천에 반영','"간장만 사면 돼요"','todo']],
-  how:['양념은 레시피 재료 이름(간장, 참깨)과 같아서 가진 양념이 냉털 결과에 들어가요.','양념만 있는 레시피는 추천 점수를 올리지 않아요.','실물 병 사진은 냉장고 재료 사진과 같은 생성기로, 상표 없이 만들어요.'],
-  files:'mobile/seasoning.js · mobile/app.js(staplesPage) · design/seasoning-draft.html'}
+ today:{tab:'오늘 한끼',lead:'첫 화면에서 오늘 해 먹을 요리를 고르고 레시피를 보며 만든 뒤 기록까지 남기는 흐름이에요.',
+  flow:[['오늘 뭐 먹지?','냉장고 재료를 많이 쓰는 요리를 크게. 기한 재료면 이유 한 줄','b8a0f0b9f1a7ebf71a2ddde6f4bc7b2a'],['레시피','준비할 재료마다 있어요·없어요','91907a4401bb6e8a569386f1258d1d7b'],['요리 중','단계를 한 장씩 넘겨요','7a097c8d3e2384871bc73618b98dc534'],['마지막 단계','"다 만들었어요"','ccfb6c0aae3a9b8a4af98372f51b44d9'],['잘 먹었습니다','평가를 고르고 다 쓴 재료만 빼요','c74fac0b3fa7dd84cda988e629f9640b'],['요리 노트','저장한 기록과 다음에 만들 때','ed8a9453e78ee60663808e325306e516']],
+  how:['첫 화면 순서는 점수로 정해요. 평일엔 45분 넘게 걸리는 요리를 빼고, 주말과 공휴일엔 같이 권해요.','기한 재료를 쓰는 카드엔 요리 이름 위에 "냉장실 두부, 내일까지"를 토마토색으로 적어요.','레시피 화면엔 재료마다 있어요·없어요가 붙어요.','요리가 끝나면 쓴 재료만 골라 냉장고에서 빼요. 평가는 먹은 기록에 쌓이고 다음 추천에 들어가요.'],
+  todo:[['check','기한 이유 한 줄이 붙은 첫 화면','A-2'],['check','요리 끝나고 쓴 재료 빼기','A-7'],['made','레시피 화면을 큰 사진과 명조 제목으로(Mela 참고)','B-9'],['todo','재료가 다 있는지, 하나만 사면 되는지 카드에 보이기','B-9'],['todo','큰 추천 하나와 바꿀 메뉴 둘로 줄이기','B-2'],['todo','"뭐 해 먹지?"라고 물으면 레시피, 냉장고, 지난 기록을 근거로 답하기','A-5']],
+  files:'mobile/recommendations.js · mobile/app.js(home, recipe, cook, feedback) · verify-recommendations.cjs · verify-use-up.cjs'},
+ fridge:{tab:'냉장고',lead:'재료를 넣어 둔 곳대로 보고, 있는 재료로 해 먹을 요리를 찾고, 양념과 장볼 것까지 관리해요.',
+  flow:[['우리집 냉장고','냉동실·냉장실·찬장, 칸마다 급한 것 먼저','1346edf131ee858aea55f0196c25ae39'],['재료 적기','이름을 적거나 자주 사는 재료를 눌러요','cb751cf0d5d7d601020ae1f8b0259145'],['재료 하나','눌러서 날짜와 둘 곳을 고쳐요','7cbe10d39c0c446d941fc05904dea4c8'],['냉털 메뉴','"이 재료로 뭐 해 먹지"를 누른 결과','5f99d2f4e906def651eac0e3a764adf9'],['기본 양념','24가지, 가진 것만 켜 둬요','6e628d5e278a5b3a2c34d2025147cf19'],['양념 실물 병','캐릭터 대신 실물 병 사진','3265eb99bae2b604e3f8c619ed3daaa1','시안 · 정해 주세요'],['장볼 것','레시피에서 담고 산 건 냉장고로','59b6594a9e6f292b178a3046360374de','시안 · 정해 주세요']],
+  how:['장 본 사진이나 영수증을 찍으면 재료와 양을 읽어요. 확인 화면에서 고른 것만 들어가요.','남은 날은 포장에 적힌 날짜로 계산해요. 날짜가 없으면 재료마다 보통 며칠 가는지로 어림하고 "예상"을 붙여요. 냉동실 재료는 세지 않아요.','둘 곳은 재료 이름을 보고 먼저 정해요. 만두는 냉동실, 감자는 찬장이에요.','냉털 메뉴는 없는 재료가 0개면 "있는 재료로", 1~2개면 "한두 가지만 사면"으로 나눠요.','가진 양념은 냉털 결과에 들어가지만 양념만 맞는 레시피는 추천 점수가 오르지 않아요.'],
+  todo:[['now','양념을 캐릭터 그림과 실물 병 사진 중 고르기','B-12'],['now','장보기 화면 시안 고르기','A-4'],['check','냉동실·냉장실·찬장으로 나눈 화면','A-2'],['check','세 묶음으로 나눈 냉털 메뉴','A-3'],['made','칸 안 종류 표시(수산·채소·정육). 첫 화면에 보이지만 아직 안 올렸어요','B-9'],['todo','무, 양배추, 버섯이 채소로 들어가게 분류 고치기','B-11'],['doing','컬리·SSG 주문 가져오기(Codex)','A-6 · A-12'],['plan','제품마다 소비기한을 식품안전나라 공공 API로 찾기','A-11']],
+  files:'mobile/pantry.js · mobile/seasoning.js · mobile/shopping.js · lib/scan.mjs · verify-shelf-dates.cjs · verify-split.cjs'},
+ notes:{tab:'먹은 기록',lead:'요리를 마치고 남긴 평가와 메모를 모아 봐요. 같은 요리를 다시 할 때 고칠 점이 보여요.',
+  flow:[['먹은 기록','평가, 태그, 다음엔 한 줄','70191df0f6f6a04e430b5568dbf7cc3b'],['기록 하나','다음에 만들 때와 남긴 말','1eb813f5f4a9a35817991aae06c2f9d2']],
+  how:['요리를 마치면 "또 해요", "그럭저럭", "다신 안 해요" 중 하나와 "조금 짜요", "아이가 잘 먹어요" 같은 태그를 골라요.','고른 태그에 맞춰 다음에 고칠 점을 한 줄 제안해요. 직접 쓴 메모가 있으면 메모를 보여요.','평가는 다음 추천 점수에 들어가요. 좋으면 15점을 더하고 아쉬우면 20점을 빼요.','"이 기록 참고해서 다시 만들기"를 누르면 같은 레시피를 다시 열어요.'],
+  todo:[],files:'mobile/app.js(notes, entry, advice)'},
+ shelf:{tab:'우리집 손맛',lead:'직접 적은 레시피와 저장한 레시피를 모아 봐요. 적어 둔 레시피도 냉털 메뉴와 추천에 같이 들어가요.',
+  flow:[['우리집 손맛','직접 올린 것과 저장한 것','f908359d6ec1dc383b6ea110c9f224ae'],['레시피','우리 집 주말 레시피 수육','4aabe4c18f3ecef7ee19fdcbe5d40860'],['내 레시피 적기','재료와 순서를 줄마다 적어요','eb5f2884b2e7e5db82e47a8ca08b4c4d']],
+  how:['"내 레시피 적기"로 재료와 순서를 적고 나만 보기와 가족 보기 중에 골라요.','바깥 레시피는 출처를 적고 원문으로 연결해요. 본문은 옮기지 않아요(기획 축 "전문가 레시피").','사진이 없는 레시피엔 "기본 이미지", 앱이 만든 사진엔 "AI 예시"라고 적어요.','아끼는 레시피는 파일로 백업해 둘 수 있어요.'],
+  todo:[['todo','사진 없는 주말 레시피 13개에 카드 사진 만들기','B-3']],files:'mobile/app.js(shelf, create) · verify-registration.cjs · verify-sources.cjs'},
+ family:{tab:'우리 가족',lead:'함께 먹는 사람과 알레르기, 요리 시간·도구를 적어 두면 추천이 거기에 맞춰져요.',
+  flow:[['가족 입맛','이름, 구성, 알레르기 요약','7f034982f632ebb44c9763efbb171e13'],['한 사람 고치기','눌러서 펼치고 피할 재료를 골라요','0379167f6217d988e8e3ead474440e6e']],
+  how:['가족 암호 하나로 휴대폰 여러 대가 같은 냉장고, 가족 기준, 레시피, 요리 기록, 장보기를 봐요.','가족은 8명까지 넣어요. 오늘 함께 먹는 사람을 고르면 추천이 바뀌어요.','알레르기는 표시 대상 21가지에서 골라요. 안 적은 것과 "없음"을 따로 다루고 저장한 기준만 추천에 써요.','제외 재료가 든 레시피는 점수를 매기기 전에 빼요. 재료를 못 찾았다고 안전하다고 보지 않아요.','처음 기획(12/7)은 가족 일정에 맞춘 식사 계획이었어요. 12/9에 매일 쓰는 앱으로 바꾸면서 지금 모양이 됐어요.'],
+  todo:[],files:'mobile/family.js · mobile/sync.js · lib/gate.mjs · lib/store.mjs · verify-family.cjs'}
 };
-const COMMON=[['챌린지','정체성 시안','사는 곳은 마켓처럼, 먹는 곳은 잡지처럼','done','identity'],['B-9','바탕·토마토·명조','identity.css 한 파일에서','done','home5'],['챌린지','색 다시 조사','"AI가 한 것 같다" → 고급진 색으로','todo'],['나중에','누를 때 손맛·어두운 화면','짧은 움직임, 밤 부엌용','later'],['나중에','디자인 시스템','색·글자·부품 기준집','later']];
-const frame=([when,title,desc,st,img])=>`<div class="fr ${CL[st]}"><span class="when">${esc(when)}</span>${img?`<a class="shot" href="${B(IMG[img])}" target="_blank" rel="noopener"><img src="${B(IMG[img])}" alt="${esc(title)} 화면" loading="lazy"></a>`:'<span class="shot none">아직 그림 없음</span>'}<b>${esc(title)}</b><small>${esc(desc)}</small><span class="st">${ST[st]}</span></div>`;
-const legend='<div class="legend"><span><i style="background:var(--green)"></i>끝</span><span><i style="background:var(--amber)"></i>휴대폰으로 확인해 주세요</span><span><i style="background:var(--tomato)"></i>시안 나옴 · 정해 주세요</span><span><i style="background:var(--line)"></i>할 일</span></div>';
-$('#strip-common').innerHTML=COMMON.map(frame).join('');
-// 기능 지도
-const FLOW=[['fridge','냉장고','fridge5','넣어 둔 곳 그대로'],['home','첫 화면 추천','home6','왜 권하는지 한 줄'],['cook','냉털·레시피·요리','recipe1','있는 재료로 바로'],['shopping','장보기','shopping0','모자란 것만 같이']];
-$('#flow').innerHTML=FLOW.map(([id,name,img,sub])=>`<a class="node" href="#${id}"><img src="${B(IMG[img])}" alt="" loading="lazy"><b>${name}</b><small>${sub}</small></a>`).join('');
-// 왼쪽 목차
-const NAV=[['한눈에',[['overview','사상과 기능 지도']]],['기능별',Object.entries(FEATURES).map(([id,f])=>[id,f.nav,f.dot])],['기획 축',[['family','가족'],['experts','전문가 레시피'],['calendar','캘린더']]],['디자인',[['design','디자인 과정'],['challenges','챌린지'],['research','자료조사']]],['개발 가이드',[['guide','구조와 데이터'],['rag','RAG와 AI'],['security','보안'],['workflow','일하는 방식']]]];
-$('#nav').innerHTML='<div class="brand">우리집 한끼</div><div class="brand-sub">디자인·개발 노트 · 12월 11일</div>'+NAV.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([id,name,dot])=>`<a href="#${id}" data-id="${id}"><span class="dot ${dot||''}"></span>${name}</a>`).join('')).join('');
-function featureView(id){const f=FEATURES[id];return `<div class="kicker">${f.kicker}</div><h1>${esc(f.title)}</h1><p class="lead">${esc(f.lead)}</p><h2>단계별로 바뀐 화면</h2>${legend}<div class="strip">${f.steps.map(frame).join('')}</div><h2>어떻게 동작해요</h2><ul class="rules">${f.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ul><h2>코드</h2><p><code>${esc(f.files)}</code></p>`;}
-const VIEWS=['overview','family','experts','calendar','design','challenges','research','guide','rag','security','workflow'];
+const DESIGN_TODO=[['todo','색 다시 고르기. "AI가 만든 것 같다"는 말을 듣고 나온 챌린지예요','챌린지'],['later','누를 때 짧은 움직임과 밤에 쓰는 어두운 화면',''],['later','색, 글자, 부품 기준을 모은 디자인 시스템','']];
+const task=([st,text,code],link)=>`<li><span class="st st-${st}">${ST[st]}</span><span>${link?`<a href="#${link[0]}"><b>${esc(link[1])}</b></a> `:''}${esc(text)}</span>${code?`<span class="code">${esc(code)}</span>`:''}</li>`;
+const frame=([title,desc,img,mark],i)=>`<figure class="fr${mark?' draft':''}"><figcaption class="fname"><span>${i+1}</span>${esc(title)}${mark?`<em>${esc(mark)}</em>`:''}</figcaption><a class="shot" href="${F(img)}" target="_blank" rel="noopener"><img src="${F(img)}" alt="${esc(title)} 화면" loading="lazy"></a><small>${esc(desc)}</small></figure>`;
+const row=list=>`<div class="row">${list.map(frame).join('<span class="arrow" aria-hidden="true"></span>')}</div>`;
+$('#design-todo').innerHTML=DESIGN_TODO.map(t=>task(t)).join('');
+const pick=st=>Object.entries(FEATURES).flatMap(([id,f])=>f.todo.filter(t=>t[0]===st).map(t=>task(t,[id,f.tab])));
+$('#ask-now').innerHTML=pick('now').join('');
+$('#ask-check').innerHTML=pick('check').join('');
+$('#board').innerHTML=`<div class="canvas">${Object.entries(FEATURES).map(([id,f])=>`<section class="lane"><a class="lane-name" href="#${id}">${esc(f.tab)}<span>${f.flow.length}화면</span></a>${row(f.flow)}</section>`).join('')}</div>`;
+const NAV=[['',[['overview','한눈에']]],['앱 메뉴',Object.entries(FEATURES).map(([id,f])=>[id,f.tab,f.todo.some(x=>x[0]==='now')])],['기획 축',[['experts','전문가 레시피'],['calendar','캘린더']]],['디자인',[['design','디자인 과정'],['challenges','챌린지'],['research','자료조사']]],['개발 가이드',[['guide','구조와 데이터'],['rag','RAG와 AI'],['security','보안'],['workflow','일하는 방식']]]];
+$('#nav').innerHTML='<div class="brand">우리집 한끼</div><div class="brand-sub">디자인·개발 노트 · 12월 11일</div>'+NAV.map(([g,items])=>(g?`<div class="grp">${g}</div>`:'')+items.map(([id,name,ask])=>`<a href="#${id}" data-id="${id}">${name}${ask?'<span class="ask">정해 주세요</span>':''}</a>`).join('')).join('');
+function featureView(id){const f=FEATURES[id];
+  return `<div class="kicker">앱 메뉴</div><h1>${esc(f.tab)}</h1><p class="lead">${esc(f.lead)}</p>
+  <div class="canvas big"><section class="lane">${row(f.flow)}</section></div>
+  <div class="info${f.todo.length?'':' one'}"><div><h2>이렇게 동작해요</h2><ul class="rules">${f.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>
+  ${f.todo.length?`<div><h2>남은 일</h2><ul class="tasks">${f.todo.map(t=>task(t)).join('')}</ul></div>`:''}</div>
+  <p class="files">코드 ${f.files.split(' · ').map(x=>`<code>${esc(x)}</code>`).join(' ')}</p>`;}
+const VIEWS=['overview','experts','calendar','design','challenges','research','guide','rag','security','workflow'];
 function show(){
   let id=location.hash.slice(1);if(!FEATURES[id]&&!VIEWS.includes(id))id='overview';
   const feat=FEATURES[id];
