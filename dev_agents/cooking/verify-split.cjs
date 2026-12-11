@@ -1,4 +1,4 @@
-// A-3: fridge results split into 지금 바로 돼요 / 이것만 사면 돼요 / 나머지.
+// A-3: fridge results split into 있는 재료로 / 한두 가지만 사면 / 장 보고 나서.
 const assert=require('node:assert/strict');const P=require('./mobile/pantry.js');
 const R=(id,...names)=>({id,ingredients:names.map(name=>({name}))});
 const recipes=[R('ready','두부','대파','간장','소금'),R('one','두부','애호박','된장'),R('two','콩나물','쌀','소고기','무'),R('many','두부','돼지고기','김치','양파','당근'),R('none','닭다리살')];

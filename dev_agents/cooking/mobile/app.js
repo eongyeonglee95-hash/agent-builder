@@ -363,13 +363,13 @@
   function pantryGroups(list){
     const g=P.sortOut(list,state.pantry),names=a=>a.map(esc).join('·'),more=(rows,n)=>rows.length>n?`<button class="button secondary section" data-action="more-results">${Math.min(5,rows.length-n)}개 더 보기</button>`:'';
     const card=(row,note)=>resultCard(row.recipe,false,note);
-    const ready=g.ready.slice(0,resultLimit).map(r=>card(r,r.check.length?`<p class="buy-line">양념만 확인해요: ${names(r.check)}</p>`:'')).join('');
-    const buy=g.buy.slice(0,resultLimit).map(r=>card(r,`<p class="buy-line buy-need"><strong>${names(r.toBuy)}</strong>만 사면 돼요</p>`)).join('');
-    const rest=g.rest.slice(0,10).map(r=>card(r,`<p class="buy-line">${r.toBuy.length}가지 더 사야 해요</p>`)).join('');
+    const ready=g.ready.slice(0,resultLimit).map(r=>card(r,r.check.length?`<p class="buy-line">양념 확인 ${names(r.check)}</p>`:'')).join('');
+    const buy=g.buy.slice(0,resultLimit).map(r=>card(r,`<p class="buy-line buy-need">없는 재료 <strong>${names(r.toBuy)}</strong></p>`)).join('');
+    const rest=g.rest.slice(0,10).map(r=>card(r,`<p class="buy-line">없는 재료 ${r.toBuy.length}가지</p>`)).join('');
     const head=(t,n)=>`<h2 class="pantry-group-title">${t} <span>${n}</span></h2>`;
-    return `${g.ready.length?`<section class="pantry-group">${head('지금 바로 돼요',g.ready.length)}${ready}${more(g.ready,resultLimit)}</section>`:''}
-      ${g.buy.length?`<section class="pantry-group">${head('이것만 사면 돼요',g.buy.length)}${buy}${g.ready.length>resultLimit?'':more(g.buy,resultLimit)}</section>`:''}
-      ${g.rest.length?(g.ready.length||g.buy.length?`<details class="pantry-group pantry-rest"><summary>더 많이 사야 하는 메뉴 ${g.rest.length}개</summary>${rest}</details>`:`<section class="pantry-group">${head('더 사야 해요',g.rest.length)}${rest}</section>`):''}`;
+    return `${g.ready.length?`<section class="pantry-group">${head('있는 재료로',g.ready.length)}${ready}${more(g.ready,resultLimit)}</section>`:''}
+      ${g.buy.length?`<section class="pantry-group">${head('한두 가지만 사면',g.buy.length)}${buy}${g.ready.length>resultLimit?'':more(g.buy,resultLimit)}</section>`:''}
+      ${g.rest.length?(g.ready.length||g.buy.length?`<details class="pantry-group pantry-rest"><summary>장 보고 나서 ${g.rest.length}</summary>${rest}</details>`:`<section class="pantry-group">${head('장 보고 나서',g.rest.length)}${rest}</section>`):''}`;
   }
   function results(params) {
     const fromPantry=params.get('from')==='pantry',query=fromPantry?'':params.get('q')||'콩나물밥',contextKey=fromPantry?'pantry':query;

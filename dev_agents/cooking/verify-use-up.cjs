@@ -7,8 +7,8 @@ const BASE='http://127.0.0.1:4175/';
  // Fridge → "뭐 해 먹지" → back returns to the fridge, not home.
  await page.getByRole('button',{name:'이 재료로 뭐 해 먹지'}).click();await expect(page).toHaveURL(/from=pantry/);
  // A-3: grouped results — 콩나물·쌀 makes at least one rice dish possible right now.
- await expect(page.getByRole('heading',{name:/^지금 바로 돼요/})).toBeVisible();await expect(page.locator('.pantry-group').first().locator('.candidate').first()).toContainText('콩나물');
- if(await page.getByRole('heading',{name:/^이것만 사면 돼요/}).count())await expect(page.locator('.buy-need').first()).toContainText('만 사면 돼요');
+ await expect(page.getByRole('heading',{name:/^있는 재료로/})).toBeVisible();await expect(page.locator('.pantry-group').first().locator('.candidate').first()).toContainText('콩나물');
+ if(await page.getByRole('heading',{name:/^한두 가지만 사면/}).count())await expect(page.locator('.buy-need').first()).toContainText("없는 재료");
  await page.screenshot({path:'.impeccable/review/a3-groups.png',fullPage:true});await page.getByRole('link',{name:'이전 화면'}).click();await expect(page).toHaveURL(/#pantry$/);
  // Next-step button is on screen without scrolling on a small phone.
  await page.goto(BASE+'#recipe?id=sprout-beef');await page.getByRole('button',{name:'이 레시피 선택하고 기록하기'}).click();
