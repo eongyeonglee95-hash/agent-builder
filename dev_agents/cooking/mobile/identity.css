@@ -30,3 +30,15 @@ body {background:var(--outer)}
 .pantry-quick .quick-search::-webkit-scrollbar {display:none}
 .pantry-quick .quick-search .chip {flex:0 0 76px}
 .chip[aria-pressed="true"],.chip.active {background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* Fridge as storage (A, 12/11): freezer and fridge share one body, room-temperature items sit on a pantry shelf below. */
+.fridge-unit .fridge {border:1.5px solid #d9d2c6;border-radius:18px;overflow:hidden;background:var(--paper)}
+.fridge-unit .fridge-shelf + .fridge-shelf {border-top:6px solid #e6e0d6}
+.fridge-unit .fridge-shelf h2 {font-size:12px;font-weight:700;color:var(--muted);margin:0 0 10px;display:flex;justify-content:space-between}
+.fridge-unit .fridge-shelf h2 span {font-weight:400}
+.fridge-comp-freezer {background:#eef3f6}
+.fridge-comp-room {margin-top:14px;background:#f4ece0;border-radius:14px;border-bottom:5px solid #e4d6c2}
+.fridge-comp-room h2 {color:#8a7558}
+.fridge-unit .fridge-soon .fridge-tag,.fridge-unit .fridge-over .fridge-tag {background:var(--accent-soft);color:var(--accent)}
+/* Home: why this dish first, in the same words as the fridge. */
+.menu-card .menu-why {margin:8px 0 2px;font-size:12px;font-weight:700;line-height:1.4;color:var(--accent)}

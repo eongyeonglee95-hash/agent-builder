@@ -39,7 +39,7 @@ assert.equal(S.plan('recipes',{version:2,hash:h([]),base:{}},[],2,undefined),nul
     await (await addOpen(a)).locator('#pantry-name').fill('두부');await a.getByRole('button',{name:'넣기',exact:true}).click();
     await (await addOpen(a)).locator('#pantry-name').fill('대파');await a.getByRole('button',{name:'넣기',exact:true}).click();
     await expect.poll(async()=>(await (await a.request.get(BASE+'api/state?sections=pantry')).json()).pantry.data?.ingredients?.length).toBe(2);
-    await enter(b);await expect(b.locator('.fridge-chip')).toHaveCount(2);await expect(b.locator('.fridge')).toContainText('두부');
+    await enter(b);await expect(b.locator('.fridge-chip')).toHaveCount(2);await expect(b.locator('.fridge-unit')).toContainText('두부');
     // 4. Both change the fridge before syncing again: B uses up 두부 and adds 양파, A adds 달걀
     await openChip(b,'두부');await b.getByRole('button',{name:'두부 다 썼어요'}).click();
     await (await addOpen(b)).locator('#pantry-name').fill('양파');await b.getByRole('button',{name:'넣기',exact:true}).click();

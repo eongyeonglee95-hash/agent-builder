@@ -183,7 +183,7 @@
     return `<span class="fresh fresh-${f.state}">${f.guess?'예상 기한':'포장에 적힌 기한'} ${date}</span>`;
   }
   function urgentItems(p=state.pantry){return p.ingredients.map((i,n)=>({i,n,f:P.freshness(i)})).filter(x=>x.f&&x.f.state!=='ok').sort((a,b)=>a.f.left-b.f.left);}
-  // B-5: the fridge as shelves (얼른 먹어요 / 냉장 / 냉동 / 실온). Tap a name to see amount, date and actions.
+  // A (12/11 사용자 선택): 넣어 둔 곳으로 나눈다. 냉동실·냉장실은 냉장고 한 몸통, 실온은 아래 찬장 선반. 기한 가까운 재료는 자기 칸 맨 앞.
   const PLACE_NAMES={fridge:'냉장',freezer:'냉동',room:'실온'};
   function pantryLists(p){
     const now=new Date();
@@ -193,12 +193,12 @@
       ${ingredientImage(i.name)}
       <span class="fridge-name">${esc(i.name)}</span></button>`;
     const panel=({i,n,f})=>`<div class="fridge-panel"><div class="fridge-panel-head"><strong>${esc(i.name)}${i.quantity?` <span class="pantry-qty">${esc(i.quantity)}</span>`:''}</strong>${freshLine(f)}</div>${pantryEdit?.key===P.key(i.name)?`<form id="pantry-edit-form"><label class="sr-only" for="pantry-edit-quantity">${esc(i.name)} 남은 양</label><input id="pantry-edit-quantity" class="input" maxlength="60" value="${esc(pantryEdit.quantity)}" placeholder="남은 양"><label class="field" for="pantry-edit-useby">언제까지 (포장에 적힌 날짜)</label><input id="pantry-edit-useby" class="input" type="date" value="${esc(pantryEdit.useBy||'')}"><button class="text-button" type="submit">저장</button><button class="text-button" data-action="pantry-edit-cancel" type="button">취소</button></form>`:''}<div class="fridge-panel-foot"><div class="fridge-place" role="group" aria-label="${esc(i.name)} 보관 장소">${P.PLACES.map(v=>`<button type="button" class="chip" data-action="pantry-place" data-index="${n}" data-value="${v}" aria-pressed="${P.placeOf(i)===v}">${PLACE_NAMES[v]}</button>`).join('')}</div><div class="pantry-row-actions">${pantryEdit?.key===P.key(i.name)?'':`<button class="icon-button" data-action="pantry-edit" data-index="${n}" aria-label="${esc(i.name)} 양·날짜 고치기">${icon('note')}</button>`}<button type="button" class="text-button" data-action="pantry-remove" data-index="${n}" aria-label="${esc(i.name)} ${f?.state==='over'?'버렸어요':'다 썼어요'}">${f?.state==='over'?'버렸어요':'다 썼어요'} ${icon('check')}</button></div></div>${f?.guess?'<p class="help">넣은 날부터 센 예상 기한이에요. 연필을 눌러 포장에 적힌 날짜를 넣을 수 있어요.</p>':''}</div>`;
-    const shelf=(id,title,list)=>{if(!list.length)return '';const open=list.find(x=>pantryOpen===P.key(x.i.name));return `<section class="fridge-shelf ${['over','d3','d7'].includes(id)?'fridge-expiry-band fridge-band-'+id:''}" aria-labelledby="shelf-${id}"><h2 id="shelf-${id}">${title} <span>${list.length}</span></h2><div class="fridge-chips">${list.map(chip).join('')}</div>${open?panel(open):''}</section>`;};
-    const rows=P.shelfRows(p.ingredients,now);
-    const byDays=(min,max)=>rows.filter(x=>Number.isFinite(x.f?.left)&&x.f.left>=min&&x.f.left<=max).sort((a,b)=>a.f.left-b.f.left);
-    const overdue=byDays(-Infinity,-1), d3=byDays(0,3), d7=byDays(4,7);
-    const rest=rows.filter(x=>!Number.isFinite(x.f?.left)||x.f.left>7);
-    return `<div class="fridge" data-day="${P.today(now)}">${shelf('over','기한 지남',overdue)}${shelf('d3','<b>D-3</b> 3일 이내',d3)}${shelf('d7','<b>D-7</b> 4~7일 이내',d7)}${P.PLACES.map(v=>shelf(v,PLACE_NAMES[v],rest.filter(x=>P.placeOf(x.i)===v))).join('')}</div>
+    const shelf=(id,title,list)=>{if(!list.length)return '';const open=list.find(x=>pantryOpen===P.key(x.i.name));return `<section class="fridge-shelf fridge-comp-${id}" aria-labelledby="shelf-${id}"><h2 id="shelf-${id}">${title} <span>${list.length}</span></h2><div class="fridge-chips">${list.map(chip).join('')}</div>${open?panel(open):''}</section>`;};
+    const urgent=x=>Number.isFinite(x.f?.left)&&x.f.state!=='ok';
+    const rows=P.shelfRows(p.ingredients,now).map((x,k)=>({...x,k})).sort((a,b)=>(urgent(b)-urgent(a))||(urgent(a)?a.f.left-b.f.left:0)||a.k-b.k);
+    const at=v=>rows.filter(x=>P.placeOf(x.i)===v);
+    const body=shelf('freezer','냉동실',at('freezer'))+shelf('fridge','냉장실',at('fridge'));
+    return `<div class="fridge-unit" data-day="${P.today(now)}">${body?`<div class="fridge">${body}</div>`:''}${shelf('room','찬장 선반 · 실온',at('room'))}</div>
       <button class="text-button fridge-staples" data-action="pantry-tab" data-value="staples">양념 ${p.staples.length} ${icon('chevron')}</button>`;
   }
   function pantryAddForm(){
@@ -322,12 +322,20 @@
   // 받침 없거나 ㄹ 받침이면 '로', 그 밖엔 '으로'.
   const withRo=w=>{const c=String(w||'').charCodeAt(String(w||'').length-1)-0xAC00;return c<0||c>11171||c%28===0||c%28===8?'로':'으로';};
   const fridgeNames=item=>item.have.slice(0,3).map(k=>state.pantry.ingredients.find(i=>P.key(i.name)===k)?.name||k);
+  // A-2: 기한 다가온 재료를 쓰는 카드마다 요리 이름 위에 "냉장실 두부, 내일까지". 냉장고 칸 이름과 같은 말을 쓴다.
+  const SHELF_NAMES={fridge:'냉장실',freezer:'냉동실',room:'실온'};
+  function rescueLine(item){
+    const name=item.rescue?.[0];if(!name)return '';
+    const it=state.pantry.ingredients.find(i=>P.key(i.name)===P.key(name)),f=it&&P.freshness(it);if(!f)return '';
+    const when=f.state==='over'?'날짜 지났어요':f.left===0?'오늘까지':'내일까지';
+    return `${SHELF_NAMES[P.placeOf(it)]} ${it.name}, ${when}`;
+  }
   function menuCard(item,index){
     const r=item.recipe, course=courseOf(r), vessel=tableware[course]||'riceBowl';
     return `<a class="menu-card" href="${(r.public||r.house)&&item.count===1?`${href('recipe',r.id)}&from=home`:`#results?q=${encodeURIComponent(item.dish)}`}" aria-label="${esc(item.dish)} 레시피 보기" aria-describedby="menu-course-${index}">
-      <span class="menu-visual" data-vessel="${vessel}" data-surface="${window.FoodPhotos.tableSurface(item.dish)}">${recipeImage(r,{menu:true})}<span id="menu-course-${index}" class="menu-category">${icon(vessel)}${esc(course)}</span></span><h3>${esc(item.dish)}</h3><p class="menu-time">${icon('clock')}${esc(paceLabel(r))}</p>
+      <span class="menu-visual" data-vessel="${vessel}" data-surface="${window.FoodPhotos.tableSurface(item.dish)}">${recipeImage(r,{menu:true})}<span id="menu-course-${index}" class="menu-category">${icon(vessel)}${esc(course)}</span></span>${rescueLine(item)?`<p class="menu-why">${esc(rescueLine(item))}</p>`:''}<h3>${esc(item.dish)}</h3><p class="menu-time">${icon('clock')}${esc(paceLabel(r))}</p>
       <p class="menu-ingredients">${(r.mainIngredients||r.ingredients.slice(0,3).map(i=>i.name)).map(esc).join(' · ')}</p>
-      <p class="menu-reason">${esc(index===0&&item.rescue?.length?`${item.reasons[0]}. 오늘 먼저 써요`:index===0&&item.have.length?`냉장고 속 ${fridgeNames(item).join('·')}${item.have.length>3?' 등':''}${withRo(item.have.length>3?'등':fridgeNames(item).at(-1))} 만들어요`:item.reasons[0])}</p>
+      ${item.rescue?.length&&!(index===0&&item.have.length>1)?'':`<p class="menu-reason">${esc(index===0&&item.have.length?`냉장고 속 ${fridgeNames(item).join('·')}${item.have.length>3?' 등':''}${withRo(item.have.length>3?'등':fridgeNames(item).at(-1))} 만들어요`:item.reasons[0])}</p>`}
       ${item.review.members.some(m=>m.allergens.length)?'<p class="menu-check">원문·제품 표시 확인</p>':''}
       <span class="menu-open">${index===0?`${icon('pan')}이걸로 뚝딱`:`${item.count>1?`레시피 ${item.count}개 보기`:'레시피 보기'}${icon('chevron')}`}</span></a>`;
   }
@@ -823,7 +831,7 @@
     }
   });
   function refreshShelfDate(){
-    const shelf=document.querySelector('.fridge[data-day]');
+    const shelf=document.querySelector('.fridge-unit[data-day]');
     if(document.visibilityState==='visible' && shelf && shelf.dataset.day!==P.today())showShared();
   }
   document.addEventListener('visibilitychange',refreshShelfDate);

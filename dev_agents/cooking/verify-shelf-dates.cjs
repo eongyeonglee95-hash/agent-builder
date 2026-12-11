@@ -35,14 +35,14 @@ async function run(browser,width) {
       }));
     }, ingredients);
     await page.goto(base+'#pantry');
+    // A (12/11): 넣어 둔 곳으로 나누고, 기한 가까운 재료는 자기 칸 맨 앞.
     const fridge = page.locator('section[aria-labelledby="shelf-fridge"]');
-    const urgent = page.locator('section[aria-labelledby="shelf-d3"]');
-    await expect(fridge.locator('.fridge-name')).toHaveText(['당근','소고기']);
-    await expect(page.locator('[aria-labelledby="shelf-d7"] .fridge-name')).toHaveText(['닭다리살','양파']);
-    await expect(page.locator('[aria-labelledby="shelf-over"] .fridge-tag')).toHaveText(['2일 지남']);
+    const freezer = page.locator('section[aria-labelledby="shelf-freezer"]');
+    await expect(page.locator('[aria-labelledby^="shelf-d"],[aria-labelledby="shelf-over"]')).toHaveCount(0);
+    await expect(fridge.locator('.fridge-name')).toHaveText(['달걀','우유','대파','양파','당근','닭다리살','소고기']);
+    await expect(fridge.locator('.fridge-tag').first()).toHaveText('2일 지남');
     await expect(page.locator('.fridge-chip')).toHaveCount(7);
-    await expect(urgent.locator('.fridge-tag')).toHaveText(['오늘까지','예상 3일 남음']);
-    const scallions = urgent.getByRole('button',{name:'대파',exact:true});
+    const scallions = fridge.getByRole('button',{name:'대파',exact:true});
     await expect(scallions).toHaveAccessibleDescription('예상 3일 남음');
     await expect(fridge.getByRole('button',{name:'당근',exact:true})).toHaveAccessibleDescription('기한 미확인');
     const layout = await page.locator('.fridge-chip').evaluateAll(async chips => {
@@ -68,15 +68,17 @@ async function run(browser,width) {
     await page.getByRole('button',{name:'소고기 양·날짜 고치기'}).click();
     await page.locator('#pantry-edit-useby').fill('2026-12-12');
     await page.locator('#pantry-edit-form [type=submit]').click();
-    await expect(urgent.getByRole('button',{name:'소고기',exact:true})).toHaveAccessibleDescription('1일 남음');
+    await expect(fridge.locator('.fridge-name')).toHaveText(['달걀','우유','소고기','대파','양파','당근','닭다리살']);
+    await expect(fridge.getByRole('button',{name:'소고기',exact:true})).toHaveAccessibleDescription('1일 남음');
     await page.getByRole('group',{name:'소고기 보관 장소'}).getByRole('button',{name:'냉동'}).click();
     await page.reload();
-    await urgent.getByRole('button',{name:'소고기',exact:true}).click();
+    await expect(freezer.locator('.fridge-name')).toHaveText(['소고기']);
+    await freezer.getByRole('button',{name:'소고기',exact:true}).click();
     await expect(page.getByRole('button',{name:'냉동',exact:true})).toHaveAttribute('aria-pressed','true');
     await expect(page.locator('.fridge-panel')).toContainText('포장에 적힌 기한 12월 12일');
     await page.clock.setFixedTime(new Date('2026-12-12T09:00:00+09:00'));
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await expect(urgent.getByRole('button',{name:'소고기',exact:true})).toHaveAccessibleDescription('오늘까지');
+    await expect(freezer.getByRole('button',{name:'소고기',exact:true})).toHaveAccessibleDescription('오늘까지');
     assert.deepEqual(errors,[]);
   } finally { await context.close(); }
 }

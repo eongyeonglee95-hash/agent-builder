@@ -19,6 +19,6 @@ const BASE='http://127.0.0.1:4175/';
  await expect(page.locator('.use-list [aria-pressed="true"]')).toHaveCount(0);
  await rows.filter({hasText:'콩나물'}).getByRole('button',{name:'다 썼어요'}).click();
  await page.getByRole('button',{name:'또 해요',exact:true}).click();await page.getByRole('button',{name:'요리 노트에 남기기'}).click();
- await page.goto(BASE+'#pantry');await page.reload();await expect(page.locator('.fridge-chip')).toHaveCount(1);await expect(page.locator('.fridge')).toContainText('쌀');
+ await page.goto(BASE+'#pantry');await page.reload();await expect(page.locator('.fridge-chip')).toHaveCount(1);await expect(page.locator('.fridge-unit')).toContainText('쌀');
  if(errors.length)throw new Error(errors.join('\n'));await browser.close();console.log('use-up ok');
 })().catch(e=>{console.error(e);process.exit(1);});
