@@ -92,8 +92,8 @@ async function api(request, response, url) {
   if (!signedIn) return fail(response, 'login_required');
 
   if (url.pathname === '/api/thumbnails' && method === 'POST') {
-    const { kind, name, lookupOnly } = await body(request, 1500);
-    try { return send(response, 200, { url: await thumbnails.resolve(kind, name, lookupOnly !== true) }); }
+    const { kind, name, lookupOnly, course, appearance } = await body(request, 3000);
+    try { return send(response, 200, { url: await thumbnails.resolve(kind, name, lookupOnly !== true, {course, appearance}) }); }
     catch (error) {
       const status = {invalid_request:400, api_key_missing:503, thumbnail_limit:429, thumbnail_busy:429}[error.message] || 502;
       return send(response, status, { error: 'thumbnail_unavailable' });

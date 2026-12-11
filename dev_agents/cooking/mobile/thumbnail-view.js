@@ -1,6 +1,7 @@
 // Only visible, confirmed items may start generation. The server owns the durable cache.
 (() => {
   const photos = window.FoodPhotos;
+  const courses = {sidePlate:'반찬',soupPot:'국',riceBowl:'한끼'};
   const results = new Map();
   const pending = new Map();
   const retryAfter = new Map();
@@ -16,8 +17,9 @@
     if (retryAfter.get(jobKey) > Date.now()) return;
     let job = pending.get(jobKey);
     if (!job) {
+      const course = kind === 'dish' ? courses[box.closest('[data-vessel]')?.dataset.vessel] : undefined;
       job = fetch('api/thumbnails', {
-        method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({kind, name, lookupOnly})
+        method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({kind, name, lookupOnly, course})
       }).then(async response => {
         if (!response.ok) throw Error(String(response.status));
         const {url} = await response.json();

@@ -27,6 +27,17 @@
 
 재료·요리 사진과 하루 생성 횟수는 같은 볼륨의 `food-photos.sqlite`에 따로 보관한다. 같은 종류와 이름으로 동시에 요청하면 한 장만 만든다. [OpenAI 이미지 생성 API](https://developers.openai.com/api/docs/guides/image-generation)
 
+## 메뉴 사진 만들기
+
+앱 서버를 띄운 뒤 아래 명령을 실행한다. 내장 사진이나 저장된 사진이 있으면 그 주소를 돌려준다. 처음 보는 메뉴는 기준 사진의 그릇과 바닥색, 촬영 각도를 참고해 한 장을 만들고 저장한다. 추천 화면과 명령줄에서 같은 메뉴를 동시에 요청해도 생성은 한 번만 진행한다.
+
+```sh
+npm run photo:dish -- "감자조림" --course 반찬 --appearance "한입 크기의 감자를 간장에 졸인 모습"
+npm run photo:dish -- "감자조림" --course 반찬 --brief
+```
+
+`--brief`는 기준 사진 경로와 생성 문구만 출력한다. 사진을 직접 검토하거나 다시 만들 때 쓴다. 서버 주소는 로컬의 `PORT`를 따르고 기본값은 4175다. 가족 암호가 설정된 서버에서는 같은 환경의 `FAMILY_PASSCODE`로 로그인한다. [기준 사진을 첨부하는 이미지 편집 API](https://developers.openai.com/api/reference/resources/images/methods/edit)
+
 ## Fly.io 운영
 
 설정은 `fly.toml`. 명령은 이 폴더에서 실행한다(`brew install flyctl`, `fly auth login`).
