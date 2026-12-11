@@ -10,12 +10,16 @@
 @media (prefers-color-scheme:dark){:root{--bg:#141416;--col:#1e1e22;--card:#2a2a2f;--ink:#eeede8;--muted:#9a978f;--line:#38383e;--accent:#d8b72f;--a:#7ea2f0;--b:#b98ef0;--c:#e2b13c;--d:#a19e96;--drop:#34343a;--shade:rgba(0,0,0,.5)}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif}
-nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:10px 20px;background:var(--ink);color:var(--bg);flex-wrap:wrap}
-nav strong{font-size:15px;margin-right:12px}
-nav a{color:var(--bg);text-decoration:none;font-size:13px;padding:5px 10px;border-radius:6px;background:rgba(255,255,255,.1)}
+nav{position:sticky;top:0;z-index:5;display:flex;align-items:stretch;gap:8px;padding:10px 20px;background:var(--ink);color:var(--bg);flex-wrap:wrap}
+nav strong{font-size:16px;margin-right:8px;align-self:center}
+nav a{display:flex;flex-direction:column;justify-content:center;color:var(--bg);text-decoration:none;padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.1);min-width:120px}
 nav a:hover{background:rgba(255,255,255,.22)}
-nav a.main{background:var(--accent);color:#1d1d1b;font-weight:700}
-nav .meta{margin-left:auto;font-size:12px;opacity:.7}
+nav a b{font-size:14px;display:flex;align-items:center;gap:6px}
+nav a small{font-size:11px;opacity:.7}
+nav a.main{background:var(--accent);color:#1d1d1b}
+nav .dot{width:8px;height:8px;border-radius:50%;background:#888;display:inline-block}
+nav .dot.on{background:#3cc26b}nav .dot.off{background:#e05252}
+nav .meta{margin-left:auto;font-size:12px;opacity:.7;align-self:center}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);padding:12px 20px 0}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .mine{margin:10px 20px 4px;background:var(--accent);color:#1d1d1b;border-radius:12px;padding:12px 16px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
@@ -79,11 +83,11 @@ nav .meta{margin-left:auto;font-size:12px;opacity:.7}
 <body>
 <nav>
   <strong>우리집 한끼</strong>
-  <a class="main" href="https://our-table.fly.dev" target="_blank" rel="noopener">실제 앱 열기</a>
-  <a href="http://127.0.0.1:4175/" target="_blank" rel="noopener">개발 중인 앱 (이 맥)</a>
-  <a href="https://github.com/eongyeonglee95-hash/agent-builder/tree/main/dev_agents/cooking" target="_blank" rel="noopener">깃허브</a>
-  <a href="https://fly.io/apps/our-table" target="_blank" rel="noopener">서버 상태 (Fly)</a>
-  <a href="TASKS.md" target="_blank" rel="noopener">할 일 원문</a>
+  <a class="main" href="https://our-table.fly.dev" target="_blank" rel="noopener"><b><span class="dot" data-ping="https://our-table.fly.dev/sw.js"></span>우리 앱</b><small>가족이 쓰는 진짜 화면</small></a>
+  <a href="http://127.0.0.1:4175/" target="_blank" rel="noopener"><b><span class="dot" data-ping="http://127.0.0.1:4175/sw.js"></span>고치는 중인 앱</b><small>이 맥에서만, 올리기 전</small></a>
+  <a href="https://github.com/eongyeonglee95-hash/agent-builder/tree/main/dev_agents/cooking" target="_blank" rel="noopener"><b>코드 보관함</b><small>깃허브</small></a>
+  <a href="https://fly.io/apps/our-table" target="_blank" rel="noopener"><b>서버</b><small>앱이 켜져 있는지 (Fly)</small></a>
+  <a href="TASKS.md" target="_blank" rel="noopener"><b>할 일 원문</b><small>이 보드의 글 파일</small></a>
   <span class="meta" id="meta"></span>
 </nav>
 <div class="legend"><span><i style="background:var(--a)"></i>기능</span><span><i style="background:var(--b)"></i>디자인</span><span><i style="background:var(--c)"></i>직접 할 일</span><span><i style="background:var(--d)"></i>정리</span></div>
@@ -181,6 +185,9 @@ board.addEventListener('drop',async e=>{const l=e.target.closest('.list');if(!l|
     toast(`${STAGES.find(s=>s[0]===col)[1]} 칸으로 옮겼어요`)}catch{toast('옮기지 못했어요')}
   load(true);
 });
+// 켜져 있으면 초록, 안 열리면 빨강
+async function ping(){for(const d of document.querySelectorAll('[data-ping]')){try{await fetch(d.dataset.ping,{mode:'no-cors',cache:'no-store'});d.className='dot on';d.title='켜져 있어요'}catch{d.className='dot off';d.title='안 열려요'}}}
+ping();setInterval(ping,60000);
 load();setInterval(()=>load(),5000);
 </script>
 </body>
