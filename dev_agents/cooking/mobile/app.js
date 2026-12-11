@@ -423,17 +423,19 @@
     const r=recipe(params.get('id')); if (!r) return notFound();
     if(r.external)return externalDetail(r);
     const previous=latest(r.id); const factor=servings / (r.servings||2);
+    // B-9 레시피(Mela 고도화): 재료마다 집에 있는지 바로 표시한다. 그래서 "냉장고와 비교" 상자는 냉장고가 비었을 때 등록 링크만 남긴다.
+    const owned=P.match(r,state.pantry), haveKeys=new Set(owned.have.map(P.key));
     return `${recipeImage(r,{large:true})}
       <div class="detail-title"><h1>${esc(r.title)}</h1>${bookmark(r)}</div>${r.public?(r.tip?`<p class="lead">${esc(r.tip)}</p>`:''):`<p class="lead">${esc(r.description||'내 손으로 적어둔 우리 집 레시피.')}</p>`}${r.public?'':r.house?`<div class="meta"><span>${icon('clock')}${esc(paceLabel(r))}</span><span>${icon('people')}${esc(recipeServings(r))}</span></div>`:meta(r)}
       <div class="pills"><span class="pill">${r.public?`식품안전나라 레시피 · ${COURSES.find(c=>c[0]===courseOf(r))[1]}`:r.house?`우리집 한끼 레시피 · ${COURSES.find(c=>c[0]===courseOf(r))[1]}`:r.sample?'예시 레시피 · AI가 만든 사진':'우리 집 레시피'}</span></div>
       ${previous ? `<a href="${href('entry',previous.id)}" class="note-teaser">${icon('book')}<div><strong>지난번에 이렇게 남겼어요</strong><p>${esc(previous.next||advice(previous))}</p></div></a>`:''}
-      <section class="section"><div class="section-heading"><h2>준비할 재료</h2>${r.public?'':`<div class="servings"><button data-action="servings" data-delta="-1" aria-label="인분 줄이기" ${servings<=1?'disabled':''}>${icon('minus')}</button><output aria-live="polite">${servings}인분</output><button data-action="servings" data-delta="1" aria-label="인분 늘리기" ${servings>=8?'disabled':''}>${icon('plus')}</button></div>`}</div>
+      <section class="section"><div class="section-heading"><h2>준비할 재료${owned.configured?` <span class="ing-count">${owned.total}개 중 ${owned.have.length}개 있어요</span>`:''}</h2>${r.public?'':`<div class="servings"><button data-action="servings" data-delta="-1" aria-label="인분 줄이기" ${servings<=1?'disabled':''}>${icon('minus')}</button><output aria-live="polite">${servings}인분</output><button data-action="servings" data-delta="1" aria-label="인분 늘리기" ${servings>=8?'disabled':''}>${icon('plus')}</button></div>`}</div>
       ${r.sample||r.house ? '' : r.public ? '<p class="help">분량은 원래 레시피에 적힌 그대로예요. 대개 1인분이에요.</p>' : '<p class="help">직접 적은 재료의 분량은 자동 환산하지 않아요. 필요한 만큼 조절해 주세요.</p>'}
-      <ul class="ingredients">${r.ingredients.map(i=>`<li><span>${esc(i.name)}</span><span>${i.amount ? `${Number((i.amount*factor).toFixed(2))}${esc(i.unit)}` : esc(i.quantity||'')}</span></li>`).join('')}</ul></section>
+      <ul class="ingredients">${r.ingredients.map(i=>{const k=P.key(i.name),mark=owned.configured&&k&&!['물','생수'].includes(k)?(haveKeys.has(k)?'has':'no'):'';return `<li${mark?` class="ing-${mark}"`:''}><span>${mark?`<span class="sr-only">${mark==='has'?'있어요':'없어요'} </span>`:''}${esc(i.name)}</span><span>${i.amount ? `${Number((i.amount*factor).toFixed(2))}${esc(i.unit)}` : esc(i.quantity||'')}</span></li>`;}).join('')}</ul></section>
       <section class="section"><h2>만드는 순서</h2><ol class="steps-list">${r.steps.map(s=>`<li><div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></li>`).join('')}</ol></section>
       ${r.source ? `<p class="small section">참고한 원문 <a class="source-link" href="${esc(safeUrl(r.source))}" target="_blank" rel="noopener noreferrer">링크 열기</a></p>` : ''}
       ${r.public ? '<p class="small section">출처: 식품의약품안전처 식품안전나라 조리식품의 레시피 DB</p>' : r.house ? '<p class="small section">우리집 한끼가 직접 쓴 레시피예요. 불 세기와 익힘은 집 냄비에 맞춰 봐 주세요.</p>' : r.sample ? '<p class="small section">예시 레시피예요. 만들기 전에 재료와 익힘 상태를 확인해 주세요.</p>' : '<p class="small section">가족만 봐요.</p>'}
-      ${pantryMatch(r,true)}${safetyPanel(r)}
+      ${owned.configured?'':pantryMatch(r,true)}${safetyPanel(r)}
       <div class="cta-dock"><button class="button primary" data-action="start" data-id="${esc(r.id)}" ${F.assess(r,state.family,eaters).blocked?'disabled':''}>${icon('pan')}${F.assess(r,state.family,eaters).blocked?'제외 재료가 있어 선택할 수 없어요':previous?'지난 기록 참고해서 다시 만들기':'이 레시피로 만들기'}</button></div>
       ${!r.sample&&!r.public&&!r.house?`<a class="button secondary" href="#create?edit=${encodeURIComponent(r.id)}">레시피 수정하기</a>`:''}`;
   }

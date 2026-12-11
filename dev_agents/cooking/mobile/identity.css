@@ -52,3 +52,15 @@ body {background:var(--outer)}
 .fridge-unit .fridge-chip[class*="kind-"] {background:var(--kind-soft)}
 .fridge-unit .fridge-chip[class*="kind-"] .fridge-name {color:var(--kind)}
 .fridge-unit .fridge-chip[class*="kind-"][aria-expanded="true"] {background:var(--kind-soft);box-shadow:0 0 0 1.5px var(--action)}
+/* Recipe (B-9, Mela): big photo edge to edge, serif title, quiet meta strip, amounts in tomato, owned marks per ingredient. */
+@media (max-width:899px){.recipe-thumb-large {width:auto;margin:0 calc(var(--gutter,20px)*-1) 18px;border-radius:0;aspect-ratio:4/3}}
+.detail-title h1 {font-size:30px;line-height:1.2}
+.detail-title ~ .meta {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;margin:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.detail-title ~ .meta span {justify-content:center;padding:10px 4px;font-size:13px;color:var(--ink);font-weight:600}
+.detail-title ~ .meta span + span {border-left:1px solid var(--line)}
+.ingredients li > span:last-child {color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+.ingredients li.ing-has > span:first-child,.ingredients li.ing-no > span:first-child {display:inline-flex;align-items:center;gap:10px}
+.ingredients li.ing-has > span:first-child::before,.ingredients li.ing-no > span:first-child::before {content:'';flex:none;width:18px;height:18px;border-radius:50%;box-sizing:border-box}
+.ingredients li.ing-has > span:first-child::before {background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.6 2.5L13 6.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.ingredients li.ing-no > span:first-child::before {border:1.6px dashed var(--accent)}
+.ing-count {margin-left:6px;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted)}
