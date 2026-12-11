@@ -34,7 +34,7 @@ assert.equal(S.plan('recipes',{version:2,hash:h([]),base:{}},[],2,undefined),nul
     const a=await phone(),b=await phone();
     // wrong passcode stays on the gate
     await a.goto(BASE+'#pantry');await a.locator('#gate-passcode').fill('not-the-one');await a.getByRole('button',{name:'들어가기'}).click();await expect(a.locator('#gate-error')).toContainText('맞지 않아요');
-    await enter(a);await expect(a.locator('.pantry-sync')).toHaveText('가족과 같이 봐요');
+    await enter(a);await expect(a.locator('.pantry-sync')).toHaveCount(0);
     // 3. A adds, B sees it
     await (await addOpen(a)).locator('#pantry-name').fill('두부');await a.getByRole('button',{name:'넣기',exact:true}).click();
     await (await addOpen(a)).locator('#pantry-name').fill('대파');await a.getByRole('button',{name:'넣기',exact:true}).click();

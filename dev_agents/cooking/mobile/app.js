@@ -212,7 +212,6 @@
     const shelf=mine.length?mine.map(i=>`<button type="button" class="spice-shelf-item${stapleNew&&P.key(stapleNew)===P.key(i.name)?' spice-new':''}" data-action="staple" data-value="${esc(i.name)}" data-place="shelf" aria-label="${esc(i.name)} 빼기">${SE.art(i)}<span>${esc(i.name)}</span></button>`).join(''):'<p class="spice-empty">아래에서 고르거나 한 번에 다 담아 보세요.</p>';
     const card=i=>{const on=SE.owned(p.staples,i.name);return `<button type="button" class="spice-card" data-action="staple" data-value="${esc(i.name)}" aria-pressed="${on}"><span class="spice-portrait">${SE.art(i)}<b aria-hidden="true">${on?icon('check'):icon('plus')}</b></span><span class="spice-name">${esc(i.name)}</span></button>`;};
     return `<div class="section-heading page-heading"><h1>기본 양념</h1><button class="text-button" data-action="pantry-tab" data-value="ingredients">냉장고로 ${icon('chevron')}</button></div>${sync}
-      <p class="help pantry-staples-help">집에 있는 양념을 담아 두면 냉털할 때 없는 재료로 치지 않아요.</p>
       <section class="spice-shelf" aria-labelledby="spice-shelf-title"><div class="spice-shelf-head"><h2 id="spice-shelf-title">우리 집 양념</h2><span>${mine.length} / ${friends.length}</span></div><div class="spice-shelf-row">${shelf}</div>${mine.length?'<p class="spice-shelf-note">없는 양념은 눌러서 빼요.</p>':''}</section>
       <div class="spice-bulk"><button type="button" class="button ${full?'secondary':'primary'}" data-action="staple-all" ${full?'disabled':''}>${full?'다 담았어요':'한 번에 다 담기'}</button>${stapleUndo?'<button type="button" class="button secondary" data-action="staple-undo">되돌리기</button>':''}</div>
       <h2 class="spice-group">자주 쓰는 양념 ${friends.length}가지</h2><div class="spice-grid">${friends.map(card).join('')}</div>
@@ -221,7 +220,7 @@
   }
   function pantryPage(){
     const p=state.pantry,keys=new Set(P.names(p).map(P.key)),staples=[...P.STAPLES,...p.staples.filter(s=>!P.STAPLES.includes(s))];
-    const sync=`<p class="small pantry-sync">${window.TableSync?.active?'가족과 같이 봐요':'이 기기에만 저장돼요'}</p>`;
+    const sync=window.TableSync?.active?'':'<p class="small pantry-sync">이 기기에만 저장돼요</p>';
     if(pantryTab==='staples')return staplesPage(p,sync);
     const has=p.ingredients.length>0,review=scan.status==='review';
     if(scan.status==='busy')return `<h1>우리집 냉장고</h1><section class="scan-progress" aria-labelledby="scan-progress-title">
