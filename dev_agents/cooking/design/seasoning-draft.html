@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>양념 시안: 캐릭터와 실물 병</title>
+<style>
+:root{--base:#fbf8f3;--paper:#fff;--ink:#1f1b16;--muted:#7a7268;--line:#ece6dc;--subtle:#f3eee6;--accent:#d9573b;--accent-soft:#fbe9e3;--green:#5b7a5f;--cold:#eef3f6;--wood:#f4ece0;--wood-line:#e4d6c2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#efe9df;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;color:var(--ink);padding:28px 16px}
+.wrap{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.col{width:340px}
+.label{font-size:13px;color:var(--muted);margin:0 4px 10px}.label b{color:var(--ink);font-size:15px;margin-right:6px}
+.phone{position:relative;height:700px;border-radius:30px;background:var(--base);overflow:hidden;box-shadow:0 1px 0 #d9d0c2,0 20px 40px rgba(60,40,20,.12);padding:22px 16px}
+h1{font-size:22px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:baseline}h1 span{font-size:13px;color:var(--muted);font-weight:600}
+.place{border-radius:14px;padding:12px 12px 14px;margin-bottom:12px}
+.place h2{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between}
+.door{background:var(--cold);border:1.5px solid #d9d2c6}
+.shelf{background:var(--wood);border-bottom:5px solid var(--wood-line)}
+.shelf h2{color:#8a7558}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.item{background:var(--paper);border-radius:12px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;font-weight:600;position:relative}
+.item .pic{width:78px;height:78px;display:grid;place-items:center;overflow:hidden;border-radius:10px}
+.item .pic svg{width:62px;height:74px}
+.item .pic img{width:100%;height:100%;object-fit:cover}
+.amt{font-size:11px;font-weight:700;color:var(--muted)}
+.amt.low{color:var(--accent)}
+.item.out{opacity:.45}
+.item.out .amt{color:var(--ink)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:20px 20px 0 0;padding:16px 16px 22px;box-shadow:0 -8px 24px rgba(60,40,20,.10)}
+.sheet h3{font-size:15px;margin-bottom:10px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.choices span{border:1px solid var(--line);border-radius:10px;text-align:center;padding:10px 2px;font-size:13px;font-weight:700}
+.choices span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toast{position:absolute;left:14px;right:14px;bottom:158px;background:var(--ink);color:#fff;border-radius:12px;padding:11px 14px;font-size:13px;display:flex;justify-content:space-between}.toast b{color:#f3b9a8}
+.buy{font-size:13px;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:var(--accent-soft);margin-bottom:12px}
+.buy b{color:var(--accent)}
+.note{max-width:708px;margin:24px auto 0;font-size:14px;line-height:1.7;color:#4a443d}
+.note h3{font-size:15px;color:var(--ink);margin:12px 0 2px}
+.note ul{padding-left:18px}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="col"><p class="label"><b>지금: 캐릭터</b>B-8 양념 친구들</p><div class="phone" id="char"></div></div>
+  <div class="col"><p class="label"><b>시안: 실물 병</b>냉장고 재료 사진과 같은 생성기</p><div class="phone" id="real"></div></div>
+</div>
+<div class="note">
+  <h3>두 화면 다 같은 것</h3>
+  <ul>
+    <li>양념을 놓는 곳으로 나눠요: 고추장·된장처럼 냉장 보관할 양념은 <b>냉장고 문 칸</b>, 나머지는 <b>찬장 선반</b>. 냉장고 화면의 칸과 같은 색이에요.</li>
+    <li>남은 양은 세 단계예요. 병을 누르면 아래에서 "넉넉해요 · 조금 남았어요 · 다 썼어요"가 올라와요. 조금 남은 건 토마토색 "조금"으로 표시돼요.</li>
+    <li>"다 썼어요"를 누르면 장볼 것에 바로 담기고, 되돌리기를 누를 수 있어요. 맨 위에 "장볼 양념" 한 줄로 모여요.</li>
+  </ul>
+  <h3>다른 것: 모양만</h3>
+  <ul>
+    <li><b>캐릭터</b>: 귀엽고 24개가 한 벌로 맞아요. 냉장고 재료 사진 옆에서는 혼자 그림이라 따로 놀아요.</li>
+    <li><b>실물 병</b>: 냉장고 재료와 같은 사진이라 한 냉장고처럼 보이고, 무엇인지 바로 알아봐요. 24개를 다 만들어야 하고(생성기 하루 한도 안에서 하루면 돼요), 상표는 없어요.</li>
+  </ul>
+</div>
+<script src="../mobile/seasoning.js"></script>
+<script>
+const SE=window.TableSeasoning;
+const photo={'간장':'seasoning/soy-sauce.jpg','고추장':'seasoning/gochujang.jpg','참기름':'seasoning/sesame-oil.jpg','된장':'seasoning/doenjang.jpg','소금':'seasoning/salt.jpg','고춧가루':'seasoning/gochugaru.jpg'};
+const door=[['고추장','low'],['된장','ok']], shelf=[['간장','ok'],['참기름','out'],['소금','ok'],['고춧가루','low']];
+const AMT={ok:['넉넉',''],low:['조금','low'],out:['다 씀','']};
+function pic(name,real){
+  if(real&&photo[name])return `<img src="${photo[name]}" alt="">`;
+  if(real)return `<svg viewBox="0 0 108 128"><rect x="20" y="20" width="68" height="96" rx="14" fill="#ece6dc"/><text x="54" y="74" font-size="11" text-anchor="middle" fill="#9a9086">사진 예정</text></svg>`;
+  return SE.art(SE.find(name));
+}
+function item([name,a],real){const [t,c]=AMT[a];return `<div class="item ${a==='out'?'out':''}"><span class="pic">${pic(name,real)}</span>${name}<span class="amt ${c}">${t}</span></div>`;}
+function phone(real){
+  return `<h1>기본 양념 <span>냉장고로 ›</span></h1>
+  <div class="buy"><span>장볼 양념 <b>참기름</b> · 곧 떨어짐 고추장·고춧가루</span><span>›</span></div>
+  <section class="place door"><h2>냉장고 문 칸 <span>${door.length}</span></h2><div class="items">${door.map(x=>item(x,real)).join('')}</div></section>
+  <section class="place shelf"><h2>찬장 선반 <span>${shelf.length}</span></h2><div class="items">${shelf.map(x=>item(x,real)).join('')}</div></section>
+  <div class="toast"><span>참기름을 장볼 것에 담았어요</span><b>되돌리기</b></div>
+  <div class="sheet"><h3>고추장, 얼마나 남았어요?</h3><div class="choices"><span>넉넉해요</span><span class="on">조금 남았어요</span><span>다 썼어요</span></div></div>`;
+}
+document.getElementById('char').innerHTML=phone(false);
+document.getElementById('real').innerHTML=phone(true);
+</script>
+</body></html>
