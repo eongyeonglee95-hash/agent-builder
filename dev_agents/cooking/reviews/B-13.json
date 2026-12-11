@@ -1,0 +1,35 @@
+{
+  "revision": "2026-12-11-fridge",
+  "reviewedAt": "2026-12-11T08:47:49.080Z",
+  "reviewer": "Codex · fridge_review",
+  "url": "https://hankki-fridge-designs.eongyeonglee95.chatgpt.site",
+  "environment": "로컬 게시 소스 Chromium 320/390/430/1280px · 합성 예시 · Sites 게시 성공 확인 · 실제 아이폰 미확인",
+  "summary": "FR-01 냉장고 3안 비교용 시안. 외형 AI 생성 이미지, 문은 상태 전환, 재료는 사각 사진 예시.",
+  "blocked": false,
+  "findings": [
+    "모바일 탭·데스크톱 3열, 문 열기·예시 재료 넣기·선택 저장 확인.",
+    "모바일·데스크톱 캡처를 별도 검수 에이전트가 직접 확인하고 비교 시안 범위 ship 판정.",
+    "캡처는 로컬 게시 소스에서 생성. 비공개 운영 사이트의 실제 아이폰 확인은 사용자에게 남김.",
+    "사용자 선택 기록: “세이지 분리형인데 안에는 우드형이 좋다”. 조합안은 아직 미제작이며 실제 아이폰 검증 완료를 뜻하지 않는다."
+  ],
+  "screenshots": [
+    {
+      "file": "B-13/2026-12-11-fridge/mobile.png",
+      "caption": "390px · 우드 팬트리 채움 상태"
+    },
+    {
+      "file": "B-13/2026-12-11-fridge/compare.png",
+      "caption": "1280px · 세 안 비교"
+    }
+  ],
+  "checks": [
+    {
+      "id": "choose",
+      "label": "세 디자인을 비교하고 마음에 드는 안을 골랐어요."
+    },
+    {
+      "id": "phone",
+      "label": "아이폰에서 탭 전환·문 열기·재료 채우기를 눌러 봤어요."
+    }
+  ]
+}

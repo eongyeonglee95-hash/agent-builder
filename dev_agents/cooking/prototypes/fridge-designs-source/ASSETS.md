@@ -1,0 +1,8 @@
+# Image provenance
+
+fridges.png: generated with the session image generation tool on 2026-12-11. Original retained in Codex generated_images. CSS selects the six sprite cells. Requested transparent background, but the returned asset has a visible pale studio backdrop; this prototype preserves it.
+
+Exact prompt:
+Create a high-end product illustration SPRITE SHEET for a Korean family cooking app. Exactly 3 equal columns and 2 equal rows, perfectly aligned cell grid, no text, no logos, no labels, no surrounding kitchen. Each cell has generous transparent margin and appliance fully contained. Top row: CLOSED refrigerators. Bottom row: the exact same refrigerators OPEN, front view with interior visible and empty shelves. Column 1: warm ivory enamel rounded vintage single-door refrigerator, chrome vertical handle, softly tactile premium illustration, small top freezer compartment. Column 2: muted sage green elegant compact double-door refrigerator, slimmer squared rounded corners, brushed steel handles. Column 3: warm pale peach compact refrigerator with refined oak interior shelves, gentle contemporary craft feeling, rounded rectangular silhouette. All objects same height and front orthographic view, soft realistic studio illumination, restrained shadows, no faces, no cute cartoon eyes, no excessive shiny plastic, professional editorial product rendering. Open states have doors swung outward, remain within their cell, interior shelves EMPTY so app can overlay ingredients. Transparent background. Canvas aspect ratio 3:2, six equal square cells.
+
+tofu.jpg, eggs.jpg, scallions.jpg: reused existing cooking mobile/assets/market assets; demo ingredient thumbnails, no newly sourced external photos.

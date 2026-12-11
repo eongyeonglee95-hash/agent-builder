@@ -8,3 +8,8 @@ mobile-site.tar.gz
 # 로컬 비밀값(인증키 등)
 .env
 .env.local
+
+# 윤문 스킬의 임시 산출물
+_workspace/
+# 별도 Git을 사용하는 Sites 작업 체크아웃. GitHub 보관본은 fridge-designs-source/
+prototypes/fridge-designs/
