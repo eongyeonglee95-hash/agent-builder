@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>정체성 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<style>
+:root{--base:#fbf8f3;--paper:#fff;--ink:#1f1b16;--muted:#7a7268;--line:#ece6dc;--soft:#f3eee6;--accent:#d9573b;--accent-soft:#fbe9e3;--ok:#5b7a5f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e9e4db;font-family:Pretendard,-apple-system,sans-serif;color:var(--ink);padding:32px 24px;display:flex;gap:28px;flex-wrap:wrap;justify-content:center;-webkit-font-smoothing:antialiased}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font-size:13px;color:#5e574e;text-align:center;max-width:390px;line-height:1.5}
+.cap b{color:var(--ink);font-size:15px;display:block;margin-bottom:2px}
+.phone{width:390px;height:844px;background:var(--base);border-radius:38px;overflow:hidden;position:relative;box-shadow:0 20px 50px rgba(60,40,20,.18)}
+.scroll{height:100%;overflow:hidden;padding:54px 20px 100px}
+.serif{font-family:'Gowun Batang',serif;letter-spacing:-.02em}
+.nav{position:absolute;left:0;right:0;bottom:0;height:82px;background:rgba(251,248,243,.96);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:10px;font-size:11px;color:var(--muted)}
+.nav span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.nav i{width:22px;height:22px;border:1.8px solid currentColor;border-radius:7px;display:block}
+.nav .on{color:var(--ink);font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.top h1{font-size:26px;font-weight:800;letter-spacing:-.04em}
+.who{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dots{display:flex}.dots em{width:20px;height:20px;border-radius:50%;border:2px solid var(--base);margin-left:-6px;display:grid;place-items:center;font-size:10px;font-style:normal;color:#fff}
+/* fridge */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:16px}
+.stats div{padding:11px 0;text-align:center;font-size:11.5px;color:var(--muted)}
+.stats div+div{border-left:1px solid var(--line)}
+.stats strong{display:block;font-size:19px;color:var(--ink);font-weight:800;margin-bottom:1px}
+.stats .hot strong{color:var(--accent)}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:14px;font-size:15px;font-weight:600;color:var(--muted)}
+.tabs span{padding-bottom:9px}.tabs .on{color:var(--ink);border-bottom:2.5px solid var(--ink)}
+.tabs small{font-weight:500;font-size:12px;margin-left:2px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 9px}
+.sec h2{font-size:15px;font-weight:700}.sec a{font-size:12.5px;color:var(--muted);text-decoration:none}
+.urgent{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px}
+.tile .ph{aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--soft);position:relative}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .d{position:absolute;left:6px;top:6px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px}
+.tile p{font-size:13px;font-weight:600;margin-top:6px}
+.tile small{font-size:11.5px;color:var(--muted)}
+.rows{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:2px 12px}
+.row{display:flex;align-items:center;gap:11px;padding:9px 0}
+.row+.row{border-top:1px solid var(--line)}
+.row .th{width:42px;height:42px;border-radius:10px;overflow:hidden;background:var(--soft);flex:none;display:grid;place-items:center;font-weight:700;color:var(--muted);font-size:15px}
+.row .th img{width:100%;height:100%;object-fit:cover}
+.row .nm{flex:1;min-width:0}.row .nm b{font-size:14.5px;font-weight:600;display:block}
+.row .nm span{font-size:12px;color:var(--muted)}
+.row .left{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.row .left.hot{color:var(--accent);font-weight:700}
+.cart{position:absolute;left:16px;right:16px;bottom:94px;background:var(--ink);color:#fff;border-radius:14px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px}
+.cart b{font-weight:700}.cart span{color:#cfc6b8;font-size:12.5px}
+/* recommend */
+.greet{font-size:13px;color:var(--muted);margin-bottom:3px}
+.chips{display:flex;gap:7px;margin:14px 0 16px;overflow:hidden}
+.chip{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:500}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.hero{background:var(--paper);border-radius:18px;overflow:hidden;border:1px solid var(--line);margin-bottom:18px}
+.hero .ph{height:200px;background:var(--soft);position:relative}
+.hero img{width:100%;height:100%;object-fit:cover}
+.why{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.94);border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600}
+.why em{font-style:normal;color:var(--accent)}
+.hero .bd{padding:13px 15px 15px}
+.hero h3{font-size:23px;margin-bottom:5px}
+.meta{font-size:12.5px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
+.meta .ok{color:var(--ok);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 11px}
+.card .ph{aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--soft);position:relative}
+.card img{width:100%;height:100%;object-fit:cover}
+.plus{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:19px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.card h4{font-size:17px;margin:8px 0 2px;line-height:1.25}
+.card .meta{font-size:12px}
+.need{color:var(--accent);font-weight:700}
+/* recipe */
+.rphoto{margin:-54px -20px 0;height:300px;position:relative;background:var(--soft)}
+.rphoto img{width:100%;height:100%;object-fit:cover}
+.back{position:absolute;left:16px;top:50px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:18px}
+.mine{position:absolute;right:16px;top:50px;background:rgba(255,255,255,.92);border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700}
+.rhead{background:var(--base);margin:-22px -20px 0;border-radius:22px 22px 0 0;padding:20px 20px 0;position:relative}
+.rhead h1{font-size:30px;line-height:1.2;margin-bottom:8px}
+.rmeta{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:12px 0 14px}
+.rmeta div{text-align:center;padding:9px 0;font-size:11.5px;color:var(--muted)}
+.rmeta strong{display:block;font-size:15px;color:var(--ink)}
+.rmeta div+div{border-left:1px solid var(--line)}
+.fam{background:var(--accent-soft);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;margin-bottom:16px}
+.fam b{color:var(--accent)}
+.ing{list-style:none}
+.ing li{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14.5px;border-bottom:1px solid var(--line)}
+.ing .q{margin-left:auto;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.ing .has{width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;font-size:11px;display:grid;place-items:center;flex:none}
+.ing .no{width:18px;height:18px;border-radius:50%;border:1.6px dashed var(--accent);flex:none}
+.ing .buy{font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:3px 9px;margin-left:8px}
+.start{position:absolute;left:16px;right:16px;bottom:24px;height:54px;border-radius:16px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:16px;font-weight:700;box-shadow:0 8px 20px rgba(217,87,59,.3)}
+</style>
+</head>
+<body>
+
+<!-- 1. 냉장고: 재고조사 + 컬리 -->
+<div class="col">
+<div class="phone"><div class="scroll">
+  <div class="top"><h1>우리집 냉장고</h1><div class="who"><div class="dots"><em style="background:#d9573b">엄</em><em style="background:#5b7a5f">아</em><em style="background:#c49a6b">딸</em></div>같이 봐요</div></div>
+  <div class="stats"><div><strong>18</strong>재료</div><div class="hot"><strong>3</strong>빨리 먹을 것</div><div><strong>4</strong>장볼 것</div></div>
+  <div class="tabs"><span class="on">냉장 <small>12</small></span><span>냉동 <small>4</small></span><span>실온 <small>2</small></span></div>
+  <div class="sec"><h2>빨리 먹어야 해요</h2><a href="#">이걸로 요리 ›</a></div>
+  <div class="urgent">
+    <div class="tile"><div class="ph"><img src="../mobile/assets/market/tofu.jpg" alt=""><span class="d">오늘</span></div><p>두부</p><small>반 모</small></div>
+    <div class="tile"><div class="ph"><img src="../mobile/assets/market/sprouts.jpg" alt=""><span class="d">1일</span></div><p>콩나물</p><small>1봉지</small></div>
+    <div class="tile"><div class="ph"><img src="../mobile/assets/market/scallions.jpg" alt=""><span class="d">2일</span></div><p>대파</p><small>2대</small></div>
+  </div>
+  <div class="sec"><h2>채소</h2><a href="#">5</a></div>
+  <div class="rows">
+    <div class="row"><div class="th"><img src="../mobile/assets/market/carrot.jpg" alt=""></div><div class="nm"><b>당근</b><span>2개 · 12/8 넣음</span></div><span class="left">5일</span></div>
+    <div class="row"><div class="th"><img src="../mobile/assets/market/onion.jpg" alt=""></div><div class="nm"><b>양파</b><span>3개 · 12/5 넣음</span></div><span class="left">9일</span></div>
+    <div class="row"><div class="th">애</div><div class="nm"><b>애호박</b><span>1개 · 12/9 넣음</span></div><span class="left hot">3일</span></div>
+  </div>
+  <div class="sec" style="margin-top:16px"><h2>달걀·유제품</h2><a href="#">2</a></div>
+  <div class="rows">
+    <div class="row"><div class="th"><img src="../mobile/assets/market/eggs.jpg" alt=""></div><div class="nm"><b>달걀</b><span>6개 · 컬리 12/7</span></div><span class="left">10일</span></div>
+  </div>
+</div>
+<div class="cart"><div><b>장볼 것 4</b> <span>· 우유, 김, 표고, 청양고추</span></div><b>›</b></div>
+<div class="nav"><span><i></i>오늘 저녁</span><span class="on"><i></i>냉장고</span><span><i></i>먹은 기록</span><span><i></i>우리 가족</span></div>
+</div>
+<p class="cap"><b>① 냉장고: 재고조사 + 컬리</b>칸별 목록(NoWaste), 사진·이름·양 한 줄(컬리 상품 목록). 급한 것만 사진 타일로 위에 올리고, 나머지는 줄 목록이에요. 사진이 없으면 첫 글자로 채워요.</p>
+</div>
+
+<!-- 2. 추천: Picnic 고도화 -->
+<div class="col">
+<div class="phone"><div class="scroll">
+  <p class="greet">목요일 저녁 · 가족 3명</p>
+  <h1 style="font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1.3">오늘 저녁,<br>뭐 해 먹을까요</h1>
+  <div class="chips"><span class="chip on">냉장고에 있는 걸로</span><span class="chip">20분 안에</span><span class="chip">아이랑</span><span class="chip">국물</span></div>
+  <div class="hero">
+    <div class="ph"><img src="../mobile/assets/tableware/doenjang-soup.jpg" alt=""><span class="why">오늘까지인 <em>두부</em>를 써요</span></div>
+    <div class="bd"><h3 class="serif">두부된장찌개</h3><div class="meta"><span class="ok">재료 다 있어요</span>· 25분 · 아이도 먹어요</div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="ph"><img src="../mobile/assets/tableware/sprout-rice.jpg" alt=""></div><h4 class="serif">콩나물밥</h4><div class="meta"><span class="ok">다 있어요</span>· 30분</div></div>
+    <div class="card"><div class="ph"><img src="../mobile/assets/tableware/egg-rice.jpg" alt=""><span class="plus">+</span></div><h4 class="serif">간장달걀밥</h4><div class="meta"><span class="need">김만 사면 돼요</span></div></div>
+    <div class="card"><div class="ph"><img src="../mobile/assets/tableware/seaweed-soup.jpg" alt=""></div><h4 class="serif">소고기미역국</h4><div class="meta"><span class="ok">다 있어요</span>· 40분</div></div>
+    <div class="card"><div class="ph"><img src="../mobile/assets/tableware/shiitake-beef.jpg" alt=""><span class="plus">+</span></div><h4 class="serif">표고소고기볶음</h4><div class="meta"><span class="need">표고만 사면 돼요</span></div></div>
+  </div>
+</div>
+<div class="nav"><span class="on"><i></i>오늘 저녁</span><span><i></i>냉장고</span><span><i></i>먹은 기록</span><span><i></i>우리 가족</span></div>
+</div>
+<p class="cap"><b>② 추천 레시피: Picnic 고도화</b>Picnic의 사진 격자와 짧은 칩을 가져와요. 우리만의 것을 더했어요. 왜 추천했는지(급한 재료), 재료가 다 있는지, 하나만 사면 되는지를 사진 바로 아래에 써요. "+"를 누르면 없는 재료가 장보기에 들어가요.</p>
+</div>
+
+<!-- 3. 고른 레시피: Mela 고도화 -->
+<div class="col">
+<div class="phone"><div class="scroll">
+  <div class="rphoto"><img src="../mobile/assets/tableware/doenjang-soup.jpg" alt=""><span class="back">‹</span><span class="mine">♡ 우리집 레시피</span></div>
+  <div class="rhead">
+    <h1 class="serif">두부된장찌개</h1>
+    <p style="font-size:13.5px;color:var(--muted)">애호박·두부 넣고 한 냄비로 끝내요</p>
+    <div class="rmeta"><div><strong>25분</strong>시간</div><div><strong>3인분</strong>가족 3명</div><div><strong>쉬움</strong>수고</div></div>
+    <div class="fam"><b>딸</b>은 매운 걸 못 먹어요. 고춧가루는 덜어 낸 뒤 넣어요.</div>
+    <div class="sec"><h2>재료</h2><a href="#">5개 중 4개 있어요</a></div>
+    <ul class="ing">
+      <li><span class="has">✓</span>두부<span class="q">1모</span></li>
+      <li><span class="has">✓</span>애호박<span class="q">½개</span></li>
+      <li><span class="has">✓</span>된장<span class="q">2큰술</span></li>
+      <li><span class="has">✓</span>대파<span class="q">½대</span></li>
+      <li><span class="no"></span>청양고추<span class="q">1개</span><span class="buy">+ 장보기</span></li>
+    </ul>
+  </div>
+</div>
+<span class="start">요리 시작</span>
+</div>
+<p class="cap"><b>③ 고른 레시피: Mela 고도화</b>Mela처럼 사진 크게, 요리 이름만 명조체로 크게, 나머지는 작고 조용하게. 우리만의 것: 가족 입맛 한 줄, 재료마다 있는지 표시, 없는 건 그 자리에서 장보기에 담기. 분량 숫자는 포인트 색으로(Crouton).</p>
+</div>
+
+</body>
+</html>
