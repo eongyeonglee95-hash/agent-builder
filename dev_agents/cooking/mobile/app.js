@@ -360,10 +360,8 @@
       ${state.active?`<a class="resume-row" href="#cook">${icon('pan')}<span><strong>${esc(state.active.title)}</strong><small>${(state.active.step||0)+1}단계부터 계속</small></span>${icon('chevron')}</a>`:''}
       <section class="section menu-section" aria-labelledby="menu-heading"><div class="section-heading"><h2 id="menu-heading">오늘의 한끼</h2><a class="text-button" href="#family">우리 가족 ${icon('chevron')}</a></div>
       ${recommended.length?`<div class="home-feed">${recommended.map((item,index)=>menuCard(item,index)).join('')}</div>`:`<div class="notice"><p>우리 가족이 먹을 수 있는 메뉴가 아직 없어요.</p><a class="text-button" href="#create">내 레시피 등록 ${icon('plus')}</a></div>`}
-      <details class="recommendation-rules"><summary>추천 기준</summary><p>냉장고 재료와 요리 시간, 지난번 평가를 보고 골랐어요. 최근에 먹은 건 뒤로 뺐어요.</p><p>피할 재료가 든 메뉴는 뺐어요. 그래도 전체 재료와 제품 표시는 직접 확인해 주세요.</p></details>
       </section>
-      ${recent?`<section class="section recent-cook"><div class="section-heading"><h2>최근 요리</h2><a class="text-button" href="#notes">전체 보기</a></div><a class="note-teaser" href="${href('entry',recent.id)}">${recipeImage(recent.recipeSnapshot||recipe(recent.recipeId)||{title:recent.title})}<div><strong>${esc(recent.title)}</strong><p>${esc(recent.next||advice(recent))}</p></div>${icon('chevron')}</a><button class="button secondary" data-action="recook" data-id="${esc(recent.id)}">${icon('pan')}다시 만들기</button></section>`:''}
-      <p class="source-footnote"><a class="inline-link" href="#about">이용 안내</a></p>`;
+      ${recent?`<section class="section recent-cook"><div class="section-heading"><h2>최근 요리</h2><a class="text-button" href="#notes">전체 보기</a></div><a class="note-teaser" href="${href('entry',recent.id)}">${recipeImage(recent.recipeSnapshot||recipe(recent.recipeId)||{title:recent.title})}<div><strong>${esc(recent.title)}</strong><p>${esc(recent.next||advice(recent))}</p></div>${icon('chevron')}</a><button class="button secondary" data-action="recook" data-id="${esc(recent.id)}">${icon('pan')}다시 만들기</button></section>`:''}`;
   }
   function findRecipes(query) {
     const q = query.replace(/\s/g, '').toLowerCase();

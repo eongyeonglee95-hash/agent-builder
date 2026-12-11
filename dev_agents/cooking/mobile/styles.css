@@ -69,9 +69,6 @@ svg.icon { width: 24px; height: 24px; flex: 0 0 auto; stroke: currentColor; fill
 .menu-open { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 650; padding-top: 10px; margin-top: auto; }
 .menu-open .icon { width: 15px; height: 15px; }
 .menu-card:hover .menu-open { text-decoration: underline; text-underline-offset: 4px; }
-.recommendation-rules { margin-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
-.recommendation-rules summary { cursor: pointer; padding: 14px 0; min-height: 44px; font-weight: 650; }
-.recommendation-rules p { margin-bottom: 12px; }
 @media (max-width: 350px) {
   .menu-grid { gap: 24px 12px; }
   .menu-card h3 { font-size: 16px; }
