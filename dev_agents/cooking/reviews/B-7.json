@@ -1,39 +1,38 @@
 {
-  "revision": "2026-12-11-compact",
-  "reviewedAt": "2026-12-11T07:37:08.438Z",
+  "revision": "2026-12-11-td01-sites",
+  "reviewedAt": "2026-12-11T08:12:40.803827+00:00",
   "reviewer": "Codex",
-  "url": "https://our-table.fly.dev/#home",
-  "environment": "운영 사이트 b18dc9a · Chromium 320/390/430px · 운영 API 차단 · 실제 아이폰 미확인",
-  "summary": "첫 추천은 작은 정사각 사진 왼쪽·정보 오른쪽으로 배치했다. 아래 추천은 두 열을 유지한다.",
+  "url": "https://today-table-mobile-hw-1207.eongyeonglee95.chatgpt.site/#TD-01",
+  "environment": "GPT Sites v9 · 배포본과 같은 소스 f74f4ff · 로컬 Chromium 320/390/430/1150px · 가상 냉장고 · 실제 아이폰 확인 대기",
+  "summary": "390px에서 첫 사진은 상단 111px부터 201px 정사각형으로 보이고, 아래 두 사진과 요리 이름도 한 화면에서 읽힌다.",
   "blocked": false,
   "findings": [
-    "첫 사진은 320/390/430px에서 각각 약 117/140/156px 정사각형으로 보여 가로로 긴 틀의 양옆 빈 공간이 사라졌다.",
-    "제목·시간·재료·추천 이유가 사진 오른쪽에 모이고, 분류와 AI 예시 표시는 사진 안에 유지된다.",
-    "세 너비의 캡처를 직접 열어 정렬을 확인했다. 가로 넘침·자바스크립트 오류 없이 첫 레시피를 열었고 긴 요리 이름도 화면 밖으로 넘치지 않았다.",
-    "추천 기준·이용 안내 삭제도 유지한다. 고정 하단 메뉴는 전체 페이지 캡처에서 첫 화면 하단 위치에 찍힌다."
+    "Sites v9 배포 성공. 접근 권한이 필요한 주소로 비로그인 브라우저는 HTTP 401을 받았다. 캡처와 화면 검증에는 배포한 소스를 그대로 사용했다.",
+    "320·390·430px에서 첫 사진이 다음 사진보다 크다. 두 번째와 세 번째 사진은 같은 줄에 있고 마지막 단독 메뉴는 한 줄 너비를 쓴다.",
+    "가상 두부의 입력 기한을 오늘로 두면 두부 추천과 기한이 함께 보인다. 빈 냉장고에서 재료 넣기, 검색, 레시피, 뒤로 가기, 사진 오류 대체 그릇을 확인했다."
   ],
   "screenshots": [
     {
-      "file": "B-7/2026-12-11-compact/home-320.png",
-      "caption": "320px · 운영 첫 추천 가로 배치"
+      "file": "B-7/2026-12-11-td01-sites/td01-390.png",
+      "caption": "390px · GPT Sites TD-01 · 모바일"
     },
     {
-      "file": "B-7/2026-12-11-compact/home-390.png",
-      "caption": "390px · 운영 첫 추천 가로 배치"
+      "file": "B-7/2026-12-11-td01-sites/td01-320.png",
+      "caption": "320px · GPT Sites TD-01 · 모바일"
     },
     {
-      "file": "B-7/2026-12-11-compact/home-430.png",
-      "caption": "430px · 운영 첫 추천 가로 배치"
+      "file": "B-7/2026-12-11-td01-sites/td01-430.png",
+      "caption": "430px · GPT Sites TD-01 · 모바일"
+    },
+    {
+      "file": "B-7/2026-12-11-td01-sites/td01-1150.png",
+      "caption": "1150px · GPT Sites TD-01 · 데스크톱"
     }
   ],
   "checks": [
     {
-      "id": "photo-size",
-      "label": "아이폰에서 첫 추천 사진 크기가 보기 편해요."
-    },
-    {
-      "id": "read-and-open",
-      "label": "아이폰에서 옆의 제목·재료가 잘 읽히고 눌러서 레시피를 열 수 있어요."
+      "id": "td01-first-impression",
+      "label": "휴대폰에서 첫 접시와 아래 두 메뉴가 잘 보이고 마음에 들어요."
     }
   ]
 }
