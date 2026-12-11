@@ -9,6 +9,11 @@
     ['두부',4],['상추',4],['깻잎',4],['바나나',4],['쪽파',5],['버섯',5],['팽이',5],['오이',5],['애호박',5],['호박',5],['가지',5],['브로콜리',5],['토마토',5],['블루베리',5],['어묵',5],
     ['대파',7],['파프리카',7],['피망',7],['방울토마토',7],['우유',7],['햄',7],['베이컨',7],['새송이',7],['요거트',10],['요구르트',10],['무',10],['양배추',10],['배추',10],['단감',10],['귤',10],
     ['장조림',7],['반찬',4],['당근',14],['고구마',14],['치즈',14],['달걀',21],['감자',21],['사과',21],['양파',30],['버터',30]].sort((a,b)=>b[0].length-a[0].length);
+  // Where it is kept. Guessed from the name until someone moves it; most things go in the fridge.
+  const PLACES=['fridge','freezer','room'];
+  const FREEZER=['냉동','만두','아이스크림','동그랑땡','너겟','돈가스','돈까스','떡갈비','얼음'];
+  const ROOM=['쌀','감자','고구마','양파','바나나','라면','국수','파스타','밀가루','부침가루','튀김가루','통조림','참치캔','스팸'];
+  function placeOf(item){if(item&&PLACES.includes(item.place))return item.place;const k=key(item&&item.name);if(!k)return 'fridge';if(FREEZER.some(w=>k.includes(w)))return 'freezer';if(ROOM.some(w=>k===w||k.endsWith(w)))return 'room';return 'fridge';}
   const dayOf=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value))?value:null;
   const today=(now=new Date())=>`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
   function shelfDays(name){const k=key(name);const hit=SHELF.find(([word])=>k.includes(word));return hit?hit[1]:null;}
@@ -17,7 +22,8 @@
     const day=d=>Math.round((Date.parse(today(now))-Date.parse(d))/86400000),useBy=dayOf(item&&item.useBy);
     if(useBy){const left=-day(useBy);return {age:null,limit:null,left,useBy,state:left<0?'over':left<=1?'soon':'ok'};}
     const added=dayOf(item&&item.addedAt);if(!added)return null;
-    const age=Math.max(0,day(added)),limit=shelfDays(item.name);
+    // Frozen without a pack date: no guess. We do not stretch fridge days for the freezer.
+    const age=Math.max(0,day(added)),limit=placeOf(item)==='freezer'?null:shelfDays(item.name);
     if(limit==null)return {age,limit:null,left:null,state:'ok'};
     const left=limit-age,d=new Date(Date.parse(added)+limit*86400000);return {age,limit,left,useBy:d.toISOString().slice(0,10),guess:true,state:left<0?'over':left<=1?'soon':'ok'};
   }
@@ -30,7 +36,7 @@
     const p=empty(),seen=new Set();
     if(!input||typeof input!=='object')return p;
     for(const name of Array.isArray(input.staples)?input.staples:[]){const n=clean(name),k=key(n);if(k&&!seen.has(k)){p.staples.push(n);seen.add(k);}if(p.staples.length>=40)break;}
-    for(const item of Array.isArray(input.ingredients)?input.ingredients:[]){if(!item||typeof item!=='object')continue;const name=clean(item.name),k=key(name);if(k&&!seen.has(k)){const added=dayOf(item.addedAt),useBy=dayOf(item.useBy),entry={name,quantity:clean(item.quantity)};if(added)entry.addedAt=added;if(useBy)entry.useBy=useBy;p.ingredients.push(entry);seen.add(k);}if(p.ingredients.length>=100)break;}
+    for(const item of Array.isArray(input.ingredients)?input.ingredients:[]){if(!item||typeof item!=='object')continue;const name=clean(item.name),k=key(name);if(k&&!seen.has(k)){const added=dayOf(item.addedAt),useBy=dayOf(item.useBy),entry={name,quantity:clean(item.quantity)};if(added)entry.addedAt=added;if(useBy)entry.useBy=useBy;if(PLACES.includes(item.place))entry.place=item.place;p.ingredients.push(entry);seen.add(k);}if(p.ingredients.length>=100)break;}
     p.updatedAt=typeof input.updatedAt==='string'&&!Number.isNaN(Date.parse(input.updatedAt))?input.updatedAt:null;
     return p;
   }
@@ -70,7 +76,7 @@
     out.ready.sort(by);out.buy.sort(by);out.rest.sort(by);
     return out;
   }
-  const api={STAPLES,QUICK,SHELF,empty,key,normalize,names,match,merge,addMany,usingIngredients,sortOut,today,shelfDays,freshness};
+  const api={STAPLES,QUICK,SHELF,PLACES,placeOf,empty,key,normalize,names,match,merge,addMany,usingIngredients,sortOut,today,shelfDays,freshness};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.TablePantry=api;
 })(typeof window==='undefined'?null:window);

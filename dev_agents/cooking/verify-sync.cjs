@@ -1,6 +1,7 @@
 // Family sharing: merge rules, passcode gate, and two phones staying in step.
 // Starts its own server on port 4177 with a throwaway data folder.
 const {chromium,expect}=require(process.env.PLAYWRIGHT_MODULE||'/Users/hanwha/agent-builder/dev_agents/retire-together/web/node_modules/@playwright/test');
+const openChip=async(pg,n)=>{const c=pg.locator('.fridge-chip',{hasText:n}).first();if(await c.getAttribute('aria-expanded')!=='true')await c.click();};
 const addOpen=async pg=>{if(!(await pg.locator('#pantry-name').count()))await pg.locator('[data-action="pantry-add-open"]').first().click();return pg;};
 const assert=require('node:assert/strict');const {spawn}=require('node:child_process');const fs=require('node:fs');const os=require('node:os');const path=require('node:path');
 const S=require('./mobile/sync.js');
@@ -38,17 +39,17 @@ assert.equal(S.plan('recipes',{version:2,hash:h([]),base:{}},[],2,undefined),nul
     await (await addOpen(a)).locator('#pantry-name').fill('두부');await a.getByRole('button',{name:'넣기',exact:true}).click();
     await (await addOpen(a)).locator('#pantry-name').fill('대파');await a.getByRole('button',{name:'넣기',exact:true}).click();
     await expect.poll(async()=>(await (await a.request.get(BASE+'api/state?sections=pantry')).json()).pantry.data?.ingredients?.length).toBe(2);
-    await enter(b);await expect(b.locator('.pantry-list li')).toHaveCount(2);await expect(b.locator('.pantry-list')).toContainText('두부');
+    await enter(b);await expect(b.locator('.fridge-chip')).toHaveCount(2);await expect(b.locator('.fridge')).toContainText('두부');
     // 4. Both change the fridge before syncing again: B uses up 두부 and adds 양파, A adds 달걀
-    await b.getByRole('button',{name:'두부 다 썼어요'}).click();
+    await openChip(b,'두부');await b.getByRole('button',{name:'두부 다 썼어요'}).click();
     await (await addOpen(b)).locator('#pantry-name').fill('양파');await b.getByRole('button',{name:'넣기',exact:true}).click();
     await (await addOpen(a)).locator('#pantry-name').fill('달걀');await a.getByRole('button',{name:'넣기',exact:true}).click();
-    const names=p=>p.$$eval('.pantry-list li strong',els=>els.map(e=>e.textContent).sort());
+    const names=p=>p.$$eval('.fridge-chip',els=>els.map(e=>e.textContent).sort());
     for(const p of [a,b,a,b]){await p.waitForTimeout(1200);await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));}
     await expect.poll(()=>names(a),{timeout:15000}).toEqual(['달걀','대파','양파']);
     await expect.poll(()=>names(b),{timeout:15000}).toEqual(['달걀','대파','양파']);
     // 5. Stays after reload, and a third device starts from the shared copy
-    await a.reload();await expect(a.locator('.pantry-list li')).toHaveCount(3);await expect(a.locator('#gate')).toHaveCount(0);
+    await a.reload();await expect(a.locator('.fridge-chip')).toHaveCount(3);await expect(a.locator('#gate')).toHaveCount(0);
     const c=await phone();await enter(c);await expect.poll(()=>names(c)).toEqual(['달걀','대파','양파']);
     console.log('verify-sync OK');
   }finally{await browser.close();server.kill();fs.rmSync(data,{recursive:true,force:true});}

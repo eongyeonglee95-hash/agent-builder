@@ -22,3 +22,10 @@ const merged=P.merge({ingredients:[{name:'쌀',quantity:'2kg'}],staples:['소금
 assert.deepEqual(merged.ingredients,[{name:'쌀',quantity:'2kg'},{name:'두부',quantity:''}]);assert.deepEqual(merged.staples,['소금','설탕']);
 assert.equal(P.normalize({ingredients:Array.from({length:150},(_,i)=>({name:String.fromCodePoint(0xac00+i)}))}).ingredients.length,100);
 console.log('PASS: pantry normalization, aliases, distinct products, partial name matching, quantity semantics, merge preservation and limits.');
+// B-5: storage place — guessed from the name, kept when moved; no guessed countdown in the freezer.
+{const P=require('./mobile/pantry.js'),a=require('node:assert/strict');
+a.equal(P.placeOf({name:'냉동만두'}),'freezer');a.equal(P.placeOf({name:'감자'}),'room');a.equal(P.placeOf({name:'김치'}),'fridge');a.equal(P.placeOf({name:'두부',place:'freezer'}),'freezer');
+a.deepEqual(P.normalize({ingredients:[{name:'두부',place:'freezer'},{name:'우유',place:'x'}]}).ingredients.map(i=>i.place),['freezer',undefined]);
+a.equal(P.freshness({name:'소고기',addedAt:'2026-12-01',place:'freezer'},new Date('2026-12-11')).left,null);
+a.equal(P.freshness({name:'소고기',addedAt:'2026-12-01'},new Date('2026-12-11')).state,'over');
+console.log('PASS: storage place');}

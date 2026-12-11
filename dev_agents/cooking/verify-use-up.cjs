@@ -3,7 +3,7 @@ const {chromium,expect}=require(process.env.PLAYWRIGHT_MODULE||'/Users/hanwha/ag
 const BASE='http://127.0.0.1:4175/';
 (async()=>{
  const browser=await chromium.launch({channel:'chromium-headless-shell'}),ctx=await browser.newContext({viewport:{width:375,height:667},isMobile:true,hasTouch:true}),page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(BASE+'#pantry');await page.locator('[data-action="pantry-add-open"]').first().click();await page.locator('#pantry-name').fill('콩나물, 쌀');await page.getByRole('button',{name:'넣기',exact:true}).click();await expect(page.locator('.pantry-list li')).toHaveCount(2);
+ await page.goto(BASE+'#pantry');await page.locator('[data-action="pantry-add-open"]').first().click();await page.locator('#pantry-name').fill('콩나물, 쌀');await page.getByRole('button',{name:'넣기',exact:true}).click();await expect(page.locator('.fridge-chip')).toHaveCount(2);
  // Fridge → "뭐 해 먹지" → back returns to the fridge, not home.
  await page.getByRole('button',{name:'이 재료로 뭐 해 먹지'}).click();await expect(page).toHaveURL(/from=pantry/);
  // A-3: grouped results — 콩나물·쌀 makes at least one rice dish possible right now.
@@ -19,6 +19,6 @@ const BASE='http://127.0.0.1:4175/';
  await expect(page.locator('.use-list [aria-pressed="true"]')).toHaveCount(0);
  await rows.filter({hasText:'콩나물'}).getByRole('button',{name:'다 썼어요'}).click();
  await page.getByRole('button',{name:'또 해요',exact:true}).click();await page.getByRole('button',{name:'요리 노트에 남기기'}).click();
- await page.goto(BASE+'#pantry');await page.reload();await expect(page.locator('.pantry-list li')).toHaveCount(1);await expect(page.locator('.pantry-list')).toContainText('쌀');
+ await page.goto(BASE+'#pantry');await page.reload();await expect(page.locator('.fridge-chip')).toHaveCount(1);await expect(page.locator('.fridge')).toContainText('쌀');
  if(errors.length)throw new Error(errors.join('\n'));await browser.close();console.log('use-up ok');
 })().catch(e=>{console.error(e);process.exit(1);});
