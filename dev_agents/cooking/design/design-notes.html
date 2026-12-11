@@ -40,6 +40,7 @@ p{margin:0}
 .step+.step{border-top:1px solid var(--line)}
 .step .n{font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
 .step p{grid-column:2/4;color:var(--muted);font-size:14px;max-width:62ch}
+.step a{color:var(--brand);font-weight:700;text-underline-offset:2px}
 .step .card-id{font-size:12px;color:var(--muted);font-weight:500;margin-left:6px}
 .pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap;background:var(--shelf);color:var(--muted)}
 .pill.draft{background:var(--brand-soft);color:var(--brand)}
@@ -108,6 +109,20 @@ button:disabled{opacity:.5;cursor:default}
       <div class="step"><span class="n">6</span><h3>사진 없는 레시피 카드 <span class="card-id">B-3</span></h3><span class="pill">할 일</span><p>요리 사진이 없으면 들어가는 재료 사진 서너 개를 모아 카드 얼굴로 써요.</p></div>
       <div class="step"><span class="n">7</span><h3>누를 때 손맛</h3><span class="pill">나중에</span><p>다 썼어요를 누르면 칩이 살짝 줄어들며 빠지고, 장보기에서 샀어요를 누르면 냉장고 칸으로 들어가는 짧은 움직임. 움직임 줄이기 설정이면 바로 바뀌어요.</p></div>
       <div class="step"><span class="n">8</span><h3>저녁 부엌용 어두운 화면</h3><span class="pill">나중에</span><p>밤에 요리할 때 눈부시지 않게. 어두운 갈색 바탕에 크림 글씨.</p></div>
+      <div class="step"><span class="n">9</span><h3>우리집 한끼 디자인 시스템</h3><span class="pill">방향 정해지면</span><p>색·글자 크기·간격·모서리, 버튼·칩·재료 카드·기한 표시 같은 부품을 한곳에 모아 두는 기준집이에요. 크림 방향이 확정되고 1~3번이 앱에 들어가면 만들어요. 앱 코드에도 같은 값을 한 파일(색·간격 토큰)로 묶어서, 이후 화면은 Claude와 Codex 모두 그 기준으로 그려요.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="ref">
+    <h2 id="ref">해외 앱에서 빌려올 것</h2>
+    <p class="sec-sub">12월 11일 조사. 우리 앱에 맞는 것만 골랐어요.</p>
+    <div class="steps">
+      <div class="step"><span class="n">·</span><h3>Crouton — 요리 중엔 지금 단계만</h3><span class="pill">조리 화면</span><p>2024 애플 디자인상(인터랙션). 부엌에서는 지금 단계·그 단계에 쓰는 재료·타이머만 크게 보여줘요. 우리 조리 화면에 → 단계 글자를 더 크게, 그 단계 재료를 바로 아래에. <a href="https://developer.apple.com/news/?id=9x75y43e">출처</a></p></div>
+      <div class="step"><span class="n">·</span><h3>Mela — 군더더기 없는 레시피 화면</h3><span class="pill">레시피</span><p>글자·여백만으로 고급스러움을 내요. 요리 모드에서는 화면이 꺼지지 않고 단계만 남아요. → 크림 바탕에 장식 없이, 글자 크기와 굵기만으로 무엇이 먼저인지 보여줘요. <a href="https://www.macstories.net/reviews/mela-an-elegant-and-innovative-recipe-and-cooking-app-for-iphone-ipad-and-mac/">출처</a></p></div>
+      <div class="step"><span class="n">·</span><h3>Picnic — 네모 상품 타일</h3><span class="pill">냉장고·장보기</span><p>네덜란드 장보기 앱. 상품마다 네모 사진 + 이름 타일 하나. 자체 포장은 냉장고 선반 위에 올려 놓고 디자인해요. → 우리 재료 칩도 같은 크기의 네모 사진, 배경은 하나로. <a href="https://repository.tudelft.nl/file/File_24995148-d4ff-48b1-b852-d8128f3b9edc">출처</a> · <a href="https://thedieline.com/?p=44049">포장</a></p></div>
+      <div class="step"><span class="n">·</span><h3>Instacart — 종이처럼 하얀 바탕 + 싱싱한 사진</h3><span class="pill">사진</span><p>색은 바탕에서 빼고 신선한 재료 사진에서 나오게. → 우리 크림 방향과 같은 생각이에요. <a href="https://www.webdesignhot.com/design.md/instacart/">출처</a></p></div>
+      <div class="step"><span class="n">·</span><h3>NoWaste·Fridgely — 냉장·냉동·실온 나눠 보기, 기한 알림</h3><span class="pill">이미 함</span><p>두 앱 모두 칸 나누기·기한 알림·영수증 찍기가 핵심. 우리도 다 있어요. 다만 NoWaste는 "칸을 잘못 넣는다"는 리뷰가 있어요 → 칸 옮기기를 한 번에 되게 둔 우리 방식이 맞아요. <a href="https://apps.apple.com/us/app/nowaste-food-inventory-list/id926211004">출처</a> · <a href="https://apps.apple.com/us/app/fridgely/id988016972">Fridgely</a></p></div>
+      <div class="step"><span class="n">·</span><h3>HappyPan — 긴 설명을 그림 단계로</h3><span class="pill">나중에</span><p>2026 뉴욕 디자인상 은상(UX). 모호한 레시피 설명을 그림 단계로 바꿔줘요. → 레시피 단계에 작은 그림을 붙이는 건 디자인 시스템 다음에. <a href="https://nydesignawards.com/winner-info.php?id=4243">출처</a></p></div>
     </div>
   </section>
 
