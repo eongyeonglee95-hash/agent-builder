@@ -83,7 +83,14 @@ h2 {font-size:20px}
   background:white;border-radius:10px;font-size:13px;line-height:1.35;overflow-wrap:anywhere
 }
 .fridge-chip[aria-expanded="true"] {border-color:var(--plum);box-shadow:none;background:var(--accent-soft)}
-.fridge-chip .fridge-tag {position:absolute;right:2px;top:2px;padding:2px 4px;background:white;border-radius:5px;font-size:10px}
+.fridge-chip .fridge-tag {
+  max-width:100%;padding:2px 4px;border-radius:6px;background:var(--subtle);color:var(--ink);
+  font-size:11px;font-weight:650;line-height:1.45;font-variant-numeric:tabular-nums;word-break:keep-all
+}
+.fridge-soon .fridge-tag {background:#fff1d9;color:#835119}
+.fridge-over .fridge-tag {background:#fbeae6;color:#983f32}
+.fridge-unknown .fridge-tag {background:var(--subtle);color:var(--muted)}
+.fridge-name {max-width:100%;word-break:keep-all}
 .market-item-photo {display:block;flex:none;width:58px;height:58px;overflow:hidden;border-radius:10px;background:var(--subtle)}
 .market-item-photo img {width:100%;height:100%;object-fit:cover}
 .scan-progress {margin:24px 0;padding:30px 16px;background:var(--accent-soft);border-radius:16px;text-align:center}

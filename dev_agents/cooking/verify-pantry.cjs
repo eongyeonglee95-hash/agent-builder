@@ -31,3 +31,31 @@ a.equal(P.freshness({name:'소고기',addedAt:'2026-12-01'},new Date('2026-12-11
 console.log('PASS: storage place');}
 // Snacks are left unticked after a photo read.
 {const P=require('./mobile/pantry.js');for(const n of ['고구마말랭이','땅콩 쌀전병','감자칩','초코파이','젤리'])assert.ok(P.isSnack(n),n);for(const n of ['고구마','땅콩','쌀','감자','두부','우유'])assert.ok(!P.isSnack(n),n);console.log('PASS: snacks');}
+
+// Display sorting must preserve the stored indices used to edit and move each item.
+{
+ const now=new Date('2026-12-11T12:00:00');
+ const items=[
+   {name:'돼지 앞다리살',useBy:'2026-12-16'},
+   {name:'두부',addedAt:'2026-12-10'},
+   {name:'깐양파'},
+   {name:'한우 다짐육',useBy:'2026-12-14'},
+   {name:'무농약 시금치',useBy:'2026-12-13'},
+   {name:'닭다리살',place:'freezer',addedAt:'2026-12-10'},
+   {name:'고구마말랭이'},
+ ];
+ const rows=P.shelfRows(items,now);
+ assert.deepEqual(rows.map(row=>row.n),[4,2,3,0,5,1,6]);
+ assert.ok(rows.every(row=>row.i===items[row.n]));
+ assert.deepEqual(rows.map(row=>P.remainingLabel(row.f)),[
+   '2일 남음','기한 미확인','3일 남음','5일 남음','기한 미확인','예상 3일 남음','기한 미확인'
+ ]);
+ for(const [item,label] of [
+   [{name:'달걀',useBy:'2026-12-11'},'오늘까지'],
+   [{name:'두부',addedAt:'2026-12-08',useBy:'2026-12-09'},'2일 지남'],
+   [{name:'두부',addedAt:'2026-12-06'},'예상 1일 지남'],
+   [{name:'두부',addedAt:'2026-12-07'},'예상 오늘까지'],
+   [{name:'냉동 새우',useBy:'2027-01-01'},'21일 남음'],
+ ])assert.equal(P.remainingLabel(P.freshness(item,now)),label);
+ console.log('PASS: ingredients sorted together, original indices and pack/estimated/unknown countdowns');
+}

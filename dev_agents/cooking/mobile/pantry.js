@@ -16,6 +16,34 @@
   // Snacks eaten as they are, not cooked with: left unticked when a photo is read.
   const SNACK=['과자','말랭이','전병','쿠키','비스킷','크래커','사탕','젤리','초콜릿','초코','스낵','칩','강정','약과','웨하스','캔디','껌','팝콘','양갱','유과','뻥튀기'];
   const isSnack=name=>{const k=key(name);return !!k&&SNACK.some(w=>k.includes(w));};
+  // Used only for display order. Product names and family records keep their original values.
+  const FOOD_TYPES=[
+    /(?:채소|야채|나물|숙주|버섯|새송이|양송이|팽이|표고|느타리|양파|대파|쪽파|마늘|고추|당근|오이|감자|고구마|배추|상추|깻잎|시금치|부추|미나리|호박|가지|무|브로콜리|양상추|피망|파프리카|토마토|셀러리|샐러리|청경채|샐러드채소|치커리|케일|로메인|연근|우엉|양배추|옥수수|아스파라거스|생강|쑥갓|달래|냉이|애플민트|파)$/,
+    /(?:고기|한우|한돈|다짐육|정육|오리훈제|훈제오리|닭|오리|삼겹살|목살|등심|안심|갈비|갈빗살|갈비살|차돌박이|양지|사태|채끝|우삼겹|대패삼겹|항정살|앞다리살|뒷다리살|앞다리|뒷다리|다리살|가슴살|닭다리|닭날개|닭봉|안창살|부채살|토시살|우둔살|설도|소시지|소세지|베이컨|햄)$/,
+    /(?:생선|해물|해산물|새우|오징어|연어|고등어|갈치|삼치|가자미|대구|명태|동태|황태|멸치|참치|꽃게|조개|바지락|홍합|전복|굴|문어|낙지|주꾸미|미역|다시마|어묵)$/,
+    /(?:달걀|계란|유정란|구운란|반숙란|메추리알|특란|대란|우유|치즈|버터|요거트|요구르트|두부|두유|콩)$/,
+    /(?:사과|딸기|바나나|포도|블루베리|귤|오렌지|레몬|키위|참외|수박|복숭아|망고|단감|멜론|배)$/,
+    /(?:쌀|현미|잡곡|보리|귀리|밀가루|떡|국수|라면|파스타|면|빵)$/,
+    /(?:소금|설탕|간장|된장|고추장|후추|기름|식용유|식초|깨|맛술|케첩|마요네즈|소스|가루)$/
+  ];
+  function foodType(name){
+    const product=key(name).replace(/(?:국거리(?:용)?|불고기용|볶음용|조림용|구이용|찌개용|볶음탕용|슬라이스)$/,'');
+    const rank=FOOD_TYPES.findIndex(pattern=>pattern.test(product));
+    return rank<0?FOOD_TYPES.length:rank;
+  }
+  const koreanNames=new Intl.Collator('ko',{numeric:true});
+  function shelfRows(items,now=new Date()){
+    return items.map((i,n)=>({i,n,f:freshness(i,now),type:foodType(i.name)}))
+      .sort((a,b)=>a.type-b.type || (a.f?.left??Infinity)-(b.f?.left??Infinity) || koreanNames.compare(a.i.name,b.i.name));
+  }
+  function remainingLabel(f){
+    if(!Number.isFinite(f?.left))return '기한 미확인';
+    let label;
+    if(f.left<0)label=`${-f.left}일 지남`;
+    else if(f.left===0)label='오늘까지';
+    else label=`${f.left}일 남음`;
+    return f.guess?`예상 ${label}`:label;
+  }
   function placeOf(item){if(item&&PLACES.includes(item.place))return item.place;const k=key(item&&item.name);if(!k)return 'fridge';if(FREEZER.some(w=>k.includes(w)))return 'freezer';if(ROOM.some(w=>k===w||k.endsWith(w)))return 'room';return 'fridge';}
   const dayOf=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value))?value:null;
   const today=(now=new Date())=>`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
@@ -79,7 +107,7 @@
     out.ready.sort(by);out.buy.sort(by);out.rest.sort(by);
     return out;
   }
-  const api={STAPLES,QUICK,SHELF,PLACES,SNACK,isSnack,placeOf,empty,key,normalize,names,match,merge,addMany,usingIngredients,sortOut,today,shelfDays,freshness};
+  const api={STAPLES,QUICK,SHELF,PLACES,SNACK,isSnack,placeOf,shelfRows,remainingLabel,empty,key,normalize,names,match,merge,addMany,usingIngredients,sortOut,today,shelfDays,freshness};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.TablePantry=api;
 })(typeof window==='undefined'?null:window);

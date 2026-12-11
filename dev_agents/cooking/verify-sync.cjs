@@ -44,7 +44,7 @@ assert.equal(S.plan('recipes',{version:2,hash:h([]),base:{}},[],2,undefined),nul
     await openChip(b,'두부');await b.getByRole('button',{name:'두부 다 썼어요'}).click();
     await (await addOpen(b)).locator('#pantry-name').fill('양파');await b.getByRole('button',{name:'넣기',exact:true}).click();
     await (await addOpen(a)).locator('#pantry-name').fill('달걀');await a.getByRole('button',{name:'넣기',exact:true}).click();
-    const names=p=>p.$$eval('.fridge-chip',els=>els.map(e=>e.textContent).sort());
+    const names=p=>p.$$eval('.fridge-name',els=>els.map(e=>e.textContent).sort());
     for(const p of [a,b,a,b]){await p.waitForTimeout(1200);await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));}
     await expect.poll(()=>names(a),{timeout:15000}).toEqual(['달걀','대파','양파']);
     await expect.poll(()=>names(b),{timeout:15000}).toEqual(['달걀','대파','양파']);
