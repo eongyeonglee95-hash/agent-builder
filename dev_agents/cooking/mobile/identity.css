@@ -1,0 +1,11 @@
+/* 우리집 한끼 identity layer (PRODUCT.md "사상"). Loaded after market.css; colors and fonts live here. */
+
+/* No half-empty rows: a grid never ends with a lone card next to a blank slot. */
+/* Home picks: with an odd count, the first card goes full width (Picnic-style lead dish). */
+.home-feed > .menu-card:first-child:nth-last-child(odd) {grid-column:1/-1}
+.home-feed > .menu-card:first-child:nth-last-child(odd) .recipe-thumb {aspect-ratio:16/10}
+.home-feed > .menu-card:first-child:nth-last-child(odd) h3 {font-size:20px}
+/* Frequent ingredients: one row that scrolls sideways instead of a 4-column grid with holes. */
+.pantry-quick .quick-search {display:flex;flex-wrap:nowrap;overflow-x:auto;gap:10px;padding-bottom:4px;margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter);scrollbar-width:none}
+.pantry-quick .quick-search::-webkit-scrollbar {display:none}
+.pantry-quick .quick-search .chip {flex:0 0 76px}
