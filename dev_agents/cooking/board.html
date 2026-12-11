@@ -5,44 +5,50 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>한끼 할 일 보드</title>
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--muted:#6f6d66;--line:#e4e1d8;--accent:#f5d34f;--done:#e9e6dc}
-@media (prefers-color-scheme:dark){:root{--bg:#17171a;--card:#222226;--ink:#eeede8;--muted:#9a978f;--line:#34343a;--accent:#d8b72f;--done:#2b2b30}}
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--muted:#6f6d66;--line:#e4e1d8;--accent:#f5d34f;--soft:#efece3}
+@media (prefers-color-scheme:dark){:root{--bg:#17171a;--card:#222226;--ink:#eeede8;--muted:#9a978f;--line:#34343a;--accent:#d8b72f;--soft:#2a2a2f}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif}
-header{padding:20px 16px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-size:22px;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:20px}
+h1{font-size:20px;margin:0}
 .meta{color:var(--muted);font-size:13px}
-.board{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:14px;padding:12px 16px 24px;align-items:start}
-@media (max-width:1000px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:600px){.board{grid-template-columns:1fr}}
-.col h2{font-size:15px;margin:0 0 10px;display:flex;gap:8px;align-items:center}
-.col h2 .n{color:var(--muted);font-weight:500}
-.col.doing h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
-.group{font-size:12px;color:var(--muted);margin:14px 0 6px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
-.card .top{display:flex;gap:8px;align-items:baseline}
-.id{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
-.title{font-weight:600;word-break:keep-all}
-.who{font-size:12px;margin-top:6px}
-.who b{background:var(--accent);color:#1d1d1b;border-radius:4px;padding:1px 6px;font-weight:600}
-.note{font-size:12px;color:var(--muted);margin-top:4px;word-break:keep-all}
-.col.done .card{background:var(--done);border-color:transparent}
-.col.done .title{font-weight:500}
-.empty{color:var(--muted);font-size:13px;padding:8px 0}
-.decisions{padding:0 16px 32px;color:var(--muted);font-size:13px}
-.decisions ul{margin:6px 0 0;padding-left:18px}
-.err{padding:16px;color:#b3261e}
+h2{font-size:14px;color:var(--muted);font-weight:600;margin:28px 0 10px}
+.now{background:var(--accent);color:#1d1d1b;border-radius:14px;padding:20px}
+.now .label{font-size:13px;font-weight:600;opacity:.75}
+.now .task{font-size:22px;font-weight:700;line-height:1.35;margin:6px 0 4px;word-break:keep-all}
+.now .why{font-size:14px;opacity:.8}
+.now .later{margin-top:14px;padding-top:12px;border-top:1px solid rgba(0,0,0,.15);font-size:14px}
+.now .later ol{margin:6px 0 0;padding-left:20px}
+.row{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:8px}
+.who{flex:0 0 auto;font-size:12px;font-weight:700;background:var(--soft);border-radius:6px;padding:2px 8px;margin-top:2px}
+.who.claude{background:var(--accent);color:#1d1d1b}
+.t{font-weight:600;word-break:keep-all}
+.d{font-size:13px;color:var(--muted);margin-top:2px;word-break:keep-all}
+.next{counter-reset:n;list-style:none;margin:0;padding:0}
+.next li{counter-increment:n;display:flex;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.next li::before{content:counter(n);flex:0 0 22px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.next .id,.small-id{font-size:12px;color:var(--muted)}
+details{margin-top:24px;border-top:1px solid var(--line);padding-top:6px}
+summary{cursor:pointer;color:var(--muted);font-size:14px;padding:8px 0}
+details ul{margin:4px 0 0;padding-left:18px;font-size:14px}
+details li{margin:4px 0;word-break:keep-all}
+.empty{color:var(--muted);font-size:14px}
+.err{color:#b3261e}
 </style>
 </head>
 <body>
-<header><h1>우리집 한끼 할 일</h1><span class="meta" id="meta">TASKS.md 읽는 중…</span></header>
-<main class="board" id="board"></main>
-<section class="decisions" id="decisions"></section>
+<div class="wrap">
+<header><h1>우리집 한끼 할 일</h1><span class="meta" id="meta">읽는 중…</span></header>
+<main id="app"></main>
+</div>
 <script>
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const inline=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const inline=s=>esc(s).replace(/`([^`]+)`/g,'$1');
+// "제목 (설명)" → 제목 / 설명
+const split=t=>{const m=t.match(/^(.*?)\s*\(([^()]*)\)\s*$/);let[a,b]=m?[m[1],m[2]]:[t,''];const k=a.indexOf('. ');if(k>0){b=(a.slice(k+2)+' '+b).trim();a=a.slice(0,k);}return[a,b];};
 function parse(md){
-  const out={doing:[],todo:[],mine:[],done:[],decisions:[]};let h2='',h3='',header=null;
+  const d={tasks:{},doing:[],mine:[],done:[],order:[],decisions:[]};let h2='',h3='',header=null;
   for(const raw of md.split('\n')){
     const line=raw.trim();
     if(line.startsWith('## ')){h2=line.slice(3);h3='';header=null;continue}
@@ -51,38 +57,44 @@ function parse(md){
       const cells=line.slice(1,-1).split('|').map(c=>c.trim());
       if(cells.every(c=>/^-+$/.test(c)))continue;
       if(!header){header=cells;continue}
-      const row=Object.fromEntries(header.map((k,i)=>[k,cells[i]||'']));
-      const card={id:row['#'],title:row['할 일'],who:row['담당']||'',note:row['메모']||row['건드리는 파일']||'',group:h3};
-      if(h2==='진행 중')out.doing.push(card);
-      else if(h3.startsWith('C.'))out.mine.push(card);
-      else if(h2==='할 일')(card.who&&!/추천/.test(card.who)?out.doing:out.todo).push(card);
+      const r=Object.fromEntries(header.map((k,i)=>[k,cells[i]||'']));
+      const t={id:r['#'],title:r['할 일'],who:r['담당']||'',note:r['메모']||''};
+      if(h2==='진행 중')d.doing.push(t);
+      else if(h3.startsWith('C.'))d.mine.push(t);
+      else if(h2==='할 일'){d.tasks[t.id]=t;if(t.who&&!/추천/.test(t.who))d.doing.push(t)}
       continue;
     }
     header=null;
-    if(line.startsWith('- ')){
-      if(h2==='완료'){const m=line.slice(2).match(/^([A-D]-\d+)\s+(.*)$/);out.done.push(m?{id:m[1],title:m[2]}:{id:'',title:line.slice(2)})}
-      if(h2==='결정')out.decisions.push(line.slice(2));
-    }
+    if(h2==='순서'&&line)d.order=line.split(/→/).map(x=>x.trim()).filter(Boolean);
+    if(line.startsWith('- ')){if(h2==='완료')d.done.push(line.slice(2));if(h2==='결정')d.decisions.push(line.slice(2))}
   }
-  return out;
+  return d;
 }
-const card=c=>`<div class="card"><div class="top">${c.id?`<span class="id">${esc(c.id)}</span>`:''}<span class="title">${inline(c.title)}</span></div>${c.who?`<div class="who"><b>${esc(c.who)}</b></div>`:''}${c.note?`<div class="note">${inline(c.note)}</div>`:''}</div>`;
-function col(cls,name,items,grouped){
-  let body='';
-  if(!items.length)body='<p class="empty">없어요</p>';
-  else if(grouped){let g=null;for(const c of items){if(c.group!==g){g=c.group;body+=`<div class="group">${esc(g.replace(/^[A-D]\.\s*/,''))}</div>`}body+=card(c)}}
-  else body=items.map(card).join('');
-  return `<section class="col ${cls}"><h2>${name} <span class="n">${items.length}</span></h2>${body}</section>`;
+function view(d){
+  const doingIds=new Set(d.doing.map(t=>t.id));
+  const [first,...rest]=d.mine;
+  let h='';
+  if(first){const [t,why]=split(first.title);
+    h+=`<section class="now"><div class="label">지금 해 주실 일</div><div class="task">${inline(t)}</div>${why?`<div class="why">${inline(why)}</div>`:''}
+    ${rest.length?`<div class="later">그다음에 할 일<ol>${rest.map(x=>`<li>${inline(split(x.title)[0])}</li>`).join('')}</ol></div>`:''}</section>`;
+  }else h+='<section class="now"><div class="label">지금 해 주실 일</div><div class="task">없어요. 쉬셔도 돼요.</div></section>';
+  h+='<h2>Claude·Codex가 하는 중</h2>';
+  h+=d.doing.length?d.doing.map(t=>`<div class="row"><span class="who ${/claude/i.test(t.who)?'claude':''}">${esc(t.who)}</span><div><div class="t">${inline(split(t.title)[0])}</div><div class="d">${esc(t.id)}</div></div></div>`).join(''):'<p class="empty">지금 하는 일은 없어요.</p>';
+  const next=d.order.filter(id=>d.tasks[id]&&!doingIds.has(id)).slice(0,3);
+  if(next.length)h+=`<h2>다음 차례</h2><ol class="next">${next.map(id=>`<li><div><span class="t">${inline(split(d.tasks[id].title)[0])}</span> <span class="id">${esc(id)}</span></div></li>`).join('')}</ol>`;
+  const shown=new Set([...doingIds,...next]);const others=Object.values(d.tasks).filter(t=>!shown.has(t.id));
+  h+=`<details><summary>나머지 할 일 ${others.length}개</summary><ul>${others.map(t=>`<li>${inline(split(t.title)[0])} <span class="small-id">${esc(t.id)}</span></li>`).join('')}</ul></details>`;
+  h+=`<details><summary>끝난 것 ${d.done.length}개</summary><ul>${d.done.map(x=>`<li>${inline(x)}</li>`).join('')}</ul></details>`;
+  if(d.decisions.length)h+=`<details><summary>정한 것 ${d.decisions.length}개</summary><ul>${d.decisions.map(x=>`<li>${inline(x)}</li>`).join('')}</ul></details>`;
+  return h;
 }
-let last='';
+let last='',openState=[];
 async function load(){
   try{
     const md=await (await fetch('TASKS.md?'+Date.now(),{cache:'no-store'})).text();
-    if(md===last)return;last=md;const d=parse(md);
-    document.getElementById('board').innerHTML=col('todo','할 일',d.todo,true)+col('doing','진행 중',d.doing)+col('mine','직접 할 일',d.mine)+col('done','완료',d.done);
-    document.getElementById('decisions').innerHTML=d.decisions.length?`<strong>정한 것</strong><ul>${d.decisions.map(x=>`<li>${inline(x)}</li>`).join('')}</ul>`:'';
-    document.getElementById('meta').textContent='TASKS.md 기준 · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 확인';
-  }catch(e){document.getElementById('board').innerHTML='<p class="err">TASKS.md를 읽지 못했어요. cooking 폴더에서 서버를 켜 주세요.</p>'}
+    if(md!==last){last=md;openState=[...document.querySelectorAll('details')].map(x=>x.open);document.getElementById('app').innerHTML=view(parse(md));document.querySelectorAll('details').forEach((x,i)=>x.open=!!openState[i]);}
+    document.getElementById('meta').textContent=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 기준';
+  }catch(e){document.getElementById('app').innerHTML='<p class="err">할 일 목록을 읽지 못했어요. cooking 폴더에서 node scripts/board.mjs 를 켜 주세요.</p>'}
 }
 load();setInterval(load,5000);
 </script>
