@@ -73,6 +73,8 @@ h1{font-size:26px;font-weight:700;margin:8px 4px 4px;letter-spacing:-.02em}
 .task .num{color:var(--muted);font-variant-numeric:tabular-nums}
 .task .meta{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px;color:var(--muted);flex-wrap:wrap}
 .task .who{margin-left:auto;background:var(--blue-soft);color:var(--blue);border-radius:6px;padding:1px 7px;font-weight:700}
+.who.claude,.owner.claude{background:#fbeee8;color:#c15f3c}.who.codex,.owner.codex{background:#e6f6f1;color:#0b8a6a}
+@media (prefers-color-scheme:dark){.who.claude,.owner.claude{background:#3a2620;color:#f0a285}.who.codex,.owner.codex{background:#123029;color:#5fd4b3}}
 .task .next{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--ink);border-radius:6px;padding:1px 7px;margin-bottom:6px}
 .task .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0 4px}
 .task .bar span{display:block;height:100%;background:var(--blue)}
@@ -126,6 +128,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;back
 <div class="toast" id="toast"></div>
 <script>
 const $=s=>document.querySelector(s);
+const whoCls=w=>/claude/i.test(w||'')?'claude':/codex|gpt/i.test(w||'')?'codex':'';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const plain=s=>esc(s).replace(/`([^`]+)`/g,'$1');
 const chev='<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -159,7 +162,7 @@ function home(list){
 // ---------- 에이전트 화면 ----------
 function taskCard(t,{num,first}={}){
   const [title]=short(t.title),p=progress(t),cat=t.cat||'X';
-  const meta=[t.prio?`<span>${esc(t.prio)}</span>`:'',`<span>${TAG[cat]&&!t.group?TAG[cat]:esc(t.group||'')}</span>`,t.flag?`<span>${esc(t.flag)}</span>`:'',t.id?`<span>${esc(t.id)}</span>`:'',t.who&&!/추천/.test(t.who)?`<span class="who">${esc(t.who)}</span>`:''].join('');
+  const meta=[t.prio?`<span>${esc(t.prio)}</span>`:'',`<span>${TAG[cat]&&!t.group?TAG[cat]:esc(t.group||'')}</span>`,t.flag?`<span>${esc(t.flag)}</span>`:'',t.id?`<span>${esc(t.id)}</span>`:'',t.who&&!/추천/.test(t.who)?`<span class="who ${whoCls(t.who)}">${esc(t.who)}</span>`:''].join('');
   return `<div class="task ${cat}" data-id="${esc(t.id)}" draggable="${!!(cache.cur?.tasks?.editable&&t.id)}" tabindex="0">${first?'<span class="next">다음</span>':''}
     <div class="tt">${num?`<span class="num">${num}</span>`:''}<span>${plain(title)}</span></div><div class="meta">${meta}</div>
     ${p.n&&t.stage!=='done'&&t.stage!=='todo'?`<div class="bar"><span style="width:${Math.round(p.ok/p.n*100)}%"></span></div><div class="prog">${p.ok}/${p.n}단계${p.cur?` · 지금: ${plain(p.cur)}`:''}</div>`:''}</div>`;
@@ -192,7 +195,7 @@ function infoTab(a){
 }
 function agentPage(a,tab){
   return `<div class="page ${tab==='tasks'?'wide':''}"><div class="topbar"><a class="back" href="#/" aria-label="뒤로">${backIcon}</a><span class="t">${esc(a.name)}</span><span class="time" id="time"></span></div>
-    <div class="hero"><div style="display:flex;gap:14px;align-items:center">${avatar(a)}<div><h1>${esc(a.name)}${a.owner?`<span class="owner">${esc(a.owner)} 담당</span>`:''}</h1><div class="lead" style="margin:0">${esc(a.desc)}</div></div></div>
+    <div class="hero"><div style="display:flex;gap:14px;align-items:center">${avatar(a)}<div><h1>${esc(a.name)}${a.owner?`<span class="owner ${whoCls(a.owner)}">${esc(a.owner)} 담당</span>`:''}</h1><div class="lead" style="margin:0">${esc(a.desc)}</div></div></div>
       <div class="actions">${a.live?`<a class="btn primary" href="${esc(a.live)}" target="_blank" rel="noopener"><span class="st" data-ping="${esc(a.live)}"></span>우리 앱 열기</a>`:''}${a.local?`<a class="btn" href="${esc(a.local)}" target="_blank" rel="noopener"><span class="st" data-ping="${esc(a.local)}"></span>고치는 중인 앱</a>`:''}<a class="btn" href="${esc(a.repo)}" target="_blank" rel="noopener">깃허브</a></div></div>
     <div class="seg" role="tablist"><button role="tab" aria-selected="${tab==='tasks'}" data-tab="tasks">할 일</button><button role="tab" aria-selected="${tab==='info'}" data-tab="info">개발 정보</button></div>
     ${tab==='tasks'?tasksTab(a):infoTab(a)}</div>`;
