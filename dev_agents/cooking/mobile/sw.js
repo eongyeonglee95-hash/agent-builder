@@ -1,4 +1,4 @@
-const CACHE = 'table-preview-v20';
+const CACHE = 'table-preview-v21';
 const FILES = ['./', './index.html', './styles.css', './data.js', './catalogue.js', './weekend-recipes.js', './public-recipes.js', './family.js', './pantry.js', './app.js', './sync.js', './recommendations.js', './manifest.webmanifest', './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png', './assets/soy-chicken.png', './assets/sprout-rice.png', './assets/sprout-rice-thumb.jpg', './assets/soy-chicken-thumb.jpg', './assets/sprout-beef.jpg', './assets/sprout-radish.jpg', './assets/sprout-dallae.jpg', './assets/egg-rice.jpg', './assets/soy-tofu.jpg', './assets/seaweed-soup.jpg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));

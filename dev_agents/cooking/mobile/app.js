@@ -267,7 +267,7 @@
     return `<a class="menu-card" href="${(r.public||r.house)&&item.count===1?`${href('recipe',r.id)}&from=home`:`#results?q=${encodeURIComponent(item.dish)}`}" aria-label="${esc(item.dish)} 레시피 보기">
       ${recipeImage(r)}<h3>${esc(item.dish)}</h3><p class="menu-time">${icon('clock')}${esc(paceLabel(r))}</p>
       <p class="menu-ingredients">${(r.mainIngredients||r.ingredients.slice(0,3).map(i=>i.name)).map(esc).join(' · ')}</p>
-      <p class="menu-reason">${esc(index===0&&item.have.length?`냉장고 속 ${fridgeNames(item).join('·')}${item.have.length>3?' 등':''}${withRo(item.have.length>3?'등':fridgeNames(item).at(-1))} 만들어요`:item.reasons[0])}</p>
+      <p class="menu-reason">${esc(index===0&&item.rescue?.length?`${item.reasons[0]}. 오늘 먼저 써요`:index===0&&item.have.length?`냉장고 속 ${fridgeNames(item).join('·')}${item.have.length>3?' 등':''}${withRo(item.have.length>3?'등':fridgeNames(item).at(-1))} 만들어요`:item.reasons[0])}</p>
       ${item.review.members.some(m=>m.allergens.length)?'<p class="menu-check">원문·제품 표시 확인</p>':''}
       <span class="menu-open">${index===0?`${icon('pan')}이걸로 뚝딱`:`${item.count>1?`레시피 ${item.count}개 보기`:'레시피 보기'}${icon('chevron')}`}</span></a>`;
   }
@@ -278,8 +278,9 @@
   const weekend=()=>{const d=new Date(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return [0,6].includes(d.getDay())||HOLIDAYS.has(k);};
   function pickByCourse(ranked){
     // 냉장고 재료를 가장 많이 쓰는 메뉴를 맨 위로. 냉장고가 비었으면 그냥 1등.
+    // 기한이 다가온 재료를 쓰는 메뉴가 있으면 그게 먼저.
     const fridge=ranked.filter(item=>item.have.length>=Math.min(2,Math.max(...ranked.map(x=>x.have.length))));
-    const top=fridge[0]||ranked[0];
+    const top=ranked.find(item=>item.rescue?.length)||fridge[0]||ranked[0];
     return {top,groups:COURSES.map(([course,label])=>[label,ranked.filter(item=>item!==top&&courseOf(item.recipe)===course).slice(0,2)]).filter(([,items])=>items.length)};
   }
   function home() {

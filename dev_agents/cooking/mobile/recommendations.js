@@ -31,15 +31,15 @@
       const taste=previous?.rating==='good'?15:previous?.rating==='poor'?-20:0;
       const recency=age<3?35:age<7?15:0;
       // Day rotation is deliberately small: it cannot undo an allergen exclusion.
-      const score=45*coverage+Math.min(have.length,3)*2+(timeFit?18:0)+(toolFit?6:0)+taste-recency+(knownTime?2:0)+Math.min(rescue.length,2)*12+hash(`${day}:${key}`)%7;
+      const score=45*coverage+Math.min(have.length,3)*2+(timeFit?18:0)+(toolFit?6:0)+taste-recency+(knownTime?2:0)+Math.min(rescue.length,2)*25+hash(`${day}:${key}`)%7;
       const reasons=[];
-      if(rescue.length)reasons.push(`${soon.get(rescue[0])} 얼른 먹어요`);
+      if(rescue.length){const fr=P.freshness(p.ingredients.find(i=>P.key(i.name)===rescue[0]),now),n=soon.get(rescue[0]);reasons.push(fr?.state==='over'?`${n} 날짜 지났어요, 상태 보고 써요`:fr?.left===0?`${n} 오늘까지예요`:`${n} 내일까지예요`);}
       if(have.length)reasons.push(`주요 재료 ${have.length}개 있어요`);
       if(previous?.rating==='good')reasons.push('지난번 맛있었어요');
       if(timeFit&&f.maxMinutes!==120)reasons.push(`${f.maxMinutes}분 기준에 맞아요`);
       if(toolFit)reasons.push(`${f.equipment} 요리`);
       if(!reasons.length)reasons.push(r.menuNote||r.equipment&&`${r.equipment} 요리`||'우리 집 레시피');
-      const item={key,dish:r.dish||r.title,recipe:r,score,have,review,reasons:reasons.slice(0,2),count:1};
+      const item={key,dish:r.dish||r.title,recipe:r,score,have,rescue:rescue.map(k=>soon.get(k)),review,reasons:reasons.slice(0,2),count:1};
       const existing=groups.get(key);
       if(!existing)groups.set(key,item);
       else if(item.score>existing.score){item.count=existing.count+1;groups.set(key,item);}

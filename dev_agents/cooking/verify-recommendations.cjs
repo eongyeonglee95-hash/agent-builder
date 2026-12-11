@@ -29,6 +29,9 @@ const dated=new Set(Array.from({length:10},(_,i)=>R.rank({recipes:fixtures,now:n
 const sparse=R.rank({recipes:[{...fixtures[0],minutes:null},{...fixtures[1],sample:true}],now});assert.equal(sparse.items.length,1);assert.equal(sparse.items[0].recipe.minutes,null);
 assert.equal(JSON.stringify(catalogue),original,'Ranking does not mutate source data');
 assert.equal(R.dishKey({title:'계란 볶음밥'}),R.dishKey({dish:'달걀볶음밥'}));
+{const urgent=R.rank({...base,pantry:{staples:[],ingredients:[{name:'두부',addedAt:'2026-12-06'},{name:'감자',addedAt:'2026-12-09'}]},limit:Infinity});
+ const first=urgent.items.find(x=>x.rescue.length);assert.ok(first,'A dish using soon-to-expire tofu is ranked');assert.equal(first.rescue[0],'두부');assert.match(first.reasons[0],/두부 (오늘|내일)까지예요/);
+ assert.ok(urgent.items.indexOf(first)<=urgent.items.findIndex(x=>!x.rescue.length),'Expiring-ingredient dishes come before the rest');}
 console.log('PASS: unique dishes, stable daily ranking, day variety, pantry weighting, no staples-only boost, hard exclusions, unknown labels, time preference, good/poor feedback, recency penalty, no padding, immutable sources.');
 
 const {chromium,expect}=require(process.env.PLAYWRIGHT_MODULE||'/Users/hanwha/agent-builder/dev_agents/retire-together/web/node_modules/@playwright/test');
