@@ -9,7 +9,6 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 
 | # | 할 일 | 담당 | 상태 | 건드리는 파일 | 단계 |
 |---|---|---|---|---|---|
-| B-8 | 양념 캐릭터를 눌러 선반에 담는 모바일 시안 → 앱 "기본 양념" 화면에 넣기 (12-11 사용자가 Claude에게 인계) | Claude | 확인해 주세요 | mobile/seasoning.js, mobile/app.js(staplesPage), mobile/styles.css, verify-seasoning.cjs (원본 시안: prototypes/seasoning-friends) | ✓ Codex 시안(Sites v2) → ✓ 12-11 Claude 인계 → ✓ mobile/seasoning.js 24종(레시피 이름과 맞춤: 간장·참깨), 모양 8가지, 병 속 이름표 뺌, 4칸 한 판 → ✓ 기본 양념 화면에 선반·한 번에 다 담기·되돌리기·눌러서 빼기, 가족 공유 저장(pantry.staples) → ✓ verify-seasoning·verify-pantry-mobile 등 통과 → ✓ 실제 주소에 올리기 (캐시 v3, seasoning.js 응답 확인) → 휴대폰으로 냉장고 → 양념 눌러 확인 |
 | A-12 | 컬리·SSG 연결 지갑. 각 쇼핑몰에 한 번 로그인하면 다음에 주문을 볼 때 그 연결을 다시 써요. | Codex | 테스트 | ios/ShoppingWallet, docs/shopping-wallet.md, TASKS.md | ✓ 지갑에 보관할 내용 확인 → ✓ [개인 지갑 보안 설계안](docs/shopping-wallet.md) 작성 → ✓ 쇼핑몰별 아이폰 키체인 저장·읽기·삭제 코드 작성 → 키체인 검증·보안 자료 조사 → 컬리·SSG 각각 개인 주문 조회 권한과 철회 방법 확인 → 쇼핑몰별 연결·만료·해제 검증 → 휴대폰 확인. 현재 웹앱에서 두 쇼핑몰의 개인 주문을 읽을 권한을 받는 방법은 아직 확인하지 못했어요. 컬리 주문 읽기는 A-6에서 이어가요. [피클의 로그인 보관 방식](https://www.pickle.com/help/connect/save-login) · [SSG 판매자 API 안내](https://eapi.ssgadm.com/info/notice/noticeInfo.ssg?postngId=1128750463) |
 | B-7 | 첫 화면을 사진 중심으로: 분류 제목 없이 썸네일 안에서 국·반찬·한끼 표시 | Codex | 확인해 주세요 | mobile/app.js(홈 추천), mobile/market.css, mobile/sw.js, mobile/assets/tableware, lib/thumbnails.mjs | ✓ 사진 목록·작은 분류 표시 → ✓ 보라색 강조 제거 → ✓ 모바일 검증·검토 ship → ✓ 커밋·푸시·배포 (5e87d91, 파일 일치·상태 확인) → ✓ [같은 그릇에 담은 메뉴 9종 비교](https://our-table.fly.dev/assets/tableware/collection.jpg)·냄비·찬기·밥공기 아이콘 → ✓ 두 열·사진 오류·오프라인 조회·운영 배포 확인 (b693a08) → ✓ 같은 그릇 아래에 살구·세이지·하늘색 바닥 적용 → ✓ 운영 320·390·430px, 메뉴 9종·사진 오류 시 빈 그릇 확인 (d1d0e35) → 실제 휴대폰에서 사진과 분류 표시 확인 |
 | B-1 | 휴대폰으로 직접 써 보며 불편한 곳 찾기 (장 보고 넣기, 메뉴 고르기, 요리하면서 보기) | Codex | 확인해 주세요 | mobile/pantry.js, mobile/app.js, mobile/market.css, mobile/VERIFICATION.md | ✓ 모바일 화면 3종에서 장 본 재료로 된장국을 골라 요리 기록까지 저장 → ✓ 평가만 남겨도 재료가 사라짐(A-7), 냉털에서 뒤로 가면 홈이 열림, 작은 화면에서 다음 단계가 안 보임 기록 → ✓ 재료 사진 위에 남은 기한 표시·같은 종류끼리 정렬 → ✓ 운영 주소에서 320·390·430px로 날짜 고치기·칸 옮기기·다음 날 표시 확인 → 실제 폰에서 기한 글씨 크기·재료 순서·사진 찍기·수량 고치기·조리 단계 넘기기 확인 |
@@ -68,6 +67,7 @@ A-2 → A-6 → B-1 → A-3 → A-4 → A-7 → B-2 → B-4 → A-5 → B-3 → 
 - 2026-12-11 AI는 GPT로 해요. 사진 읽기도 이미 GPT를 써요.
 
 ## 완료
+- B-8 양념 캐릭터 기본 양념 화면 (Codex 시안 → Claude 인계, 선반·한 번에 다 담기·되돌리기) — 사용자 휴대폰 확인 완료(2026-12-11)
 - B-6 컬리 주문 목록처럼 사진으로 보는 우리집 한끼
 - A-10 사진 넣기에서 여러 장 선택 — 사용자 아이폰 확인 완료(2026-12-11). 버튼은 “사진 넣기” 유지.
 - C-5 맥 크롬에서 kurly.com에 로그인해 두기
