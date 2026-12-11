@@ -1,0 +1,162 @@
+<title>우리집 한끼 디자인 노트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+/* 한 줄 레이아웃: 왼쪽 정렬 단일 칼럼. 위에서부터 지금 방향 → 할 일 순서 → 디자인 챌린지(가족이 넣고 Claude가 시안으로 답함). */
+:root{
+  --bg:#fbf7f0; --card:#fffdf9; --shelf:#f4eee3; --line:#e8dfd0;
+  --ink:#2b241e; --muted:#7a6e61; --brand:#5b3a29; --brand-soft:#efe3d0;
+  --warn:#b25a00; --bad:#c0392b; --ok:#4f6b3a;
+  --font:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1d1916; --card:#26211c; --shelf:#2d2721; --line:#3a332b;
+  --ink:#f3ece3; --muted:#b4a796; --brand:#e2b896; --brand-soft:#3b2f25;
+  --warn:#f0a95a; --bad:#f08a7e; --ok:#a9c78f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1d1916; --card:#26211c; --shelf:#2d2721; --line:#3a332b;
+  --ink:#f3ece3; --muted:#b4a796; --brand:#e2b896; --brand-soft:#3b2f25;
+  --warn:#f0a95a; --bad:#f08a7e; --ok:#a9c78f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.65 var(--font);letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
+header .eyebrow{font-size:13px;font-weight:700;color:var(--brand);letter-spacing:.04em}
+h1{font-size:30px;line-height:1.3;margin:6px 0 10px;font-weight:800;text-wrap:balance}
+h2{font-size:20px;margin:0 0 4px;font-weight:800}
+h3{font-size:16px;margin:0;font-weight:700}
+p{margin:0}
+.lead{color:var(--muted);max-width:62ch}
+.sec-sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+.palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;margin-top:16px}
+.sw{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.sw i{display:block;height:44px}
+.sw span{display:block;padding:6px 10px;font-size:12px;color:var(--muted)}
+.sw b{display:block;color:var(--ink);font-size:13px;font-weight:700}
+.rules{display:grid;gap:8px;margin-top:16px;padding:0;list-style:none}
+.rules li{padding-left:14px;position:relative;max-width:66ch}
+.rules li::before{content:"";position:absolute;left:0;top:.75em;width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.steps{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.step{display:grid;grid-template-columns:28px 1fr auto;gap:4px 12px;padding:16px 18px;align-items:start}
+.step+.step{border-top:1px solid var(--line)}
+.step .n{font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.step p{grid-column:2/4;color:var(--muted);font-size:14px;max-width:62ch}
+.step .card-id{font-size:12px;color:var(--muted);font-weight:500;margin-left:6px}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap;background:var(--shelf);color:var(--muted)}
+.pill.draft{background:var(--brand-soft);color:var(--brand)}
+.pill.doing{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.pill.done{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+form{display:grid;gap:10px;padding:16px;border-radius:16px;background:var(--shelf)}
+label{font-size:13px;font-weight:700;color:var(--muted)}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 18px;background:var(--brand);color:var(--bg);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.note{font-size:13px;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.ch{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.ch-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.ch-ask{color:var(--muted);white-space:pre-wrap}
+.ch-when{font-size:12px;color:var(--muted)}
+.reply{border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.reply .who{font-size:12px;font-weight:700;color:var(--brand)}
+.reply .txt{white-space:pre-wrap}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.shots figure{margin:0;display:flex;flex-direction:column;gap:4px}
+.shots img{width:100%;max-width:100%;border-radius:10px;border:1px solid var(--line);background:var(--shelf)}
+.shots figcaption{font-size:12px;color:var(--muted)}
+.empty{padding:24px;border:1px dashed var(--line);border-radius:16px;color:var(--muted);text-align:left}
+@media (max-width:480px){h1{font-size:25px}.step{grid-template-columns:24px 1fr}.step .pill{grid-column:2;justify-self:start}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">우리집 한끼 · 디자인</div>
+    <h1>입맛 도는 우리집 부엌으로</h1>
+    <p class="lead">가족이 냉장고를 열어 보듯 편하게 보고, 음식이 먼저 눈에 들어오게 다듬어요. 시안은 Claude가 만들고, 고를 건 여기서 같이 정해요. 아래 <b>디자인 챌린지</b>에 바꾸고 싶은 걸 적어 주시면 시안으로 답을 달아 둘게요.</p>
+  </header>
+
+  <section aria-labelledby="dir">
+    <h2 id="dir">지금 방향</h2>
+    <p class="sec-sub">크림 바탕에 진한 커피색. 색은 바탕에서 빼고 음식 사진에 몰아줘요.</p>
+    <div class="palette" aria-label="색 견본">
+      <div class="sw"><i style="background:#fbf7f0"></i><span><b>크림</b>앱 바탕</span></div>
+      <div class="sw"><i style="background:#f4eee3"></i><span><b>선반</b>냉장고 칸</span></div>
+      <div class="sw"><i style="background:#fffdf9"></i><span><b>접시</b>재료 카드</span></div>
+      <div class="sw"><i style="background:#5b3a29"></i><span><b>커피</b>버튼·앱 이름</span></div>
+      <div class="sw"><i style="background:#b25a00"></i><span><b>주황</b>오늘·D-1</span></div>
+      <div class="sw"><i style="background:#c0392b"></i><span><b>빨강</b>기한 지남</span></div>
+    </div>
+    <ul class="rules">
+      <li>바탕에는 파랑·보라를 쓰지 않아요. 입맛을 떨어뜨리는 색이라고들 해요.</li>
+      <li>빨강·주황은 기한 표시처럼 작은 곳에만 써요. 크게 칠하면 음식보다 바탕이 먼저 보여요.</li>
+      <li>재료 사진은 배경과 조명을 하나로 맞춰요. 같은 접시에 담아 위에서 찍은 것처럼.</li>
+      <li>배지·그라데이션·설명 카드는 넣지 않아요. 진짜 냉장고, 진짜 장바구니 앱을 기준으로 봐요.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="plan">
+    <h2 id="plan">더 좋아지게 하는 순서</h2>
+    <p class="sec-sub">위에서부터 해요. 끝난 건 휴대폰으로 확인해 주시면 완료로 옮겨요.</p>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><h3>크림·커피색으로 앱 전체 바꾸기</h3><span class="pill draft">시안 나옴</span><p>바탕, 버튼, 냉장고 칸 색을 한 번에 바꿔요. 다른 화면으로 넘어가도 색이 같아야 어색하지 않아요. 아래 챌린지에 시안 있어요.</p></div>
+      <div class="step"><span class="n">2</span><h3>재료 사진 한 가지 스타일로 맞추기</h3><span class="pill">할 일</span><p>지금은 분홍·보라 배경이 섞여 있고, 김치·애호박처럼 사진이 없는 재료는 같은 장바구니 그림이 반복돼요. 크림 접시 위에서 내려다본 사진으로 통일하고, 없는 재료도 같은 방식으로 만들어요.</p></div>
+      <div class="step"><span class="n">3</span><h3>냉장고 칸 다듬기</h3><span class="pill">할 일</span><p>"고구마말랭이"처럼 긴 이름이 한 글자만 다음 줄로 넘어가지 않게 해요. 칸 사이에 얇은 선반 그림자를 넣어 진짜 냉장고처럼 보이게 하고, 얼른 먹어요 칸은 맨 위에 조금 더 또렷하게.</p></div>
+      <div class="step"><span class="n">4</span><h3>장보기 목록 화면 <span class="card-id">A-4</span></h3><span class="pill doing">위치 정하는 중</span><p>담기·샀어요·가족 공유는 만들어 뒀어요. 냉장고 화면 맨 위 한 줄로 둘지, 아래 탭으로 둘지만 정하면 화면을 그려요.</p></div>
+      <div class="step"><span class="n">5</span><h3>첫 화면에서 3초 안에 고르기 <span class="card-id">B-2</span></h3><span class="pill">할 일</span><p>오늘 추천 하나를 사진으로 크게, 바꿀 메뉴 둘을 그 아래 작게. 스크롤 안 해도 고를 수 있게 해요.</p></div>
+      <div class="step"><span class="n">6</span><h3>사진 없는 레시피 카드 <span class="card-id">B-3</span></h3><span class="pill">할 일</span><p>요리 사진이 없으면 들어가는 재료 사진 서너 개를 모아 카드 얼굴로 써요.</p></div>
+      <div class="step"><span class="n">7</span><h3>누를 때 손맛</h3><span class="pill">나중에</span><p>다 썼어요를 누르면 칩이 살짝 줄어들며 빠지고, 장보기에서 샀어요를 누르면 냉장고 칸으로 들어가는 짧은 움직임. 움직임 줄이기 설정이면 바로 바뀌어요.</p></div>
+      <div class="step"><span class="n">8</span><h3>저녁 부엌용 어두운 화면</h3><span class="pill">나중에</span><p>밤에 요리할 때 눈부시지 않게. 어두운 갈색 바탕에 크림 글씨.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="chal">
+    <h2 id="chal">디자인 챌린지</h2>
+    <p class="sec-sub">바꾸고 싶은 것, 마음에 안 드는 것, 따라 하고 싶은 앱을 적어 주세요. Claude가 시안을 만들어 여기에 답을 달아요.</p>
+    <form id="add" hidden>
+      <div><label for="ch-title">무엇을 바꿀까요</label><input id="ch-title" maxlength="80" placeholder="예: 냉장고를 크림색으로 고급지게" required></div>
+      <div><label for="ch-detail">자세히 (없어도 돼요)</label><textarea id="ch-detail" maxlength="1000" placeholder="예: 컬리 앱처럼 사진이 크게 보였으면 좋겠어요"></textarea></div>
+      <div class="row"><button id="ch-send" type="submit">챌린지 넣기</button><span class="note" id="ch-msg" role="status"></span></div>
+    </form>
+    <p class="note" id="offline">챌린지를 불러오는 중이에요.</p>
+    <div class="list" id="list"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const STATUS={new:['받음',''],drafting:['시안 만드는 중','doing'],draft:['시안 나옴','draft'],applied:['앱에 반영','done'],parked:['보류','']};
+  const day=iso=>{const d=new Date(iso);return Number.isNaN(+d)?'':`${d.getMonth()+1}월 ${d.getDate()}일`;};
+  const safeUrl=u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('/_blob/'))?u:'';
+  function card(id,c){
+    const [label,cls]=STATUS[c.status]||STATUS.new;
+    const shots=Array.isArray(c.shots)?c.shots.filter(s=>safeUrl(s&&s.url)):[];
+    const reply=c.reply||shots.length?`<div class="reply"><span class="who">Claude 시안${c.replyAt?` · ${esc(day(c.replyAt))}`:''}</span>${c.reply?`<p class="txt">${esc(c.reply)}</p>`:''}${shots.length?`<div class="shots">${shots.map(s=>`<figure><img src="${esc(safeUrl(s.url))}" alt="${esc(s.caption||'시안')}" loading="lazy"><figcaption>${esc(s.caption||'')}</figcaption></figure>`).join('')}</div>`:''}</div>`:'';
+    return `<article class="ch" data-id="${esc(id)}"><div class="ch-head"><div><h3>${esc(c.title)}</h3><span class="ch-when">${esc(day(c.at))} 넣음</span></div><span class="pill ${cls}">${label}</span></div>${c.detail?`<p class="ch-ask">${esc(c.detail)}</p>`:''}${reply}</article>`;
+  }
+  function draw(docs){
+    const list=$('#list');
+    if(!docs.length){list.innerHTML='<p class="empty">아직 챌린지가 없어요. 위 칸에 첫 번째를 적어 주세요.</p>';return;}
+    list.innerHTML=docs.map(d=>card(d.id,d.data()||{})).join('');
+  }
+  (async()=>{
+    const db=await window.claude?.use?.('db');
+    if(!db){$('#offline').textContent='이 화면에서는 챌린지를 불러올 수 없어요. claude.ai에서 열어 주세요.';return;}
+    $('#offline').hidden=true;$('#add').hidden=false;
+    const col=db.collection('challenges');
+    col.orderBy('at','desc').onSnapshot(s=>draw(s.docs),()=>{$('#offline').hidden=false;$('#offline').textContent='챌린지를 불러오지 못했어요. 새로고침해 주세요.';});
+    $('#add').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const title=$('#ch-title').value.trim(),detail=$('#ch-detail').value.trim(),btn=$('#ch-send'),msg=$('#ch-msg');
+      if(!title)return;
+      btn.disabled=true;msg.textContent='';
+      try{await col.add({title:title.slice(0,80),detail:detail.slice(0,1000),status:'new',at:new Date().toISOString()});$('#ch-title').value='';$('#ch-detail').value='';msg.textContent='넣었어요. Claude에게 "챌린지 봐 줘"라고 말해 주세요.';}
+      catch(err){msg.textContent=err&&err.code==='not_granted'?'저장을 허락해 주셔야 넣을 수 있어요.':'넣지 못했어요. 잠시 뒤 다시 눌러 주세요.';}
+      finally{btn.disabled=false;}
+    });
+  })();
+})();
+</script>
