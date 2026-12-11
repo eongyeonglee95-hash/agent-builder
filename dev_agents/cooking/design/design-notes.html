@@ -47,6 +47,7 @@ code{font:13px ui-monospace,"SF Mono",Menlo,monospace;background:var(--shelf);bo
 .stats b{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:590;letter-spacing:-.022em;line-height:1.1;font-variant-numeric:tabular-nums}
 .stats span{font-size:14px;color:var(--muted)}
 .feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin-top:8px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}.links a{display:inline-flex;gap:8px;align-items:baseline;padding:7px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:14px;font-weight:590;background:var(--card)}.links a:hover{border-color:var(--muted)}.links span{font-weight:450;color:var(--muted);font-size:13px}
 .feats p{margin:0;padding-top:16px;color:var(--muted);font-size:15px}.feats b{color:var(--ink);font-weight:590}
 /* 캔버스: Figma처럼 화면을 쓰는 순서대로 */
 .canvas{margin:14px calc(-1*clamp(16px,4vw,56px)) 0;padding:22px clamp(16px,4vw,56px) 8px;background:var(--shelf);background-image:radial-gradient(color-mix(in srgb,var(--muted) 28%,transparent) 1px,transparent 1px);background-size:18px 18px;border-block:1px solid var(--line)}
@@ -127,6 +128,7 @@ button{font:inherit;font-weight:590;border:0;border-radius:8px;min-height:44px;p
   <div class="kicker">총괄</div>
   <h1 class="hero">우리집 한끼</h1>
   <p class="lead">냉장고에 있는 걸로 오늘 저녁을 정해요. 모자란 재료는 가족이 같이 보는 장보기 목록에 바로 담아요. 평일 저녁마다 메뉴를 정해야 하는 맞벌이 가족이 쓰는 웹 앱이에요.</p>
+  <div class="links"><a href="https://our-table.fly.dev" target="_blank" rel="noopener">앱 열기 <span>our-table.fly.dev</span></a><a href="http://127.0.0.1:4176/" target="_blank" rel="noopener">칸반보드 <span>이 맥에서만 열려요</span></a></div>
   <div class="stats">
     <div><b>5</b><span>앱 아래 메뉴</span></div>
     <div><b>20</b><span>이 노트에 정리한 화면</span></div>
