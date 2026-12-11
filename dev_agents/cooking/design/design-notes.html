@@ -67,6 +67,25 @@ button:disabled{opacity:.5;cursor:default}
 .shots figure{margin:0;display:flex;flex-direction:column;gap:4px}
 .shots img{width:100%;max-width:100%;border-radius:10px;border:1px solid var(--line);background:var(--shelf)}
 .shots figcaption{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--shelf);border-radius:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin-bottom:-20px}
+.tabs a{flex:1;text-align:center;padding:9px 6px;border-radius:9px;font-weight:700;font-size:14px;color:var(--muted);text-decoration:none}
+.tabs a[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(60,40,20,.08)}
+.tabs a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.refs{display:flex;flex-direction:column;gap:18px}
+.ref{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.ref-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.ref-head h3{font-size:18px}
+.ref-kind{font-size:13px;color:var(--muted)}
+.ref-award{font-size:12px;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:2px 10px}
+.ref-shots{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.ref-shots img{height:300px;width:auto;max-width:none;border-radius:12px;border:1px solid var(--line);background:var(--shelf);flex:none}
+.ref dl{display:grid;gap:8px;margin:0}
+.ref dt{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.04em}
+.ref dd{margin:0}
+.ref ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.ref .borrow{background:var(--shelf);border-radius:12px;padding:12px 14px}
+.ref .src{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
+.ref .src a{color:var(--brand);font-weight:700}
 .empty{padding:24px;border:1px dashed var(--line);border-radius:16px;color:var(--muted);text-align:left}
 @media (max-width:480px){h1{font-size:25px}.step{grid-template-columns:24px 1fr}.step .pill{grid-column:2;justify-self:start}}
 </style>
@@ -75,10 +94,16 @@ button:disabled{opacity:.5;cursor:default}
   <header>
     <div class="eyebrow">우리집 한끼 · 디자인</div>
     <h1>입맛 도는 우리집 부엌으로</h1>
-    <p class="lead">가족이 냉장고를 열어 보듯 편하게 보고, 음식이 먼저 눈에 들어오게 다듬어요. 시안은 Claude가 만들고, 고를 건 여기서 같이 정해요. 아래 <b>디자인 챌린지</b>에 바꾸고 싶은 걸 적어 주시면 시안으로 답을 달아 둘게요.</p>
+    <p class="lead">가족이 냉장고를 열어 보듯 편하게 보고, 음식이 먼저 눈에 들어오게 다듬어요. 시안은 Claude가 만들고, 고를 건 여기서 같이 정해요. <b>챌린지</b> 탭에 바꾸고 싶은 걸 적어 주시면 시안으로 답을 달아 두고, 참고할 해외 앱은 <b>자료조사</b> 탭에 쌓아 둬요.</p>
   </header>
 
-  <section aria-labelledby="dir">
+  <nav class="tabs" role="tablist" aria-label="노트 나누기">
+    <a role="tab" href="#direction" id="tab-direction">방향·순서</a>
+    <a role="tab" href="#research" id="tab-research">자료조사</a>
+    <a role="tab" href="#challenges" id="tab-challenges">챌린지</a>
+  </nav>
+
+  <section aria-labelledby="dir" data-tab="direction">
     <h2 id="dir">지금 방향</h2>
     <p class="sec-sub">크림 바탕에 진한 커피색. 색은 바탕에서 빼고 음식 사진에 몰아줘요.</p>
     <div class="palette" aria-label="색 견본">
@@ -97,11 +122,11 @@ button:disabled{opacity:.5;cursor:default}
     </ul>
   </section>
 
-  <section aria-labelledby="plan">
+  <section aria-labelledby="plan" data-tab="direction">
     <h2 id="plan">더 좋아지게 하는 순서</h2>
     <p class="sec-sub">위에서부터 해요. 끝난 건 휴대폰으로 확인해 주시면 완료로 옮겨요.</p>
     <div class="steps">
-      <div class="step"><span class="n">1</span><h3>크림·커피색으로 앱 전체 바꾸기</h3><span class="pill draft">시안 나옴</span><p>바탕, 버튼, 냉장고 칸 색을 한 번에 바꿔요. 다른 화면으로 넘어가도 색이 같아야 어색하지 않아요. 아래 챌린지에 시안 있어요.</p></div>
+      <div class="step"><span class="n">1</span><h3>크림·커피색으로 앱 전체 바꾸기</h3><span class="pill draft">시안 나옴</span><p>바탕, 버튼, 냉장고 칸 색을 한 번에 바꿔요. 다른 화면으로 넘어가도 색이 같아야 어색하지 않아요. 챌린지 탭에 시안 있어요.</p></div>
       <div class="step"><span class="n">2</span><h3>재료 사진 한 가지 스타일로 맞추기</h3><span class="pill">할 일</span><p>지금은 분홍·보라 배경이 섞여 있고, 김치·애호박처럼 사진이 없는 재료는 같은 장바구니 그림이 반복돼요. 크림 접시 위에서 내려다본 사진으로 통일하고, 없는 재료도 같은 방식으로 만들어요.</p></div>
       <div class="step"><span class="n">3</span><h3>냉장고 칸 다듬기</h3><span class="pill">할 일</span><p>"고구마말랭이"처럼 긴 이름이 한 글자만 다음 줄로 넘어가지 않게 해요. 칸 사이에 얇은 선반 그림자를 넣어 진짜 냉장고처럼 보이게 하고, 얼른 먹어요 칸은 맨 위에 조금 더 또렷하게.</p></div>
       <div class="step"><span class="n">4</span><h3>장보기 목록 화면 <span class="card-id">A-4</span></h3><span class="pill doing">위치 정하는 중</span><p>담기·샀어요·가족 공유는 만들어 뒀어요. 냉장고 화면 맨 위 한 줄로 둘지, 아래 탭으로 둘지만 정하면 화면을 그려요.</p></div>
@@ -113,20 +138,13 @@ button:disabled{opacity:.5;cursor:default}
     </div>
   </section>
 
-  <section aria-labelledby="ref">
-    <h2 id="ref">해외 앱에서 빌려올 것</h2>
-    <p class="sec-sub">12월 11일 조사. 우리 앱에 맞는 것만 골랐어요.</p>
-    <div class="steps">
-      <div class="step"><span class="n">·</span><h3>Crouton — 요리 중엔 지금 단계만</h3><span class="pill">조리 화면</span><p>2024 애플 디자인상(인터랙션). 부엌에서는 지금 단계·그 단계에 쓰는 재료·타이머만 크게 보여줘요. 우리 조리 화면에 → 단계 글자를 더 크게, 그 단계 재료를 바로 아래에. <a href="https://developer.apple.com/news/?id=9x75y43e">출처</a></p></div>
-      <div class="step"><span class="n">·</span><h3>Mela — 군더더기 없는 레시피 화면</h3><span class="pill">레시피</span><p>글자·여백만으로 고급스러움을 내요. 요리 모드에서는 화면이 꺼지지 않고 단계만 남아요. → 크림 바탕에 장식 없이, 글자 크기와 굵기만으로 무엇이 먼저인지 보여줘요. <a href="https://www.macstories.net/reviews/mela-an-elegant-and-innovative-recipe-and-cooking-app-for-iphone-ipad-and-mac/">출처</a></p></div>
-      <div class="step"><span class="n">·</span><h3>Picnic — 네모 상품 타일</h3><span class="pill">냉장고·장보기</span><p>네덜란드 장보기 앱. 상품마다 네모 사진 + 이름 타일 하나. 자체 포장은 냉장고 선반 위에 올려 놓고 디자인해요. → 우리 재료 칩도 같은 크기의 네모 사진, 배경은 하나로. <a href="https://repository.tudelft.nl/file/File_24995148-d4ff-48b1-b852-d8128f3b9edc">출처</a> · <a href="https://thedieline.com/?p=44049">포장</a></p></div>
-      <div class="step"><span class="n">·</span><h3>Instacart — 종이처럼 하얀 바탕 + 싱싱한 사진</h3><span class="pill">사진</span><p>색은 바탕에서 빼고 신선한 재료 사진에서 나오게. → 우리 크림 방향과 같은 생각이에요. <a href="https://www.webdesignhot.com/design.md/instacart/">출처</a></p></div>
-      <div class="step"><span class="n">·</span><h3>NoWaste·Fridgely — 냉장·냉동·실온 나눠 보기, 기한 알림</h3><span class="pill">이미 함</span><p>두 앱 모두 칸 나누기·기한 알림·영수증 찍기가 핵심. 우리도 다 있어요. 다만 NoWaste는 "칸을 잘못 넣는다"는 리뷰가 있어요 → 칸 옮기기를 한 번에 되게 둔 우리 방식이 맞아요. <a href="https://apps.apple.com/us/app/nowaste-food-inventory-list/id926211004">출처</a> · <a href="https://apps.apple.com/us/app/fridgely/id988016972">Fridgely</a></p></div>
-      <div class="step"><span class="n">·</span><h3>HappyPan — 긴 설명을 그림 단계로</h3><span class="pill">나중에</span><p>2026 뉴욕 디자인상 은상(UX). 모호한 레시피 설명을 그림 단계로 바꿔줘요. → 레시피 단계에 작은 그림을 붙이는 건 디자인 시스템 다음에. <a href="https://nydesignawards.com/winner-info.php?id=4243">출처</a></p></div>
-    </div>
+  <section aria-labelledby="ref" data-tab="research" hidden>
+    <h2 id="ref">자료조사</h2>
+    <p class="sec-sub">잘 만든 해외 앱을 화면 사진과 함께 모아요. 새로 찾을 때마다 위에 쌓여요.</p>
+    <div class="refs" id="refs"><p class="empty">자료를 불러오는 중이에요.</p></div>
   </section>
 
-  <section aria-labelledby="chal">
+  <section aria-labelledby="chal" data-tab="challenges" hidden>
     <h2 id="chal">디자인 챌린지</h2>
     <p class="sec-sub">바꾸고 싶은 것, 마음에 안 드는 것, 따라 하고 싶은 앱을 적어 주세요. Claude가 시안을 만들어 여기에 답을 달아요.</p>
     <form id="add" hidden>
@@ -157,10 +175,24 @@ button:disabled{opacity:.5;cursor:default}
     if(!docs.length){list.innerHTML='<p class="empty">아직 챌린지가 없어요. 위 칸에 첫 번째를 적어 주세요.</p>';return;}
     list.innerHTML=docs.map(d=>card(d.id,d.data()||{})).join('');
   }
+  const TABS=['direction','research','challenges'];
+  function showTab(){
+    const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'direction';
+    document.querySelectorAll('[data-tab]').forEach(el=>{el.hidden=el.dataset.tab!==t;});
+    TABS.forEach(n=>{const a=document.getElementById('tab-'+n);a.setAttribute('aria-selected',String(n===t));});
+  }
+  window.addEventListener('hashchange',showTab);showTab();
+  function refCard(r){
+    const shots=(Array.isArray(r.shots)?r.shots:[]).filter(x=>safeUrl(x&&x.url));
+    const li=a=>(Array.isArray(a)?a:[]).map(x=>`<li>${esc(x)}</li>`).join('');
+    const src=(Array.isArray(r.sources)?r.sources:[]).filter(x=>safeUrl(x&&x.url)).map(x=>`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.label||'출처')}</a>`).join('');
+    return `<article class="ref"><div class="ref-head"><h3>${esc(r.app)}</h3><span class="ref-kind">${esc(r.kind||'')}</span>${r.award?`<span class="ref-award">${esc(r.award)}</span>`:''}</div>${shots.length?`<div class="ref-shots">${shots.map(x=>`<img src="${esc(safeUrl(x.url))}" alt="${esc(r.app)} ${esc(x.caption||'화면')}" loading="lazy">`).join('')}</div>`:''}<dl><div><dt>특징</dt><dd><ul>${li(r.traits)}</ul></dd></div>${r.borrow?`<div class="borrow"><dt>우리 앱에 가져올 것</dt><dd>${esc(r.borrow)}</dd></div>`:''}</dl>${src?`<div class="src">${src}${r.at?`<span>${esc(day(r.at))} 조사</span>`:''}</div>`:''}</article>`;
+  }
   (async()=>{
     const db=await window.claude?.use?.('db');
-    if(!db){$('#offline').textContent='이 화면에서는 챌린지를 불러올 수 없어요. claude.ai에서 열어 주세요.';return;}
+    if(!db){$('#offline').textContent='이 화면에서는 챌린지를 불러올 수 없어요. claude.ai에서 열어 주세요.';$('#refs').innerHTML='<p class="empty">이 화면에서는 자료를 불러올 수 없어요. claude.ai에서 열어 주세요.</p>';return;}
     $('#offline').hidden=true;$('#add').hidden=false;
+    db.collection('references').orderBy('at','desc').onSnapshot(s=>{$('#refs').innerHTML=s.docs.length?s.docs.map(d=>refCard(d.data()||{})).join(''):'<p class="empty">아직 모은 자료가 없어요.</p>';},()=>{$('#refs').innerHTML='<p class="empty">자료를 불러오지 못했어요. 새로고침해 주세요.</p>';});
     const col=db.collection('challenges');
     col.orderBy('at','desc').onSnapshot(s=>draw(s.docs),()=>{$('#offline').hidden=false;$('#offline').textContent='챌린지를 불러오지 못했어요. 새로고침해 주세요.';});
     $('#add').addEventListener('submit',async e=>{
