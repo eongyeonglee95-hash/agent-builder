@@ -57,6 +57,7 @@ code{font:13px ui-monospace,"SF Mono",Menlo,monospace;background:var(--shelf);bo
 .big .fr{flex-basis:236px}
 .fname{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-weight:600}
 .fname span{color:var(--ink);font-weight:590;font-variant-numeric:tabular-nums}
+.fr.hit .shot{box-shadow:0 0 0 2px var(--tomato)}.fr{scroll-margin-top:24px}
 .fname em{font-style:normal;color:var(--tomato);font-weight:590}
 .shot{display:block;overflow:hidden}.shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .fr .shot{aspect-ratio:390/844;border-radius:12px;border:1px solid var(--line);background:var(--card)}
@@ -141,7 +142,7 @@ button{font:inherit;font-weight:590;border:0;border-radius:8px;min-height:44px;p
     <div><h2>휴대폰으로 봐 주실 것</h2><ul class="tasks" id="ask-check"></ul></div>
   </div>
   <h2>앱 화면</h2>
-  <p class="note">메뉴별로 한 줄, 쓰는 순서대로 놓았어요. 점선은 아직 앱에 없는 시안이에요.</p>
+  <p class="note">메뉴별로 한 줄, 쓰는 순서대로 놓았어요. 점선은 아직 앱에 없는 시안이에요. 화면 번호(FR-03)를 주소 끝에 #FR-03처럼 붙이면 그 화면으로 바로 가요.</p>
   <div id="board"></div>
   <h2>기획 축</h2>
   <div class="pillars">
@@ -355,10 +356,10 @@ button{font:inherit;font-weight:590;border:0;border-radius:8px;min-height:44px;p
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const B=id=>'/_blob/'+id;
-const IMG={fridge0:'0705a8719d1de1a0588add1cb12366b2',fridge1:'b18549057f47fc6e59b1cb8797133434',fridge2:'f86141c284ee51c59826a57e628976c5',fridge3:'e1b04ea7105bfd09a7713d2c9c5dfdc4',fridge4:'e54684bd228f2dd38fa46d5b8923c48e',fridge5:'a39ffbcc59012d314637a84dc9716c93',fridge6:'971b9562def2341ff6a720e1d9f80fe0',home0:'7c3c1c8c4be7a14c3ea4453bc8081e66',home1:'af6905446439c9ae3380db2d268c26f0',home2:'a198dbf83e75fe8eec197b7f3ae94723',home3:'5dd7d936c3b4b972dbecf5373e3d33a3',home4:'253e9536bdd6a16ce38aa5544fe75f85',home5:'40a6956d0833136a2d669b843a595963',home6:'58808b9734f86f0e56a2d4f7166bc239',results0:'c23f04135160a0bd47fb048f96b106f4',results1:'dc28dc03d8372deacf914c524a84edf8',recipe0:'87595b9250fe6deb31ac334c683b5689',recipe1:'ace30628616df5f6410a21443a3e337c',staples0:'a0609b620397afc4ad5df31947f3d667',staples1:'3a199daa271d5458f6a465b9d6951bd3',shopping0:'59b6594a9e6f292b178a3046360374de',seasoning:'3265eb99bae2b604e3f8c619ed3daaa1',identity:'69fa91db76ce803d7fa76c77ceadc2db',notes0:'1b014e272476788a13b9af200ef8612b',notes1:'2c5d413dd6fe756a72443dd2c281011a',shelf0:'c2026746f98a269aa906718b69dd5923',family0:'682512f9f24138f01988c1004d2420e5'};
+// 캡처는 리포 design/notes-assets/에 두고 아티팩트에도 같은 경로로 올려요. 파일 이름은 아티팩트 자산 id예요.
+const JPG=new Set(['3265eb99bae2b604e3f8c619ed3daaa1','59b6594a9e6f292b178a3046360374de']);
+const F=id=>`notes-assets/${id}.${JPG.has(id)?'jpg':'png'}`;
 const ST={check:'휴대폰 확인',now:'정해 주세요',made:'만들어 둠',todo:'할 일',plan:'기획',doing:'만드는 중',later:'나중에'};
-const F=id=>'/_blob/'+id;
 // 앱 아래 메뉴 다섯 개. flow: 쓰는 순서대로 [화면 이름, 한 줄, 그림 id, 표시?]
 const FEATURES={
  today:{tab:'오늘 한끼',lead:'첫 화면에서 오늘 해 먹을 요리를 고르고 레시피를 보며 만든 뒤 기록까지 남기는 흐름이에요.',
@@ -386,30 +387,35 @@ const FEATURES={
 };
 const DESIGN_TODO=[['todo','색 다시 고르기. "AI가 만든 것 같다"는 말을 듣고 나온 챌린지예요','챌린지'],['later','누를 때 짧은 움직임과 밤에 쓰는 어두운 화면',''],['later','색, 글자, 부품 기준을 모은 디자인 시스템','']];
 const task=([st,text,code],link)=>`<li><span class="st st-${st}">${ST[st]}</span><span>${link?`<a href="#${link[0]}"><b>${esc(link[1])}</b></a> `:''}${esc(text)}</span>${code?`<span class="code">${esc(code)}</span>`:''}</li>`;
-const frame=([title,desc,img,mark],i)=>`<figure class="fr${mark?' draft':''}"><figcaption class="fname"><span>${i+1}</span>${esc(title)}${mark?`<em>${esc(mark)}</em>`:''}</figcaption><a class="shot" href="${F(img)}" target="_blank" rel="noopener"><img src="${F(img)}" alt="${esc(title)} 화면" loading="lazy"></a><small>${esc(desc)}</small></figure>`;
-const row=list=>`<div class="row">${list.map(frame).join('<span class="arrow" aria-hidden="true"></span>')}</div>`;
+// 화면 번호: 메뉴 머리글자 + 쓰는 순서. 순서를 바꾸면 번호도 바뀌니 새 화면은 끝에 붙여요.
+const CODE={today:'TD',fridge:'FR',notes:'NT',shelf:'SH',family:'FM'};
+const code=(k,i)=>`${CODE[k]}-${String(i+1).padStart(2,'0')}`;
+const frame=([title,desc,img,mark],i,k,anchor)=>`<figure class="fr${mark?' draft':''}"${anchor?` id="${code(k,i)}"`:''}><figcaption class="fname"><span>${code(k,i)}</span>${esc(title)}${mark?`<em>${esc(mark)}</em>`:''}</figcaption><a class="shot" href="${F(img)}" target="_blank" rel="noopener"><img src="${F(img)}" alt="${esc(title)} 화면" loading="lazy"></a><small>${esc(desc)}</small></figure>`;
+const row=(list,k,anchor)=>`<div class="row">${list.map((f,i)=>frame(f,i,k,anchor)).join('<span class="arrow" aria-hidden="true"></span>')}</div>`;
 $('#design-todo').innerHTML=DESIGN_TODO.map(t=>task(t)).join('');
 const pick=st=>Object.entries(FEATURES).flatMap(([id,f])=>f.todo.filter(t=>t[0]===st).map(t=>task(t,[id,f.tab])));
 $('#ask-now').innerHTML=pick('now').join('');
 $('#ask-check').innerHTML=pick('check').join('');
-$('#board').innerHTML=`<div class="canvas">${Object.entries(FEATURES).map(([id,f])=>`<section class="lane"><a class="lane-name" href="#${id}">${esc(f.tab)}<span>${f.flow.length}화면</span></a>${row(f.flow)}</section>`).join('')}</div>`;
+$('#board').innerHTML=`<div class="canvas">${Object.entries(FEATURES).map(([id,f])=>`<section class="lane"><a class="lane-name" href="#${id}">${esc(f.tab)}<span>${CODE[id]} · ${f.flow.length}화면</span></a>${row(f.flow,id)}</section>`).join('')}</div>`;
 const NAV=[['총괄','#5e6ad2',[['overview','개요']]],['화면 정의','#0e9f6e',Object.entries(FEATURES).map(([id,f])=>[id,f.tab,f.todo.some(x=>x[0]==='now')])],['기획 축','#2383e2',[['experts','전문가 레시피'],['calendar','캘린더']]],['디자인','#c13584',[['design','디자인 과정'],['challenges','챌린지'],['research','자료조사']]],['개발 가이드','#6f6e77',[['guide','구조와 데이터'],['rag','RAG와 AI'],['security','보안'],['workflow','일하는 방식']]]];
 $('#nav').innerHTML='<div class="brand">우리집 한끼</div><div class="brand-sub">디자인·개발 노트 · 12월 11일</div>'+NAV.map(([g,c,items])=>`<div class="ng" style="--g:${c}"><div class="grp">${g}</div>`+items.map(([id,name,ask])=>`<a href="#${id}" data-id="${id}" style="--g:${c}">${name}${ask?'<span class="ask">정해 주세요</span>':''}</a>`).join('')+'</div>').join('');
 function featureView(id){const f=FEATURES[id];
   return `<div class="kicker">화면 정의</div><h1>${esc(f.tab)}</h1><p class="lead">${esc(f.lead)}</p>
-  <div class="canvas big"><section class="lane">${row(f.flow)}</section></div>
+  <div class="canvas big"><section class="lane">${row(f.flow,id,true)}</section></div>
   <div class="info${f.todo.length?'':' one'}"><div><h2>이렇게 동작해요</h2><ul class="rules">${f.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>
   ${f.todo.length?`<div><h2>남은 일</h2><ul class="tasks">${f.todo.map(t=>task(t)).join('')}</ul></div>`:''}</div>
   <p class="files">코드 ${f.files.split(' · ').map(x=>`<code>${esc(x)}</code>`).join(' ')}</p>`;}
 const VIEWS=['overview','experts','calendar','design','challenges','research','guide','rag','security','workflow'];
 function show(){
-  let id=location.hash.slice(1);if(!FEATURES[id]&&!VIEWS.includes(id))id='overview';
+  let id=location.hash.slice(1);const scr=/^[A-Z]{2}-\d{2}$/.test(id)?id:null;
+  if(scr)id=Object.keys(CODE).find(k=>CODE[k]===scr.slice(0,2))||'overview';
+  if(!FEATURES[id]&&!VIEWS.includes(id))id='overview';
   const feat=FEATURES[id];
   document.querySelectorAll('main>section').forEach(s=>{s.hidden=feat?s.id!=='v-feature':s.id!=='v-'+id;});
   if(feat)$('#v-feature').innerHTML=featureView(id);
   document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.id===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   const cur=document.querySelector('#nav a[aria-current]');if(cur)document.querySelector('main').style.setProperty('--g',cur.style.getPropertyValue('--g'));if(cur&&innerWidth<=860)cur.scrollIntoView({inline:'center',block:'nearest'});
-  window.scrollTo(0,0);
+  const el=scr&&document.getElementById(scr);if(el){el.scrollIntoView({block:'start'});el.classList.add('hit');}else window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',show);show();
 // 챌린지·자료조사 (공유 저장소)
