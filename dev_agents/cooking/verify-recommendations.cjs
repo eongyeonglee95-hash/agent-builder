@@ -47,15 +47,18 @@ async function shot(p,name,selector){
  const b=await chromium.launch({channel:'chromium-headless-shell'}),context=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto(BASE);await expect(p.locator('.brand')).toContainText('우리집 한끼');await expect(p.locator('.menu-card')).toHaveCount(7);await expect(p.locator('.course-label')).toHaveCount(0);await expect(p.locator('.menu-visual .menu-category')).toHaveCount(7);
  const tableware={soupPot:'국',sidePlate:'반찬',riceBowl:'한끼'};
- for(const [index,tile] of (await p.locator('.menu-visual').all()).entries()){
+ for(const tile of await p.locator('.menu-visual').all()){
   assert.equal(await tile.locator('.menu-category').innerText(),tableware[await tile.getAttribute('data-vessel')]);
   const box=await tile.boundingBox();
-  const expectedHeight=index===0?box.width*10/16:box.width;
-  assert.ok(Math.abs(box.height-expectedHeight)<1,'Wide lead photo, square photos in the two-column rows');
+  assert.ok(Math.abs(box.height-box.width)<1,'Square, uncropped dish photos');
  }
  const [left,right]=await Promise.all([1,2].map(i=>p.locator('.menu-visual').nth(i).boundingBox()));
  assert.ok(Math.abs(left.y-right.y)<1 && Math.abs(left.width-right.width)<1,'Compare two dishes side by side below the lead card');
 
+ const lead=await p.locator('.menu-visual').first().boundingBox();
+ assert.ok(lead.width>left.width && lead.y<140,'The first dish is largest and starts just below the heading');
+ const search=p.getByRole('button',{name:'요리 검색'});
+ await search.click();await expect(p.locator('#search')).toBeFocused();await p.keyboard.press('Escape');await expect(search).toBeFocused();
  const links=await p.locator('.menu-card').evaluateAll(els=>els.map(x=>x.getAttribute('href')));
  for(const link of links){await p.locator(`.menu-card[href="${link}"]`).click();await expect(p.locator('.candidate, .detail-title').first()).toBeVisible();await p.getByRole('link',{name:'이전 화면',exact:true}).click();await expect(p.locator('.menu-card')).toHaveCount(7);}
  for(const [width,height]of [[320,740],[375,812],[390,844],[430,932],[844,390],[1440,1000]]){

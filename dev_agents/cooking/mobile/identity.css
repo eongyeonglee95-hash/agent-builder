@@ -20,12 +20,64 @@ body {background:var(--outer)}
 /* Accent: what is missing or urgent. */
 .buy-need strong {color:var(--accent)}
 
-/* B-7: a compact lead photo beside its details, followed by the two-column feed. */
-.home-feed > .menu-card:first-child {grid-column:1/-1;display:grid;grid-template-columns:minmax(0, 40%) minmax(0, 1fr);gap:16px;align-items:center}
-.home-feed > .menu-card:first-child .menu-visual {margin:0}
-.home-feed > .menu-card:first-child .recipe-thumb {aspect-ratio:1}
-.home-feed .menu-info {display:block;min-width:0}
-.home-feed > .menu-card:first-child h3 {font-size:20px;overflow-wrap:anywhere}
+/* TD-01: first dish and two alternatives above the fold. */
+.today-home {--gutter:clamp(14px,4vw,22px);--nav-height:60px;background:var(--base)}
+.today-home .app-shell,.today-home .bottom-nav {width:100%;max-width:610px}
+.today-home #main {min-height:0;padding-top:0;padding-bottom:calc(var(--nav-height) + env(safe-area-inset-bottom) + 16px)}
+.today-home .app-header {height:51px;padding:4px var(--gutter);gap:0}
+.today-home .brand {margin-right:auto;gap:7px;font-size:17px}
+.today-home .brand-symbol {width:28px;height:28px;color:#a34430;background:#f3e7db}
+.today-home .brand-symbol svg {width:20px}
+.today-home .icon-button svg {width:21px}
+.today-home .bottom-nav a {min-height:48px;gap:1px}
+.today-home .bottom-nav a[aria-current] .nav-icon {background:#f0e4d9;color:#a34430}
+.today-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:8px}
+.today-heading h1 {font-size:clamp(26px,6.5vw,34px);line-height:1.25}
+.fridge-link,.fridge-more {display:inline-flex;gap:6px;align-items:center;min-height:44px;color:var(--ink);font-size:14px;font-weight:650}
+.fridge-link .icon,.fridge-more .icon {width:18px;height:18px}
+.fridge-more {width:100%;margin-top:12px;border-top:1px solid var(--line)}
+.fridge-more .icon:last-child {margin-left:auto}
+#TD-01 .search-form {margin:0 0 12px}
+#TD-01 .resume-row {margin:0 0 12px}
+#TD-01 .menu-section {margin:0}
+.home-feed {gap:16px 12px}
+.home-feed .menu-visual {margin-bottom:7px}
+.home-feed .menu-info {min-width:0}
+.home-feed .menu-info h2 {margin:0 0 4px;font:700 19px/1.3 var(--serif);letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
+.home-feed .menu-card .menu-time {display:flex;flex-wrap:wrap;font-size:13px;color:#695f55;font-weight:500;line-height:1.45}
+.home-feed .menu-time .icon {width:14px;height:14px}
+.home-feed .menu-card .menu-check {display:block}
+.home-feed .menu-card .menu-why,.home-feed .menu-card .menu-reason {font-size:13px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.home-feed .menu-card .menu-why {margin:6px 0 0;color:#a34430}
+.home-feed .menu-card .menu-reason {color:#645c53}
+.home-feed > .menu-card:first-child {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:12px;align-items:center}
+.home-feed > .menu-card:first-child {padding-bottom:12px;border-bottom:1px solid var(--line)}
+.home-feed > .menu-card:first-child .menu-visual,.home-feed > .menu-card:last-child:nth-child(even) .menu-visual {margin:0}
+.home-feed > .menu-card:first-child h2 {font-size:clamp(23px,6.3vw,33px);margin-bottom:7px}
+@media(max-width:759px) {
+  .home-feed > .menu-card:last-child:nth-child(even) {display:grid;grid-column:1/-1;grid-template-columns:30% minmax(0,1fr);align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px}
+}
+.recipe-link {display:inline-flex;align-items:center;gap:3px;margin-top:10px;font-size:13px;font-weight:650}
+.recipe-link .icon {width:13px;height:13px}
+@media(max-width:350px) {
+  .home-feed > .menu-card:first-child {grid-template-columns:minmax(0,55fr) minmax(0,45fr);gap:9px}
+  .home-feed > .menu-card:first-child h2 {font-size:21px}
+}
+@media(min-width:760px) {
+  .today-home .desktop-note {display:none}
+  .today-home .app-shell {max-width:1000px;margin:0 auto;min-height:100svh;border-radius:0;box-shadow:none}
+  .today-home .bottom-nav {max-width:1000px;left:50%;right:auto;transform:translateX(-50%)}
+  .today-heading {padding-block:16px}
+  .today-home .app-header {height:60px}
+  .home-feed {grid-template-columns:repeat(12,minmax(0,1fr));column-gap:16px}
+  .home-feed > .menu-card:nth-child(n) {grid-column:span var(--tail-span);display:block;border:0;padding:0}
+  .home-feed > .menu-card:first-child {grid-column:1/8;grid-row:1/span 2;display:grid;grid-template-columns:56% minmax(0,1fr);gap:18px}
+  .home-feed > .menu-card:only-child {grid-column:1/-1;grid-template-columns:minmax(0,40%) minmax(0,1fr)}
+  .home-feed > .menu-card:nth-child(2),.home-feed > .menu-card:nth-child(3) {grid-column:8/-1;display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:14px;align-items:center}
+  .home-feed > .menu-card:nth-child(-n+3) .menu-visual {margin:0}
+  .home-feed > .menu-card:nth-child(n+4) .menu-visual {margin-bottom:7px}
+  .home-feed > .menu-card:nth-child(4):last-child {display:grid;grid-template-columns:minmax(0,25%) 1fr;gap:18px;align-items:center}
+}
 /* Frequent ingredients: one row that scrolls sideways instead of a 4-column grid with holes. */
 .pantry-quick .quick-search {display:flex;flex-wrap:nowrap;overflow-x:auto;gap:10px;padding-bottom:4px;margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter);scrollbar-width:none}
 .pantry-quick .quick-search::-webkit-scrollbar {display:none}
@@ -41,8 +93,6 @@ body {background:var(--outer)}
 .fridge-comp-room {margin-top:14px;background:#f4ece0;border-radius:14px;border-bottom:5px solid #e4d6c2}
 .fridge-comp-room h2 {color:#8a7558}
 .fridge-unit .fridge-soon .fridge-tag,.fridge-unit .fridge-over .fridge-tag {background:var(--accent-soft);color:var(--accent)}
-/* Home: why this dish first, in the same words as the fridge. */
-.menu-card .menu-why {margin:8px 0 2px;font-size:12px;font-weight:700;line-height:1.4;color:var(--accent)}
 /* Food kinds inside each compartment (12/11): colored small title + thin left stripe only. */
 .kind-veg{--kind:#5b8a4e;--kind-soft:#eaf2e4}.kind-meat{--kind:#9c4a3c;--kind-soft:#f6e4de}.kind-fish{--kind:#3f7d86;--kind-soft:#e3f0f1}.kind-dairy{--kind:#a07c22;--kind-soft:#f8f0d8}
 .kind-fruit{--kind:#c9702f;--kind-soft:#fbeadb}.kind-grain{--kind:#8a7458;--kind-soft:#f1ebe1}.kind-sauce{--kind:#6b4a3a;--kind-soft:#efe5df}.kind-etc{--kind:#7a7268;--kind-soft:#f0ede8}

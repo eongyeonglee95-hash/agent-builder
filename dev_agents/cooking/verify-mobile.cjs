@@ -36,7 +36,7 @@ const check = async (page, name) => {
   }
   await page.reload(); await page.evaluate(()=>document.fonts.ready);
   await check(page,'home'); await expect(page.locator('.menu-card')).toHaveCount(7); await capture(page,'mobile');
-  await page.locator('#search').fill('간장닭조림');await page.locator('#search-form [type=submit]').click();
+  await page.getByRole('button',{name:'요리 검색'}).click();await page.locator('#search').fill('간장닭조림');await page.locator('#search-form [type=submit]').click();
   await expect(page.getByRole('link',{name:/3개 나란히 보기/})).toBeVisible();
   await page.getByRole('link',{name:/3개 나란히 보기/}).click();
   await expect(page.getByRole('table')).toBeVisible(); await check(page,'comparison');
