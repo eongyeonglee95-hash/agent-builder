@@ -147,6 +147,11 @@
       const personalPhoto = !r.external && !r.public && !r.house && !r.sample && photo(r);
       if (sample && !personalPhoto) return foodPhoto('dish',name,{source:sample,credit:'AI 예시'});
     }
+    // B-9 레시피: 사진이 없는 레시피는 큰 장바구니 기본 그림 대신 첫 화면과 같은 그릇 사진을 쓴다.
+    if (large && !thumbnail(r) && !window.FoodPhotos.preset('dish',name)) {
+      const sample = window.FoodPhotos.tableSample(name);
+      if (sample) return foodPhoto('dish',name,{source:sample,credit:'AI 예시',large});
+    }
     let owner = r;
     if (!thumbnail(r) && !window.FoodPhotos.preset('dish',name)) {
       const key = window.FoodPhotos.key(name);
