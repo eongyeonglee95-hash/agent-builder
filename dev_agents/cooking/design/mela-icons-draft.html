@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#fbf7f0;--card:#fffdf9;--shelf:#f4eee3;--line:#ebe3d5;--ink:#2b241e;--muted:#8a7d6e;--brand:#5b3a29;--tomato:#d9573b;--warn:#b25a00}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e3d8;font:15px/1.5 "Noto Sans KR",sans-serif;color:var(--ink);letter-spacing:-.01em}
+.row{display:flex;gap:28px;padding:28px;align-items:flex-start}
+.phone{width:390px;height:844px;background:var(--bg);border-radius:36px;overflow:hidden;position:relative;box-shadow:0 10px 30px rgba(60,40,20,.12)}
+.bar{height:54px}
+.pad{padding:0 22px}
+h1{font-family:"Gowun Batang",serif;font-weight:700;font-size:30px;line-height:1.25;margin:6px 0 4px;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:13px}
+.shelf h2{font-size:13px;font-weight:700;color:var(--muted);margin:22px 0 10px;letter-spacing:.02em}
+.shelf h2 b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.item{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.ic{width:72px;height:72px;border-radius:20px;background:var(--card);display:grid;place-items:center;border:1px solid var(--line)}
+.ic svg{width:54px;height:54px}
+.item span{font-size:13px;font-weight:500}
+.tag{position:absolute;top:-4px;right:2px;font-size:10px;font-weight:700;background:var(--card);border-radius:6px;padding:1px 5px;border:1px solid var(--line)}
+.tag.over{color:#c0392b}.tag.soon{color:var(--warn)}
+.nav{position:absolute;bottom:0;left:0;right:0;height:78px;border-top:1px solid var(--line);background:var(--bg);display:flex;justify-content:space-around;padding-top:12px;font-size:11px;color:var(--muted)}
+.nav b{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--brand);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;font-size:14px}
+.hero{display:grid;place-items:center;height:250px;background:var(--shelf);margin:0 -22px 0}
+.hero svg{width:190px;height:190px}
+.meta{display:flex;gap:14px;font-size:13px;color:var(--muted);margin:8px 0 14px}
+.actions{display:flex;gap:18px;font-size:13px;font-weight:700;color:var(--tomato);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
+.ing{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.ing li{display:flex;align-items:center;gap:12px}
+.ing .mini{width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+.ing .mini svg{width:30px;height:30px}
+.ing small{margin-left:auto;color:var(--muted)}
+.ing .need{color:var(--tomato);font-weight:700}
+.today{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.today .pic{height:200px;background:var(--shelf);display:grid;place-items:center}
+.today .pic svg{width:160px;height:160px}
+.today .txt{padding:14px 16px}
+.today h3{font-family:"Gowun Batang",serif;font-size:22px;margin:0 0 2px}
+.alts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.alt{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.alt svg{width:40px;height:40px;flex:none}
+.cap{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+<defs>
+ <g id="face"><circle cx="-6" cy="0" r="2.2" fill="#2b241e"/><circle cx="6" cy="0" r="2.2" fill="#2b241e"/><path d="M-3 4 q3 3 6 0" stroke="#2b241e" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="-11" cy="5" rx="3" ry="2" fill="#f2a39a" opacity=".8"/><ellipse cx="11" cy="5" rx="3" ry="2" fill="#f2a39a" opacity=".8"/></g>
+ <symbol id="tofu" viewBox="0 0 64 64"><path d="M14 22 L32 14 L50 22 L50 46 L32 54 L14 46Z" fill="#fff8ea" stroke="#2b241e" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 22 L32 30 L50 22 M32 30 V54" stroke="#2b241e" stroke-width="2.4" fill="none" stroke-linejoin="round"/><use href="#face" transform="translate(23 40) scale(.7)"/></symbol>
+ <symbol id="egg" viewBox="0 0 64 64"><path d="M32 10 C20 10 14 30 14 40 C14 50 22 56 32 56 C42 56 50 50 50 40 C50 30 44 10 32 10Z" fill="#fff4dc" stroke="#2b241e" stroke-width="2.4"/><use href="#face" transform="translate(32 38)"/></symbol>
+ <symbol id="leek" viewBox="0 0 64 64"><path d="M26 52 L26 30 Q24 16 18 8" stroke="#2b241e" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M30 52 V28 Q32 14 40 6" stroke="#2b241e" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M22 30 Q18 18 14 10 L20 8 Q26 18 28 30Z M30 28 Q34 16 40 6 L46 10 Q38 18 34 30Z" fill="#8cbf6a" stroke="#2b241e" stroke-width="2.4" stroke-linejoin="round"/><rect x="21" y="30" width="14" height="24" rx="6" fill="#fbfbf2" stroke="#2b241e" stroke-width="2.4"/><use href="#face" transform="translate(28 42) scale(.6)"/></symbol>
+ <symbol id="beef" viewBox="0 0 64 64"><path d="M12 30 C12 18 26 12 38 14 C50 16 54 26 52 36 C50 48 38 54 26 50 C16 47 12 40 12 30Z" fill="#e7807a" stroke="#2b241e" stroke-width="2.4"/><path d="M24 22 q6 4 4 10 M40 24 q-2 6 4 10" stroke="#fff1ea" stroke-width="2.4" fill="none" stroke-linecap="round"/><use href="#face" transform="translate(32 38) scale(.8)"/></symbol>
+ <symbol id="sprout" viewBox="0 0 64 64"><path d="M22 54 Q20 36 24 24 M32 56 Q32 38 32 22 M42 54 Q44 36 40 24" stroke="#2b241e" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="24" cy="20" rx="6" ry="5" fill="#f6d65a" stroke="#2b241e" stroke-width="2.4"/><ellipse cx="32" cy="17" rx="6" ry="5" fill="#f6d65a" stroke="#2b241e" stroke-width="2.4"/><ellipse cx="40" cy="20" rx="6" ry="5" fill="#f6d65a" stroke="#2b241e" stroke-width="2.4"/><use href="#face" transform="translate(32 17) scale(.42)"/></symbol>
+ <symbol id="carrot" viewBox="0 0 64 64"><path d="M30 14 Q24 6 18 8 M32 14 Q34 4 40 6 M34 16 Q42 10 46 14" stroke="#5f9e4a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 18 Q32 12 44 18 Q40 40 32 58 Q24 40 20 18Z" fill="#f29a4a" stroke="#2b241e" stroke-width="2.4" stroke-linejoin="round"/><use href="#face" transform="translate(32 28) scale(.75)"/></symbol>
+ <symbol id="milk" viewBox="0 0 64 64"><path d="M22 12 H42 V20 L48 28 V56 H16 V28 L22 20Z" fill="#ffffff" stroke="#2b241e" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 36 H48" stroke="#8fb8e0" stroke-width="5"/><rect x="22" y="8" width="20" height="5" rx="2" fill="#8fb8e0" stroke="#2b241e" stroke-width="2"/><use href="#face" transform="translate(32 46) scale(.75)"/></symbol>
+ <symbol id="mush" viewBox="0 0 64 64"><path d="M10 32 Q12 12 32 12 Q52 12 54 32Z" fill="#b9825a" stroke="#2b241e" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="22" r="3" fill="#f3e2cc"/><circle cx="40" cy="20" r="2.5" fill="#f3e2cc"/><path d="M24 32 Q22 46 24 54 H40 Q42 46 40 32Z" fill="#f7eedf" stroke="#2b241e" stroke-width="2.4" stroke-linejoin="round"/><use href="#face" transform="translate(32 42) scale(.65)"/></symbol>
+ <symbol id="onion" viewBox="0 0 64 64"><path d="M32 8 Q30 16 32 18 Q14 24 14 40 Q14 56 32 56 Q50 56 50 40 Q50 24 32 18" fill="#f3d5c0" stroke="#2b241e" stroke-width="2.4" stroke-linejoin="round"/><path d="M26 24 Q22 40 28 54 M38 24 Q42 40 36 54" stroke="#d8a98c" stroke-width="2" fill="none"/><use href="#face" transform="translate(32 40) scale(.8)"/></symbol>
+ <symbol id="potato" viewBox="0 0 64 64"><path d="M12 34 C10 22 22 14 34 14 C48 14 54 24 52 36 C50 48 40 52 30 52 C18 52 13 44 12 34Z" fill="#d9b382" stroke="#2b241e" stroke-width="2.4"/><circle cx="20" cy="26" r="1.6" fill="#a8835a"/><circle cx="46" cy="30" r="1.6" fill="#a8835a"/><use href="#face" transform="translate(32 34) scale(.85)"/></symbol>
+ <symbol id="dumpling" viewBox="0 0 64 64"><path d="M8 38 Q12 18 32 18 Q52 18 56 38 Q32 48 8 38Z" fill="#fbf5ea" stroke="#2b241e" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 22 l2 6 M28 19 l1 6 M36 19 l-1 6 M44 22 l-2 6" stroke="#2b241e" stroke-width="2" stroke-linecap="round"/><use href="#face" transform="translate(32 34) scale(.75)"/></symbol>
+ <symbol id="kimchi" viewBox="0 0 64 64"><path d="M14 26 H50 L46 54 H18Z" fill="#fff" stroke="#2b241e" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 26 Q20 12 30 16 Q34 8 42 14 Q50 14 48 26Z" fill="#e2553f" stroke="#2b241e" stroke-width="2.4" stroke-linejoin="round"/><use href="#face" transform="translate(32 40) scale(.8)"/></symbol>
+ <symbol id="stew" viewBox="0 0 64 64"><path d="M8 30 H56 Q56 54 32 54 Q8 54 8 30Z" fill="#e9a25a" stroke="#2b241e" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 30 H56" stroke="#2b241e" stroke-width="2.4"/><rect x="18" y="24" width="10" height="8" rx="2" fill="#fff8ea" stroke="#2b241e" stroke-width="2"/><circle cx="40" cy="27" r="4" fill="#8cbf6a" stroke="#2b241e" stroke-width="2"/><path d="M22 16 q-3 -4 0 -8 M32 18 q-3 -5 0 -10 M42 16 q-3 -4 0 -8" stroke="#c9b8a4" stroke-width="2.2" fill="none" stroke-linecap="round"/><use href="#face" transform="translate(32 42)"/></symbol>
+</defs></svg>
+
+<div class="row">
+ <!-- 냉장고 -->
+ <div><div class="phone"><div class="bar"></div><div class="pad">
+  <h1>우리집 냉장고</h1><p class="sub">가족과 같이 봐요 · 12개</p>
+  <div class="shelf"><h2><b>얼른 먹어요</b> 3</h2><div class="grid">
+   <div class="item"><span class="tag over">지남</span><div class="ic"><svg><use href="#tofu"/></svg></div><span>두부</span></div>
+   <div class="item"><span class="tag soon">오늘</span><div class="ic"><svg><use href="#sprout"/></svg></div><span>콩나물</span></div>
+   <div class="item"><span class="tag soon">D-1</span><div class="ic"><svg><use href="#leek"/></svg></div><span>대파</span></div>
+  </div></div>
+  <div class="shelf"><h2>냉장 6</h2><div class="grid">
+   <div class="item"><div class="ic"><svg><use href="#egg"/></svg></div><span>달걀</span></div>
+   <div class="item"><div class="ic"><svg><use href="#beef"/></svg></div><span>소고기</span></div>
+   <div class="item"><div class="ic"><svg><use href="#milk"/></svg></div><span>우유</span></div>
+   <div class="item"><div class="ic"><svg><use href="#carrot"/></svg></div><span>당근</span></div>
+   <div class="item"><div class="ic"><svg><use href="#mush"/></svg></div><span>버섯</span></div>
+   <div class="item"><div class="ic"><svg><use href="#kimchi"/></svg></div><span>김치</span></div>
+  </div></div>
+  <div class="shelf"><h2>냉동 1 · 실온 2</h2><div class="grid">
+   <div class="item"><div class="ic"><svg><use href="#dumpling"/></svg></div><span>만두</span></div>
+   <div class="item"><div class="ic"><svg><use href="#potato"/></svg></div><span>감자</span></div>
+   <div class="item"><div class="ic"><svg><use href="#onion"/></svg></div><span>양파</span></div>
+  </div></div>
+ </div><div class="nav"><span>오늘 한끼</span><b>냉장고</b><span>먹은 기록</span><span>우리집 손맛</span><span>우리 가족</span></div></div>
+ <p class="cap">냉장고 — 재료마다 같은 선, 같은 얼굴</p></div>
+
+ <!-- 첫 화면 -->
+ <div><div class="phone"><div class="bar"></div><div class="pad">
+  <p class="sub">12월 11일 목요일 저녁</p>
+  <h1>오늘은 이거 어때요</h1>
+  <div class="today"><div class="pic"><svg><use href="#stew"/></svg></div><div class="txt"><h3>두부 된장찌개</h3><p class="sub">20분 · 두부·대파 오늘까지 · 집에 다 있어요</p></div></div>
+  <div class="alts"><div class="alt"><svg><use href="#egg"/></svg>달걀말이</div><div class="alt"><svg><use href="#sprout"/></svg>콩나물국</div></div>
+  <p class="sub" style="margin-top:16px">다른 메뉴 보기 ›</p>
+ </div><div class="nav"><b>오늘 한끼</b><span>냉장고</span><span>먹은 기록</span><span>우리집 손맛</span><span>우리 가족</span></div></div>
+ <p class="cap">첫 화면 — 하나만 크게, 바꿀 것 둘</p></div>
+
+ <!-- 레시피 -->
+ <div><div class="phone"><div class="bar"></div><div class="pad">
+  <div class="hero"><svg><use href="#stew"/></svg></div>
+  <h1 style="margin-top:18px">두부 된장찌개</h1>
+  <div class="meta"><span>2인분</span><span>준비 5분</span><span>전체 20분</span></div>
+  <div class="actions"><span>▶ 요리 시작</span><span>＋ 장보기</span><span>↺ 인분</span></div>
+  <ul class="ing">
+   <li><span class="mini"><svg><use href="#tofu"/></svg></span>두부<small>반 모</small></li>
+   <li><span class="mini"><svg><use href="#leek"/></svg></span>대파<small>1/2대</small></li>
+   <li><span class="mini"><svg><use href="#potato"/></svg></span>감자<small>1개</small></li>
+   <li><span class="mini"><svg><use href="#mush"/></svg></span>버섯<small class="need">사야 해요</small></li>
+   <li><span class="mini"><svg><use href="#onion"/></svg></span>양파<small>반 개</small></li>
+  </ul>
+ </div><div class="nav"><b>오늘 한끼</b><span>냉장고</span><span>먹은 기록</span><span>우리집 손맛</span><span>우리 가족</span></div></div>
+ <p class="cap">레시피 — Mela처럼 그림 하나, 굵은 제목, 조용한 목록</p></div>
+</div>
+</body></html>
