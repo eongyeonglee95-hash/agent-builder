@@ -58,7 +58,19 @@
     const p=normalize(input);if(!p.ingredients.length)return [];
     return recipes.filter(r=>match(r,{ingredients:p.ingredients}).have.length>0);
   }
-  const api={STAPLES,QUICK,SHELF,empty,key,normalize,names,match,merge,addMany,usingIngredients,today,shelfDays,freshness};
+  // A-3: fridge results in three groups. Seasonings from the usual list don't count as "to buy".
+  function sortOut(recipes,input,buyMax=2){
+    const seasoning=new Set(STAPLES.map(key)),out={ready:[],buy:[],rest:[]};
+    for(const recipe of usingIngredients(recipes,input)){
+      const m=match(recipe,input),toBuy=m.missing.filter(n=>!seasoning.has(key(n))),check=m.missing.filter(n=>seasoning.has(key(n)));
+      const row={recipe,have:m.have,toBuy,check};
+      (toBuy.length===0?out.ready:toBuy.length<=buyMax?out.buy:out.rest).push(row);
+    }
+    const by=(a,b)=>a.toBuy.length-b.toBuy.length||b.have.length-a.have.length;
+    out.ready.sort(by);out.buy.sort(by);out.rest.sort(by);
+    return out;
+  }
+  const api={STAPLES,QUICK,SHELF,empty,key,normalize,names,match,merge,addMany,usingIngredients,sortOut,today,shelfDays,freshness};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.TablePantry=api;
 })(typeof window==='undefined'?null:window);
