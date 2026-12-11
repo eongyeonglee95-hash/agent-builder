@@ -34,16 +34,17 @@ export function move(md, id, to, order) {
     task = { '#': id, '할 일': lines[doneAt].slice(id.length + 3) }; lines.splice(doneAt, 1);
   }
   const note = task['메모'] || task['건드리는 파일'] || '', title = task['할 일'];
+  const STAGE = { plan: '기획', build: '만드는 중', test: '테스트', review: '확인해 주세요', doing: '만드는 중' };
   if (to === 'done') {
     const d = lines.findIndex(l => l.trim() === '## 완료');
     lines.splice(d + 1, 0, `- ${id} ${title}`);
-  } else if (to === 'doing' && prefix !== 'C') {
+  } else if (STAGE[to] && prefix !== 'C') {
     const t = table(lines, '## 진행 중');
-    const values = { '#': id, '할 일': title, '담당': task['담당'] || '나', '건드리는 파일': note, '단계': task['단계'] || '' };
+    const values = { '#': id, '할 일': title, '담당': task['담당'] || '나', '상태': STAGE[to], '건드리는 파일': task['건드리는 파일'] || '', '메모': note, '단계': task['단계'] || '' };
     lines.splice(t.end, 0, rowLine(t.header.map(h => values[h] ?? '')));
   } else {
     const t = table(lines, SECTION[prefix] || '### A.');
-    const values = { '#': id, '할 일': title, '담당': to === 'doing' ? (task['담당'] || '나') : '', '메모': note };
+    const values = { '#': id, '할 일': title, '담당': '', '메모': task['메모'] || note };
     lines.splice(t.end, 0, rowLine(t.header.map(h => values[h] ?? '')));
   }
   let out = lines.join('\n');
@@ -64,7 +65,7 @@ createServer(async (req, res) => {
     if (req.method === 'POST' && path === '/move') {
       if (!/^(127\.0\.0\.1|localhost):/.test(req.headers.host || '')) { res.writeHead(403).end(); return; }
       const { id, to, order } = JSON.parse(await body(req));
-      if (!/^[A-D]-\d+$/.test(id) || !['todo', 'doing', 'done'].includes(to)) { res.writeHead(400).end(); return; }
+      if (!/^[A-D]-\d+$/.test(id) || !['todo', 'doing', 'plan', 'build', 'test', 'review', 'done'].includes(to)) { res.writeHead(400).end(); return; }
       await writeFile(TASKS, move(await readFile(TASKS, 'utf8'), id, to, order));
       res.writeHead(204).end(); return;
     }
