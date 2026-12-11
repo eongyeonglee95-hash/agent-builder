@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리집 한끼 기능 설명서</title>
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1f1b16;--sub:#4a443c;--muted:#7a7268;--line:#e8e2d8;--bg:#fbf8f3;--tomato:#d9573b;--green:#3f6e45;--indigo:#4b55b8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:clamp(30px,7vw,42px);line-height:1.15;letter-spacing:-.025em;margin:0 0 12px;font-weight:720}
+h2{font-size:24px;line-height:1.3;margin:56px 0 12px;font-weight:700;letter-spacing:-.02em}
+h3{font-size:20px;line-height:1.35;margin:0 0 12px;font-weight:700;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+h3 .n{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+.st{font-size:13px;font-weight:650;letter-spacing:0}.st.now{color:var(--green)}.st.draft{color:var(--indigo)}.st.plan{color:var(--muted)}
+p{margin:0 0 12px}ul{margin:0 0 12px;padding-left:20px}li{margin:4px 0}
+b{font-weight:680}code{font:14px ui-monospace,Menlo,monospace;background:#f1ebe1;padding:1px 5px;border-radius:4px}
+a{color:inherit;text-underline-offset:3px}
+.intro{padding-bottom:8px;border-bottom:1px solid var(--line)}.intro p{color:var(--sub)}
+.step{margin-top:48px;padding-top:28px;border-top:1px solid var(--line)}
+.pair,.block{margin-top:20px}.step>.pair:first-child,.step>.block:first-child{margin-top:0}
+figure{margin:0 0 16px}
+figure img{display:block;width:100%;max-width:300px;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.figs figure{margin:0}.figs img{max-width:none}.cap{font-size:13px;color:var(--muted);margin:6px 0 0}
+.tbl{overflow-x:auto;margin:4px 0 16px}table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--muted);font-weight:600}
+@media screen and (max-width:600px){
+  .tbl.wide thead{display:none}.tbl.wide table,.tbl.wide tbody,.tbl.wide tr,.tbl.wide td{display:block}
+  .tbl.wide tr{padding:10px 0;border-bottom:1px solid var(--line)}.tbl.wide td{border:0;padding:2px 0;display:grid;grid-template-columns:7.5em 1fr;gap:10px}
+  .tbl.wide td::before{content:attr(data-label);color:var(--muted);font-size:13px}
+}
+@media (min-width:700px){
+  .pair:has(>figure){display:grid;grid-template-columns:260px 1fr;gap:0 28px;align-items:start}
+  .pair:has(>figure)>h3{grid-column:1/-1}
+  .pair>figure{grid-column:1;grid-row:span 20}
+  .pair>:not(figure):not(h3){grid-column:2}
+}
+@page{size:A4;margin:14mm 16mm}
+@media print{
+  body{background:#fff;font-size:10.5pt;line-height:1.6}
+  main{max-width:none;padding:0}
+  h1{font-size:24pt}h2{font-size:15pt;margin-top:10mm}h3{font-size:13pt}
+  .step{margin-top:8mm;padding-top:5mm}
+  .pair,.block,table,tr,.figs{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  .pair:has(>figure){display:grid;grid-template-columns:46mm 1fr;gap:0 7mm;align-items:start}
+  .pair:has(>figure)>h3{grid-column:1/-1}
+  .pair>figure{grid-column:1;grid-row:span 20}
+  .pair>:not(figure):not(h3){grid-column:2}
+  figure img{max-width:46mm;border-radius:8px}
+  .figs{grid-template-columns:46mm 46mm;justify-content:start}.figs img{max-width:46mm}
+  a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="intro"><h1>우리집 한끼 기능 설명서</h1><p>초판 · 2026년 12월 11일 · 앱 주소 <a href="https://our-table.fly.dev">https://our-table.fly.dev</a></p><p>표시는 세 가지예요.</p><ul><li><b>지금 사용 가능</b>: 배포된 앱에서 바로 써요.</li><li><b>시안</b>: 화면만 그려 두었고 앱에는 아직 없어요.</li><li><b>예정</b>: 정해 두었고 아직 만들지 않았어요.</li></ul><p>캡처는 배포된 앱을 휴대폰 크기(390px)로 찍었어요. 장보기 두 장만 시안 파일(<code>design/shopping-draft.html</code>)이에요. 캡처 속 가족, 재료, 기록은 설명을 위해 넣은 예시예요.</p></header>
+<section><h2>누가 왜 쓰나</h2><div class="block"><p>냉장고에 있는 걸로 오늘 저녁을 정해요. 모자란 재료는 가족이 같이 보는 장보기 목록에 바로 담아요. 평일 저녁마다 메뉴를 정해야 하는 맞벌이 가족이 쓰는 웹 앱이에요.</p><p>평일 저녁 6시에 "뭐 먹지, 뭐 남았지"를 바로 풀고, 남은 재료를 버리지 않게 하는 게 목표예요. 식단과 장보기를 맡는 사람이 중심이에요. 배우자와 아이도 같은 냉장고를 채우고 같은 목록으로 장을 봐요. 가족은 가족 암호 하나로 들어오고, 냉장고와 기록이 두 기기에서 똑같이 맞춰져요.</p></div></section>
+<section><h2>오늘 저녁, 두부 한 모에서 시작해요</h2><div class="block"><p>퇴근하고 냉장고를 열었더니 오늘까지인 두부가 있어요. 애호박은 내일까지예요. 집에는 엄마, 아빠, 일곱 살 첫째가 있고, 아빠는 새우를 못 먹어요. 이 저녁을 앱으로 따라가 볼게요.</p></div></section>
+<section class="step" id="step-1"><div class="pair"><h3><span class="n">1</span>냉장고를 봐요 <span class="st now">지금 사용 가능</span></h3><figure><img src="team-guide/01-fridge.jpg" alt="냉장고 화면"></figure><p>냉동실, 냉장실, 찬장 선반이 실제 냉장고처럼 칸으로 나뉘어요. 재료마다 사진 위에 남은 날짜가 붙어요. 두부는 빨간 글씨로 "오늘까지", 애호박은 "1일 남음"이에요. 기한이 가까운 재료는 자기 칸 맨 앞에 와요. 날짜를 모르는 재료는 "기한 미확인", 대파처럼 넣은 날로 짐작한 재료는 "예상 3일 남음"으로 보여요.</p><ul><li><b>사진 넣기</b>: 영수증이나 주문 화면을 찍으면 재료가 한꺼번에 들어가요. 사진 5장에서 18개를 넣어 봤어요.</li><li><b>적기</b>: "두부, 대파, 달걀"처럼 쉼표로 여러 개를 한 번에 적어요.</li><li><b>재료 누르기</b>: 양과 날짜를 고치고, 칸을 옮기고, "다 썼어요"로 빼요.</li><li><b>이 재료로 뭐 해 먹지</b>: 냉장고 재료로 만들 수 있는 요리를 찾아요(3단계).</li></ul></div></section>
+<section class="step" id="step-2"><div class="pair"><h3><span class="n">2</span>오늘 메뉴를 봐요 <span class="st now">지금 사용 가능</span></h3><figure><img src="team-guide/02-home.jpg" alt="오늘 뭐 먹지 화면"></figure><p>첫 화면 "오늘의 한끼"는 냉장고를 보고 메뉴를 골라 둬요. 카드마다 왜 권하는지 한 줄이 붙어요. 맨 위는 "냉장실 두부, 오늘까지 · 간장두부조림"이고, 그 아래 "냉장실 애호박, 내일까지"인 닭고기김치찌개가 와요.</p><p>순서는 이렇게 정해요.</p><ul><li>냉장고에 있는 주요 재료가 많을수록 앞에 와요.</li><li>하루 이틀 안에 써야 하는 재료가 들어가면 크게 앞당겨요.</li><li>가족 기준 시간(이 집은 30분)에 맞으면 앞에 와요.</li><li>가족이 못 먹는 재료가 든 요리는 아예 빼요.</li></ul><ul><li><b>카드 누르기</b>: 레시피로 가요.</li><li><b>냉털하기</b>: 3단계 화면으로 가요.</li><li><b>우리 가족</b>: 함께 먹는 사람과 시간 기준을 바꿔요.</li></ul></div></section>
+<section class="step" id="step-3"><div class="pair"><h3><span class="n">3</span>집에 있는 걸로 찾아봐요 <span class="st now">지금 사용 가능</span></h3><figure><img src="team-guide/03-use-up.jpg" alt="냉털 메뉴 화면"></figure><p>"냉털 메뉴"는 저장된 레시피 400여 개를 냉장고와 맞춰 봐요. 없는 재료 수에 따라 "지금 바로 돼요"와 "한두 가지만 사면"으로 나눠요. 이 집은 "한두 가지만 사면"에 9개가 나왔어요. 간장두부조림은 맛간장 하나만 없어요. 소금, 간장 같은 기본 양념은 따로 셈해서 없는 재료로 치지 않아요.</p><p>맨 위 "제외 재료 포함 · 46개 제외"는 아빠가 못 먹는 새우가 든 레시피 46개를 뺐다는 뜻이에요. "오늘 함께 먹는 사람"에서 아빠를 빼면 기준도 바뀌어요.</p><ul><li><b>비교할 레시피 선택</b>: 두세 개를 골라 시간, 재료, 수고를 나란히 봐요.</li><li><b>30분 안에·밥솥·냄비</b>: 시간과 도구로 좁혀요.</li></ul></div></section>
+<section class="step" id="step-4"><div class="pair"><h3><span class="n">4</span>레시피를 골라 만들어요 <span class="st now">지금 사용 가능</span></h3><figure><img src="team-guide/04-recipe.jpg" alt="레시피 화면"></figure><p>레시피 화면 위에는 출처(만개의레시피, 식품안전나라)가 붙어요. 출처가 있는 레시피만 쓰고, 다른 사이트 레시피는 원문으로 연결해요. 사진 왼쪽 아래 "AI 예시"는 실제 요리 사진이 아니라 만든 그림이라는 표시예요.</p><p>전에 만든 적이 있으면 "지난번 메모"가 먼저 보여요. 12월 2일에 "또 해요"를 남긴 간장두부조림이라 "이번에 쓴 양과 바꾼 방법을 그대로 따라 다시 만들어 보세요"가 나와요.</p><ul><li><b>냉장고와 비교</b>: 집에 있는 재료와 더 챙길 재료(맛간장, 통깨)를 나눠 보여요.</li><li><b>이 레시피 선택하고 기록하기</b>: 조리 단계로 넘어가요. 단계마다 "다음 단계"를 누르고, 끝나면 "다 만들었어요"를 눌러요.</li></ul></div></section>
+<section class="step" id="step-5"><div class="pair"><h3><span class="n">5</span>모자란 재료를 장볼 목록에 담아요 <span class="st draft">시안</span></h3><div class="figs"><div><figure><img src="team-guide/06-shopping-recipe.jpg" alt="레시피에서 장보기에 담기"></figure><p class="cap">레시피에서 담기</p></div><div><figure><img src="team-guide/07-shopping-list.jpg" alt="장볼 것 목록"></figure><p class="cap">가족이 같이 보는 목록</p></div></div><p>지금 앱은 "없는 재료 맛간장", "더 챙겨요 맛간장 · 통깨"까지 보여 줘요. 그 재료를 목록에 담는 화면은 시안이에요. 담기, 샀어요, 가족 공유를 처리하는 코드와 테스트는 있고, 화면은 고르시는 중이에요(칸반 A-4).</p><ul><li><b>+ 장보기</b>: 재료 하나를 목록에 담아요. 아래에 "돼지고기 목살 담았어요 · 장보기 보기"가 떠요.</li><li><b>없는 재료 3개 모두 장보기에 담기</b>: 한 번에 담아요.</li><li><b>목록에서 체크 → 고른 1개 샀어요 · 냉장고에 넣기</b>: 산 재료가 바로 냉장고로 가요. 누가 사도 가족 모두의 목록에서 같이 지워져요.</li></ul></div></section>
+<section class="step" id="step-6"><div class="pair"><h3><span class="n">6</span>먹고 나서 반응을 남겨요 <span class="st now">지금 사용 가능</span></h3><figure><img src="team-guide/05-done.jpg" alt="요리 기록 화면"></figure><p>"다 만들었어요"를 누르면 "요리 기록"이 열려요. 평가는 "또 해요 · 그럭저럭 · 다신 안 해요" 세 가지예요. 아래 "냉장고 비우기"에서 다 쓴 재료만 "다 썼어요"를 누르면 냉장고에서 빠져요. 안 누른 재료는 양까지 그대로 남아요. 맛, 바꾼 점, 가족 메모를 적고 "요리 노트에 남기기"를 누르면 끝나요.</p></div><div class="pair"><figure><img src="team-guide/08-notes.jpg" alt="먹은 기록 화면"></figure><p>"먹은 기록"에 날짜, 인분, 평가, "아이가 잘 먹어요" 같은 짧은 태그가 쌓여요. "그럭저럭 · 조금 짜요"였던 김치찜에는 "간장이나 소금은 조금 남겨두고, 졸인 뒤 간을 맞춰 보세요"가 붙어요.</p></div></section>
+<section class="step" id="step-7"><div class="block"><h3><span class="n">7</span>가족 반응이 다음 메뉴를 바꿔요 <span class="st now">지금 사용 가능</span></h3><p>같은 냉장고(두부, 대파, 달걀, 김치, 양파, 애호박)로 배포된 앱의 첫 화면을 세 번 열어 봤어요. 바꾼 건 지난주 간장두부조림의 평가 하나예요.</p><div class="tbl wide"><table><thead><tr><th>지난번 평가</th><th>첫 번째 카드</th><th>두 번째 카드</th><th>최근 요리에 붙는 말</th></tr></thead><tbody><tr><td data-label="지난번 평가">기록 없음</td><td data-label="첫 번째 카드">간장두부조림</td><td data-label="두 번째 카드">된장국</td><td data-label="최근 요리에 붙는 말">—</td></tr><tr><td data-label="지난번 평가">또 해요</td><td data-label="첫 번째 카드">간장두부조림</td><td data-label="두 번째 카드">된장국</td><td data-label="최근 요리에 붙는 말">이번에 쓴 양과 바꾼 방법을 그대로 따라 다시 만들어 보세요.</td></tr><tr><td data-label="지난번 평가">다신 안 해요</td><td data-label="첫 번째 카드"><b>된장국</b></td><td data-label="두 번째 카드">간장두부조림</td><td data-label="최근 요리에 붙는 말">이번에 바꾼 방법과 느낀 점을 보고, 한 가지만 바꿔서 비교해 보세요.</td></tr></tbody></table></div><p>"또 해요"는 점수를 올리고 "다신 안 해요"는 내려요. 사흘 안에 먹은 요리는 뒤로 미뤄서 같은 메뉴가 연달아 나오지 않아요. 기록이 쌓일수록 이 집이 좋아하는 요리가 앞에 와요.</p></div><div class="pair"><figure><img src="team-guide/09-family.jpg" alt="가족 입맛 화면"></figure><p>"우리 가족"에는 함께 먹는 사람과 못 먹는 재료, 요리 시간과 도구를 적어요. 여기 적은 대로 2·3단계의 메뉴가 바뀌어요. 알레르기를 대신 판정하지는 않아요. 적은 재료를 빼 줄 뿐이에요.</p></div></section>
+<section><h2>지금 되는 것과 아닌 것</h2><div class="block"><div class="tbl"><table><thead><tr><th>기능</th><th>상태</th></tr></thead><tbody><tr><td data-label="기능">냉장고 칸, 남은 날짜, 사진·쉼표로 넣기</td><td data-label="상태">지금 사용 가능</td></tr><tr><td data-label="기능">오늘의 한끼 추천과 이유 한 줄</td><td data-label="상태">지금 사용 가능</td></tr><tr><td data-label="기능">냉털 메뉴(지금 바로 / 한두 가지만 사면), 레시피 비교</td><td data-label="상태">지금 사용 가능</td></tr><tr><td data-label="기능">요리 기록, 다 쓴 재료 빼기, 먹은 기록</td><td data-label="상태">지금 사용 가능</td></tr><tr><td data-label="기능">가족 암호로 두 기기 같이 쓰기</td><td data-label="상태">지금 사용 가능</td></tr><tr><td data-label="기능">장볼 목록 담기·샀어요·가족 공유</td><td data-label="상태">시안 (코드와 테스트는 있음)</td></tr><tr><td data-label="기능">양념 선반을 실물 병으로</td><td data-label="상태">시안 (캐릭터와 실물 병 중 고르는 중)</td></tr><tr><td data-label="기능">컬리 주문을 읽어 냉장고에 넣기</td><td data-label="상태">예정 (맥에서 주문 읽기까지 확인)</td></tr><tr><td data-label="기능">식품안전나라에서 제품 소비기한 찾기</td><td data-label="상태">예정</td></tr><tr><td data-label="기능">오늘 한끼 슬롯머신, 문이 열리는 레트로 냉장고</td><td data-label="상태">예정 (디자인 방향만 정함)</td></tr></tbody></table></div><p>"지금 사용 가능"한 기능 중 몇 가지는 실제 휴대폰 확인이 남았어요. 칸반의 "확인해 주세요" 카드가 그것이에요.</p></div></section>
+<section><h2>기획하며 고민한 것</h2><div class="block"><p><b>냉장고를 무엇으로 나눌까.</b> 남은 날짜순으로 줄 세우는 안과 넣어 둔 곳(냉동실·냉장실·찬장)으로 나누는 안을 시안으로 나란히 만들었어요. 넣어 둔 곳으로 나누기로 했어요. 앱 화면과 실제 냉장고 속이 같아야 "두부 어디 있지"를 바로 찾을 수 있어서예요. 날짜순 안의 장점은 남겼어요. 급한 재료는 자기 칸 맨 앞에 빨간 날짜로 보여요.</p><p><b>가족이 어떻게 같이 쓸까.</b> 사람마다 이메일 계정을 만들게 하는 대신 가족 암호 하나로 정했어요. 배우자에게 앱을 권할 때 가입 단계가 길면 안 쓰게 돼요. 암호 하나면 바로 같은 냉장고를 봐요.</p></div></section>
+<section><h2>앞으로 이 문서는</h2><div class="block"><p>기능이 바뀌면 이 파일(<code>docs/team-guide.md</code>)의 캡처와 설명을 고치고, 팀에 공유할 때마다 날짜를 붙인 PDF를 남겨요. 칸반 D-5에서 이어 가요.</p></div></section>
+</main>
+</body>
+</html>
