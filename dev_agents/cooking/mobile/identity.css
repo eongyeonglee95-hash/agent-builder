@@ -1,5 +1,25 @@
 /* 우리집 한끼 identity layer (PRODUCT.md "사상"). Loaded after market.css; colors and fonts live here. */
 
+/* Tokens: warm white base, one tomato accent, green only for "있어요". */
+:root {
+  --base:#fbf8f3; --paper:#fff; --ink:#1f1b16; --muted:#7a7268; --line:#ece6dc; --subtle:#f3eee6; --outer:#efe9df;
+  --action:#1f1b16; --accent:#d9573b; --accent-soft:#fbe9e3; --green:#5b7a5f; --green-soft:#eef3ec; --error:#b23a2a;
+  --serif:'Gowun Batang','AppleMyungjo','Nanum Myeongjo',serif;
+}
+body {background:var(--outer)}
+.app-shell,.bottom-nav,.cta-dock {background:var(--base)}
+.search-form input,.input {background:var(--paper)}
+/* Dish names only in serif (Mela); everything else stays sans. */
+.home-feed .menu-card h3,.menu-card h3,.candidate-main h2,.recipe-row h3,.detail-title h1 {font-family:var(--serif);font-weight:700;letter-spacing:-.02em}
+/* Buttons: main actions in ink; tomato only for starting to cook. Soft fills are warm grey, never tinted. */
+.button.yellow,.menu-card:first-child .menu-open {background:var(--action);color:#fff}
+.button[data-action="start"] {background:var(--accent);color:#fff}
+.button.secondary {background:var(--subtle);color:var(--ink)}
+.app-header,.home-pantry {background:var(--base)}
+.brand-symbol,.bottom-nav a[aria-current="page"] .nav-icon {background:var(--subtle)}
+/* Accent: what is missing or urgent. */
+.buy-need strong {color:var(--accent)}
+
 /* No half-empty rows: a grid never ends with a lone card next to a blank slot. */
 /* Home picks: with an odd count, the first card goes full width (Picnic-style lead dish). */
 .home-feed > .menu-card:first-child:nth-last-child(odd) {grid-column:1/-1}
@@ -9,3 +29,4 @@
 .pantry-quick .quick-search {display:flex;flex-wrap:nowrap;overflow-x:auto;gap:10px;padding-bottom:4px;margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter);scrollbar-width:none}
 .pantry-quick .quick-search::-webkit-scrollbar {display:none}
 .pantry-quick .quick-search .chip {flex:0 0 76px}
+.chip[aria-pressed="true"],.chip.active {background:var(--ink);border-color:var(--ink);color:#fff}
