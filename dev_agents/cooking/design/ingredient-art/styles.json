@@ -1,0 +1,15 @@
+{
+  "default": "mini",
+  "styles": [
+    {
+      "id": "mini",
+      "name": "미니 일러스트",
+      "spec": "style.json"
+    },
+    {
+      "id": "friends",
+      "name": "표정 있는 친구들",
+      "spec": "styles/friends.json"
+    }
+  ]
+}

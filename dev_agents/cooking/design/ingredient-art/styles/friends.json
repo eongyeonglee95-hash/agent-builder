@@ -1,0 +1,19 @@
+{
+  "id": "hankki-friends",
+  "version": "0.1.0",
+  "status": "draft-awaiting-reference-selection",
+  "canvas": {
+    "width": 1024,
+    "height": 1024,
+    "format": "png",
+    "transparent": true
+  },
+  "prompt": "Create one original pantry ingredient illustration for a Korean family cooking app. A simple recognizable silhouette with a gently irregular dark brown contour, flat soft ingredient colors and almost no texture. A tiny original friendly face with two dot eyes and a small curved mouth on the main subject only. Keep the ingredient recognizable; no extra mascot beside it. Consistent front three-quarter view, slightly visible top, flat color, at most one soft shade per ingredient. Contour approximately 10 pixels at 1024px. Entire object centered, roughly 76 percent of the canvas on its longest dimension, at least 10 percent clear margin, no cropping. One item or the explicitly described small group. Transparent background with real alpha, no white rectangle or checkerboard. Match the attached approved house-style reference in contour, viewpoint, texture, visual weight and lighting, but draw the requested subject with its own recognizable shape. Keep readable at 48px. No lettering, numerals, logos, arms, decorative sparkles, steam clouds, sticker border, plate, table, scenery, cast shadow, photographic surface or glossy 3D rendering unless the subject explicitly requires a container. Do not copy any reference artist's individual sticker compositions.",
+  "rules": [
+    "labels-in-html",
+    "single-asset-per-file",
+    "same-style-version-per-batch",
+    "human-reference-selection-before-batch",
+    "no-automatic-production-replacement"
+  ]
+}
