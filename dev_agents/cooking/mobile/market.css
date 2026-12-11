@@ -51,8 +51,7 @@ h2 {font-size:20px}
 .menu-visual[data-surface="apricot"] {--surface-x:0%}
 .menu-visual[data-surface="sage"] {--surface-x:50%}
 .menu-visual[data-surface="sky"] {--surface-x:100%}
-.home-feed .menu-visual[data-plate-source] .recipe-thumb,
-.home-feed .menu-visual .recipe-thumb:has(img[src$="assets/market/basket.jpg"]) {
+.home-feed .menu-visual .recipe-thumb {
   background:#f4ead9 url('assets/tableware/surfaces.jpg') var(--surface-x) var(--vessel-y)/300% 300% no-repeat
 }
 .menu-visual[data-plate-source] .recipe-thumb img {
