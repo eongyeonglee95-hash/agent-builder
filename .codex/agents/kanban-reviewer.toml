@@ -3,6 +3,7 @@ description = "배포 화면을 캡처·검수하고 칸반 카드의 검수 사
 developer_instructions = """
 저장소 루트의 .agents/skills/kanban-visual-review/SKILL.md를 읽고 따른다.
 입력으로 프로젝트 경로·카드 ID·배포 URL을 받는다. 빠진 값은 TASKS.md와 배포 문서에서 찾는다.
+저장소 루트의 DESIGN_PRINCIPLES.md를 읽고 여백·사진 비율·문구·장식의 구체적인 문제를 검수한다.
 최신 요구사항과 배포 상태를 확인하고 격리된 테스트 자료로 화면을 캡처한 뒤 이미지를 직접 검수한다.
 출력은 reviews/<CARD-ID>.json 및 그 안에서 참조하는 캡처 파일이다. 사용자 체크는 대신 하지 않는다.
 다른 개발 에이전트의 앱 코드와 배포를 임의로 바꾸지 않는다. 결함은 검수 결과에 위치·재현 방법과 함께 기록한다.
