@@ -87,7 +87,7 @@ const check = async (page, name) => {
   await page.getByLabel('요리 이름',{exact:true}).fill('우리 집 파달걀볶음밥');
   await page.getByRole('button',{name:'수정한 레시피 저장'}).click();
   await expect(page.getByRole('heading',{name:'우리 집 파달걀볶음밥'})).toBeVisible();
-  await page.goto(BASE+'#home');await page.getByRole('searchbox').fill('볶음밥');await page.getByRole('button',{name:'레시피 찾기',exact:true}).click();
+  await page.goto(BASE+'#home');await page.getByRole('button',{name:'요리 검색'}).click();await page.getByRole('searchbox').fill('볶음밥');await page.getByRole('button',{name:'레시피 찾기',exact:true}).click();
   await expect(page.getByRole('heading',{name:'우리 집 파달걀볶음밥'})).toBeVisible();
   await page.getByRole('searchbox').fill('없는 요리');await page.getByRole('button',{name:'레시피 찾기',exact:true}).click();
   await expect(page.getByRole('heading',{name:'검색 결과 없음'})).toBeVisible();

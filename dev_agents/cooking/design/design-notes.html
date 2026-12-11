@@ -436,13 +436,13 @@ button{font:inherit;font-weight:590;border:0;border-radius:8px;min-height:44px;p
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 캡처는 리포 design/notes-assets/에 두고 아티팩트에도 같은 경로로 올려요. 파일 이름은 아티팩트 자산 id예요.
-const JPG=new Set(['3265eb99bae2b604e3f8c619ed3daaa1','59b6594a9e6f292b178a3046360374de']);
+const JPG=new Set(['1f208ac59debae1a49e58c87f998fe29','3265eb99bae2b604e3f8c619ed3daaa1','59b6594a9e6f292b178a3046360374de']);
 const F=id=>`notes-assets/${id}.${JPG.has(id)?'jpg':'png'}`;
 const ST={check:'휴대폰 확인',now:'정해 주세요',made:'만들어 둠',todo:'할 일',plan:'기획',doing:'만드는 중',later:'나중에'};
 // 앱 아래 메뉴 다섯 개. flow: 쓰는 순서대로 [화면 이름, 한 줄, 그림 id, 표시?]
 const FEATURES={
  today:{tab:'오늘 한끼',lead:'첫 화면에서 오늘 해 먹을 요리를 고르고 레시피를 보며 만든 뒤 기록까지 남기는 흐름이에요.',
-  flow:[['오늘 뭐 먹지?','첫 접시는 크게, 다음 두 접시는 나란히. 냉장고 두부가 오늘까지인 예시예요.','ce823186a68351c34d714081c4e67747',null,'https://today-table-mobile-hw-1207.eongyeonglee95.chatgpt.site/#TD-01'],['레시피','준비할 재료마다 있어요·없어요','91907a4401bb6e8a569386f1258d1d7b'],['요리 중','단계를 한 장씩 넘겨요','7a097c8d3e2384871bc73618b98dc534'],['마지막 단계','"다 만들었어요"','ccfb6c0aae3a9b8a4af98372f51b44d9'],['잘 먹었습니다','평가를 고르고 다 쓴 재료만 빼요','c74fac0b3fa7dd84cda988e629f9640b'],['요리 노트','저장한 기록과 다음에 만들 때','ed8a9453e78ee60663808e325306e516']],
+  flow:[['오늘 뭐 먹지?','첫 접시는 크게, 다음 두 접시는 나란히. 냉장고 두부가 오늘까지인 예시예요.','1f208ac59debae1a49e58c87f998fe29',null,'https://today-table-mobile-hw-1207.eongyeonglee95.chatgpt.site/#TD-01','https://our-table.fly.dev/#TD-01'],['레시피','준비할 재료마다 있어요·없어요','91907a4401bb6e8a569386f1258d1d7b'],['요리 중','단계를 한 장씩 넘겨요','7a097c8d3e2384871bc73618b98dc534'],['마지막 단계','"다 만들었어요"','ccfb6c0aae3a9b8a4af98372f51b44d9'],['잘 먹었습니다','평가를 고르고 다 쓴 재료만 빼요','c74fac0b3fa7dd84cda988e629f9640b'],['요리 노트','저장한 기록과 다음에 만들 때','ed8a9453e78ee60663808e325306e516']],
   how:['첫 화면 순서는 점수로 정해요. 평일엔 45분 넘게 걸리는 요리를 빼고, 주말과 공휴일엔 같이 권해요.','기한 재료를 쓰는 카드엔 요리 이름 위에 "냉장실 두부, 내일까지"를 토마토색으로 적어요.','레시피 화면엔 재료마다 있어요·없어요가 붙어요.','요리가 끝나면 쓴 재료만 골라 냉장고에서 빼요. 평가는 먹은 기록에 쌓이고 다음 추천에 들어가요.'],
   todo:[['check','기한 이유 한 줄이 붙은 첫 화면','A-2'],['check','요리 끝나고 쓴 재료 빼기','A-7'],['made','레시피 화면을 큰 사진과 명조 제목으로(Mela 참고)','B-9'],['todo','재료가 다 있는지, 하나만 사면 되는지 카드에 보이기','B-9'],['todo','큰 추천 하나와 바꿀 메뉴 둘로 줄이기','B-2'],['todo','"뭐 해 먹지?"라고 물으면 레시피, 냉장고, 지난 기록을 근거로 답하기','A-5']],
   files:'mobile/recommendations.js · mobile/app.js(home, recipe, cook, feedback) · verify-recommendations.cjs · verify-use-up.cjs'},
@@ -469,7 +469,7 @@ const task=([st,text,code],link)=>`<li><span class="st st-${st}">${ST[st]}</span
 // 화면 번호: 메뉴 머리글자 + 쓰는 순서. 순서를 바꾸면 번호도 바뀌니 새 화면은 끝에 붙여요.
 const CODE={today:'TD',fridge:'FR',notes:'NT',shelf:'SH',family:'FM'};
 const code=(k,i)=>`${CODE[k]}-${String(i+1).padStart(2,'0')}`;
-const frame=([title,desc,img,mark,preview],i,k,anchor)=>`<figure class="fr${mark?' draft':''}"${anchor?` id="${code(k,i)}"`:''}><figcaption class="fname"><span>${code(k,i)}</span>${esc(title)}${mark?`<em>${esc(mark)}</em>`:''}</figcaption><a class="shot" href="${F(img)}" target="_blank" rel="noopener"><img src="${F(img)}" alt="${esc(title)} 화면" loading="lazy"></a><small>${esc(desc)}</small>${preview?`<a href="${esc(preview)}" target="_blank" rel="noopener">GPT Sites 시안 열기</a>`:''}</figure>`;
+const frame=([title,desc,img,mark,preview,live],i,k,anchor)=>`<figure class="fr${mark?' draft':''}"${anchor?` id="${code(k,i)}"`:''}><figcaption class="fname"><span>${code(k,i)}</span>${esc(title)}${mark?`<em>${esc(mark)}</em>`:''}</figcaption><a class="shot" href="${F(img)}" target="_blank" rel="noopener"><img src="${F(img)}" alt="${esc(title)} 화면" loading="lazy"></a><small>${esc(desc)}</small>${live?`<a href="${esc(live)}" target="_blank" rel="noopener">운영 화면 열기</a>`:''}${preview?`<a href="${esc(preview)}" target="_blank" rel="noopener">GPT Sites 시안 열기</a>`:''}</figure>`;
 const row=(list,k,anchor)=>`<div class="row">${list.map((f,i)=>frame(f,i,k,anchor)).join('<span class="arrow" aria-hidden="true"></span>')}</div>`;
 $('#design-todo').innerHTML=DESIGN_TODO.map(t=>task(t)).join('');
 const pick=st=>Object.entries(FEATURES).flatMap(([id,f])=>f.todo.filter(t=>t[0]===st).map(t=>task(t,[id,f.tab])));

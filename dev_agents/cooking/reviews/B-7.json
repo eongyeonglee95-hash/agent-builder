@@ -1,38 +1,38 @@
 {
-  "revision": "2026-12-11-td01-sites",
-  "reviewedAt": "2026-12-11T08:12:40.803827+00:00",
+  "revision": "2026-12-11-td01-fly",
+  "reviewedAt": "2026-12-11T08:43:30Z",
   "reviewer": "Codex",
-  "url": "https://today-table-mobile-hw-1207.eongyeonglee95.chatgpt.site/#TD-01",
-  "environment": "GPT Sites v9 · 배포본과 같은 소스 f74f4ff · 로컬 Chromium 320/390/430/1150px · 가상 냉장고 · 실제 아이폰 확인 대기",
-  "summary": "390px에서 첫 사진은 상단 111px부터 201px 정사각형으로 보이고, 아래 두 사진과 요리 이름도 한 화면에서 읽힌다.",
+  "url": "https://our-table.fly.dev/#TD-01",
+  "environment": "Fly 운영 · 5b1aede · Chromium 320/390/430/1150px · 가상 두부 재고 · 가족 API 쓰기 차단 · 실제 아이폰 확인 대기",
+  "summary": "운영 첫 화면에서 오늘의 첫 요리와 나란한 다음 두 메뉴가 스크롤 전에 보인다. 제목 옆 냉장고 링크와 상단 검색으로 바로 이동한다.",
   "blocked": false,
   "findings": [
-    "Sites v9 배포 성공. 접근 권한이 필요한 주소로 비로그인 브라우저는 HTTP 401을 받았다. 캡처와 화면 검증에는 배포한 소스를 그대로 사용했다.",
-    "320·390·430px에서 첫 사진이 다음 사진보다 크다. 두 번째와 세 번째 사진은 같은 줄에 있고 마지막 단독 메뉴는 한 줄 너비를 쓴다.",
-    "가상 두부의 입력 기한을 오늘로 두면 두부 추천과 기한이 함께 보인다. 빈 냉장고에서 재료 넣기, 검색, 레시피, 뒤로 가기, 사진 오류 대체 그릇을 확인했다."
+    "운영 주소에서 받은 app.js, identity.css, sw.js가 배포한 파일과 일치하고 /healthz가 정상이다.",
+    "모바일 세 크기에서 첫 사진이 상단 111px부터 보인다. 390px에서 첫 사진은 201px, 다음 두 장은 약 173px이다. 메뉴명이 잘리지 않고 가로 넘침이 없다.",
+    "운영 주소에 가상 두부 재고를 넣은 브라우저에서 포장 날짜 표시, 첫 메뉴 이동·복귀, 검색 열기·닫기·제출, 냉장고·냉털 결과 이동을 확인했다. 빈 냉장고에는 재료 넣기가 보인다."
   ],
   "screenshots": [
     {
-      "file": "B-7/2026-12-11-td01-sites/td01-390.png",
-      "caption": "390px · GPT Sites TD-01 · 모바일"
+      "file": "B-7/2026-12-11-td01-fly/td01-390.jpg",
+      "caption": "390px · 운영 TD-01 · 가상 냉장고"
     },
     {
-      "file": "B-7/2026-12-11-td01-sites/td01-320.png",
-      "caption": "320px · GPT Sites TD-01 · 모바일"
+      "file": "B-7/2026-12-11-td01-fly/td01-320.jpg",
+      "caption": "320px · 운영 TD-01 · 가상 냉장고"
     },
     {
-      "file": "B-7/2026-12-11-td01-sites/td01-430.png",
-      "caption": "430px · GPT Sites TD-01 · 모바일"
+      "file": "B-7/2026-12-11-td01-fly/td01-430.jpg",
+      "caption": "430px · 운영 TD-01 · 가상 냉장고"
     },
     {
-      "file": "B-7/2026-12-11-td01-sites/td01-1150.png",
-      "caption": "1150px · GPT Sites TD-01 · 데스크톱"
+      "file": "B-7/2026-12-11-td01-fly/td01-1150.jpg",
+      "caption": "1150px · 운영 TD-01 · 가상 냉장고"
     }
   ],
   "checks": [
     {
-      "id": "td01-first-impression",
-      "label": "휴대폰에서 첫 접시와 아래 두 메뉴가 잘 보이고 마음에 들어요."
+      "id": "td01-fly-phone",
+      "label": "휴대폰 첫 화면에서 음식 사진과 기한을 보고 메뉴를 고르기 편해요."
     }
   ]
 }
