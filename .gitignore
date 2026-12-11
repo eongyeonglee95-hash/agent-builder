@@ -9,3 +9,5 @@ __pycache__/
 /dev_agents/.env.local
 .omc/
 .playwright-mcp/
+# 칸반 사용자 확인 기록은 이 맥에만 보관
+/dev_agents/*/reviews/.checks/

@@ -1,3 +1,4 @@
+import {reviews, readReview, ready, check, screenshot} from './reviews.mjs';
 // 모든 에이전트의 할 일 보드. 127.0.0.1에서만 열린다.
 // 할 일 원천: 각 폴더의 TASKS.md (칸반 형식) 또는 둘이서은퇴의 docs/BACKLOG.md (읽기 전용).
 // 실행: node tools/taskboard/server.mjs  →  http://127.0.0.1:4176/
@@ -164,7 +165,7 @@ async function detail(dir) {
     .map(l => { const [date, who, msg] = l.split('\t'); return { date, who, msg }; });
   const top = (await readdir(base).catch(() => [])).filter(f => f.endsWith('.md'));
   const docs = (await readdir(path.join(base, 'docs')).catch(() => [])).filter(f => f.endsWith('.md')).map(f => `docs/${f}`);
-  return { ...s, run: meta.run || '', repo: `${REPO_URL}/tree/main/dev_agents/${dir}`, docs: [...top, ...docs].slice(0, 30), log, tasks };
+  return { ...s, run: meta.run || '', repo: `${REPO_URL}/tree/main/dev_agents/${dir}`, docs: [...top, ...docs].slice(0, 30), log, tasks, reviews: await reviews(base) };
 }
 async function agents() {
   const dirs = (await readdir(agentsDir, { withFileTypes: true })).filter(e => e.isDirectory() && !e.name.startsWith('.')).map(e => e.name);
@@ -177,11 +178,30 @@ const send = (res, code, body, type = 'application/json; charset=utf-8') => res.
 const body = req => new Promise((ok, fail) => { let s = ''; req.on('data', c => { s += c; if (s.length > 1e5) fail(new Error('big')); }); req.on('end', () => ok(s)); });
 const safeDir = async d => /^[a-z0-9-]+$/.test(d || '') && await exists(path.join(agentsDir, d)) ? d : null;
 
+let reviewQueue=Promise.resolve();
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'), p = url.pathname;
   try {
     if (p === '/' || p === '/index.html') return send(res, 200, await readFile(path.join(here, 'index.html'), 'utf8'), 'text/html; charset=utf-8');
     if (p === '/api/agents') return send(res, 200, await agents());
+    const shot=p.match(/^\/review-assets\/([a-z0-9-]+)\/(.+)$/);
+    if(shot){const d=await safeDir(shot[1]);const asset=d&&await screenshot(path.join(agentsDir,d),decodeURIComponent(shot[2]));if(!asset)return send(res,404,{});res.writeHead(200,{'content-type':asset.type,'cache-control':'no-store','x-content-type-options':'nosniff'});return res.end(asset.data);}
+    const rv=p.match(/^\/api\/agents\/([a-z0-9-]+)\/reviews\/([A-D]-\d+)$/);
+    if(rv&&req.method==='POST'){
+      if(!/^(127\.0\.0\.1|localhost):/.test(req.headers.host||'')||(req.headers.origin&&req.headers.origin!==`http://${req.headers.host}`))return send(res,403,{});
+      const d=await safeDir(rv[1]);if(!d)return send(res,404,{});const input=JSON.parse(await body(req));const base=path.join(agentsDir,d);
+      const work=reviewQueue.then(async()=>{
+        if(input.action==='complete'){
+          const review=await readReview(base,rv[2]);if(!review||review.revision!==input.revision)return {status:409,error:'review_changed'};
+          if(!await ready(base,rv[2]))return {status:409,error:'checks_required'};
+          const src=await taskSource(d);if(!src||src.kind!=='tasks'||(d==='cooking'&&rv[2]==='D-5'))return {status:400,error:'not_completable'};
+          const md=await readFile(src.file,'utf8');const task=parseTasks(md).tasks.find(t=>t.id===rv[2]);if(!task)return {status:404,error:'task_missing'};
+          if(task.stage!=='done')await writeFile(src.file,move(md,rv[2],'done'));
+          return {status:200,value:{done:true}};
+        }
+        return check(base,rv[2],input);
+      });reviewQueue=work.catch(()=>{});const result=await work;return send(res,result.status,result.value||{error:result.error});
+    }
     const m = p.match(/^\/api\/agents\/([^/]+)$/);
     if (m) { const d = await safeDir(m[1]); return d ? send(res, 200, await detail(d)) : send(res, 404, {}); }
     const mv = p.match(/^\/api\/agents\/([^/]+)\/move$/);
@@ -191,6 +211,7 @@ createServer(async (req, res) => {
       if (!src || src.kind !== 'tasks') return send(res, 400, { error: 'read_only' });
       const { id, to, order } = JSON.parse(await body(req));
       if (!/^[A-D]-\d+$/.test(id) || !['todo', 'plan', 'build', 'test', 'review', 'done'].includes(to)) return send(res, 400, {});
+      if(to==='done'&&!await ready(path.join(agentsDir,d),id))return send(res,409,{error:'checks_required'});
       await writeFile(src.file, move(await readFile(src.file, 'utf8'), id, to, order));
       return send(res, 204, '');
     }

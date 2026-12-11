@@ -119,6 +119,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;back
 .steps .tag-now{font-size:12px;background:var(--blue);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;text-decoration:none;display:inline-block}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;z-index:11}
 .toast.show{opacity:1}
+.review-summary{font-size:15px;line-height:1.6}.review-shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.review-shots figure{margin:0}.review-shots img{width:100%;height:180px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:8px}.review-shots figcaption{font-size:12px;line-height:1.5;margin-top:5px}.review-check{display:flex;gap:10px;align-items:start;padding:12px 0;font-size:15px;line-height:1.5;cursor:pointer}.review-check input{margin-top:4px;flex-shrink:0;width:20px;height:20px;accent-color:#36543f}.review-complete{margin-top:14px;min-height:44px}.review-complete:disabled{opacity:.45;cursor:not-allowed}.review-meta{font-size:12px;color:var(--muted);line-height:1.5}.review-findings{font-size:14px;line-height:1.7;padding-left:20px}.review-blocked{color:#a13d30}
 </style>
 </head>
 <body>
@@ -211,6 +212,10 @@ function agentPage(a,tab){
 }
 
 // ---------- 카드 자세히 ----------
+function reviewHTML(a,t){const r=a.reviews?.[t.id];if(!r)return '';const shots=(r.screenshots||[]).map(x=>{const url='/review-assets/'+encodeURIComponent(a.dir)+'/'+x.file.split('/').map(encodeURIComponent).join('/');return `<figure><a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="${esc(x.caption)}" loading="lazy"></a><figcaption>${esc(x.caption)}</figcaption></figure>`}).join('');const complete=!r.blocked&&r.checks?.length&&r.checks.every(c=>r.checked?.[c.id]);return `<section class="review-section"><h4>검수 사항</h4><p class="review-meta">${esc(r.reviewer)} · ${esc(r.reviewedAt)}<br>${esc(r.environment)}</p><p class="review-summary ${r.blocked?'review-blocked':''}">${esc(r.summary)}</p><div class="review-shots">${shots}</div><ul class="review-findings">${(r.findings||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><h4>직접 확인해 주세요</h4>${(r.checks||[]).map(c=>`<label class="review-check"><input type="checkbox" data-review-check="${esc(c.id)}" ${r.checked?.[c.id]?'checked':''} ${t.stage==='done'?'disabled':''}><span>${esc(c.label)}</span></label>`).join('')}<button class="btn primary review-complete" data-review-complete ${!complete||t.stage==='done'?'disabled':''}>${t.stage==='done'?'확인 완료됨':'확인 완료 · 완료로 옮기기'}</button></section>`}
+let reviewBusy=false;
+async function saveReview(input){if(reviewBusy)return;reviewBusy=true;const r=cache.cur.reviews?.[openTask];try{const res=await fetch(`/api/agents/${encodeURIComponent(cache.cur.dir)}/reviews/${encodeURIComponent(openTask)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({revision:r.revision,...input})});if(!res.ok)throw Error();toast(input.action==='complete'?'확인 완료로 옮겼어요':'확인 내용을 저장했어요');await load(true);}catch{toast('저장하지 못했어요. 최신 검수 내용을 다시 확인해 주세요.');await load(true)}finally{reviewBusy=false}}
+document.addEventListener('change',e=>{if(e.target.matches('[data-review-check]'))saveReview({checkId:e.target.dataset.reviewCheck,checked:e.target.checked})});
 function openDrawer(id){
   const a=cache.cur,t=[...(a.tasks?.tasks||[]),...(a.tasks?.mine||[])].find(x=>x.id===id);if(!t)return closeDrawer();openTask=id;
   const [title,extra]=short(t.title),p=progress(t),si=STAGES.findIndex(s=>s[0]===t.stage),ci=(t.steps||[]).findIndex(x=>!x.startsWith('✓'));
@@ -219,7 +224,7 @@ function openDrawer(id){
     <h3>${plain(title)}</h3>${extra?`<p class="desc">${plain(extra)}</p>`:''}
     ${t.stage!=='mine'?`<h4>지금 어느 단계</h4><div class="track">${STAGES.map(([k,n],i)=>`<div class="${i<si?'past':i===si?'cur':''}">${n}</div>`).join('')}</div>`:''}
     ${p.n?`<h4>세부 단계 · ${p.n}개 중 ${p.ok}개 끝남</h4><ol class="steps">${t.steps.map((x,i)=>`<li class="${x.startsWith('✓')?'ok':i===ci?'cur':''}">${stepLinks(x.replace(/^✓\s*/,''))}${i===ci?'<span class="tag-now">지금</span>':''}</li>`).join('')}</ol>`:t.stage==='todo'?'<h4>세부 단계</h4><p class="desc">아직 시작 전이에요. 시작하면 여기에 단계가 생겨요.</p>':''}
-    ${t.note&&!t.group?`<h4>메모</h4><p class="desc">${plain(t.note)}</p>`:''}${t.files?`<h4>고치는 곳</h4><p class="desc">${plain(t.files)}</p>`:''}`;
+    ${t.note&&!t.group?`<h4>메모</h4><p class="desc">${plain(t.note)}</p>`:''}${t.files?`<h4>고치는 곳</h4><p class="desc">${plain(t.files)}</p>`:''}${reviewHTML(a,t)}`;
   $('#drawer').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');$('#shade').classList.add('on');
 }
 function closeDrawer(){openTask=null;$('#drawer').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true');$('#shade').classList.remove('on')}
@@ -248,6 +253,7 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('[data-close]')||e.target.id==='shade')return closeDrawer();
   const tab=e.target.closest('[data-tab]');if(tab){const r=route();location.hash=`#/agent/${r.dir}?tab=${tab.dataset.tab}`;return}
   if(e.target.closest('[data-more]')){showAllDone=true;return load(true)}
+  if(e.target.closest('[data-review-complete]'))return saveReview({action:'complete'});
   const cp=e.target.closest('[data-copy]');if(cp){try{await navigator.clipboard.writeText($(cp.dataset.copy).textContent);toast('복사했어요')}catch{toast('복사하지 못했어요')}return}
   const o=e.target.closest('.task,[data-open]');if(o&&!moved){const id=o.dataset.id||o.dataset.open;if(id)openDrawer(id)}
 });
