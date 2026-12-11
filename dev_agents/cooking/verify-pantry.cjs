@@ -29,3 +29,5 @@ a.deepEqual(P.normalize({ingredients:[{name:'두부',place:'freezer'},{name:'우
 a.equal(P.freshness({name:'소고기',addedAt:'2026-12-01',place:'freezer'},new Date('2026-12-11')).left,null);
 a.equal(P.freshness({name:'소고기',addedAt:'2026-12-01'},new Date('2026-12-11')).state,'over');
 console.log('PASS: storage place');}
+// Snacks are left unticked after a photo read.
+{const P=require('./mobile/pantry.js');for(const n of ['고구마말랭이','땅콩 쌀전병','감자칩','초코파이','젤리'])assert.ok(P.isSnack(n),n);for(const n of ['고구마','땅콩','쌀','감자','두부','우유'])assert.ok(!P.isSnack(n),n);console.log('PASS: snacks');}

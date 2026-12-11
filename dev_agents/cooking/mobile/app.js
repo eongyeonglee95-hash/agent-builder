@@ -765,7 +765,7 @@
           finally{clearTimeout(timer);}
           const data=await response.json().catch(()=>null);
           if(!response.ok||!Array.isArray(data?.items))throw new Error(data?.message||'사진 읽기를 마치지 못했어요. 다시 골라 주세요.');
-          const next=data.items.filter(i=>i&&typeof i.name==='string'&&P.key(i.name)).slice(0,40).map(i=>({name:i.name.slice(0,60),quantity:typeof i.quantity==='string'?i.quantity.slice(0,60):'',checked:true}));
+          const next=data.items.filter(i=>i&&typeof i.name==='string'&&P.key(i.name)).slice(0,40).map(i=>({name:i.name.slice(0,60),quantity:typeof i.quantity==='string'?i.quantity.slice(0,60):'',checked:!(i.snack===true||P.isSnack(i.name))}));
           if(!next.length)throw new Error('재료를 찾지 못했어요. 글자가 잘 보이는 사진을 골라 주세요.');
           for(const item of next){
             if(items.some(i=>P.key(i.name)===P.key(item.name))){duplicates++;continue;}
@@ -775,7 +775,7 @@
         } catch(error){failures.push(`${n+1}번 사진: ${error.message}`);}
         finally{if(objectUrl)URL.revokeObjectURL(objectUrl);}
       }
-      const message=[`${files.length}장 중 ${read}장 읽었어요.`,...failures,duplicates?'겹친 재료는 처음 읽은 양을 남겼어요. 합칠 양을 확인해 주세요.':''].filter(Boolean).join(' ');
+      const message=[`${files.length}장 중 ${read}장 읽었어요.`,...failures,duplicates?'겹친 재료는 처음 읽은 양을 남겼어요. 합칠 양을 확인해 주세요.':'',items.some(i=>!i.checked)?'과자·간식은 체크를 빼 뒀어요. 넣으려면 체크해 주세요.':''].filter(Boolean).join(' ');
       scan={status:items.length?'review':'idle',items,message};
       if(route().page==='pantry'){pantryTab='ingredients';repaint();document.querySelector(items.length?'#scan-check-0':'#pantry-photo')?.focus();}
     }

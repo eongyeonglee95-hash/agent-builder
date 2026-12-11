@@ -13,6 +13,9 @@
   const PLACES=['fridge','freezer','room'];
   const FREEZER=['냉동','만두','아이스크림','동그랑땡','너겟','돈가스','돈까스','떡갈비','얼음'];
   const ROOM=['쌀','감자','고구마','양파','바나나','라면','국수','파스타','밀가루','부침가루','튀김가루','통조림','참치캔','스팸'];
+  // Snacks eaten as they are, not cooked with: left unticked when a photo is read.
+  const SNACK=['과자','말랭이','전병','쿠키','비스킷','크래커','사탕','젤리','초콜릿','초코','스낵','칩','강정','약과','웨하스','캔디','껌','팝콘','양갱','유과','뻥튀기'];
+  const isSnack=name=>{const k=key(name);return !!k&&SNACK.some(w=>k.includes(w));};
   function placeOf(item){if(item&&PLACES.includes(item.place))return item.place;const k=key(item&&item.name);if(!k)return 'fridge';if(FREEZER.some(w=>k.includes(w)))return 'freezer';if(ROOM.some(w=>k===w||k.endsWith(w)))return 'room';return 'fridge';}
   const dayOf=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value))?value:null;
   const today=(now=new Date())=>`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
@@ -76,7 +79,7 @@
     out.ready.sort(by);out.buy.sort(by);out.rest.sort(by);
     return out;
   }
-  const api={STAPLES,QUICK,SHELF,PLACES,placeOf,empty,key,normalize,names,match,merge,addMany,usingIngredients,sortOut,today,shelfDays,freshness};
+  const api={STAPLES,QUICK,SHELF,PLACES,SNACK,isSnack,placeOf,empty,key,normalize,names,match,merge,addMany,usingIngredients,sortOut,today,shelfDays,freshness};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.TablePantry=api;
 })(typeof window==='undefined'?null:window);
