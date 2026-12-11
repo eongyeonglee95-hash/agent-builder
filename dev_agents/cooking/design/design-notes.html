@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>우리집 한끼 디자인 노트</title>
-<meta name="claude:search" content="가족 요리 앱 '우리집 한끼'의 디자인·개발 노트. 왼쪽 메뉴에서 기능별(냉장고·첫 화면 추천·레시피·장보기·양념)로 화면이 단계마다 어떻게 바뀌었는지 그림으로 보고, 가족·전문가·캘린더 기획 축과 RAG·보안·일하는 방식 개발 가이드를 읽는다. 디자인 챌린지를 적어 넣으면 시안으로 답이 달린다. 프로젝트 핸드북, 디자인 시스템 노트와 비슷하다.">
+<meta name="claude:search" content="가족 요리 앱 '우리집 한끼'의 디자인·개발 노트. 왼쪽 메뉴의 화면 정의에서 앱 아래 메뉴 다섯 개(오늘 한끼·냉장고·먹은 기록·우리집 손맛·우리 가족)의 최종 화면을 쓰는 순서대로 보고, 가족·전문가·캘린더 기획 축과 RAG·보안·일하는 방식 개발 가이드를 읽는다. 디자인 챌린지를 적어 넣으면 시안으로 답이 달린다. 프로젝트 핸드북, 디자인 시스템 노트와 비슷하다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -25,16 +25,17 @@ a{color:inherit}
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
 nav{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);background:var(--shelf);padding:22px 14px 40px}
 .brand{font-weight:800;font-size:17px;padding:0 10px 2px}.brand-sub{font-size:13px;color:var(--muted);padding:0 10px 14px}
-.grp{font-size:13px;font-weight:700;color:var(--muted);padding:16px 10px 4px}
+.ng{margin-top:10px;padding:4px 4px 6px;border-radius:12px;background:color-mix(in srgb,var(--g) 9%,var(--shelf));border:1px solid color-mix(in srgb,var(--g) 22%,transparent)}
+.grp{font-size:13px;font-weight:800;color:var(--g);padding:8px 8px 4px;display:flex;align-items:center;gap:7px}.grp::before{content:'';width:9px;height:9px;border-radius:2px;background:var(--g)}
 nav a{display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 10px;border-radius:8px;text-decoration:none;font-size:15px}
-nav a:hover{background:var(--card)}
-nav a[aria-current=page]{background:var(--card);font-weight:700;box-shadow:inset 3px 0 0 var(--tomato)}
+nav a:hover{background:color-mix(in srgb,var(--g) 14%,var(--card))}
+nav a[aria-current=page]{background:var(--card);font-weight:700;color:var(--g);box-shadow:inset 3px 0 0 var(--g)}
 main{padding:clamp(22px,4vw,48px) clamp(16px,4vw,56px) 80px;max-width:1180px}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 8px;font-weight:800;text-wrap:balance}
 h2{font-size:21px;margin:34px 0 8px;font-weight:800}
 h3{font-size:16px;margin:0 0 4px;font-weight:700}
 p{margin:0 0 10px}.lead{color:var(--muted);max-width:68ch;font-size:17px}
-.kicker{font-size:13px;font-weight:700;color:var(--tomato);margin-bottom:6px}
+.kicker{font-size:13px;font-weight:700;color:var(--g,var(--tomato));margin-bottom:6px}
 ul.rules{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;max-width:74ch}
 code{font-size:13px;background:var(--shelf);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
 /* 캔버스: Figma처럼 화면을 쓰는 순서대로 */
@@ -96,8 +97,8 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:44px;
 @media(max-width:860px){
   .app{grid-template-columns:minmax(0,1fr)}
   nav{position:sticky;top:0;z-index:5;height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line)}
-  .brand,.brand-sub{display:none}.grp{display:none}
-  nav a{flex:none;min-height:40px;font-size:14px}nav a[aria-current=page]{box-shadow:inset 0 -3px 0 var(--tomato)}
+  .brand,.brand-sub{display:none}.grp{display:none}.ng{display:contents}nav a{background:color-mix(in srgb,var(--g) 10%,transparent)}
+  nav a{flex:none;min-height:40px;font-size:14px}nav a{box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--g) 35%,transparent)}nav a[aria-current=page]{box-shadow:inset 0 -3px 0 var(--g)}
   .pillars,.todo-two,.info{grid-template-columns:minmax(0,1fr)}
   .info>div+div h2{margin-top:34px}
   .fr{flex-basis:150px}.big .fr{flex-basis:200px}
@@ -113,7 +114,13 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:44px;
 
 <section id="v-overview" data-view="overview">
   <h1>우리집 한끼</h1>
-  <p class="lead">맞벌이 가족이 평일 저녁에 냉장고를 보고 오늘 뭘 해 먹을지 정하는 웹 앱이에요. 기한이 가까운 재료부터 쓰게 권하고 모자란 재료는 가족이 같은 장보기 목록에 담아요.</p>
+  <p class="lead" style="font-size:20px;color:var(--ink);font-weight:700;max-width:40ch;line-height:1.45">냉장고를 가족이 같이 보고, 오늘 저녁을 3초 안에 정한다.</p>
+  <dl style="display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px 16px;margin:18px 0 6px;padding:18px 20px;border-radius:12px;background:var(--card);border:1px solid var(--line);max-width:760px">
+    <dt style="font-weight:800;color:var(--tomato)">무엇</dt><dd style="margin:0">집에 있는 재료로 오늘 메뉴를 권하고, 모자란 것만 가족이 같은 목록에 담아 장을 보는 웹 앱이에요.</dd>
+    <dt style="font-weight:800;color:var(--tomato)">왜</dt><dd style="margin:0">아이 키우는 맞벌이 집은 평일 저녁 6시마다 "뭐 먹지, 뭐 남았지"를 고민하고, 사 놓고 잊은 재료를 버려요. 우리 집이 그랬어요.</dd>
+    <dt style="font-weight:800;color:var(--tomato)">다른 점</dt><dd style="margin:0">냉장고 → 오늘 메뉴 → 장보기가 가족 안에서 한 번에 이어져요. 조사한 앱 가운데 셋을 다 잇고 가족이 같이 쓰는 앱은 없었어요.</dd>
+    <dt style="font-weight:800;color:var(--tomato)">안 하는 것</dt><dd style="margin:0">팔지 않아요. 광고도 판매도 없이 가족 편에만 서요.</dd>
+  </dl>
   <div class="todo-two">
     <div><h2>정해 주실 것</h2><ul class="tasks" id="ask-now"></ul></div>
     <div><h2>휴대폰으로 봐 주실 것</h2><ul class="tasks" id="ask-check"></ul></div>
@@ -238,21 +245,21 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:44px;
 <section id="v-guide" data-view="guide" hidden>
   <div class="kicker">개발 가이드</div>
   <h1>구조와 데이터</h1>
-  <p class="lead">한국은 안드로이드 사용자가 많아서 기기를 가리지 않는 웹 앱으로 만들었어요. 추가 패키지 없는 Node 서버 하나가 화면, 사진 읽기, 가족 공유 저장을 맡아요.</p>
+  <p class="lead">한국은 안드로이드 사용자가 많아서 기기를 가리지 않는 웹 앱으로 만들었어요. 서버는 외부 패키지 없이 Node로 짠 한 대뿐이고, 화면 파일 내려주기와 사진 속 재료 읽기, 가족이 같이 보는 데이터 저장까지 다 맡아요. 데이터는 SQLite 파일 하나에 들어 있어요.</p>
   <table class="stack"><thead><tr><th>부분</th><th>파일</th><th>하는 일</th></tr></thead><tbody>
-    <tr><td>화면</td><td><code>mobile/app.js</code>, <code>index.html</code></td><td>모든 화면을 문자열로 그려요. 주소의 # 뒤로 화면을 나눠요.</td></tr>
-    <tr><td>색·글꼴</td><td><code>mobile/identity.css</code></td><td>market.css 다음에 읽어서 덮어써요. 색은 여기서만 정해요.</td></tr>
-    <tr><td>냉장고</td><td><code>mobile/pantry.js</code></td><td>재료 이름 맞추기, 둘 곳, 남은 날, 냉털 결과 나누기</td></tr>
-    <tr><td>추천</td><td><code>mobile/recommendations.js</code></td><td>브라우저에서 점수를 매겨 순서를 정해요.</td></tr>
-    <tr><td>가족</td><td><code>mobile/family.js</code></td><td>가족 기준, 알레르기 단서 비교</td></tr>
-    <tr><td>장보기·양념</td><td><code>mobile/shopping.js</code>, <code>seasoning.js</code></td><td>담기, 샀어요→냉장고, 양념 24가지</td></tr>
-    <tr><td>동기화</td><td><code>mobile/sync.js</code>, <code>lib/store.mjs</code></td><td>냉장고·가족·레시피·기록·저장·지난 선택·장보기 7구역을 버전으로 맞춰요.</td></tr>
-    <tr><td>서버</td><td><code>server.mjs</code>, <code>lib/*.mjs</code></td><td>가족 암호, 사진 읽기, 사진 만들기, 저장</td></tr>
-    <tr><td>오프라인</td><td><code>mobile/sw.js</code></td><td>화면 파일을 저장해 둬요. 화면이 바뀌면 캐시 이름을 올려요.</td></tr>
+    <tr><td>화면</td><td><code>mobile/app.js</code>, <code>index.html</code></td><td>화면마다 HTML을 자바스크립트 문자열로 만들어 넣음. 주소 # 뒤 값(<code>#fridge</code> 등)으로 어느 화면을 띄울지 정함</td></tr>
+    <tr><td>색·글꼴</td><td><code>mobile/identity.css</code></td><td><code>market.css</code> 다음에 불러와 값을 덮어씀. 색 값은 이 파일에만 둠</td></tr>
+    <tr><td>냉장고</td><td><code>mobile/pantry.js</code></td><td>재료 이름 맞추기, 보관 장소 정하기, 남은 날 계산, 냉털 결과 분류</td></tr>
+    <tr><td>추천</td><td><code>mobile/recommendations.js</code></td><td>브라우저에서 점수를 매겨 추천 순서 계산(자세한 건 RAG와 AI 장)</td></tr>
+    <tr><td>가족</td><td><code>mobile/family.js</code></td><td>가족 기준 관리, 레시피 재료와 알레르기 단서 대조</td></tr>
+    <tr><td>장보기·양념</td><td><code>mobile/shopping.js</code>, <code>seasoning.js</code></td><td>장볼 목록에 담기, "샀어요"를 누른 재료는 냉장고로 옮김, 기본 양념 24가지 관리</td></tr>
+    <tr><td>동기화</td><td><code>mobile/sync.js</code>, <code>lib/store.mjs</code></td><td>데이터 구역 7개(냉장고·가족·레시피·기록·저장·지난 선택·장보기)를 버전 번호로 비교해 기기와 서버를 맞춤</td></tr>
+    <tr><td>서버</td><td><code>server.mjs</code>, <code>lib/*.mjs</code></td><td>가족 암호 확인, 사진 속 재료 읽기, 요리·재료 사진 만들기, 데이터 저장</td></tr>
+    <tr><td>오프라인</td><td><code>mobile/sw.js</code></td><td>화면 파일을 기기에 캐시해 인터넷 없이도 열림. 화면 파일을 고치면 캐시 이름을 올려야 새 파일을 받음</td></tr>
   </tbody></table>
   <h2>올리기</h2>
   <ul class="rules">
-    <li>Fly.io 도쿄에 서버 1대로 올려요(<code>fly deploy --ha=false</code>). SQLite 파일 하나를 쓰기 때문에 꼭 1대여야 해요. 데이터는 볼륨 <code>/data</code>에 있고 하루 한 번 복사본을 만들어 5개까지 둬요.</li>
+    <li>Fly.io 도쿄에 서버 1대로 올려요(<code>fly deploy --ha=false</code>). 서버를 두 대로 늘리면 각자 다른 SQLite 파일에 쓰게 돼서 꼭 1대만 돌려요. 데이터는 볼륨 <code>/data</code>에 있고 하루 한 번 복사본을 만들어 5개까지 둬요.</li>
     <li>커밋한 것만 올려요. 다른 작업자가 커밋하지 않은 파일이 섞이지 않게 깨끗한 복사본에서 올려요.</li>
     <li>GitHub에 푸시해도 자동으로 올라가지 않아요. 푸시는 사용자가 말할 때 한 번에 해요.</li>
   </ul>
@@ -322,7 +329,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:44px;
   <ol class="steps">
     <li><span><b>보드</b> 로컬 <code>http://127.0.0.1:4176</code>에서 열어요. 카드마다 담당, 단계, 고치는 파일이 적혀 있어요.</span></li>
     <li><span><b>담당</b> 다른 담당의 카드와 파일은 가져오지 않아요. 넘길 땐 보드에 인계를 적어요.</span></li>
-    <li><span><b>단계</b> 한 단계가 끝나면 다음 단계로 넘어가요. 실제로 확인한 단계에만 ✓를 붙이고, 코드·테스트·올리기·휴대폰 확인을 따로 적어요.</span></li>
+    <li><span><b>단계</b> 한 단계가 끝나면 다음 단계로 넘어가요. 실제로 확인한 단계에만 ✓를 붙이고 코드·테스트·올리기·휴대폰 확인을 따로 적어요.</span></li>
     <li><span><b>결정</b> 제품에 관한 결정만 여쭤요. 예시 화면을 같이 보여 드려요.</span></li>
     <li><span><b>문구</b> 화면에 나가는 한글은 humanize-korean 규칙으로 번역투와 AI 티를 점검해요.</span></li>
     <li><span><b>확인</b> 휴대폰 확인은 사람이 해요. "확인해 주세요"에 두었다가 보신 뒤에 끝으로 옮겨요.</span></li>
@@ -374,10 +381,10 @@ const pick=st=>Object.entries(FEATURES).flatMap(([id,f])=>f.todo.filter(t=>t[0]=
 $('#ask-now').innerHTML=pick('now').join('');
 $('#ask-check').innerHTML=pick('check').join('');
 $('#board').innerHTML=`<div class="canvas">${Object.entries(FEATURES).map(([id,f])=>`<section class="lane"><a class="lane-name" href="#${id}">${esc(f.tab)}<span>${f.flow.length}화면</span></a>${row(f.flow)}</section>`).join('')}</div>`;
-const NAV=[['',[['overview','한눈에']]],['앱 메뉴',Object.entries(FEATURES).map(([id,f])=>[id,f.tab,f.todo.some(x=>x[0]==='now')])],['기획 축',[['experts','전문가 레시피'],['calendar','캘린더']]],['디자인',[['design','디자인 과정'],['challenges','챌린지'],['research','자료조사']]],['개발 가이드',[['guide','구조와 데이터'],['rag','RAG와 AI'],['security','보안'],['workflow','일하는 방식']]]];
-$('#nav').innerHTML='<div class="brand">우리집 한끼</div><div class="brand-sub">디자인·개발 노트 · 12월 11일</div>'+NAV.map(([g,items])=>(g?`<div class="grp">${g}</div>`:'')+items.map(([id,name,ask])=>`<a href="#${id}" data-id="${id}">${name}${ask?'<span class="ask">정해 주세요</span>':''}</a>`).join('')).join('');
+const NAV=[['총괄','#d4553a',[['overview','개요']]],['화면 정의','#2f6db5',Object.entries(FEATURES).map(([id,f])=>[id,f.tab,f.todo.some(x=>x[0]==='now')])],['기획 축','#b8860b',[['experts','전문가 레시피'],['calendar','캘린더']]],['디자인','#8e3b7a',[['design','디자인 과정'],['challenges','챌린지'],['research','자료조사']]],['개발 가이드','#5f6670',[['guide','구조와 데이터'],['rag','RAG와 AI'],['security','보안'],['workflow','일하는 방식']]]];
+$('#nav').innerHTML='<div class="brand">우리집 한끼</div><div class="brand-sub">디자인·개발 노트 · 12월 11일</div>'+NAV.map(([g,c,items])=>`<div class="ng" style="--g:${c}"><div class="grp">${g}</div>`+items.map(([id,name,ask])=>`<a href="#${id}" data-id="${id}" style="--g:${c}">${name}${ask?'<span class="ask">정해 주세요</span>':''}</a>`).join('')+'</div>').join('');
 function featureView(id){const f=FEATURES[id];
-  return `<div class="kicker">앱 메뉴</div><h1>${esc(f.tab)}</h1><p class="lead">${esc(f.lead)}</p>
+  return `<div class="kicker">화면 정의</div><h1>${esc(f.tab)}</h1><p class="lead">${esc(f.lead)}</p>
   <div class="canvas big"><section class="lane">${row(f.flow)}</section></div>
   <div class="info${f.todo.length?'':' one'}"><div><h2>이렇게 동작해요</h2><ul class="rules">${f.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>
   ${f.todo.length?`<div><h2>남은 일</h2><ul class="tasks">${f.todo.map(t=>task(t)).join('')}</ul></div>`:''}</div>
@@ -389,7 +396,7 @@ function show(){
   document.querySelectorAll('main>section').forEach(s=>{s.hidden=feat?s.id!=='v-feature':s.id!=='v-'+id;});
   if(feat)$('#v-feature').innerHTML=featureView(id);
   document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.id===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  const cur=document.querySelector('#nav a[aria-current]');if(cur&&innerWidth<=860)cur.scrollIntoView({inline:'center',block:'nearest'});
+  const cur=document.querySelector('#nav a[aria-current]');if(cur)document.querySelector('main').style.setProperty('--g',cur.style.getPropertyValue('--g'));if(cur&&innerWidth<=860)cur.scrollIntoView({inline:'center',block:'nearest'});
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',show);show();
