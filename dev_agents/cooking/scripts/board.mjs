@@ -39,7 +39,8 @@ export function move(md, id, to, order) {
     lines.splice(d + 1, 0, `- ${id} ${title}`);
   } else if (to === 'doing' && prefix !== 'C') {
     const t = table(lines, '## 진행 중');
-    lines.splice(t.end, 0, rowLine([id, title, task['담당'] || '나', note]));
+    const values = { '#': id, '할 일': title, '담당': task['담당'] || '나', '건드리는 파일': note, '단계': task['단계'] || '' };
+    lines.splice(t.end, 0, rowLine(t.header.map(h => values[h] ?? '')));
   } else {
     const t = table(lines, SECTION[prefix] || '### A.');
     const values = { '#': id, '할 일': title, '담당': to === 'doing' ? (task['담당'] || '나') : '', '메모': note };

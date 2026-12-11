@@ -37,6 +37,19 @@ h1{font-size:19px;margin:0}
 .flag{display:inline-block;font-size:11px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:4px;padding:1px 6px;margin-bottom:6px}
 .note{display:none;font-size:12px;color:var(--muted);margin-top:6px;word-break:keep-all}
 .card.open .note{display:block}
+.progress{margin-top:8px;font-size:12px;color:var(--muted)}
+.bar{height:6px;background:var(--col);border-radius:3px;overflow:hidden;margin-bottom:4px}
+.bar span{display:block;height:100%;background:var(--a)}
+.steps{display:none;margin:8px 0 0;padding:0;list-style:none;font-size:13px}
+.card.open .steps{display:block}
+.steps li{position:relative;padding:4px 0 4px 22px;word-break:keep-all;color:var(--muted)}
+.steps li::before{content:"";position:absolute;left:2px;top:9px;width:10px;height:10px;border-radius:50%;border:2px solid var(--line)}
+.steps li.ok{text-decoration:line-through}
+.steps li.ok::before{background:var(--a);border-color:var(--a)}
+.steps li.cur{color:var(--ink);font-weight:600}
+.steps li.cur::before{border-color:var(--ink)}
+.col.doing .card::after{content:"눌러서 단계 보기 ▾";display:block;margin-top:6px;font-size:11px;color:var(--muted)}
+.col.doing .card.open::after{content:"접기 ▴"}
 .col.done .card{opacity:.75}
 .col.done .title{font-weight:500;text-decoration:line-through;text-decoration-color:var(--muted)}
 .empty{font-size:13px;color:var(--muted);padding:6px 4px}
@@ -69,7 +82,7 @@ function parse(md){
       if(cells.every(c=>/^-+$/.test(c)))continue;
       if(!header){header=cells;continue}
       const r=Object.fromEntries(header.map((k,i)=>[k,cells[i]||'']));
-      const t={id:r['#'],title:r['할 일'],who:r['담당']||'',note:r['메모']||r['건드리는 파일']||''};
+      const t={id:r['#'],title:r['할 일'],who:r['담당']||'',note:r['메모']||'',steps:(r['단계']||'').split('→').map(x=>x.trim()).filter(Boolean)};
       if(h2==='진행 중')d.doing.push(t);
       else if(h3.startsWith('C.'))d.mine.push(t);
       else if(h2==='할 일')(t.who&&!/추천/.test(t.who)?d.doing:d.todo).push(t);
@@ -83,12 +96,17 @@ function parse(md){
   d.todo.sort((x,y)=>rank(x.id)-rank(y.id));
   return d;
 }
+function steps(list){
+  const cur=list.findIndex(x=>!x.startsWith('✓'));const done=list.filter(x=>x.startsWith('✓')).length;
+  return `<div class="progress"><div class="bar"><span style="width:${Math.round(done/list.length*100)}%"></span></div><span>${done}/${list.length}단계${cur>=0?` · 지금: ${plain(list[cur].replace(/\s*\([^)]*\)\s*$/,''))}`:''}</span></div>
+  <ol class="steps">${list.map((x,i)=>{const ok=x.startsWith('✓');return `<li class="${ok?'ok':i===cur?'cur':''}">${plain(x.replace(/^✓\s*/,''))}</li>`}).join('')}</ol>`;
+}
 function card(t,{num,flag,drag=true}={}){
   const cat=t.id?t.id[0]:'X',[title,extra]=short(t.title),note=[extra,t.note].filter(Boolean).join(' · ');
   return `<div class="card ${cat}" draggable="${drag&&!!t.id}" data-id="${esc(t.id)}">${flag?`<span class="flag">${flag}</span>`:''}
     <div class="line1">${num?`<span class="num">${num}</span>`:''}<span class="title">${plain(title)}</span></div>
     <div class="foot"><span class="tag">${TAG[cat]||''}</span>${t.id?`<span>${esc(t.id)}</span>`:''}${t.who&&!/추천/.test(t.who)?`<span class="who">${esc(t.who)}</span>`:t.who?`<span>${esc(t.who)}</span>`:''}</div>
-    ${note?`<div class="note">${plain(note)}</div>`:''}</div>`;
+    ${t.steps&&t.steps.length?steps(t.steps):''}${note?`<div class="note">${plain(note)}</div>`:''}</div>`;
 }
 function column(key,name,items,hint,opts){
   return `<section class="col ${key}"><div class="col-head"><h2>${name}</h2><span class="count">${items.length}</span>${hint?`<span class="col-hint">${hint}</span>`:''}</div>
