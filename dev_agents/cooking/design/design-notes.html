@@ -27,18 +27,18 @@ a{color:inherit}
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
 nav{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);background:var(--shelf);padding:20px 12px 40px}
 .brand{font-weight:680;font-size:15px;letter-spacing:-.012em;padding:0 10px 2px}.brand-sub{font-size:13px;color:var(--muted);padding:0 10px 10px}
-.ng{margin-top:8px;padding:2px 4px 4px;border-radius:10px;background:color-mix(in srgb,var(--g) 6%,var(--shelf))}
-.grp{font-size:12px;font-weight:590;color:var(--g);padding:8px 8px 2px;display:flex;align-items:center;gap:7px}.grp::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--g)}
+.ng{margin-top:10px;padding:0 4px}
+.grp{font-size:12px;font-weight:590;color:var(--muted);padding:8px 10px 4px}
 nav a{display:flex;align-items:center;gap:8px;min-height:34px;padding:5px 10px;border-radius:6px;text-decoration:none;font-size:14px;font-weight:510;color:var(--sub)}
-nav a:hover{background:color-mix(in srgb,var(--g) 14%,var(--card))}
-nav a[aria-current=page]{background:var(--card);font-weight:590;color:var(--ink);box-shadow:0 0 0 1px var(--line),inset 2px 0 0 var(--g)}
+nav a:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+nav a[aria-current=page]{background:var(--card);font-weight:590;color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 main{padding:clamp(24px,4.5vw,64px) clamp(16px,4vw,64px) 96px;max-width:1200px}
 h1{font-size:clamp(30px,4vw,40px);line-height:1.1;letter-spacing:-.022em;margin:0 0 10px;font-weight:680;text-wrap:balance}
 h1.hero{font-size:clamp(34px,5vw,56px);line-height:1.06;max-width:16em;margin-bottom:14px}
 h2{font-size:20px;line-height:1.33;letter-spacing:-.012em;margin:44px 0 10px;font-weight:590}
 h3{font-size:16px;margin:0 0 4px;font-weight:590}
 p{margin:0 0 10px}.lead{color:var(--muted);max-width:62ch;font-size:17px;line-height:1.6}
-.kicker{font-size:13px;font-weight:590;color:var(--g,var(--tomato));margin-bottom:8px}
+.kicker{font-size:13px;font-weight:590;color:var(--tomato);margin-bottom:8px}
 ul.rules{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;max-width:74ch}
 code{font:13px ui-monospace,"SF Mono",Menlo,monospace;background:var(--shelf);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:36px 0 0;border-block:1px solid var(--line)}
@@ -106,8 +106,8 @@ button{font:inherit;font-weight:590;border:0;border-radius:8px;min-height:44px;p
 @media(max-width:860px){
   .app{grid-template-columns:minmax(0,1fr)}
   nav{position:sticky;top:0;z-index:5;height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line)}
-  .brand,.brand-sub{display:none}.grp{display:none}.ng{display:contents}nav a{background:color-mix(in srgb,var(--g) 10%,transparent)}
-  nav a{flex:none;min-height:40px;font-size:14px}nav a{box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--g) 35%,transparent)}nav a[aria-current=page]{box-shadow:inset 0 -3px 0 var(--g)}
+  .brand,.brand-sub{display:none}.grp{display:none}.ng{display:contents}
+  nav a{flex:none;min-height:40px;font-size:14px}nav a[aria-current=page]{box-shadow:inset 0 -2px 0 var(--ink)}
   .pillars,.todo-two,.info,.feats{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(3){padding-left:0;border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}
   .info>div+div h2{margin-top:34px}
   .fr{flex-basis:150px}.big .fr{flex-basis:200px}
@@ -122,9 +122,9 @@ button{font:inherit;font-weight:590;border:0;border-radius:8px;min-height:44px;p
 <main id="main">
 
 <section id="v-overview" data-view="overview">
-  <div class="kicker">우리집 한끼</div>
-  <h1 class="hero">냉장고에 있는 걸로 오늘 저녁을 정해요.</h1>
-  <p class="lead">모자란 재료는 가족이 같이 보는 장보기 목록에 바로 담아요. 평일 저녁마다 메뉴를 정해야 하는 맞벌이 가족이 쓰는 웹 앱이에요.</p>
+  <div class="kicker">총괄</div>
+  <h1 class="hero">우리집 한끼</h1>
+  <p class="lead">냉장고에 있는 걸로 오늘 저녁을 정해요. 모자란 재료는 가족이 같이 보는 장보기 목록에 바로 담아요. 평일 저녁마다 메뉴를 정해야 하는 맞벌이 가족이 쓰는 웹 앱이에요.</p>
   <div class="stats">
     <div><b>5</b><span>앱 아래 메뉴</span></div>
     <div><b>20</b><span>이 노트에 정리한 화면</span></div>
@@ -132,27 +132,27 @@ button{font:inherit;font-weight:590;border:0;border-radius:8px;min-height:44px;p
     <div><b>8명</b><span>한 가족에 넣을 수 있는 사람</span></div>
   </div>
   <div class="feats">
-    <p><b>한 앱에서 이어져요.</b> 냉장고, 오늘 메뉴, 장보기가 끊기지 않아요. 조사한 앱 중엔 셋을 다 잇는 곳이 없었어요.</p>
-    <p><b>가족이 같이 봐요.</b> 누가 장을 봐도 같은 냉장고와 같은 목록을 봐요.</p>
-    <p><b>왜 이 요리인지 적어요.</b> "냉장실 두부, 내일까지"처럼 권하는 이유를 카드에 한 줄로 보여요.</p>
+    <p><b>한 앱에서 이어져요.</b> 냉장고, 오늘 메뉴, 장보기가 한 흐름이에요.</p>
+    <p><b>가족이 같이 봐요.</b> 같은 냉장고, 같은 목록이에요.</p>
+    <p><b>이유를 한 줄로 적어요.</b> "냉장실 두부, 내일까지"처럼요.</p>
   </div>
   <div class="todo-two">
     <div><h2>정해 주실 것</h2><ul class="tasks" id="ask-now"></ul></div>
     <div><h2>휴대폰으로 봐 주실 것</h2><ul class="tasks" id="ask-check"></ul></div>
   </div>
   <h2>앱 화면</h2>
-  <p class="note">앱 아래 메뉴 순서대로 한 줄씩, 쓰는 순서대로 늘어놓았어요. 12월 11일 지금 코드를 예시 데이터로 찍었고, 점선 테두리는 아직 앱에 없는 시안이에요.</p>
+  <p class="note">메뉴별로 한 줄, 쓰는 순서대로 놓았어요. 점선은 아직 앱에 없는 시안이에요.</p>
   <div id="board"></div>
   <h2>기획 축</h2>
   <div class="pillars">
-    <a class="pillar" href="#family"><b>가족</b><small>한 냉장고와 장보기 목록을 가족이 같이 봐요. 알레르기는 저장한 것만 걸러요.</small></a>
-    <a class="pillar" href="#experts"><b>전문가 레시피</b><small>출처가 있는 레시피만 써요. 본문은 옮기지 않고 원문으로 연결해요.</small></a>
-    <a class="pillar" href="#calendar"><b>캘린더</b><small>평일엔 빨리 되는 요리를, 주말과 공휴일엔 오래 걸리는 요리도 권해요.</small></a>
+    <a class="pillar" href="#family"><b>가족</b><small>냉장고와 장보기 목록을 같이 봐요.</small></a>
+    <a class="pillar" href="#experts"><b>전문가 레시피</b><small>출처 있는 레시피만 원문으로 연결해요.</small></a>
+    <a class="pillar" href="#calendar"><b>캘린더</b><small>평일엔 빨리, 주말엔 오래 걸리는 요리도 권해요.</small></a>
   </div>
   <h2>지키는 것</h2>
   <ul class="rules">
-    <li>집에 있는 재료로 시작해요. 검색은 그다음이에요.</li>
-    <li>해 먹은 기록과 평가가 다음 추천에 들어가요.</li>
+    <li>집에 있는 재료부터 봐요.</li>
+    <li>해 먹은 기록이 다음 추천에 들어가요.</li>
   </ul>
   <h2>하지 않는 것</h2>
   <p>광고와 판매, 알레르기 안전 판정, 질환 식단, 칼로리·다이어트 관리, 혼자 쓰는 레시피 보관함.</p>
