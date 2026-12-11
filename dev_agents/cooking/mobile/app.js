@@ -140,8 +140,13 @@
     const classes = kind === 'ingredient' ? 'market-item-photo' : 'recipe-thumb' + (large ? ' recipe-thumb-large' : '');
     return `<span class="${classes}" data-food-photo data-kind="${kind}" data-name="${esc(name)}" ${request}><img src="${esc(src)}" alt="${esc(caption==='기본 이미지'?'기본 장바구니 사진':name+' '+(caption||'사진'))}" loading="lazy" decoding="async">${kind==='dish'&&caption?`<span class="thumb-credit">${caption}</span>`:''}</span>`;
   }
-  function recipeImage(r, large=false) {
+  function recipeImage(r, {large=false,menu=false}={}) {
     const name = r.dish || r.title;
+    if (!large && (menu || r.public)) {
+      const sample = window.FoodPhotos.tableSample(name);
+      const personalPhoto = !r.external && !r.public && !r.house && !r.sample && photo(r);
+      if (sample && !personalPhoto) return foodPhoto('dish',name,{source:sample,credit:'AI 예시'});
+    }
     let owner = r;
     if (!thumbnail(r) && !window.FoodPhotos.preset('dish',name)) {
       const key = window.FoodPhotos.key(name);
@@ -251,7 +256,7 @@
   }
   function externalDetail(r){
     const blocked=F.assess(r,state.family,eaters).blocked,previous=latest(r.id);
-    return `${recipeImage(r,true)}<div class="candidate-source">${sourceBadge(r)}</div><div class="detail-title"><h1>${esc(r.title)}</h1>${bookmark(r)}</div><p class="lead">${esc(r.description)}</p>${meta(r)}
+    return `${recipeImage(r,{large:true})}<div class="candidate-source">${sourceBadge(r)}</div><div class="detail-title"><h1>${esc(r.title)}</h1>${bookmark(r)}</div><p class="lead">${esc(r.description)}</p>${meta(r)}
       ${previous?`<a href="${href('entry',previous.id)}" class="note-teaser">${icon('book')}<div><strong>지난번 메모</strong><p>${esc(previous.next||advice(previous))}</p></div></a>`:''}
       ${pantryMatch(r,true)}
       <div class="source-reference"><span>원문 제목</span><p>${esc(r.sourceTitle)}</p><a class="button primary" href="${esc(r.source)}" target="_blank" rel="noopener noreferrer">${r.sourceType==='video'?'원본 영상 보기':'원문 레시피 열기'}</a><p class="help">전체 분량·순서는 원문 확인</p></div>
@@ -319,14 +324,8 @@
   const fridgeNames=item=>item.have.slice(0,3).map(k=>state.pantry.ingredients.find(i=>P.key(i.name)===k)?.name||k);
   function menuCard(item,index){
     const r=item.recipe, course=courseOf(r), vessel=tableware[course]||'riceBowl';
-    const sample=window.FoodPhotos.tableSample(item.dish);
-    const personalPhoto=!r.external&&!r.public&&!r.house&&!r.sample&&photo(r);
-    const plateSource=!sample && (r.public||r.external) && thumbnail(r);
-    const menuPhoto=sample&&!personalPhoto
-      ? foodPhoto('dish',item.dish,{source:sample,credit:'AI 예시'})
-      : recipeImage(r);
     return `<a class="menu-card" href="${(r.public||r.house)&&item.count===1?`${href('recipe',r.id)}&from=home`:`#results?q=${encodeURIComponent(item.dish)}`}" aria-label="${esc(item.dish)} 레시피 보기" aria-describedby="menu-course-${index}">
-      <span class="menu-visual" data-vessel="${vessel}" data-surface="${window.FoodPhotos.tableSurface(item.dish)}" ${plateSource?'data-plate-source':''}>${menuPhoto}<span id="menu-course-${index}" class="menu-category">${icon(vessel)}${esc(course)}</span></span><h3>${esc(item.dish)}</h3><p class="menu-time">${icon('clock')}${esc(paceLabel(r))}</p>
+      <span class="menu-visual" data-vessel="${vessel}" data-surface="${window.FoodPhotos.tableSurface(item.dish)}">${recipeImage(r,{menu:true})}<span id="menu-course-${index}" class="menu-category">${icon(vessel)}${esc(course)}</span></span><h3>${esc(item.dish)}</h3><p class="menu-time">${icon('clock')}${esc(paceLabel(r))}</p>
       <p class="menu-ingredients">${(r.mainIngredients||r.ingredients.slice(0,3).map(i=>i.name)).map(esc).join(' · ')}</p>
       <p class="menu-reason">${esc(index===0&&item.rescue?.length?`${item.reasons[0]}. 오늘 먼저 써요`:index===0&&item.have.length?`냉장고 속 ${fridgeNames(item).join('·')}${item.have.length>3?' 등':''}${withRo(item.have.length>3?'등':fridgeNames(item).at(-1))} 만들어요`:item.reasons[0])}</p>
       ${item.review.members.some(m=>m.allergens.length)?'<p class="menu-check">원문·제품 표시 확인</p>':''}
@@ -414,7 +413,7 @@
     const r=recipe(params.get('id')); if (!r) return notFound();
     if(r.external)return externalDetail(r);
     const previous=latest(r.id); const factor=servings / (r.servings||2);
-    return `${recipeImage(r,true)}
+    return `${recipeImage(r,{large:true})}
       <div class="detail-title"><h1>${esc(r.title)}</h1>${bookmark(r)}</div>${r.public?(r.tip?`<p class="lead">${esc(r.tip)}</p>`:''):`<p class="lead">${esc(r.description||'내 손으로 적어둔 우리 집 레시피.')}</p>`}${r.public?'':r.house?`<div class="meta"><span>${icon('clock')}${esc(paceLabel(r))}</span><span>${icon('people')}${esc(recipeServings(r))}</span></div>`:meta(r)}
       <div class="pills"><span class="pill">${r.public?`식품안전나라 레시피 · ${COURSES.find(c=>c[0]===courseOf(r))[1]}`:r.house?`우리집 한끼 레시피 · ${COURSES.find(c=>c[0]===courseOf(r))[1]}`:r.sample?'예시 레시피 · AI가 만든 사진':'우리 집 레시피'}</span></div>
       ${previous ? `<a href="${href('entry',previous.id)}" class="note-teaser">${icon('book')}<div><strong>지난번에 이렇게 남겼어요</strong><p>${esc(previous.next||advice(previous))}</p></div></a>`:''}
@@ -488,7 +487,7 @@
   function entry(params) {
     const e=state.entries.find(item=>item.id===params.get('id')); if (!e) return notFound();
     const r=recipe(e.recipeId);
-    return `${params.has('saved')?`<p class="saved-confirm">기록 저장됨</p><div class="section"></div>`:''}${recipeImage(e.recipeSnapshot||r||{title:e.title},true)}<p class="small">${date(e.date)} · ${e.servings}인분</p><h1 style="margin-top:8px">${esc(e.title)}</h1>
+    return `${params.has('saved')?`<p class="saved-confirm">기록 저장됨</p><div class="section"></div>`:''}${recipeImage(e.recipeSnapshot||r||{title:e.title},{large:true})}<p class="small">${date(e.date)} · ${e.servings}인분</p><h1 style="margin-top:8px">${esc(e.title)}</h1>
       <div class="pills"><span class="pill yellow">${ratingText(e.rating)}</span>${e.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div>
       <div class="note-highlight"><h2>${icon('note')}다음에 만들 때</h2><p>${esc(advice(e))}</p><p class="small">${e.next?'내 메모':'고른 평가에 맞춘 기본 제안'}</p></div>
       ${e.actual?`<div class="detail-line"><h3>실제로 바꾼 방법</h3><p>${esc(e.actual)}</p></div>`:''}

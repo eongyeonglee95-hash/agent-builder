@@ -68,6 +68,12 @@
     }
     if (!observer) drain();
   };
+  document.addEventListener('load', event => {
+    const img = event.target;
+    if (img.tagName === 'IMG' && img.getAttribute('src') !== photos.basket) {
+      img.closest('.menu-visual .recipe-thumb')?.classList.add('photo-ready');
+    }
+  },true);
   document.addEventListener('error', event => {
     const img = event.target;
     if (img.tagName !== 'IMG') return;
@@ -75,6 +81,7 @@
     if (!box || img.getAttribute('src') === photos.basket) return;
     const preset = photos.preset(box.dataset.kind, box.dataset.name);
     const replacement = preset && img.getAttribute('src') !== preset ? preset : photos.basket;
+    box.classList.remove('photo-ready');
     box.classList.add('image-failed');
     img.src = replacement;
     img.alt = replacement === photos.basket ? '기본 장바구니 사진' : box.dataset.name + ' 예시 사진';

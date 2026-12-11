@@ -18,6 +18,7 @@
   const surfaceNames=['apricot','sage','sky'];
   const tableDishes=new Map(Object.entries({
     간장두부조림:['soy-tofu','apricot'], 고등어구이:['grilled-mackerel','sage'], 김치양배추볶음:['kimchi-cabbage','sky'],
+    표고버섯쇠고기찜:['shiitake-beef','apricot'], 콩나물부추볶음:['sprout-chives','sage'],
     된장국:['doenjang-soup','sage'], 된장두부찌개:['tofu-stew','sky'], 소고기미역국:['seaweed-soup','apricot'],
     달걀볶음밥:['egg-rice','sky'], 닭고기볶음밥:['chicken-rice','apricot'], 콩나물밥:['sprout-rice','sage']
   }));

@@ -38,26 +38,18 @@ h2 {font-size:20px}
 .home-feed .menu-card .recipe-thumb,.home-feed .menu-card:first-child .recipe-thumb {
   display:block;width:100%;height:auto;aspect-ratio:1;margin:0;border-radius:12px;background-color:#f4ead9
 }
-/* The center of a source photograph sits inside the same photographed vessel as the samples. */
-.menu-visual[data-vessel="sidePlate"] {
-  --vessel-y:0%;--food-width:24%;--food-height:24%;--food-y:50%;--food-edge:84%
-}
-.menu-visual[data-vessel="soupPot"] {
-  --vessel-y:50%;--food-width:23%;--food-height:23%;--food-y:49%;--food-edge:97%
-}
-.menu-visual[data-vessel="riceBowl"] {
-  --vessel-y:100%;--food-width:25%;--food-height:25%;--food-y:50%;--food-edge:90%
-}
+/* Empty tableware is a loading and error placeholder. Loaded photos have their own backdrop. */
+.menu-visual[data-vessel="sidePlate"] {--vessel-y:0%}
+.menu-visual[data-vessel="soupPot"] {--vessel-y:50%}
+.menu-visual[data-vessel="riceBowl"] {--vessel-y:100%}
 .menu-visual[data-surface="apricot"] {--surface-x:0%}
 .menu-visual[data-surface="sage"] {--surface-x:50%}
 .menu-visual[data-surface="sky"] {--surface-x:100%}
 .home-feed .menu-visual .recipe-thumb {
   background:#f4ead9 url('assets/tableware/surfaces.jpg') var(--surface-x) var(--vessel-y)/300% 300% no-repeat
 }
-.menu-visual[data-plate-source] .recipe-thumb img {
-  --food-mask:radial-gradient(ellipse var(--food-width) var(--food-height) at 50% var(--food-y),#000 var(--food-edge),transparent 100%);
-  transform:scale(1.45);-webkit-mask-image:var(--food-mask);mask-image:var(--food-mask)
-}
+.home-feed .menu-visual .recipe-thumb.photo-ready {background:#f8f6f2}
+.menu-visual .recipe-thumb img {object-fit:contain}
 .menu-visual .recipe-thumb img[src$="assets/market/basket.jpg"] {visibility:hidden}
 .menu-category {
   position:absolute;top:5px;left:5px;display:inline-flex;align-items:center;gap:3px;
