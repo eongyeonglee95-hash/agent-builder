@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>내 에이전트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f2f4f6;--card:#fff;--ink:#191f28;--sub:#4e5968;--muted:#8b95a1;--line:#e5e8eb;--blue:#3182f6;--blue-soft:#e8f3ff;--hover:#f9fafb;
+  --a:#3182f6;--b:#8b5cf6;--c:#f59f00;--d:#8b95a1;--ok:#20c997;--bad:#f04452;--shade:rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){:root{--bg:#101013;--card:#1c1c21;--ink:#f2f3f5;--sub:#c3c8cf;--muted:#8b95a1;--line:#2c2c33;--blue:#4c95ff;--blue-soft:#1b2a40;--hover:#24242a;--shade:rgba(0,0,0,.6)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.01em}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+.page{max-width:600px;margin:0 auto;padding:12px 16px 60px}
+.page.wide{max-width:1500px}
+.topbar{display:flex;align-items:center;gap:6px;height:52px}
+.back{width:40px;height:40px;border:0;background:none;border-radius:10px;display:grid;place-items:center;cursor:pointer}
+.back:hover{background:var(--card)}
+.topbar .t{font-size:17px;font-weight:600}
+.topbar .time{margin-left:auto;font-size:13px;color:var(--muted)}
+h1{font-size:26px;font-weight:700;margin:8px 4px 4px;letter-spacing:-.02em}
+.lead{color:var(--muted);font-size:15px;margin:0 4px 20px}
+.card{background:var(--card);border-radius:20px;padding:8px 0;margin-bottom:12px}
+.card-title{font-size:15px;font-weight:600;color:var(--sub);padding:14px 22px 6px;display:flex;justify-content:space-between}
+.row{display:flex;align-items:center;gap:14px;padding:14px 22px;cursor:pointer;border-radius:14px}
+.row:hover{background:var(--hover)}
+.avatar{flex:0 0 44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px}
+.row .main{flex:1;min-width:0}
+.row .name{font-size:17px;font-weight:600}
+.row .sub{font-size:14px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sub b{color:var(--blue);font-weight:600}
+.chev{flex:0 0 auto;color:#b0b8c1}
+.alert-row .dot{flex:0 0 8px;height:8px;border-radius:50%;background:var(--blue)}
+.empty-line{padding:10px 22px 16px;color:var(--muted);font-size:15px}
+/* detail */
+.hero{padding:4px 4px 18px}
+.hero h1{margin:4px 0}
+.hero .owner{display:inline-block;margin-left:6px;font-size:13px;font-weight:600;color:var(--sub);background:var(--card);border-radius:6px;padding:2px 8px;vertical-align:4px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer;background:var(--card)}
+.btn.primary{background:var(--blue);color:#fff}
+.btn:hover{filter:brightness(.97)}
+.st{width:8px;height:8px;border-radius:50%;background:#c4c9cf;display:inline-block}
+.st.on{background:var(--ok)}.st.off{background:var(--bad)}
+.seg{display:inline-flex;background:#e5e8eb;border-radius:12px;padding:4px;margin:4px 0 16px}
+@media (prefers-color-scheme:dark){.seg{background:#2c2c33}}
+.seg button{border:0;background:none;padding:8px 22px;border-radius:9px;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.now{background:var(--blue-soft);border-radius:20px;padding:18px 22px;margin-bottom:16px;cursor:pointer}
+.now .k{font-size:14px;color:var(--blue);font-weight:600}
+.now .v{font-size:19px;font-weight:700;margin-top:4px;word-break:keep-all}
+.now .n{font-size:14px;color:var(--sub);margin-top:6px;word-break:keep-all}
+.info{background:var(--card);border-radius:14px;padding:12px 16px;font-size:14px;color:var(--sub);margin-bottom:14px;word-break:keep-all}
+.kanban{display:grid;grid-template-columns:repeat(6,minmax(220px,1fr));gap:12px;align-items:start;overflow-x:auto;padding-bottom:8px}
+@media (max-width:899px){.kanban{grid-template-columns:1fr}}
+.col{background:#e9ecef;border-radius:18px;padding:14px 10px 10px;min-height:120px}
+@media (prefers-color-scheme:dark){.col{background:#17171b}}
+.col.review{background:#e8f3ff}
+@media (prefers-color-scheme:dark){.col.review{background:#1b2a40}}
+.col-h{display:flex;align-items:center;gap:8px;padding:0 6px}
+.col-h h2{font-size:15px;margin:0;font-weight:700}
+.col-h .c{font-size:13px;color:var(--muted);font-weight:600}
+.col-d{font-size:12px;color:var(--muted);padding:2px 6px 10px;min-height:22px}
+.list{display:flex;flex-direction:column;gap:8px;min-height:40px;border-radius:12px}
+.list.over{outline:2px dashed var(--blue);outline-offset:2px}
+.task{background:var(--card);border-radius:14px;padding:12px 14px;border-left:10px solid var(--d);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.task:hover{box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.task.A{border-left-color:var(--a)}.task.B{border-left-color:var(--b)}.task.C{border-left-color:var(--c)}
+.task.dragging{opacity:.4}
+.task .tt{display:flex;gap:8px;font-weight:600;font-size:15px;word-break:keep-all}
+.task .num{color:var(--muted);font-variant-numeric:tabular-nums}
+.task .meta{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.task .who{margin-left:auto;background:var(--blue-soft);color:var(--blue);border-radius:6px;padding:1px 7px;font-weight:700}
+.task .next{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--ink);border-radius:6px;padding:1px 7px;margin-bottom:6px}
+.task .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0 4px}
+.task .bar span{display:block;height:100%;background:var(--blue)}
+.task .prog{font-size:12px;color:var(--muted)}
+.col.done .task{opacity:.6}.col.done .task .tt{text-decoration:line-through;font-weight:500}
+.none{font-size:13px;color:var(--muted);padding:6px}
+.more{border:0;background:none;color:var(--muted);font-size:13px;padding:6px;cursor:pointer}
+/* info tab */
+.kv{display:flex;align-items:center;gap:12px;padding:14px 22px;border-radius:14px}
+a.kv:hover{background:var(--hover)}
+.kv .k{flex:0 0 92px;color:var(--muted);font-size:15px}
+.kv .v{flex:1;min-width:0;font-size:15px;font-weight:500;word-break:break-all}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:var(--bg);padding:3px 6px;border-radius:6px}
+.copy{border:0;background:var(--bg);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}
+.log{padding:10px 22px;display:flex;gap:12px;font-size:14px}
+.log .d{flex:0 0 78px;color:var(--muted);font-variant-numeric:tabular-nums}
+.log .m{flex:1;min-width:0;word-break:keep-all}
+/* drawer */
+.shade{position:fixed;inset:0;z-index:9;background:var(--shade);opacity:0;pointer-events:none;transition:opacity .15s}
+.shade.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;z-index:10;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--card);transform:translateX(100%);transition:transform .22s;overflow-y:auto;padding:20px 24px 40px}
+.drawer.on{transform:none}
+.drawer .x{position:absolute;top:14px;right:14px}
+.drawer .cap{font-size:14px;color:var(--muted);margin-top:18px}
+.drawer h3{font-size:22px;margin:6px 0 6px;line-height:1.35;word-break:keep-all}
+.drawer .desc{font-size:15px;color:var(--sub);word-break:keep-all}
+.drawer h4{font-size:14px;color:var(--muted);margin:26px 0 12px;font-weight:600}
+.track{display:flex}
+.track div{flex:1;text-align:center;font-size:12px;color:var(--muted);position:relative;padding-top:24px;word-break:keep-all}
+.track div::before{content:"";position:absolute;top:4px;left:50%;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--line);z-index:1}
+.track div::after{content:"";position:absolute;top:10px;left:-50%;right:50%;height:2px;background:var(--line)}
+.track div:first-child::after{display:none}
+.track .past::before{background:var(--blue);border-color:var(--blue)}.track .past::after,.track .cur::after{background:var(--blue)}
+.track .cur{color:var(--ink);font-weight:700}.track .cur::before{background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-soft);width:14px;height:14px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{position:relative;padding:10px 0 10px 32px;font-size:15px;color:var(--muted);border-bottom:1px solid var(--line);word-break:keep-all}
+.steps li::before{content:"";position:absolute;left:4px;top:14px;width:16px;height:16px;border-radius:50%;border:2px solid var(--line)}
+.steps li.ok{text-decoration:line-through}
+.steps li.ok::before{background:var(--blue);border-color:var(--blue)}
+.steps li.cur{color:var(--ink);font-weight:600}
+.steps li.cur::before{border-color:var(--blue)}
+.steps .tag-now{font-size:12px;background:var(--blue);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;text-decoration:none;display:inline-block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;z-index:11}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const plain=s=>esc(s).replace(/`([^`]+)`/g,'$1');
+const chev='<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const backIcon='<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const COLORS={cooking:['#fff4e6','#e8590c'],'retire-together':['#e8f3ff','#1b64da'],'english-daily':['#e6fcf5','#0ca678'],saju:['#fff0f0','#e03131'],tarot:['#f3f0ff','#7048e8']};
+const TAG={A:'기능',B:'디자인',C:'직접 할 일',D:'정리'};
+const STAGES=[['todo','할 일','위에서부터 차례로'],['plan','기획','어떻게 할지 정하는 중'],['build','만드는 중','고치는 중'],['test','테스트','눌러 보며 확인 중'],['review','확인해 주세요','보고 괜찮으면 완료로'],['done','완료','']];
+const today=new Date().toISOString().slice(0,10);
+const when=d=>!d?'':d===today?'오늘 수정':`${Number(d.slice(5,7))}월 ${Number(d.slice(8,10))}일 수정`;
+const short=t=>{let a=t||'',b='';const m=a.match(/^(.*?)\s*\(([^()]*)\)\s*$/);if(m){a=m[1];b=m[2]}const k=a.indexOf('. ');if(k>0){b=(a.slice(k+2)+' '+b).trim();a=a.slice(0,k)}const c=a.indexOf(': ');if(c>0&&c<14){b=(a.slice(c+2)+' '+b).trim();a=a.slice(0,c)}return[a,b]};
+const progress=t=>{const s=t.steps||[],ok=s.filter(x=>x.startsWith('✓')).length,cur=s.find(x=>!x.startsWith('✓'));return{n:s.length,ok,cur:cur?cur.replace(/^\[결정\]\s*/,'').replace(/\s*\([^)]*\)\s*$/,''):''}};
+const avatar=a=>{const [bg,fg]=COLORS[a.dir]||['#f2f4f6','#4e5968'];return `<span class="avatar" style="background:${bg};color:${fg}">${esc(a.name[0])}</span>`};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)}
+const route=()=>{const h=location.hash.slice(1);const m=h.match(/^\/agent\/([^?]+)(?:\?tab=(\w+))?/);return m?{page:'agent',dir:m[1],tab:m[2]||'tasks'}:{page:'home'}};
+let cache={},openTask=null,dragging=null,dragFrom=null,moved=false,showAllDone=false;
+
+// ---------- 첫 화면 ----------
+function home(list){
+  const checks=[];
+  for(const a of list){if(a.counts?.review)checks.push({a,text:`확인해 주세요 ${a.counts.review}개`});if(a.nextMine)checks.push({a,text:short(a.nextMine)[0]})}
+  const sub=a=>{if(!a.counts)return `${a.owner?`${a.owner} 담당 · `:''}할 일 목록 없음 · ${when(a.lastDate)}`;const c=a.counts,parts=[];
+    if(c.doing)parts.push(`<b>진행 중 ${c.doing}</b>`);if(c.review)parts.push(`<b>확인 ${c.review}</b>`);parts.push(`할 일 ${c.todo}`);return parts.join(' · ')+` · ${when(a.lastDate)}`};
+  return `<div class="page"><div class="topbar"><span class="t"></span><span class="time" id="time"></span></div>
+    <h1>내 에이전트</h1><p class="lead">${list.length}개 · 누르면 할 일과 개발 정보가 나와요</p>
+    <section class="card"><div class="card-title">오늘 확인할 것<span>${checks.length}</span></div>
+      ${checks.length?checks.slice(0,6).map(x=>`<a class="row alert-row" href="#/agent/${x.a.dir}"><span class="dot"></span><div class="main"><div class="sub" style="color:var(--muted);font-size:13px">${esc(x.a.name)}</div><div style="font-weight:600">${plain(x.text)}</div></div>${chev}</a>`).join(''):'<p class="empty-line">지금은 없어요.</p>'}</section>
+    <section class="card"><div class="card-title">에이전트</div>
+      ${list.map(a=>`<a class="row" href="#/agent/${a.dir}">${avatar(a)}<div class="main"><div class="name">${esc(a.name)}</div><div class="sub">${sub(a)}</div></div>${chev}</a>`).join('')}</section></div>`;
+}
+
+// ---------- 에이전트 화면 ----------
+function taskCard(t,{num,first}={}){
+  const [title]=short(t.title),p=progress(t),cat=t.cat||'X';
+  const meta=[t.prio?`<span>${esc(t.prio)}</span>`:'',`<span>${TAG[cat]&&!t.group?TAG[cat]:esc(t.group||'')}</span>`,t.flag?`<span>${esc(t.flag)}</span>`:'',t.id?`<span>${esc(t.id)}</span>`:'',t.who&&!/추천/.test(t.who)?`<span class="who">${esc(t.who)}</span>`:''].join('');
+  return `<div class="task ${cat}" data-id="${esc(t.id)}" draggable="${!!(cache.cur?.tasks?.editable&&t.id)}" tabindex="0">${first?'<span class="next">다음</span>':''}
+    <div class="tt">${num?`<span class="num">${num}</span>`:''}<span>${plain(title)}</span></div><div class="meta">${meta}</div>
+    ${p.n&&t.stage!=='done'&&t.stage!=='todo'?`<div class="bar"><span style="width:${Math.round(p.ok/p.n*100)}%"></span></div><div class="prog">${p.ok}/${p.n}단계${p.cur?` · 지금: ${plain(p.cur)}`:''}</div>`:''}</div>`;
+}
+function tasksTab(a){
+  const t=a.tasks;
+  if(!t)return `<div class="card"><p class="empty-line" style="padding-top:18px">할 일 목록이 아직 없어요.${a.owner?` ${esc(a.owner)}가 맡은 에이전트라 Codex에게 부탁해 주세요.`:''}</p>
+    <div class="kv"><span class="k">부탁할 말</span><span class="v" id="ask">dev_agents/${esc(a.dir)}/TASKS.md를 dev_agents/cooking/TASKS.md와 같은 형식으로 만들어 줘. PLAN.md에서 할 일을 옮기고 진행 중인 건 단계까지 적어 줘.</span><button class="copy" data-copy="#ask">복사</button></div></div>`;
+  const order=t.order||[],rank=id=>{const i=order.indexOf(id);return i<0?999:i};
+  const cols=Object.fromEntries(STAGES.map(([k])=>[k,t.tasks.filter(x=>x.stage===k)]));cols.todo.sort((x,y)=>rank(x.id)-rank(y.id));
+  const mine=t.mine[0];
+  return `${mine?`<div class="now" data-open="${esc(mine.id)}"><div class="k">지금 해 주실 일</div><div class="v">${plain(short(mine.title)[0])}</div>${t.mine.length>1?`<div class="n">그다음: ${t.mine.slice(1,4).map(x=>plain(short(x.title)[0])).join(' · ')}</div>`:''}</div>`:''}
+    ${t.editable?'':`<div class="info">${esc(t.source)}를 그대로 읽어서 보여 줘요. 여기서는 카드를 옮길 수 없고, 그 파일을 고치면 바로 바뀌어요. 결정이 필요한 항목은 "확인해 주세요"에 있어요.</div>`}
+    <div class="kanban">${STAGES.map(([k,name,desc])=>{let items=cols[k];const total=items.length;if(k==='done'&&!showAllDone)items=items.slice(0,8);
+      return `<section class="col ${k}"><div class="col-h"><h2>${name}</h2><span class="c">${total}</span></div><div class="col-d">${desc}</div>
+      <div class="list" data-col="${k}">${items.length?items.map((x,i)=>taskCard(x,k==='todo'?{num:i+1,first:i===0}:{})).join(''):'<p class="none">비어 있어요</p>'}${k==='done'&&total>8&&!showAllDone?`<button class="more" data-more>${total-8}개 더 보기</button>`:''}</div></section>`}).join('')}</div>`;
+}
+function infoTab(a){
+  const docUrl=f=>`https://github.com/eongyeonglee95-hash/agent-builder/blob/main/dev_agents/${a.dir}/${f}`;
+  return `<section class="card"><div class="card-title">주소</div>
+      ${a.live?`<a class="kv" href="${esc(a.live)}" target="_blank" rel="noopener"><span class="k">우리 앱</span><span class="v"><span class="st" data-ping="${esc(a.live)}"></span> ${esc(a.live.replace('https://',''))}</span>${chev}</a>`:'<div class="kv"><span class="k">우리 앱</span><span class="v" style="color:var(--muted)">아직 올린 주소가 없어요</span></div>'}
+      ${a.local?`<a class="kv" href="${esc(a.local)}" target="_blank" rel="noopener"><span class="k">고치는 중</span><span class="v"><span class="st" data-ping="${esc(a.local)}"></span> 이 맥에서만 열려요</span>${chev}</a>`:''}
+      ${a.fly?`<a class="kv" href="https://fly.io/apps/${esc(a.fly)}" target="_blank" rel="noopener"><span class="k">서버</span><span class="v">Fly · ${esc(a.fly)}</span>${chev}</a>`:''}</section>
+    <section class="card"><div class="card-title">코드</div>
+      <a class="kv" href="${esc(a.repo)}" target="_blank" rel="noopener"><span class="k">깃허브</span><span class="v">dev_agents/${esc(a.dir)} · 커밋 ${a.commits}개</span>${chev}</a>
+      <div class="kv"><span class="k">실행 방법</span><span class="v"><code id="run">${esc(a.run)}</code></span>${a.run&&!a.run.startsWith('아직')?'<button class="copy" data-copy="#run">복사</button>':''}</div>
+      ${a.source?`<a class="kv" href="${esc(docUrl(a.source))}" target="_blank" rel="noopener"><span class="k">할 일 파일</span><span class="v">${esc(a.source)}</span>${chev}</a>`:''}</section>
+    <section class="card"><div class="card-title">최근 작업</div>${a.log.map(l=>`<div class="log"><span class="d">${esc(l.date.slice(5).replace('-','/'))}</span><span class="m">${esc(l.msg)}</span></div>`).join('')||'<p class="empty-line">기록이 없어요.</p>'}</section>
+    <section class="card"><div class="card-title">문서</div>${a.docs.map(f=>`<a class="kv" href="${esc(docUrl(f))}" target="_blank" rel="noopener"><span class="v">${esc(f)}</span>${chev}</a>`).join('')}</section>`;
+}
+function agentPage(a,tab){
+  return `<div class="page ${tab==='tasks'?'wide':''}"><div class="topbar"><a class="back" href="#/" aria-label="뒤로">${backIcon}</a><span class="t">${esc(a.name)}</span><span class="time" id="time"></span></div>
+    <div class="hero"><div style="display:flex;gap:14px;align-items:center">${avatar(a)}<div><h1>${esc(a.name)}${a.owner?`<span class="owner">${esc(a.owner)} 담당</span>`:''}</h1><div class="lead" style="margin:0">${esc(a.desc)}</div></div></div>
+      <div class="actions">${a.live?`<a class="btn primary" href="${esc(a.live)}" target="_blank" rel="noopener"><span class="st" data-ping="${esc(a.live)}"></span>우리 앱 열기</a>`:''}${a.local?`<a class="btn" href="${esc(a.local)}" target="_blank" rel="noopener"><span class="st" data-ping="${esc(a.local)}"></span>고치는 중인 앱</a>`:''}<a class="btn" href="${esc(a.repo)}" target="_blank" rel="noopener">깃허브</a></div></div>
+    <div class="seg" role="tablist"><button role="tab" aria-selected="${tab==='tasks'}" data-tab="tasks">할 일</button><button role="tab" aria-selected="${tab==='info'}" data-tab="info">개발 정보</button></div>
+    ${tab==='tasks'?tasksTab(a):infoTab(a)}</div>`;
+}
+
+// ---------- 카드 자세히 ----------
+function openDrawer(id){
+  const a=cache.cur,t=[...(a.tasks?.tasks||[]),...(a.tasks?.mine||[])].find(x=>x.id===id);if(!t)return closeDrawer();openTask=id;
+  const [title,extra]=short(t.title),p=progress(t),si=STAGES.findIndex(s=>s[0]===t.stage),ci=(t.steps||[]).findIndex(x=>!x.startsWith('✓'));
+  $('#drawer').innerHTML=`<button class="back x" data-close aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    <div class="cap">${esc(a.name)} · ${t.group?esc(t.group):TAG[t.cat]||''}${t.id?` · ${esc(t.id)}`:''}${t.who&&!/추천/.test(t.who)?` · 담당 ${esc(t.who)}`:''}</div>
+    <h3>${plain(title)}</h3>${extra?`<p class="desc">${plain(extra)}</p>`:''}
+    ${t.stage!=='mine'?`<h4>지금 어느 단계</h4><div class="track">${STAGES.map(([k,n],i)=>`<div class="${i<si?'past':i===si?'cur':''}">${n}</div>`).join('')}</div>`:''}
+    ${p.n?`<h4>세부 단계 · ${p.n}개 중 ${p.ok}개 끝남</h4><ol class="steps">${t.steps.map((x,i)=>`<li class="${x.startsWith('✓')?'ok':i===ci?'cur':''}">${plain(x.replace(/^✓\s*/,''))}${i===ci?'<span class="tag-now">지금</span>':''}</li>`).join('')}</ol>`:t.stage==='todo'?'<h4>세부 단계</h4><p class="desc">아직 시작 전이에요. 시작하면 여기에 단계가 생겨요.</p>':''}
+    ${t.note&&!t.group?`<h4>메모</h4><p class="desc">${plain(t.note)}</p>`:''}${t.files?`<h4>고치는 곳</h4><p class="desc">${plain(t.files)}</p>`:''}`;
+  $('#drawer').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');$('#shade').classList.add('on');
+}
+function closeDrawer(){openTask=null;$('#drawer').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true');$('#shade').classList.remove('on')}
+
+// ---------- 불러오기 ----------
+let lastKey='';
+async function load(force){
+  const r=route();
+  try{
+    const data=await (await fetch(r.page==='home'?'/api/agents':`/api/agents/${encodeURIComponent(r.dir)}`,{cache:'no-store'})).json();
+    const key=JSON.stringify([r,data,showAllDone]);
+    if(key!==lastKey||force){lastKey=key;if(dragging)return;
+      if(r.page==='home')$('#app').innerHTML=home(data);else{cache.cur=data;$('#app').innerHTML=agentPage(data,r.tab);if(openTask)openDrawer(openTask)}
+      ping();}
+    const t=$('#time');if(t)t.textContent=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 기준';
+  }catch{$('#app').innerHTML='<div class="page"><h1>못 불러왔어요</h1><p class="lead">저장소 폴더에서 node tools/taskboard/server.mjs 를 켜 주세요.</p></div>'}
+}
+const pinged={};
+async function ping(){for(const d of document.querySelectorAll('[data-ping]')){const u=d.dataset.ping;if(!(u in pinged)){pinged[u]=null;try{await fetch(u,{mode:'no-cors',cache:'no-store'});pinged[u]=true}catch{pinged[u]=false}}
+  if(pinged[u]!==null){d.classList.add(pinged[u]?'on':'off');d.title=pinged[u]?'켜져 있어요':'안 열려요'}}}
+setInterval(()=>{for(const k in pinged)delete pinged[k]},60000);
+
+// ---------- 이벤트 ----------
+window.addEventListener('hashchange',()=>{closeDrawer();showAllDone=false;window.scrollTo(0,0);load(true)});
+document.addEventListener('click',async e=>{
+  if(e.target.closest('[data-close]')||e.target.id==='shade')return closeDrawer();
+  const tab=e.target.closest('[data-tab]');if(tab){const r=route();location.hash=`#/agent/${r.dir}?tab=${tab.dataset.tab}`;return}
+  if(e.target.closest('[data-more]')){showAllDone=true;return load(true)}
+  const cp=e.target.closest('[data-copy]');if(cp){try{await navigator.clipboard.writeText($(cp.dataset.copy).textContent);toast('복사했어요')}catch{toast('복사하지 못했어요')}return}
+  const o=e.target.closest('.task,[data-open]');if(o&&!moved){const id=o.dataset.id||o.dataset.open;if(id)openDrawer(id)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();if(e.key==='Enter'&&e.target.classList?.contains('task'))openDrawer(e.target.dataset.id)});
+document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.task');if(!c||c.draggable!==true&&c.getAttribute('draggable')!=='true')return;moved=true;dragging=c.dataset.id;dragFrom=c.closest('.list').dataset.col;c.classList.add('dragging')});
+document.addEventListener('dragend',e=>{e.target.closest?.('.task')?.classList.remove('dragging');document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));dragging=null;setTimeout(()=>moved=false,50)});
+document.addEventListener('dragover',e=>{const l=e.target.closest?.('.list');if(!l||!dragging)return;if(dragging[0]==='C'&&l.dataset.col!=='done')return;
+  e.preventDefault();document.querySelectorAll('.over').forEach(x=>x!==l&&x.classList.remove('over'));l.classList.add('over');
+  if(l.dataset.col==='todo'){const el=document.querySelector(`.task[data-id="${CSS.escape(dragging)}"]`);const after=[...l.querySelectorAll('.task:not(.dragging)')].find(c=>e.clientY<c.getBoundingClientRect().top+c.offsetHeight/2);after?l.insertBefore(el,after):l.appendChild(el)}});
+document.addEventListener('drop',async e=>{const l=e.target.closest?.('.list');if(!l||!dragging)return;e.preventDefault();
+  const id=dragging,col=l.dataset.col,r=route();dragging=null;if(dragFrom===col&&col!=='todo')return load(true);
+  const order=col==='todo'?[...l.querySelectorAll('.task')].map(c=>c.dataset.id).filter(Boolean):null;
+  try{const res=await fetch(`/api/agents/${encodeURIComponent(r.dir)}/move`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,to:col,order})});if(!res.ok)throw 0;toast(`${STAGES.find(s=>s[0]===col)[1]} 칸으로 옮겼어요`)}catch{toast('옮기지 못했어요')}
+  load(true)});
+load();setInterval(()=>load(),5000);
+</script>
+</body>
+</html>
