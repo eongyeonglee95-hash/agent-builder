@@ -131,6 +131,16 @@ export class Discovery {
     }
     const explorer = ranked.find(a => !selected.some(b => b.id === a.id || b.category === a.category) && !prefs.categories.includes(a.category)) || ranked.find(a => !selected.some(b => b.id === a.id || b.category === a.category)) || ranked.find(a => !selected.some(b => b.id === a.id));
     if (explorer) selected.push({ ...explorer, reason: selected.every(a => a.category !== explorer.category) ? '다른 분야 발견' : explorer.reason });
+    // Keep the first three familiar picks, then offer enough to browse. Give
+    // other categories and publishers a turn before repeating a single source.
+    while (selected.length < 12) {
+      const remaining = ranked.filter(a => !selected.some(b => b.id === a.id));
+      const next = remaining.find(a => !selected.some(b => b.category === a.category))
+        || remaining.find(a => !selected.some(b => b.publisher === a.publisher))
+        || remaining[0];
+      if (!next) break;
+      selected.push(next);
+    }
     return selected.map(({ score, ...article }) => article);
   }
   async calibration() {

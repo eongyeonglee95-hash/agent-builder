@@ -30,7 +30,8 @@ const fs = require('node:fs/promises');
         preferences=body; savedPayload=body; return reply({preferences});
       case '/api/feedback':Object.assign(articles.find(a=>a.id===body.id),body);return reply({ok:true});
       case '/api/candidates': {
-        const found=articles.filter(a=>(url.searchParams.get('view')!=='saved'||a.saved)&&a.title.toLowerCase().includes((url.searchParams.get('q')||'').toLowerCase()));
+        const category=url.searchParams.get('category');
+        const found=articles.filter(a=>(!category||category===a.category)&&(url.searchParams.get('view')!=='saved'||a.saved)&&a.title.toLowerCase().includes((url.searchParams.get('q')||'').toLowerCase()));
         return reply({articles:found,total:found.length,more:false});
       }
       case '/api/feeds/refresh':return failRefresh?route.fulfill({status:503,json:{error:'fixture'}}):reply(boot());
@@ -47,6 +48,16 @@ const fs = require('node:fs/promises');
     await page.goto(process.env.TEST_URL||'http://127.0.0.1:4180');await page.click('#stage-choose');await page.evaluate(()=>document.fonts.ready);
     await expect(page.locator('.article-row')).toHaveCount(3);await expect(page.locator('#article-search')).toBeHidden();
     await expect(page.locator('#preferences-summary')).toContainText('심리·생각');await capture('desktop');
+    const topics = page.getByRole('group', { name: 'Reading topics' });
+    await topics.getByRole('button', { name: 'Food', exact:true }).click();
+    await expect(page.locator('[data-discovery-view=all]')).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('.article-row')).toHaveCount(articles.filter(a=>a.category==='food').length);
+    await expect(page.locator('.article-row:not([data-category=food])')).toHaveCount(0);
+    await page.click('[data-discovery-view=saved]');
+    await expect(page.locator('#article-list')).toContainText('이 분야에 저장한 글이 없어요.');
+    await page.click('[data-discovery-view=recommended]');
+    await expect(topics.getByRole('button', { name: 'All topics' })).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('.article-row')).toHaveCount(3);
     assert.ok((await page.locator('.article-row').last().boundingBox()).y < 850, 'All three recommendations start within the desktop viewport');
     await open();await expect(page.locator('#preferences-title')).toBeFocused();await expect(page.locator('#preference-keywords')).toBeHidden();await capture('preferences-desktop');
     await page.uncheck('input[name=categories][value=psychology]');await page.keyboard.press('Escape');await expect(page.locator('#open-preferences')).toBeFocused();

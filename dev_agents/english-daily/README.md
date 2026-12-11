@@ -20,7 +20,7 @@ npm run dev
 ## 사용 흐름
 
 - 처음 열면 왼쪽에 짧은 기사, 오른쪽에 질문 하나와 쓰는 칸이 보인다. PC에서는 커서가 쓰는 칸에 놓인 채 열린다. `글 접기`로 입력에 집중하고 `글 보기`로 다시 확인한다. 이미 쓴 글은 다시 열 때 읽기를 접어 입력부터 보여 준다.
-- `읽고 쓰기 / 자유롭게 쓰기`로 쓰는 방식을 바꾼다. 자유롭게 쓰기는 기사 없이 `What happened today?` 한 장으로 시작하고, 비어 있을 때 `질문 하나 받기`로 준비된 일상 주제를 연다. 마지막으로 고른 방식은 이 브라우저에 기억한다. 방식별로 다른 코칭 정책은 아직 연결하지 않았다.
+- 자유 작문은 `My day`로 시작한다. 질문 위에서 `Food`, `Places` 등 여덟 가지 주제 중 하나를 누르면 그날의 질문과 해당 주제의 초안이 열린다. Reading에서는 분야를 눌러 전체 기사나 저장한 글을 좁혀볼 수 있다. 자주 추천받을 분야는 `Preferences`에서 고른다.
 - 질문 옆의 힌트 아이콘으로 질문 뜻과 첫 문장 예시를 연다. 현재 질문에 글을 쓴 뒤에만 `질문 추가`가 나타나며 연결 질문을 최대 세 개 더 연다.
 - 입력은 자동저장된다. `피드백 받기` 한 번으로 원문을 보존하고 AI 평가를 요청한다. 5단어부터 가능하며, 30단어 미만은 점수를 남기지 않는다.
 - 좋은 점 하나와 핵심 교정 최대 두 개를 보고 별도로 다시 쓴다. 평가 근거와 긴 글의 점수는 접어 둔다.
@@ -79,9 +79,13 @@ Supabase Auth·PostgreSQL + Railway 구성과 환경변수는 [DEPLOY.md](DEPLOY
 
 `node scripts/check-discovery-ui.cjs`는 같은 모듈 인자를 받아 관심 설정의 저장·취소·실패·접힌 항목 보존, 제목 취향·북마크의 키보드 포커스, 검색·갱신 복구, 320–1440px 목록과 설정 창을 모의 데이터로 검사한다. 실제 개인 취향을 바꾸거나 유료 API를 호출하지 않는다.
 
+## Reading imagery update · 2026-12-10
+
+The Pinterest refinement replaces the earlier blank-tile fallback with compact text cards and expands recommendations to at most 12. Three exact-story covers are bundled for both local and cloud mode; other cloud covers still need storage/generation support. Existing local thumbnails remain cached, and future local generation uses varied subject-specific photography or illustration. See [imagery contract, prompts and runtime limits](research/pinterest-reading.md). Run `node scripts/check-editorial-ui.cjs <Playwright module path>` for the focused browser checks.
+
 ## 하루 한 문장과 가족 모드 · 2026-12-10
 
-- **하루 한 문장**: 첫 화면 맨 위에 한국어 한 문장이 매일 하나 나온다(한국 시간 자정에 바뀜, `lib/sentences.mjs`의 100문장을 차례로). 영어로 한 줄 쓰면 그제야 다른 사람의 문장, 내 문장을 고친 한 줄, AI가 쓴 세 가지(쉬운 말·자연스러운 말·원어민다운 말)가 열린다. 마음에 드는 문장은 `담기`로 모으고 `기록 → 하루 한 문장 모음`에서 다시 본다. 처음 쓴 문장은 고칠 수 없다. AI 호출은 한 사람이 하루 한 번이고 `DAILY_SENTENCE_LIMIT`(기본 5)로 막는다.
+- **하루 한 문장**: 첫 화면 맨 위에 한국어 한 문장이 매일 하나 나온다(한국 시간 자정에 바뀜, `lib/sentences.mjs`의 100문장을 차례로). 영어 한 줄을 쓰고 `Check`나 Enter를 누르면 내 문장 피드백과 뜻 전달률(AI 추정)이 나온다. 상대가 쓴 문장도 볼 수 있다. 예문 세 개는 `다른 표현 보기`에서 펼친다. 마음에 드는 문장은 `담기`로 모으고 `기록 → 하루 한 문장 모음`에서 다시 본다. 처음 쓴 문장은 고칠 수 없다. AI 호출은 한 사람이 하루 한 번이고 `DAILY_SENTENCE_LIMIT`(기본 5)로 막는다.
 - **가족 모드**: `FAMILY_PASSCODE`(8자 이상)와 `FAMILY_MEMBERS`(쉼표로 나눈 이름)를 주면 켜진다. 암호 하나로 들어와 이름을 고르고, 기기는 180일 동안 다시 묻지 않는다. 노트는 사람마다 따로 저장하고(`DATA_DIR/m1.sqlite`, `m2.sqlite` …) 하루 한 문장만 같이 본다(`DATA_DIR/daily.sqlite`). 암호를 10번 틀리면 15분 잠긴다. 암호를 바꾸면 모두 로그아웃된다.
 - **홈 화면에 추가**: `app.webmanifest`와 아이콘이 있어 휴대폰 홈 화면에 앱처럼 올릴 수 있다. 오프라인 동작은 없다.
 - 로컬에서 가족 모드로 보기: `FAMILY_PASSCODE=시험용암호 FAMILY_MEMBERS=이름1,이름2 DATA_DIR=.data/family npm run dev`

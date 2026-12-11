@@ -38,12 +38,12 @@ const path = require('node:path');
     }
     const wife = await person(0, { width: 1440, height: 900 });
     await expect(wife.locator('#daily-ko')).not.toBeEmpty();
-    await expect(wife.locator('#daily-submit')).toBeDisabled();
+    await expect(wife.getByRole('button', { name: 'Check', exact: true })).toBeDisabled();
     await expect(wife.locator('#daily-waiting')).toBeEmpty();
     await wife.fill('#daily-input', 'This is my first line.');
-    await wife.click('#daily-submit');
+    await wife.locator('#daily-input').press('Enter');
     await expect(wife.locator('.daily-mine .daily-en')).toHaveText('This is my first line.');
-    await expect(wife.locator('#daily-status')).toHaveText('AI 문장을 받지 못했어요. 내 문장은 저장했어요.');
+    await expect(wife.locator('#daily-status')).toHaveText('문장은 저장했어요. 피드백을 받으려면 다시 체크해 주세요.');
     await expect(wife.locator('#daily-form')).toBeHidden();
 
     const husband = await person(1, { width: 390, height: 844 });
@@ -62,8 +62,17 @@ const path = require('node:path');
     await expect(wife.locator('.daily-keep[aria-pressed=true]')).toHaveCount(0);
 
     // Each person's notebook is their own.
+    const topic = name => wife.getByRole('group', { name: 'Writing topics' }).getByRole('button', { name, exact: true });
+    await topic('Food').click();
+    await expect(wife.locator('label[for=answer-0]')).toHaveText('What is a meal you still remember?');
     await wife.fill('#answer-0', 'Only I can read this diary.');
+    await topic('Places').click();
+    await expect(wife.locator('#answer-0')).toHaveValue('');
     await wife.waitForTimeout(1500);
+    await wife.reload();
+    await expect(topic('Places')).toHaveAttribute('aria-pressed', 'true');
+    await topic('Food').click();
+    await expect(wife.locator('#answer-0')).toHaveValue('Only I can read this diary.');
     await husband.reload();
     await expect(husband.locator('#answer-0')).toHaveValue('');
     await husband.goto(`${base}/#history`);

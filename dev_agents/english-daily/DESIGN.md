@@ -49,8 +49,9 @@ Pretendard 가변 서체 한 파일(`dist/fonts/pretendard.woff2`, OFL)을 자�
 
 ## 읽을거리 카드
 
-- 최대 1056px 안에 2~4열로 흐르는 카드 모음(CSS columns). 카드 모양은 기사 ID로 정해지는 1:1, 4:5, 2:3 세 가지다.
-- 카드: 모서리 16px 그림 → 제목 16px/700 → 분야(분야 색)·매체 13px. 저장 버튼은 그림 오른쪽 위의 흰 원.
+- Maximum width 1056px; row-first masonry with 4 desktop columns, 3 at 761–1259px, 2 below 761px. ResizeObserver measures cards after font, hook and viewport changes. Without it, regular grid rows remain usable.
+- Image ratios: 1:1, 4:5 and 2:3, stable per article. Bundled cover ratios match their art direction. Image corners are 16px; the white bookmark button remains visible on touch screens.
+- Image → category/source line → Korean hook (18px/800) → original English title (14px/500 with a hook, 16px/700 without). Long English titles clamp to two or three lines; the complete title remains the button's accessible name and tooltip. Source and bookmark are separate targets above the stretched reading button.
 - 분야 색(타일 / 글자): 심리 `#e9e4f5`/`#5b4a8a`, 과학 `#dff0e6`/`#2f6b4a`, 기술 `#dfe9f7`/`#2f5488`, 문화 `#f7e1e6`/`#8a3f55`, 연예 `#fbe3d9`/`#9a4a2e`, 여행 `#d9efef`/`#2a6a6a`, 음식 `#f8e6d6`/`#8a5326`, 생활 `#f3ecd9`/`#72612a`.
 - 감성은 그림에서만 낸다. 화면의 바탕·글꼴·버튼은 위 기준을 유지한다.
 
@@ -66,9 +67,9 @@ Pretendard 가변 서체 한 파일(`dist/fonts/pretendard.woff2`, OFL)을 자�
 
 ## 카드 띠와 한 줄 소개 · 2026-12-10
 
-- 그림(위 모서리 16px) 바로 아래 분야 진한 색(`--tile-ink`) 띠, 흰 글자 12px/700. 왼쪽 분야, 오른쪽 매체(원문 링크).
-- 띠 아래 한국어 한 줄 소개 18px/800(그림 줄은 15px), 그 아래 영어 원제목 14px `--muted`. 소개가 없으면 영어 제목이 16px/700으로 주인공이 된다.
-- 목록 아래 12px 안내: 그림은 AI가 그렸고 띠의 매체가 출처.
+The later Pinterest refinement replaces the solid category band with a quiet 12px/700 text line: category color on the left, muted publisher link on the right. The Korean hook remains prominent. Unavailable images become compact category-colored text cards; the writing strip retains a square category tile. Secondary titles on colored fallback cards use `--ink` for contrast.
+
+Three story-specific AI covers ship with the app: a vivid television still life, a cinematic cat portrait and a blue observatory illustration. Future local generation varies photography and illustration by subject rather than applying the same soft-focus treatment everywhere. These are editorial covers, not source photos. See [imagery contract and provenance](research/pinterest-reading.md).
 
 ## 하루 한 문장 · 2026-12-10
 

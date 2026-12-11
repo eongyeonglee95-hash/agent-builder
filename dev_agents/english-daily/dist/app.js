@@ -201,16 +201,14 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
   function defaultTopic(date) {
     // A new day opens on the blank page; a reading is something the writer picks.
     if (category === 'all') return FREE_TOPIC;
-    return rotate(TOPICS.filter(t => t.category === category && t !== FREE_TOPIC), date);
+    return rotate(TOPICS.filter(t => t.category === category && t !== FREE_TOPIC), date) || FREE_TOPIC;
   }
 
   function openEntry(date, topicId) {
     if (entry) persist();
     selectedDate = date;
     const savedId = store.lastTopic[date];
-    const saved = store.entries[keyFor(date, savedId)];
-    const savedTopic = TOPICS.find(t => t.id === savedId);
-    const preferredId = topicId || ((savedTopic?.article || (saved && hasText(saved))) ? savedId : null);
+    const preferredId = topicId || savedId;
     topic = TOPICS.find(t => t.id === preferredId && (topicId || category === 'all' || t.category === category)) || defaultTopic(date);
     if (category !== 'all' && topic.category !== category) category = 'all';
     const key = keyFor(date, topic.id);
@@ -237,6 +235,10 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
   }
 
   function renderTopicChoices() {
+    $('writing-topics').hidden = Boolean(topic.article);
+    for (const button of $('writing-topics').children) {
+      button.setAttribute('aria-pressed', String(button.value === topic.id));
+    }
     $('category-select').value = category;
     $('topic-select').replaceChildren();
     const placeholder = textNode($('topic-select'), 'option', '글 선택');
@@ -333,7 +335,6 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
     updateQuestionAction();
     const count = countEntry(entry);
     $('word-count').textContent = count ? `${count}단어` : '';
-    $('free-prompt').hidden = topic.category !== 'daily' || hasText(entry);
     $('download-button').disabled = !hasText(entry);
     renderCoach();
   }
@@ -657,6 +658,17 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
     $('category-select').append(option);
   });
   loadStore();
+  for (const prompt of [FREE_TOPIC, ...PROMPT_TOPICS]) {
+    const button = textNode($('writing-topics'), 'button', prompt.label || prompt.title);
+    button.type = 'button';
+    button.value = prompt.id;
+    button.setAttribute('aria-controls', 'questions');
+    button.addEventListener('click', () => {
+      if (topic.id !== prompt.id) openEntry(selectedDate, prompt.id);
+      setStage('write', { scroll: false });
+      $('answer-0').focus({ preventScroll: true });
+    });
+  }
   if (user) {
     try {
       const readings = await fetch('/api/readings', { signal: AbortSignal.timeout(20000) });
@@ -698,7 +710,9 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
         status: message => { $('save-status').textContent = message; },
         conflict: showConflict
       });
+      const lastTopicOnDevice = { ...store.lastTopic };
       await cloudNotebook.load();
+      Object.assign(store.lastTopic, lastTopicOnDevice);
       $('sync-resolve').addEventListener('click', () => { const [id, remote] = cloudNotebook.blocked.entries().next().value || []; if (id) showConflict(remote, cloudNotebook.records().get(id)); });
       for (const [id, useServer] of [['conflict-use-server', true], ['conflict-use-local', false]]) $(id).addEventListener('click', () => {
         cloudNotebook.resolve(conflictId, useServer); $('sync-conflict').close(); $('sync-resolve').hidden = true; persist();
@@ -744,12 +758,6 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
   $('nav-today').addEventListener('click', event => { event.preventDefault(); goToday(); });
   $('mode-free').addEventListener('click', () => {
     if (topic !== FREE_TOPIC) openEntry(selectedDate, FREE_TOPIC.id);
-    setStage('write', { scroll: false });
-    $('answer-0').focus({ preventScroll: true });
-  });
-  $('free-prompt').addEventListener('click', () => {
-    const prompts = [FREE_TOPIC, ...PROMPT_TOPICS];
-    openEntry(selectedDate, prompts[(prompts.indexOf(topic) + 1) % prompts.length].id);
     setStage('write', { scroll: false });
     $('answer-0').focus({ preventScroll: true });
   });
@@ -840,26 +848,33 @@ import { unfinishedEntry, recallForDate, revisionPair, practiceWeek } from './le
   window.addEventListener('hashchange', route);
   window.addEventListener('pagehide', persist);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persist(); });
-  $('revision-answer').addEventListener('input', event => {
-    entry.revision = event.target.value; entry.revisionSavedAt = null;
-    renderRevisionReceipt();
-    $('revision-status').textContent = persist() ? '초안 저장됨' : '브라우저 저장 안 됨'; $('save-revision').disabled = !entry.revision.trim();
-  });
-  $('save-revision').addEventListener('click', async () => {
-    const target = entry, id = keyFor(entry.date, entry.topicId), content = entry.revision || '';
-    $('save-revision').disabled = true;
+  let revisionSaveTimer;
+  async function saveRevision(target, content) {
+    if (!content.trim()) return;
+    const id = keyFor(target.date, target.topicId);
     try {
       const response = await fetch('/api/coach/revision', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ entryId: id, content }), signal: AbortSignal.timeout(10000) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       if (target.revision === content) {
         target.revisionSavedAt = result.updatedAt; persist();
-        if (target === entry) { $('revision-status').textContent = '고친 문장 저장됨'; renderRevisionReceipt(); }
+        if (target === entry) { $('revision-status').textContent = '저장됨'; renderRevisionReceipt(); }
       }
-    } catch { if (target === entry) $('revision-status').textContent = '서버 저장 실패 · 브라우저 초안은 유지돼요.'; }
-    finally { if (target === entry) $('save-revision').disabled = !entry.revision?.trim(); }
+    } catch { if (target === entry) $('revision-status').textContent = '브라우저에 저장됨 · 서버 연결 대기 중'; }
+  }
+  $('revision-answer').addEventListener('input', event => {
+    entry.revision = event.target.value; entry.revisionSavedAt = null;
+    renderRevisionReceipt();
+    const saved = persist();
+    $('revision-status').textContent = saved ? '저장 중…' : '저장 공간을 확인해 주세요.';
+    clearTimeout(revisionSaveTimer);
+    if (saved) revisionSaveTimer = setTimeout(() => saveRevision(entry, entry.revision), 650);
+  });
+  $('revision-answer').addEventListener('blur', () => {
+    clearTimeout(revisionSaveTimer);
+    if (entry.revision?.trim() && !entry.revisionSavedAt) saveRevision(entry, entry.revision);
   });
   $('recall-answer').addEventListener('input', event => { const key = event.target.dataset.recallKey; if (key) { store.recalls[key] = event.target.value; $('recall-status').textContent = persist() ? '한 문장 복습 저장됨' : '브라우저 저장 안 됨'; } });
-  connectDiscovery({ installArticles, openArticle: article => { category = 'all'; openEntry(selectedDate, article.id); location.hash = 'write'; route(); setStage('read'); } });
+  connectDiscovery({ installArticles, currentTopic: () => topic.id, openArticle: article => { category = 'all'; openEntry(selectedDate, article.id); location.hash = 'write'; route(); setStage('read'); } });
   connectCoach();
 })();

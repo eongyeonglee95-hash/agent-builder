@@ -16,6 +16,7 @@ import { Thumbnails } from './lib/thumbnails.mjs';
 import { Hooks } from './lib/hooks.mjs';
 import { DailySentence } from './lib/daily.mjs';
 import { familyConfiguration, createFamilyAuth } from './lib/family.mjs';
+import { EDITORIAL_COVERS } from './dist/editorial-covers.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const env = loadEnvironment(root);
@@ -75,6 +76,8 @@ const files = new Map([
   ['/topics.js', ['topics.js', 'text/javascript; charset=utf-8']],
   ['/reading-catalog.mjs', ['reading-catalog.mjs', 'text/javascript; charset=utf-8']],
   ['/discovery.js', ['discovery.js', 'text/javascript; charset=utf-8']],
+  ['/editorial-covers.mjs', ['editorial-covers.mjs', 'text/javascript; charset=utf-8']],
+  ...Object.values(EDITORIAL_COVERS).map(({ file }) => [file, [file.slice(1), 'image/jpeg']]),
   ['/focus.css', ['focus.css', 'text/css; charset=utf-8']],
   ['/daily.css', ['daily.css', 'text/css; charset=utf-8']],
   ['/daily.js', ['daily.js', 'text/javascript; charset=utf-8']],

@@ -81,6 +81,25 @@ test('preferences persist; recommendation separates interest from difficulty and
     assert.throws(() => validatePreferences({ ...prefs, categories: ['made-up'] }), /invalid_preferences/);
   } finally { (await archive.close()); }
 });
+
+test('browsing recommendations fill twelve places without duplicates or excluded stories', async () => {
+  const archive = new WritingArchive(':memory:');
+  try {
+    const d = new Discovery(archive);
+    for (let i = 0; i < 15; i++) await seed(d, `science-${i}`, { title: `Space discovery ${i}` });
+    await seed(d, 'travel-pick', { category: 'travel', publisher: 'guardian', title: 'A quiet journey' });
+    await seed(d, 'food-pick', { category: 'food', publisher: 'npr', title: 'Bread and breakfast' });
+    await seed(d, 'excluded-pick', { title: 'Excluded politics story' });
+    await d.savePreferences({ ...prefs, excluded: ['politics'] });
+    await d.feedback({ id: 'science-0', interest: -1 });
+    const picks = await d.recommendations('2026-12-10');
+    assert.equal(picks.length, 12);
+    assert.equal(new Set(picks.map(a => a.id)).size, 12);
+    assert.ok(picks.some(a => a.id === 'travel-pick'));
+    assert.ok(picks.some(a => a.id === 'food-pick'));
+    assert.ok(!picks.some(a => ['science-0', 'excluded-pick'].includes(a.id)));
+  } finally { await archive.close(); }
+});
 test('article extraction refuses short walls and declared paid content', async () => {
   assert.throws(() => extractArticle('<html><title>Access denied</title><body>Sign in.</body></html>', 'https://www.nasa.gov/a'), /article_unavailable/);
   assert.throws(() => extractArticle('<html><script type="application/ld+json">{"isAccessibleForFree":false}</script></html>', 'https://www.nasa.gov/a'), /article_unavailable/);

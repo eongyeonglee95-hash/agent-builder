@@ -1,6 +1,9 @@
 import { apiFetch as fetch } from './session.js';
+import { EDITORIAL_COVERS } from './editorial-covers.mjs';
 const $ = id => document.getElementById(id);
 const node = (parent, tag, text, className) => { const el = document.createElement(tag); el.textContent = text; if (className) el.className = className; parent.append(el); return el; };
+const categoryLabels = { psychology:'Mind & life', science:'Science', technology:'Tech', culture:'Culture', entertainment:'Pop culture', travel:'Travel', food:'Food', life:'Living' };
+const categoryName = id => categoryLabels[id] || id;
 const icon = (parent, path) => {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
@@ -16,12 +19,13 @@ async function request(path, body) {
 const thumbnails = new Map();
 const lanes = [Promise.resolve(), Promise.resolve()];
 let lane = 0, creating = true, failures = 0;
-export const thumbnailShape = id => [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 3;
+export const thumbnailShape = id => EDITORIAL_COVERS[id]?.shape ?? [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 3;
 async function storedThumbnail(id) {
   const response = await fetch(`/api/thumbnail?id=${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(20000) });
   return response.ok ? URL.createObjectURL(await response.blob()) : null;
 }
 export function thumbnail(id, { create = true } = {}) {
+  if (EDITORIAL_COVERS[id]) return Promise.resolve(EDITORIAL_COVERS[id].file);
   const known = thumbnails.get(id);
   if (known && (known.create || !create)) return known.url;
   const url = (async () => {
@@ -47,12 +51,23 @@ const thumbnailWatcher = 'IntersectionObserver' in window ? new IntersectionObse
 }), { rootMargin: '200px' }) : null;
 function showThumbnail(frame) {
   thumbnail(frame.dataset.thumbnailId).then(url => {
-    if (!url || !frame.isConnected) return;
+    if (!frame.isConnected) return;
     const image = frame.querySelector('img');
+    image.style.objectPosition = EDITORIAL_COVERS[frame.dataset.thumbnailId]?.position || '50% 50%';
+    const missing = () => { frame.classList.add('no-image'); frame.closest('.article-row')?.classList.add('without-image'); };
+    if (!url) { missing(); return; }
+    image.addEventListener('error', missing, { once: true });
     image.addEventListener('load', () => frame.classList.add('has-image'), { once: true });
     image.src = url;
   });
 }
+// Row-first masonry keeps recommendation and keyboard order intact. Observe
+// content height so fonts, Korean hooks and a resized viewport cannot overlap.
+const masonry = 'ResizeObserver' in window ? new ResizeObserver(entries => {
+  for (const { target } of entries) {
+    target.style.gridRowEnd = `span ${Math.ceil(target.getBoundingClientRect().height) + 28}`;
+  }
+}) : null;
 // Korean one-liners for cards: shown when stored, otherwise asked for a dozen at a time and never required.
 const hookWaiting = new Map();
 let hookTimer, hooksOff = false;
@@ -81,8 +96,9 @@ function hook(parent, article) {
   }
   return element;
 }
-export function connectDiscovery({ installArticles, openArticle }) {
+export function connectDiscovery({ installArticles, currentTopic, openArticle }) {
   let state, view = 'recommended', page = 0, generating = null, listingVersion = 0, searchTimer;
+  let readingTopic = '';
   let formInitialized = false, preferencesSaving = false;
   let shown = [];
   const names = (list, id) => list?.find(item => item.id === id)?.name || id;
@@ -161,9 +177,22 @@ export function connectDiscovery({ installArticles, openArticle }) {
     catch (e) { error(e.message); }
   }
   function renderArticles(articles, append = false) {
-    if (!append) { $('article-list').replaceChildren(); shown = []; }
+    if (!append) {
+      $('article-list').querySelectorAll('.article-row').forEach(row => {
+        masonry?.unobserve(row);
+        thumbnailWatcher?.unobserve(row.querySelector('.article-thumb'));
+      });
+      $('article-list').replaceChildren(); shown = [];
+    }
+    $('article-list').classList.toggle('masonry-ready', Boolean(masonry));
     shown.push(...articles);
-    if (!shown.length) node($('article-list'), 'p', $('article-search').value.trim() ? '검색 결과가 없어요. 다른 검색어를 입력해 주세요.' : view === 'saved' ? '읽고 싶은 글을 저장하면 여기에 모여요.' : '조건에 맞는 글이 없어요. 관심 설정을 바꿔보세요.', 'discovery-status');
+    if (!shown.length) {
+      let message = '조건에 맞는 글이 없어요. 관심 설정을 바꿔보세요.';
+      if ($('article-search').value.trim()) message = '검색 결과가 없어요. 다른 검색어를 입력해 주세요.';
+      else if (readingTopic) message = view === 'saved' ? '이 분야에 저장한 글이 없어요.' : '아직 이 분야의 글이 없어요.';
+      else if (view === 'saved') message = '읽고 싶은 글을 저장하면 여기에 모여요.';
+      node($('article-list'), 'p', message, 'discovery-status');
+    }
     for (const article of articles) {
       const row = node($('article-list'), 'article', '', 'article-row');
       row.dataset.candidateId = article.id;
@@ -175,6 +204,7 @@ export function connectDiscovery({ installArticles, openArticle }) {
       hook(row, article);
       const heading = node(row, 'h2', ''); heading.lang = 'en';
       const prepare = node(heading, 'button', '', 'prepare-reading');
+      prepare.title = article.title;
       const title = node(prepare, 'span', article.title);
       prepare.setAttribute('aria-label', `학습 글 읽기: ${article.title}`);
       icon(prepare, 'M5 12h14m-6-6 6 6-6 6');
@@ -183,7 +213,6 @@ export function connectDiscovery({ installArticles, openArticle }) {
       const original = node(meta, 'a', names(state.publishers, article.publisher)); original.href = article.url; original.target = '_blank'; original.rel = 'noopener noreferrer'; original.setAttribute('aria-label', `${article.title} 원문, 새 탭`);
       if (article.summary) node(row, 'p', article.summary, 'article-summary').lang = 'en';
       prepare.disabled = Boolean(generating);
-      frame.addEventListener('click', () => prepare.click());
       prepare.addEventListener('click', async () => {
         if (generating) return;
         generating = article.id;
@@ -197,7 +226,7 @@ export function connectDiscovery({ installArticles, openArticle }) {
           const result = await request('/api/readings/prepare', { candidateId: article.id });
           installArticles([result.article]);
           $('discovery-status').textContent = '준비됨';
-          if (document.body.dataset.stage === 'choose' && $('entry-date').value === date) openArticle(result.article);
+          if (row.isConnected && !$('article-list').hidden && document.body.dataset.stage === 'choose' && $('entry-date').value === date) openArticle(result.article);
         } catch (e) {
           error(e.name === 'TimeoutError' ? '준비가 오래 걸리고 있어요. 잠시 뒤 다시 선택해 주세요.' : e.message);
         }
@@ -222,10 +251,12 @@ export function connectDiscovery({ installArticles, openArticle }) {
           });
         });
       }
+      masonry?.observe(row);
     }
   }
   // Under the blank page: a few pictures to write about instead, never required.
   function renderStrip() {
+    $('strip-list').querySelectorAll('.article-thumb').forEach(frame => thumbnailWatcher?.unobserve(frame));
     $('strip-list').replaceChildren();
     const picks = [...state.recommendations, ...state.calibration.filter(a => !state.recommendations.some(b => b.id === a.id))].slice(0, 4);
     for (const article of picks) {
@@ -233,6 +264,7 @@ export function connectDiscovery({ installArticles, openArticle }) {
       card.type = 'button'; card.dataset.category = article.category;
       const frame = node(card, 'span', '', 'article-thumb');
       frame.dataset.thumbnailId = article.id;
+      frame.dataset.categoryName = names(state.categories, article.category);
       const image = document.createElement('img'); image.alt = ''; image.decoding = 'async'; frame.append(image);
       if (thumbnailWatcher) thumbnailWatcher.observe(frame); else showThumbnail(frame);
       const band = node(card, 'span', '', 'article-meta');
@@ -243,13 +275,14 @@ export function connectDiscovery({ installArticles, openArticle }) {
         if (generating) return;
         generating = article.id;
         const date = $('entry-date').value;
+        const previousTopic = currentTopic();
         card.setAttribute('aria-busy', 'true');
         title.textContent = '학습 글 준비 중…';
         $('strip-status').textContent = '';
         try {
           const result = await request('/api/readings/prepare', { candidateId: article.id });
           installArticles([result.article]);
-          if (document.body.dataset.stage === 'write' && $('entry-date').value === date) openArticle(result.article);
+          if (document.body.dataset.stage === 'write' && $('entry-date').value === date && currentTopic() === previousTopic) openArticle(result.article);
         } catch (e) {
           $('strip-status').textContent = e.name === 'TimeoutError' ? '준비가 오래 걸리고 있어요. 잠시 뒤 다시 선택해 주세요.' : e.message;
         } finally { generating = null; card.removeAttribute('aria-busy'); title.textContent = article.title; }
@@ -259,19 +292,45 @@ export function connectDiscovery({ installArticles, openArticle }) {
   async function renderList(append = false) {
     const version = ++listingVersion;
     const query = $('article-search').value.trim();
+    const nextPage = append ? page + 1 : 0;
+    const list = $('article-list');
+    const more = $('more-articles');
+    error('');
+    if (!$('reading-topics').childElementCount && state.categories.length) {
+      for (const { id } of [{ id: '' }, ...state.categories]) {
+        const button = node($('reading-topics'), 'button', id ? categoryName(id) : 'All topics');
+        button.type = 'button';
+        button.value = id;
+        button.setAttribute('aria-controls', 'article-list');
+      }
+      $('reading-topics').hidden = false;
+    }
+    for (const button of $('reading-topics').children) button.setAttribute('aria-pressed', String(button.value === readingTopic));
     document.querySelectorAll('[data-discovery-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.discoveryView === view)));
     if (view === 'recommended' && !query) {
       renderArticles(state.recommendations);
-      $('more-articles').hidden = true;
+      list.hidden = false;
+      list.removeAttribute('aria-busy');
+      more.hidden = true;
       listStatus();
     } else {
+      if (!append) { list.hidden = true; more.hidden = true; }
+      list.setAttribute('aria-busy', 'true');
+      more.disabled = true;
+      $('discovery-status').textContent = '불러오는 중…';
       try {
-        const result = await request(`/api/candidates?${new URLSearchParams({ view: view === 'saved' ? 'saved' : 'all', q: query, page: String(page) })}`);
+        const result = await request(`/api/candidates?${new URLSearchParams({ view: view === 'saved' ? 'saved' : 'all', category: readingTopic, q: query, page: String(nextPage) })}`);
         if (version !== listingVersion) return;
+        page = nextPage;
+        list.hidden = false;
         renderArticles(result.articles, append);
-        $('more-articles').hidden = !result.more;
+        more.hidden = !result.more;
         $('discovery-status').textContent = `${result.total}편`;
-      } catch (e) { if (version === listingVersion) error(e.message); }
+      } catch (e) {
+        if (version === listingVersion) { listStatus(); error(e.message); }
+      } finally {
+        if (version === listingVersion) { list.removeAttribute('aria-busy'); more.disabled = false; }
+      }
     }
   }
   async function load() {
@@ -309,9 +368,20 @@ export function connectDiscovery({ installArticles, openArticle }) {
   }
   $('toggle-search').addEventListener('click', () => setSearch($('article-search-panel').hidden));
   $('article-search').addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); setSearch(false); } });
-  document.querySelectorAll('[data-discovery-view]').forEach(button => button.addEventListener('click', () => { view = button.dataset.discoveryView; page = 0; if (state) renderList(); }));
+  $('reading-topics').addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    readingTopic = button.value;
+    if (readingTopic && view === 'recommended') view = 'all';
+    renderList();
+  });
+  document.querySelectorAll('[data-discovery-view]').forEach(button => button.addEventListener('click', () => {
+    view = button.dataset.discoveryView;
+    if (view === 'recommended') readingTopic = '';
+    if (state) renderList();
+  }));
   $('article-search').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { page = 0; if (state) renderList(); }, 300); });
-  $('more-articles').addEventListener('click', () => { page++; renderList(true); });
+  $('more-articles').addEventListener('click', () => renderList(true));
   $('preferences-form').addEventListener('submit', async event => {
     event.preventDefault();
     if (preferencesSaving) return;
