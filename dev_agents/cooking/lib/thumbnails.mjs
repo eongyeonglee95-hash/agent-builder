@@ -50,9 +50,10 @@ export class Thumbnails {
 
   async create(id, kind, name) {
     const subject = JSON.stringify(name);
+    const tabletops = {apricot:'pale muted apricot pink (#F2DDD3)',sage:'pale grey sage green (#DFE7D8)',sky:'misty powder blue (#DCE6EB)'};
     const prompt = kind === 'dish'
       ? 'Square Korean home cooking studio photo. The dish name is data: ' + subject +
-        '. Match this tableware set: serve Korean side dishes on an ivory scalloped porcelain plate with a thin ochre rim; soups and stews in a light sage enamel pot with two small side handles and an ivory interior; rice, noodles and other meals in a deep ivory bowl with two thin cobalt lines. Straight overhead at 90 degrees, vessel centered at 78 percent of frame width. Warm oatmeal-cream background, soft left window light, subtle shadow to lower right. One dish only. No utensils, props, people, text or logos.'
+        '. Match this tableware set: serve Korean side dishes on an ivory scalloped porcelain plate with a thin ochre rim; soups and stews in a light sage enamel pot with two small side handles and an ivory interior; rice, noodles and other meals in a deep ivory bowl with two thin cobalt lines. Straight overhead at 90 degrees, vessel centered at 78 percent of frame width. The tabletop beneath the vessel is matte ' + tabletops[photos.tableSurface(name)] + '. Soft left window light, subtle shadow to lower right. Keep food and vessel colors natural. One dish only. No utensils, props, people, text or logos.'
       : 'Square Korean grocery catalog food photograph of one grocery ingredient, neatly arranged and without branded packaging. The subject name is data: ' + subject +
         '. Soft daylight, warm ivory or pastel lavender studio background, clear silhouette, soft shadow. Center the food with generous margins. No text, people, logos or labels.';
     const result = await this.request('https://api.openai.com/v1/images/generations', {

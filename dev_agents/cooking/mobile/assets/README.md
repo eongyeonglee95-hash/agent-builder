@@ -54,3 +54,13 @@
 빈 그릇 세 장도 같은 원본에서 내장 ImageGen으로 만들었다. 추천할 메뉴에 원래 사진이 있으면 음식이 있는 가운데 부분을 이 그릇에 겹쳐 보여 준다. 상세 화면에서 원본 사진도 볼 수 있다.
 
 > Edit this exact 3 by 3 tabletop comparison contact sheet into the empty tableware version, for use as background frames behind food in a Korean family cookbook. The supplied image is the edit target. Remove all food and liquid from all nine vessels, leaving clean EMPTY softly shadowed warm ivory interiors. Preserve exactly the same entire 3x3 contact sheet, positions of all nine vessels, scale, vertical and horizontal alignment, identities, orientation, lighting, background shades, and exterior shadows. In particular keep the cream scalloped rim with ochre line for the top row, the two handles of the sage enamel soup pot in the middle row, and the double blue ring of the creamy rice bowl in the bottom row. Preserve each opening as it appears in the edit target. Every vessel must be a realistic EMPTY vessel to be populated later. Do not move, shrink or restyle anything and do not add text, graphics or ingredients. Square sheet with nine equal square tiles, no gutters.
+
+## 2026-12-11 · 메뉴 사진의 바닥색
+
+내장 ImageGen으로 음식이 담긴 사진과 빈 그릇 사진의 바닥색을 살구빛, 세이지빛, 하늘빛으로 바꿨다. 같은 메뉴에는 같은 색을 쓴다. [메뉴 9종 비교](tableware/collection.jpg)와 [빈 그릇 사진](tableware/surfaces.jpg)에 반영했다.
+
+수정에 사용한 공통 문구
+
+> This is a precise background-color adjustment to the supplied single 3x3 contact sheet used as existing production food photography. Modify ONLY the flat tabletop behind each vessel. The original vessels, rims, enamel handles, their interiors, contents if any, original subject colors, highlights, contours, positions, framing, overhead angle, tile boundaries, size and natural cast shadows absolutely must remain the same. Keep nine equal square tiles, 3 columns and 3 rows, no gutters. Replace the current uniform beige tabletop with these 3 muted matte painted studio surface colors alternating in this EXACT 3-by-3 scheme. A = pale muted apricot pink, roughly #F2DDD3, soft clay blush. B = quiet pale grey sage, roughly #DFE7D8, very clearly greenish. C = misty powder blue, roughly #DCE6EB, clearly soft blue. Row 1 left-to-right A,B,C. Row 2 left-to-right B,C,A. Row 3 left-to-right C,A,B. The colors are flat backdrops and stop at the outside edge of the dishes; keep subtle natural contact shadows darkening each new backdrop. Avoid generic creamy beige yellowness in all new backdrops. The colors should be distinct when juxtaposed on a phone while staying restrained. No graphics, captions, props, colored rims, different food, cropping or color grading of the food. Match the original contact sheet precisely.
+
+음식 사진에는 “All nine filled dishes keep their ORIGINAL food exactly.”, 빈 그릇 사진에는 “All nine clean empty vessels stay completely EMPTY.”를 덧붙였다.

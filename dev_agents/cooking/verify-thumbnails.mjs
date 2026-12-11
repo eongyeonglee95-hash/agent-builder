@@ -4,6 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Thumbnails } from './lib/thumbnails.mjs';
+import photos from './mobile/food-photos.js';
 
 const dir = await mkdtemp(join(tmpdir(), 'table-thumbnails-'));
 const env = {OPENAI_API_KEY:'test-only', THUMBNAIL_DAILY_LIMIT:'2'};
@@ -21,6 +22,9 @@ try {
   assert.equal(await first.resolve('dish','달걀 볶음밥'),'assets/tableware/egg-rice.jpg');
   assert.equal(await first.resolve('dish','된장 두부찌개',false),'assets/tableware/tofu-stew.jpg');
   assert.equal(await first.resolve('dish','고등어구이',false),'assets/tableware/grilled-mackerel.jpg');
+  assert.deepEqual(['간장 두부조림','고등어구이','김치양배추볶음'].map(photos.tableSurface),['apricot','sage','sky']);
+  assert.equal(photos.tableSurface('달걀 볶음밥'),photos.tableSurface('계란볶음밥'));
+  assert.equal(photos.tableSurface('미역 볶음밥'),photos.tableSurface('미역볶음밥'));
   assert.equal(await first.resolve('ingredient','연근',false),null);
   assert.equal(calls,0);
   const [a,b] = await Promise.all([first.resolve('ingredient','연 근'),first.resolve('ingredient','연근')]);

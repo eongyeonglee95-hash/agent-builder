@@ -15,21 +15,31 @@
     for (const name of names) ingredients.set(name, market + file + '.jpg');
   }
   const key = name => String(name || '').normalize('NFKC').replace(/\s+/g, '').toLowerCase();
+  const surfaceNames=['apricot','sage','sky'];
   const tableDishes=new Map(Object.entries({
-    간장두부조림:'soy-tofu', 고등어구이:'grilled-mackerel', 김치양배추볶음:'kimchi-cabbage',
-    된장국:'doenjang-soup', 된장두부찌개:'tofu-stew', 소고기미역국:'seaweed-soup',
-    달걀볶음밥:'egg-rice', 계란볶음밥:'egg-rice', 닭고기볶음밥:'chicken-rice', 콩나물밥:'sprout-rice'
+    간장두부조림:['soy-tofu','apricot'], 고등어구이:['grilled-mackerel','sage'], 김치양배추볶음:['kimchi-cabbage','sky'],
+    된장국:['doenjang-soup','sage'], 된장두부찌개:['tofu-stew','sky'], 소고기미역국:['seaweed-soup','apricot'],
+    달걀볶음밥:['egg-rice','sky'], 닭고기볶음밥:['chicken-rice','apricot'], 콩나물밥:['sprout-rice','sage']
   }));
+  const tableKey=name=>key(name).replace(/^계란볶음밥$/,'달걀볶음밥');
   function tableSample(name) {
-    const file=tableDishes.get(key(name));
-    return file?'assets/tableware/'+file+'.jpg':'';
+    const sample=tableDishes.get(tableKey(name));
+    return sample?'assets/tableware/'+sample[0]+'.jpg':'';
+  }
+  function tableSurface(name) {
+    const dish=tableKey(name), sample=tableDishes.get(dish);
+    if (sample) return sample[1];
+    // Keep a dish on the same surface when the recommendation order changes.
+    let hash=0;
+    for (const character of dish) hash=(Math.imul(hash,31)+character.codePointAt(0))>>>0;
+    return surfaceNames[hash%surfaceNames.length];
   }
   function preset(kind, name) {
     const k = key(name);
     if (kind === 'ingredient') return ingredients.get(k) || '';
     return tableSample(name) || (k === '간장닭조림' ? 'assets/soy-chicken-thumb.jpg' : '');
   }
-  const api = { key, preset, tableSample, basket: market + 'basket.jpg' };
+  const api = { key, preset, tableSample, tableSurface, basket: market + 'basket.jpg' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.FoodPhotos = api;
 })(typeof window !== 'undefined' ? window : null);
