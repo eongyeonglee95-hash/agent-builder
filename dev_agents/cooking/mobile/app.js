@@ -340,11 +340,11 @@
   function menuCard(item,index){
     const r=item.recipe, course=courseOf(r), vessel=tableware[course]||'riceBowl';
     return `<a class="menu-card" href="${(r.public||r.house)&&item.count===1?`${href('recipe',r.id)}&from=home`:`#results?q=${encodeURIComponent(item.dish)}`}" aria-label="${esc(item.dish)} 레시피 보기" aria-describedby="menu-course-${index}">
-      <span class="menu-visual" data-vessel="${vessel}" data-surface="${window.FoodPhotos.tableSurface(item.dish)}">${recipeImage(r,{menu:true})}<span id="menu-course-${index}" class="menu-category">${icon(vessel)}${esc(course)}</span></span>${rescueLine(item)?`<p class="menu-why">${esc(rescueLine(item))}</p>`:''}<h3>${esc(item.dish)}</h3><p class="menu-time">${icon('clock')}${esc(paceLabel(r))}</p>
+      <span class="menu-visual" data-vessel="${vessel}" data-surface="${window.FoodPhotos.tableSurface(item.dish)}">${recipeImage(r,{menu:true})}<span id="menu-course-${index}" class="menu-category">${icon(vessel)}${esc(course)}</span></span><div class="menu-info">${rescueLine(item)?`<p class="menu-why">${esc(rescueLine(item))}</p>`:''}<h3>${esc(item.dish)}</h3><p class="menu-time">${icon('clock')}${esc(paceLabel(r))}</p>
       <p class="menu-ingredients">${(r.mainIngredients||r.ingredients.slice(0,3).map(i=>i.name)).map(esc).join(' · ')}</p>
       ${item.rescue?.length&&!(index===0&&item.have.length>1)?'':`<p class="menu-reason">${esc(index===0&&item.have.length?`냉장고 속 ${fridgeNames(item).join('·')}${item.have.length>3?' 등':''}${withRo(item.have.length>3?'등':fridgeNames(item).at(-1))} 만들어요`:item.reasons[0])}</p>`}
       ${item.review.members.some(m=>m.allergens.length)?'<p class="menu-check">원문·제품 표시 확인</p>':''}
-      <span class="menu-open">${index===0?`${icon('pan')}이걸로 뚝딱`:`${item.count>1?`레시피 ${item.count}개 보기`:'레시피 보기'}${icon('chevron')}`}</span></a>`;
+      <span class="menu-open">${index===0?`${icon('pan')}이걸로 뚝딱`:`${item.count>1?`레시피 ${item.count}개 보기`:'레시피 보기'}${icon('chevron')}`}</span></div></a>`;
   }
   // 사진 목록 하나에 추천 순서대로 보여주고, 분류는 사진 안에 표시한다.
   // 평일에는 1시간 넘게 걸리는 메뉴를 빼고, 토·일과 공휴일(대체공휴일 포함)에는 같이 추천한다. 해마다 목록을 늘린다.

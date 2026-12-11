@@ -20,11 +20,12 @@ body {background:var(--outer)}
 /* Accent: what is missing or urgent. */
 .buy-need strong {color:var(--accent)}
 
-/* No half-empty rows: a grid never ends with a lone card next to a blank slot. */
-/* Home picks: with an odd count, the first card goes full width (Picnic-style lead dish). */
-.home-feed > .menu-card:first-child:nth-last-child(odd) {grid-column:1/-1}
-.home-feed > .menu-card:first-child:nth-last-child(odd) .recipe-thumb {aspect-ratio:16/10}
-.home-feed > .menu-card:first-child:nth-last-child(odd) h3 {font-size:20px}
+/* B-7: a compact lead photo beside its details, followed by the two-column feed. */
+.home-feed > .menu-card:first-child {grid-column:1/-1;display:grid;grid-template-columns:minmax(0, 40%) minmax(0, 1fr);gap:16px;align-items:center}
+.home-feed > .menu-card:first-child .menu-visual {margin:0}
+.home-feed > .menu-card:first-child .recipe-thumb {aspect-ratio:1}
+.home-feed .menu-info {display:block;min-width:0}
+.home-feed > .menu-card:first-child h3 {font-size:20px;overflow-wrap:anywhere}
 /* Frequent ingredients: one row that scrolls sideways instead of a 4-column grid with holes. */
 .pantry-quick .quick-search {display:flex;flex-wrap:nowrap;overflow-x:auto;gap:10px;padding-bottom:4px;margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter);scrollbar-width:none}
 .pantry-quick .quick-search::-webkit-scrollbar {display:none}
