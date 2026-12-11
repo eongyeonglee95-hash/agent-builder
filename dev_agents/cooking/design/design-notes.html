@@ -48,6 +48,7 @@ code{font:13px ui-monospace,"SF Mono",Menlo,monospace;background:var(--shelf);bo
 .stats span{font-size:14px;color:var(--muted)}
 .feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin-top:8px}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}.links a{display:inline-flex;gap:8px;align-items:baseline;padding:7px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:14px;font-weight:590;background:var(--card)}.links a:hover{border-color:var(--muted)}.links span{font-weight:450;color:var(--muted);font-size:13px}
+.tbl{overflow-x:auto}.tbl table{min-width:760px;font-size:14px}
 .feats p{margin:0;padding-top:16px;color:var(--muted);font-size:15px}.feats b{color:var(--ink);font-weight:590}
 /* 캔버스: Figma처럼 화면을 쓰는 순서대로 */
 .canvas{margin:14px calc(-1*clamp(16px,4vw,56px)) 0;padding:22px clamp(16px,4vw,56px) 8px;background:var(--shelf);background-image:radial-gradient(color-mix(in srgb,var(--muted) 28%,transparent) 1px,transparent 1px);background-size:18px 18px;border-block:1px solid var(--line)}
@@ -257,6 +258,81 @@ button{font:inherit;font-weight:590;border:0;border-radius:8px;min-height:44px;p
   <h2>앱별로</h2>
   <div class="refs" id="refs"><p class="empty">자료를 불러오는 중이에요.</p></div>
 </section>
+<section id="v-direction" data-view="direction" hidden>
+  <div class="kicker">디자인</div>
+  <h1>다음 디자인 방향</h1>
+  <p class="lead">오늘 한끼는 세 칸짜리 슬롯머신으로, 냉장고는 문이 열리는 레트로 냉장고로 바꿔요. 지금은 방향과 만드는 방법만 적어 두고, 그림 기준이 정해지면 만들어요.</p>
+  <h2>오늘 한끼 — 슬롯머신</h2>
+  <ul class="rules">
+    <li>국, 반찬, 요리 세 칸이 따로 돌아가요.</li>
+    <li>냉장고 재료로 만들 수 있는 메뉴가 먼저 나와요.</li>
+    <li>마음에 드는 칸은 고정하고 나머지만 다시 돌려요.</li>
+    <li>멈춘 음식 사진을 누르면 걸리는 시간, 재료, 레시피가 나와요.</li>
+    <li>후보가 모자라면 빈칸으로 두고 억지로 채우지 않아요.</li>
+  </ul>
+  <h2>냉장고</h2>
+  <ul class="rules">
+    <li>둥근 모서리에 은색 손잡이가 달린 레트로 냉장고예요. 특정 브랜드 모양은 따라 하지 않고 우리 앱 모양으로 그려요.</li>
+    <li>재료가 없으면 문이 닫혀 있어요. 손잡이를 누르면 문이 열리면서 재료 넣기로 가요.</li>
+    <li>재료가 있으면 선반에 놓여 보여요. 기한이 가까운 재료는 한눈에 알아보게 해요.</li>
+  </ul>
+  <h2>그림과 움직임</h2>
+  <ul class="rules">
+    <li>기본 아이콘과 이모지를 섞은 흔한 AI 시안처럼 보이지 않게 해요.</li>
+    <li>색, 질감, 보는 각도가 모든 그림에서 같아요. 냉장고와 슬롯머신이 한 앱으로 보여야 해요.</li>
+    <li>그림은 이미지 파일로, 글자·버튼·움직임은 코드로 나눠요.</li>
+    <li>휴대폰에서 빈 여백 없이 읽기 쉽고 누르기 편하게 해요.</li>
+  </ul>
+  <h2>누가 무엇을 하나</h2>
+  <p>디자인 스킬은 Claude가 따르는 작업 지침이라 그림을 만들지 못해요. Claude는 냉장고 몸통, 손잡이, 선반처럼 단순한 도형을 SVG·CSS 코드로 직접 그려요. 질감 있는 음식 그림은 이미지 생성 도구가 만들어요.</p>
+  <h2>도구 비교</h2>
+  <p class="note">2026년 12월 11일, 각 회사 공식 요금·약관 페이지로 확인했어요. 페이지에 숫자가 없거나 열리지 않은 칸은 "확인 못 함"이에요.</p>
+  <div class="tbl"><table>
+    <tr><th>도구</th><th>무료로</th><th>앱에 상업 사용</th><th>무료 결과물</th><th>투명 배경·SVG</th><th>그림체 맞추기</th><th>가장 싼 유료</th></tr>
+    <tr><td><b>ChatGPT</b> 구독 중</td><td>플러스에 포함, 장수는 공개 안 함</td><td>결과물은 내 것</td><td>학습에 쓰임, 끌 수 있음</td><td>투명 PNG 됨, SVG 없음</td><td>참고 이미지 저장</td><td>구독 중</td></tr>
+    <tr><td><b>Figma AI</b> 연결됨</td><td>Starter 하루 150, 한 달 500 크레딧</td><td>확인 못 함</td><td>확인 못 함</td><td>배경 지우기 있음, SVG 없음</td><td>참고 이미지 첨부</td><td>Professional 월 $16</td></tr>
+    <tr><td><b>Recraft</b></td><td>하루 30장, SVG 포함</td><td>무료는 안 됨. 소유권이 Recraft에 있음</td><td>공개 갤러리에 올라감</td><td>SVG 됨</td><td>참고 그림 10장으로 스타일 만들기</td><td>Basic 월 $12, 1,000 크레딧</td></tr>
+    <tr><td><b>Adobe Firefly</b></td><td>하루 제한, 장수는 공개 안 함</td><td>Firefly 모델 결과물은 됨</td><td>학습에 안 씀</td><td>확인 못 함</td><td>확인 못 함</td><td>Standard 월 $9.99, 2,000 크레딧</td></tr>
+    <tr><td><b>Gemini</b></td><td>앱은 기본 한도. API 이미지 모델은 무료 등급 없음</td><td>Google이 소유권을 주장하지 않음</td><td>일부를 사람이 검토하고 개선에 씀</td><td>확인 못 함</td><td>확인 못 함</td><td>API 한 장 $0.039</td></tr>
+    <tr><td><b>Ideogram</b></td><td>매주 크레딧</td><td>됨</td><td>공개</td><td>무료는 1K PNG만</td><td>저장 스타일</td><td>쓴 만큼 $10, Plus 월 $20</td></tr>
+  </table></div>
+  <h2>추천</h2>
+  <ul class="rules">
+    <li><b>무료로 먼저</b> 냉장고 닫힘·열림과 선반은 Claude가 SVG로 그려요. 음식과 재료는 구독 중인 ChatGPT로 만들어요. 처음 몇 장을 기준 그림으로 정해 매번 참고 이미지로 붙이고, 학습 사용은 꺼 둬요. Recraft 무료는 그림이 공개되고 상업 사용이 안 돼서 시안 찾기에만 써요.</li>
+    <li><b>막히면</b> Recraft Basic(월 $12)을 한 달만 써요. 기준 그림 10장으로 스타일을 만들고 음식 30~100개를 한 번에 SVG·PNG로 뽑아요. 권리는 구독 중에 만든 그림에만 붙으니 그 달 안에 다 만들어요.</li>
+  </ul>
+  <h2>만드는 순서</h2>
+  <ol class="steps">
+    <li><span><b>기준 그림</b> 냉장고 닫힘·열림은 SVG로, 국·반찬·요리 한 장씩은 ChatGPT로 만들어 그림체를 정해요.</span></li>
+    <li><span><b>고르기</b> 휴대폰 크기 시안에 넣어 나란히 보여 드리고 하나를 고르시게 해요.</span></li>
+    <li><span><b>늘리기</b> 같은 참고 이미지로 음식 30개부터 채워요. 투명 PNG로 받아 앱 이미지 폴더에 넣어요.</span></li>
+    <li><span><b>움직임</b> 칸 돌기, 고정, 문 열림을 CSS로 만들어요. 휴대폰에서 움직임 줄이기를 켜 두면 바로 멈춘 화면이 나와요.</span></li>
+    <li><span><b>검수</b> 320·390·430px로 찍어 칸반 카드에 붙이고 휴대폰 확인을 받아요.</span></li>
+  </ol>
+  <h2>나중에 아티팩트로 만들 것</h2>
+  <ul class="rules">
+    <li><b>슬롯머신 체험판</b> 실제 레시피로 세 칸 돌리기, 고정, 다시 돌리기.</li>
+    <li><b>냉장고 문 열기 시안</b> 빈 냉장고와 채운 냉장고 두 상태.</li>
+    <li><b>그림체 기준표</b> 기준 그림, 색, 각도, 생성할 때 쓴 문구를 한 장에.</li>
+    <li><b>도구 비교표</b> 위 표를 날짜와 함께 고쳐 가요.</li>
+  </ul>
+  <h2>정하지 않은 것</h2>
+  <p>유료 테마 판매는 아직 정하지 않았어요. 그래도 나중을 위해 상업 사용이 되는 그림만 남겨요.</p>
+  <div class="files">출처
+    <a href="https://help.openai.com/en/articles/11084440-chatgpt-image-generation-faq" target="_blank" rel="noopener">ChatGPT 이미지 FAQ</a>
+    <a href="https://openai.com/policies/row-terms-of-use/" target="_blank" rel="noopener">OpenAI 약관</a>
+    <a href="https://www.figma.com/pricing/" target="_blank" rel="noopener">Figma 요금</a>
+    <a href="https://www.recraft.ai/pricing" target="_blank" rel="noopener">Recraft 요금</a>
+    <a href="https://www.recraft.ai/docs/plans-and-billing/free-plan" target="_blank" rel="noopener">Recraft 무료 플랜</a>
+    <a href="https://www.recraft.ai/docs/recraft-studio/styles/custom-styles/how-to-create-a-custom-style" target="_blank" rel="noopener">Recraft 커스텀 스타일</a>
+    <a href="https://www.adobe.com/products/firefly/plans.html" target="_blank" rel="noopener">Firefly 요금</a>
+    <a href="https://www.adobe.com/ai/overview/firefly/gen-ai-approach.html" target="_blank" rel="noopener">Firefly 학습 방침</a>
+    <a href="https://aistudio.google.com/docs/pricing" target="_blank" rel="noopener">Gemini API 요금</a>
+    <a href="https://support.google.com/gemini/answer/16275805" target="_blank" rel="noopener">Gemini 앱 한도</a>
+    <a href="https://ideogram.ai/pricing" target="_blank" rel="noopener">Ideogram 요금</a>
+  </div>
+</section>
+
 
 <section id="v-guide" data-view="guide" hidden>
   <div class="kicker">개발 가이드</div>
@@ -400,7 +476,7 @@ const pick=st=>Object.entries(FEATURES).flatMap(([id,f])=>f.todo.filter(t=>t[0]=
 $('#ask-now').innerHTML=pick('now').join('');
 $('#ask-check').innerHTML=pick('check').join('');
 $('#board').innerHTML=`<div class="canvas">${Object.entries(FEATURES).map(([id,f])=>`<section class="lane"><a class="lane-name" href="#${id}">${esc(f.tab)}<span>${CODE[id]} · ${f.flow.length}화면</span></a>${row(f.flow,id)}</section>`).join('')}</div>`;
-const NAV=[['총괄','#5e6ad2',[['overview','개요']]],['화면 정의','#0e9f6e',Object.entries(FEATURES).map(([id,f])=>[id,f.tab,f.todo.some(x=>x[0]==='now')])],['기획 축','#2383e2',[['experts','전문가 레시피'],['calendar','캘린더']]],['디자인','#c13584',[['design','디자인 과정'],['challenges','챌린지'],['research','자료조사']]],['개발 가이드','#6f6e77',[['guide','구조와 데이터'],['rag','RAG와 AI'],['security','보안'],['workflow','일하는 방식']]]];
+const NAV=[['총괄','#5e6ad2',[['overview','개요']]],['화면 정의','#0e9f6e',Object.entries(FEATURES).map(([id,f])=>[id,f.tab,f.todo.some(x=>x[0]==='now')])],['기획 축','#2383e2',[['experts','전문가 레시피'],['calendar','캘린더']]],['디자인','#c13584',[['design','디자인 과정'],['direction','다음 디자인 방향'],['challenges','챌린지'],['research','자료조사']]],['개발 가이드','#6f6e77',[['guide','구조와 데이터'],['rag','RAG와 AI'],['security','보안'],['workflow','일하는 방식']]]];
 $('#nav').innerHTML='<div class="brand">우리집 한끼</div><div class="brand-sub">디자인·개발 노트 · 12월 11일</div>'+NAV.map(([g,c,items])=>`<div class="ng" style="--g:${c}"><div class="grp">${g}</div><div class="items">`+items.map(([id,name,ask])=>`<a href="#${id}" data-id="${id}" style="--g:${c}">${name}${ask?'<span class="ask">정해 주세요</span>':''}</a>`).join('')+'</div></div>').join('');
 function featureView(id){const f=FEATURES[id];
   return `<div class="kicker">화면 정의</div><h1>${esc(f.tab)}</h1><p class="lead">${esc(f.lead)}</p>
@@ -408,7 +484,7 @@ function featureView(id){const f=FEATURES[id];
   <div class="info${f.todo.length?'':' one'}"><div><h2>이렇게 동작해요</h2><ul class="rules">${f.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>
   ${f.todo.length?`<div><h2>남은 일</h2><ul class="tasks">${f.todo.map(t=>task(t)).join('')}</ul></div>`:''}</div>
   <p class="files">코드 ${f.files.split(' · ').map(x=>`<code>${esc(x)}</code>`).join(' ')}</p>`;}
-const VIEWS=['overview','experts','calendar','design','challenges','research','guide','rag','security','workflow'];
+const VIEWS=['overview','experts','calendar','design','direction','challenges','research','guide','rag','security','workflow'];
 function show(){
   let id=location.hash.slice(1);const scr=/^[A-Z]{2}-\d{2}$/.test(id)?id:null;
   if(scr)id=Object.keys(CODE).find(k=>CODE[k]===scr.slice(0,2))||'overview';
