@@ -550,8 +550,10 @@ html:has(.registration-form) { scroll-padding-bottom:150px; }
 .pantry-start .help { margin:0 0 8px; word-break:keep-all; }
 .pantry-start .scan-entry { margin:0; padding:0; border:0; }
 .pantry-start .scan-entry .help { margin-top:6px; font-size:13px; }
-.pantry-actions { display:flex; gap:8px; align-items:center; }
-.pantry-actions .button { min-height:40px; padding:0 14px; font-size:14px; width:auto; }
+.page-heading:has(> .pantry-actions) { flex-wrap:wrap; gap:12px; }
+.pantry-actions { display:flex; gap:8px; align-items:center; flex-shrink:0; }
+.pantry-actions .button { min-height:40px; padding:0 14px; font-size:14px; width:auto; white-space:nowrap; }
+.scan-review:has(#pantry-photo:focus-visible) label[for="pantry-photo"] { outline:2px solid var(--ink); outline-offset:2px; }
 .scan-compact { margin:0; padding:0; border:0; display:inline-flex; }
 .pantry-add { margin:4px 0 8px; }
 .pantry-add-row { display:flex; gap:8px; }

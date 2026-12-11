@@ -43,7 +43,11 @@
   const COURSES=[['국','국'],['반찬','반찬'],['한끼','한끼 요리']];
   const recipe = rid => all().find(r => r.id === rid);
   const photo = r => (r.public&&/^https:\/\/www\.foodsafetykorea\.go\.kr\//.test(r.photo||'')?r.photo:'') || ['assets/soy-chicken.png','assets/sprout-rice-thumb.jpg','assets/sprout-beef.jpg','assets/sprout-radish.jpg','assets/sprout-dallae.jpg','assets/egg-rice.jpg','assets/soy-tofu.jpg','assets/seaweed-soup.jpg'].includes(r.photo) || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo || '') ? r.photo : '';
-  const thumbnail = r => r.sample?'assets/soy-chicken-thumb.jpg':photo(r);
+  const localPublicPhotos = new Set(['fsk-37','fsk-137','fsk-873','fsk-216','fsk-329']);
+  function thumbnail(r) {
+    if (r.public && localPublicPhotos.has(r.id)) return 'assets/market/'+r.id+'.jpg';
+    return r.sample ? 'assets/soy-chicken-thumb.jpg' : photo(r);
+  }
   const route = () => {
     const [page, query = ''] = (location.hash.slice(1) || 'home').split('?');
     return {page, params: new URLSearchParams(query)};
@@ -124,9 +128,32 @@
       <div class="candidate-bottom">${review.blocked||review.members.some(m=>m.allergens.length)?`<span class="review-label ${review.blocked?'danger':''}">${icon('info')}${esc(review.label)}</span>`:'<span></span>'}${!blocked?`<button class="compare-toggle" data-action="toggle-compare" data-id="${esc(r.id)}" aria-pressed="${selected}" aria-label="${esc(r.title)} 비교 ${selected?'선택 해제':'선택'}">${icon(selected?'check':'plus')}${selected?'비교 선택됨':'비교할 레시피 선택'}</button>`:''}</div>
       ${review.blocked?`<p class="field-error">${review.conflicts.map(c=>`${esc(c.name)} · ${esc(c.allergen)}`).join(', ')}</p>`:''}</article>`;
   }
-  function recipeImage(r,large=false){
-    const src=thumbnail(r),generated=r.sample||r.external;
-    return `<div class="recipe-thumb ${large?'recipe-thumb-large':''}"><span class="thumb-fallback">${icon('plate')}<span>${src?'대표 이미지':'사진 준비 전'}</span></span>${src?`<img src="${esc(src)}" alt="${esc(r.title)}${generated?' AI 생성 예시':' 요리 사진'}" width="720" height="720" loading="lazy" decoding="async">${generated?'<span class="thumb-credit">AI 예시</span>':''}`:''}</div>`;
+  function foodPhoto(kind, name, {source='', credit='', large=false, generate=true}={}) {
+    const basic = window.FoodPhotos.preset(kind, name);
+    const src = source || basic || window.FoodPhotos.basket;
+    const caption = source ? credit : basic ? 'AI 예시' : '기본 이미지';
+    const request = source || basic || !name ? '' : (generate ? 'data-generate-photo' : 'data-lookup-photo');
+    const classes = kind === 'ingredient' ? 'market-item-photo' : 'recipe-thumb' + (large ? ' recipe-thumb-large' : '');
+    return `<span class="${classes}" data-food-photo data-kind="${kind}" data-name="${esc(name)}" ${request}><img src="${esc(src)}" alt="${esc(caption==='기본 이미지'?'기본 장바구니 사진':name+' '+(caption||'사진'))}" loading="lazy" decoding="async">${kind==='dish'&&caption?`<span class="thumb-credit">${caption}</span>`:''}</span>`;
+  }
+  function recipeImage(r, large=false) {
+    const name = r.dish || r.title;
+    let owner = r;
+    if (!thumbnail(r) && !window.FoodPhotos.preset('dish',name)) {
+      const key = window.FoodPhotos.key(name);
+      owner = all().find(other => window.FoodPhotos.key(other.dish || other.title) === key && thumbnail(other)) || r;
+    }
+    return foodPhoto('dish', name, {source:thumbnail(owner), credit:owner.sample||owner.external?'AI 예시':'', large});
+  }
+  function ingredientImage(name, generate=true) {
+    return foodPhoto('ingredient', name, {generate});
+  }
+  function scanRow(i, n) {
+    return `<li class="scan-product">
+      <label class="scan-select"><input type="checkbox" id="scan-check-${n}" data-scan-index="${n}" data-scan-key="checked" ${i.checked?'checked':''} aria-label="${esc(i.name)} 넣기"></label>
+      ${ingredientImage(i.name,i.checked)}
+      <div class="scan-fields"><input class="input scan-name" data-scan-index="${n}" data-scan-key="name" maxlength="60" value="${esc(i.name)}" aria-label="재료 이름" autocomplete="off">
+      <label class="scan-amount"><span>수량</span><input class="input scan-quantity" data-scan-index="${n}" data-scan-key="quantity" maxlength="60" value="${esc(i.quantity)}" placeholder="양" aria-label="${esc(i.name)} 양" autocomplete="off"></label></div></li>`;
   }
   function pantryMatch(r,full=false){
     const m=P.match(r,state.pantry);if(!m.configured)return full?`<a class="pantry-summary" href="#pantry">${icon('fridge')}<span><strong>냉장고 등록</strong></span>${icon('chevron')}</a>`:'';
@@ -136,10 +163,10 @@
   let scan={status:'idle',items:[],message:''};
   const scanCount=()=>scan.items.filter(i=>i.checked&&P.key(i.name)).length;
   function scanBlock(compact=false){
-    if(scan.status==='review')return `<section class="scan-review" aria-labelledby="scan-title"><h2 id="scan-title">사진에서 찾은 재료 ${scan.items.length}개</h2><p class="help">틀린 건 고치고, 안 넣을 건 체크를 풀어 주세요.</p><ul class="scan-list">${scan.items.map((i,n)=>`<li><input type="checkbox" id="scan-check-${n}" data-scan-index="${n}" data-scan-key="checked" ${i.checked?'checked':''} aria-label="${esc(i.name)} 넣기"><input class="input" data-scan-index="${n}" data-scan-key="name" maxlength="60" value="${esc(i.name)}" aria-label="재료 이름" autocomplete="off"><input class="input" data-scan-index="${n}" data-scan-key="quantity" maxlength="60" value="${esc(i.quantity)}" placeholder="양" aria-label="${esc(i.name)} 양" autocomplete="off"></li>`).join('')}</ul><button class="button primary" id="scan-apply" data-action="scan-apply" ${scanCount()?'':'disabled'}>${scanCount()}개 냉장고에 넣기</button><button class="text-button scan-cancel" data-action="scan-cancel">넣지 않기</button></section>`;
+    if(scan.status==='review')return `<section class="scan-review" aria-labelledby="scan-title"><h2 id="scan-title">사진에서 찾은 재료 ${scan.items.length}개</h2><p class="help">틀린 건 고치고, 안 넣을 건 체크를 풀어 주세요.</p>${scan.message?`<p class="help" role="status">${esc(scan.message)}</p>`:''}<ul class="scan-list">${scan.items.map(scanRow).join('')}</ul><button class="button primary" id="scan-apply" data-action="scan-apply" ${scanCount()?'':'disabled'}>${scanCount()}개 냉장고에 넣기</button><label for="pantry-photo" class="button secondary">사진 더 넣기</label><input class="sr-only" id="pantry-photo" type="file" accept="image/*" multiple aria-label="사진 더 넣기, 한 번에 최대 5장"><button class="text-button scan-cancel" data-action="scan-cancel">넣지 않기</button></section>`;
     const busy=scan.status==='busy';
-    if(compact)return `<span class="scan-entry scan-compact"><label for="pantry-photo" class="button yellow" id="scan-label" ${busy?'aria-disabled="true"':''}>${icon('camera')}${busy?'읽는 중…':'찍기'}</label><input class="sr-only" id="pantry-photo" type="file" accept="image/*" ${busy?'disabled':''} aria-label="영수증이나 주문 화면 찍어서 넣기"></span>`;
-    return `<div class="scan-entry"><label for="pantry-photo" class="button yellow" id="scan-label" ${busy?'aria-disabled="true"':''}>${icon('camera')}${busy?'사진을 읽고 있어요…':'찍어서 넣기'}</label><input class="sr-only" id="pantry-photo" type="file" accept="image/*" ${busy?'disabled':''} aria-describedby="scan-status"><p class="help" id="scan-status" role="status">${esc(scan.message||'사진은 재료 이름만 읽고 저장하지 않아요.')}</p></div>`;
+    if(compact)return `<span class="scan-entry scan-compact"><label for="pantry-photo" class="button yellow" id="scan-label" ${busy?'aria-disabled="true"':''}>${icon('camera')}${busy?'읽는 중…':'사진 넣기'}</label><input class="sr-only" id="pantry-photo" type="file" accept="image/*" multiple ${busy?'disabled':''} aria-label="영수증이나 주문 사진 선택, 한 번에 최대 5장"></span>`;
+    return `<div class="scan-entry"><label for="pantry-photo" class="button yellow" id="scan-label" ${busy?'aria-disabled="true"':''}>${icon('camera')}${busy?'사진을 읽고 있어요…':'사진 넣기'}</label><input class="sr-only" id="pantry-photo" type="file" accept="image/*" multiple ${busy?'disabled':''} aria-describedby="scan-status"><p class="help" id="scan-status" role="status">${esc(scan.message||'한 번에 최대 5장 · 사진은 저장하지 않아요.')}</p></div>`;
   }
   function freshLine(i){
     const f=P.freshness(i);if(!f)return '';
@@ -148,6 +175,8 @@
     return `<span class="fresh fresh-${f.state}">${text}</span>`;
   }
   function urgentItems(p=state.pantry){return p.ingredients.map((i,n)=>({i,n,f:P.freshness(i)})).filter(x=>x.f&&x.f.state!=='ok').sort((a,b)=>a.f.left-b.f.left);}
+  // B-5: the fridge as shelves (얼른 먹어요 / 냉장 / 냉동 / 실온). Tap a name to see amount, date and actions.
+  const PLACE_NAMES={fridge:'냉장',freezer:'냉동',room:'실온'};
   function pantryLists(p){
     const tag=f=>!f||f.state==='ok'?'':f.state==='over'?'지남':f.left===0?'오늘':`D-${f.left}`;
     const chip=(i,n)=>{const f=P.freshness(i),t=tag(f),open=pantryOpen===P.key(i.name);return `<button type="button" class="fridge-chip ${t?`fridge-${f.state}`:''}" data-action="pantry-open" data-index="${n}" aria-expanded="${open}" aria-label="${esc(i.name)}${t?` ${t}`:''}">${esc(i.name)}${t?`<span class="fridge-tag">${t}</span>`:''}</button>`;};
@@ -169,11 +198,13 @@
     const sync=`<p class="small pantry-sync">${window.TableSync?.active?'가족과 같이 봐요':'이 기기에만 저장돼요'}</p>`;
     if(pantryTab==='staples')return `<div class="section-heading page-heading"><h1>기본 양념</h1><button class="text-button" data-action="pantry-tab" data-value="ingredients">냉장고로 ${icon('chevron')}</button></div>${sync}
       <p class="help pantry-staples-help">늘 있는 양념을 골라 두면 냉털할 때 없는 재료로 치지 않아요.</p>
-  // B-5: the fridge as shelves (얼른 먹어요 / 냉장 / 냉동 / 실온). Tap a name to see amount, date and actions.
-  const PLACE_NAMES={fridge:'냉장',freezer:'냉동',room:'실온'};
       <div class="taste-tags">${staples.map(n=>`<button class="chip" data-action="staple" data-value="${esc(n)}" aria-pressed="${p.staples.some(s=>P.key(s)===P.key(n))}">${p.staples.some(s=>P.key(s)===P.key(n))?icon('check'):icon('plus')}${esc(n)}</button>`).join('')}</div>
       <form id="staple-form" class="custom-staple"><label class="field" for="staple-name">양념 추가</label><div><input class="input" id="staple-name" maxlength="60" value="${esc(stapleInput)}" placeholder="올리브유" required autocomplete="off"><button class="icon-button" type="submit" aria-label="양념 추가">${icon('plus')}</button></div><p class="field-error" id="staple-error" role="alert"></p></form>`;
     const has=p.ingredients.length>0,review=scan.status==='review';
+    if(scan.status==='busy')return `<h1>우리집 냉장고</h1><section class="scan-progress" aria-labelledby="scan-progress-title">
+      <img src="assets/market/basket.jpg" alt=""><h2 id="scan-progress-title">재료를 찾고 있어요</h2>
+      <p role="status">${esc(scan.message)}</p><progress aria-label="읽은 사진" ${scan.current>1?`value="${scan.current-1}"`:''} max="${scan.total}" ></progress>
+      <input class="sr-only" id="pantry-photo" type="file" multiple disabled aria-label="사진 읽는 중"></section>`;
     if(review)return `<div class="section-heading page-heading"><h1>우리집 냉장고</h1></div>${sync}${scanBlock()}`;
     const undo=pantryUndo?`<div class="undo-row" role="status"><span>${esc(pantryUndo.item.name)} 뺐어요</span><button class="text-button" data-action="pantry-undo">되돌리기</button></div>`:'';
     if(!has)return `<div class="section-heading page-heading"><h1>우리집 냉장고</h1></div>${sync}
@@ -299,7 +330,7 @@
       ${recommended.top?`<div class="menu-grid">${menuCard(recommended.top,0)}</div>${recommended.groups.map(([label,items])=>`<h3 class="course-label">${label}</h3><div class="menu-grid course-grid">${items.map(x=>menuCard(x,1)).join('')}</div>`).join('')}`:`<div class="notice"><p>우리 가족이 먹을 수 있는 메뉴가 아직 없어요.</p><a class="text-button" href="#create">내 레시피 등록 ${icon('plus')}</a></div>`}
       <details class="recommendation-rules"><summary>추천 기준</summary><p>냉장고 재료와 요리 시간, 지난번 평가를 보고 골랐어요. 최근에 먹은 건 뒤로 뺐어요.</p><p>피할 재료가 든 메뉴는 뺐어요. 그래도 전체 재료와 제품 표시는 직접 확인해 주세요.</p></details>
       </section>
-      ${recent?`<section class="section recent-cook"><div class="section-heading"><h2>최근 요리</h2><a class="text-button" href="#notes">전체 보기</a></div><a class="note-teaser" href="${href('entry',recent.id)}"><div><strong>${esc(recent.title)}</strong><p>${esc(recent.next||advice(recent))}</p></div>${icon('chevron')}</a><button class="button secondary" data-action="recook" data-id="${esc(recent.id)}">${icon('pan')}다시 만들기</button></section>`:''}
+      ${recent?`<section class="section recent-cook"><div class="section-heading"><h2>최근 요리</h2><a class="text-button" href="#notes">전체 보기</a></div><a class="note-teaser" href="${href('entry',recent.id)}">${recipeImage(recent.recipeSnapshot||recipe(recent.recipeId)||{title:recent.title})}<div><strong>${esc(recent.title)}</strong><p>${esc(recent.next||advice(recent))}</p></div>${icon('chevron')}</a><button class="button secondary" data-action="recook" data-id="${esc(recent.id)}">${icon('pan')}다시 만들기</button></section>`:''}
       <p class="source-footnote"><a class="inline-link" href="#about">이용 안내</a></p>`;
   }
   function findRecipes(query) {
@@ -360,7 +391,7 @@
     const r=recipe(params.get('id')); if (!r) return notFound();
     if(r.external)return externalDetail(r);
     const previous=latest(r.id); const factor=servings / (r.servings||2);
-    return `${photo(r)?`<div class="detail-image"><img src="${esc(photo(r))}" alt="${esc(r.title)}${r.sample?' 예시 사진':''}"></div>`:''}
+    return `${recipeImage(r,true)}
       <div class="detail-title"><h1>${esc(r.title)}</h1>${bookmark(r)}</div>${r.public?(r.tip?`<p class="lead">${esc(r.tip)}</p>`:''):`<p class="lead">${esc(r.description||'내 손으로 적어둔 우리 집 레시피.')}</p>`}${r.public?'':r.house?`<div class="meta"><span>${icon('clock')}${esc(paceLabel(r))}</span><span>${icon('people')}${esc(recipeServings(r))}</span></div>`:meta(r)}
       <div class="pills"><span class="pill">${r.public?`식품안전나라 레시피 · ${COURSES.find(c=>c[0]===courseOf(r))[1]}`:r.house?`우리집 한끼 레시피 · ${COURSES.find(c=>c[0]===courseOf(r))[1]}`:r.sample?'예시 레시피 · AI가 만든 사진':'우리 집 레시피'}</span></div>
       ${previous ? `<a href="${href('entry',previous.id)}" class="note-teaser">${icon('book')}<div><strong>지난번에 이렇게 남겼어요</strong><p>${esc(previous.next||advice(previous))}</p></div></a>`:''}
@@ -427,14 +458,14 @@
   }
   function notes() {
     return `<h1>먹은 기록</h1>
-      ${state.entries.length?`<p class="small section">직접 만든 ${state.entries.length}번의 기록</p>${state.entries.map(e=>`<a class="entry" href="${href('entry',e.id)}"><div class="date">${date(e.date)} · ${e.servings}인분</div><div class="entry-head"><h2>${esc(e.title)}</h2>${icon('chevron')}</div><div class="pills"><span class="pill yellow">${ratingText(e.rating)}</span>${e.tags.slice(0,2).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div>${e.note?`<blockquote>${esc(e.note)}</blockquote>`:''}<p class="help">다음엔 · ${esc(e.next||advice(e))}</p></a>`).join('')}`:
+      ${state.entries.length?`<p class="small section">직접 만든 ${state.entries.length}번의 기록</p>${state.entries.map(e=>`<a class="entry" href="${href('entry',e.id)}">${recipeImage(e.recipeSnapshot||recipe(e.recipeId)||{title:e.title})}<div class="date">${date(e.date)} · ${e.servings}인분</div><div class="entry-head"><h2>${esc(e.title)}</h2>${icon('chevron')}</div><div class="pills"><span class="pill yellow">${ratingText(e.rating)}</span>${e.tags.slice(0,2).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div>${e.note?`<blockquote>${esc(e.note)}</blockquote>`:''}<p class="help">다음엔 · ${esc(e.next||advice(e))}</p></a>`).join('')}`:
       `${empty('아직 기록이 없어요','요리 후 기록을 남겨주세요.')}`}
       <p class="small section"><a class="inline-link" href="#about">백업과 설치 안내</a></p>`;
   }
   function entry(params) {
     const e=state.entries.find(item=>item.id===params.get('id')); if (!e) return notFound();
     const r=recipe(e.recipeId);
-    return `${params.has('saved')?`<p class="saved-confirm">기록 저장됨</p><div class="section"></div>`:''}<p class="small">${date(e.date)} · ${e.servings}인분</p><h1 style="margin-top:8px">${esc(e.title)}</h1>
+    return `${params.has('saved')?`<p class="saved-confirm">기록 저장됨</p><div class="section"></div>`:''}${recipeImage(e.recipeSnapshot||r||{title:e.title},true)}<p class="small">${date(e.date)} · ${e.servings}인분</p><h1 style="margin-top:8px">${esc(e.title)}</h1>
       <div class="pills"><span class="pill yellow">${ratingText(e.rating)}</span>${e.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div>
       <div class="note-highlight"><h2>${icon('note')}다음에 만들 때</h2><p>${esc(advice(e))}</p><p class="small">${e.next?'내 메모':'고른 평가에 맞춘 기본 제안'}</p></div>
       ${e.actual?`<div class="detail-line"><h3>실제로 바꾼 방법</h3><p>${esc(e.actual)}</p></div>`:''}
@@ -448,7 +479,7 @@
     const items=shelfTab==='saved'?all().filter(r=>state.saved.includes(r.id)):state.recipes;
     return `<h1>우리집 손맛</h1><a class="button yellow section" href="#create">${icon('plus')}내 레시피 적기</a>
       <div class="tabs" role="tablist" aria-label="레시피 종류"><button role="tab" aria-selected="${shelfTab==='mine'}" data-action="shelf-tab" data-value="mine">직접 올린 ${state.recipes.length}</button><button role="tab" aria-selected="${shelfTab==='saved'}" data-action="shelf-tab" data-value="saved">저장한 ${state.saved.length}</button></div>
-      ${items.length ? items.map(r=>`<a class="recipe-row" href="${href('recipe',r.id)}">${photo(r)?`<img src="${esc(photo(r))}" alt="" loading="lazy">`:`<span class="recipe-symbol">${icon('recipe')}</span>`}<div><h3>${esc(r.title)}</h3><p>${esc(recipeTime(r))} · ${esc(recipeServings(r))}</p><p>${r.external?esc(sourceLabel(r)):r.sample?'예시 레시피':`${visText(r.visibility)} 설정`}</p></div>${icon('chevron')}</a>`).join('') : empty(shelfTab==='mine'?'적어 둔 레시피가 없어요':'저장한 레시피가 없어요',shelfTab==='mine'?'재료와 만드는 순서를 적어 보세요.':'레시피의 저장 버튼을 누르면<br>여기서 다시 꺼내볼 수 있어요.',shelfTab==='mine'?'create':'home',shelfTab==='mine'?'첫 레시피 적기':'요리 찾아보기',shelfTab==='mine'?'note':'bookmark')}`;
+      ${items.length ? items.map(r=>`<a class="recipe-row" href="${href('recipe',r.id)}">${recipeImage(r)}<div><h3>${esc(r.title)}</h3><p>${esc(recipeTime(r))} · ${esc(recipeServings(r))}</p><p>${r.external?esc(sourceLabel(r)):r.sample?'예시 레시피':`${visText(r.visibility)} 설정`}</p></div>${icon('chevron')}</a>`).join('') : empty(shelfTab==='mine'?'적어 둔 레시피가 없어요':'저장한 레시피가 없어요',shelfTab==='mine'?'재료와 만드는 순서를 적어 보세요.':'레시피의 저장 버튼을 누르면<br>여기서 다시 꺼내볼 수 있어요.',shelfTab==='mine'?'create':'home',shelfTab==='mine'?'첫 레시피 적기':'요리 찾아보기',shelfTab==='mine'?'note':'bookmark')}`;
   }
   function safeUrl(value) { try { const u=new URL(value); return ['https:','http:'].includes(u.protocol)?u.href:''; } catch {return '';} }
   function create(params) {
@@ -485,6 +516,15 @@
     const back={results:params.get('from')==='pantry'?'#pantry':'#home',compare:`#${lastResults}`,recipe:params.get('from')==='home'?'#home':`#${lastResults}`,cook:'#home',feedback:'#cook',entry:'#notes',create:'#shelf',about:'#home',tour:'#home'};
     document.querySelector('#header').innerHTML=top?`<a class="brand" href="#home"><span class="brand-symbol">${icon('plate')}</span>우리집 한끼</a><a class="icon-button" href="#about" aria-label="설치와 내 기록 안내">${icon('info')}</a>`:`<a class="icon-button" href="${back[page]||'#home'}" aria-label="이전 화면">${icon('back')}</a><div class="header-title">${titles[page]||'우리집 한끼'}</div><a class="icon-button" href="#home" aria-label="요리 찾기 홈">${icon('search')}</a>`;
     document.querySelector('#main').innerHTML=`${readError?`<p class="storage-warning" role="alert">${esc(readError)}</p>`:''}${(pages[page]||notFound)()}`;
+    const main = document.querySelector('#main');
+    for (const chip of main.querySelectorAll('[data-action="pantry-quick"]')) {
+      chip.insertAdjacentHTML('afterbegin',ingredientImage(chip.dataset.value,false));
+    }
+    for (const chip of main.querySelectorAll('.fridge-chip[data-index]')) {
+      const item = state.pantry.ingredients[Number(chip.dataset.index)];
+      if (item) chip.insertAdjacentHTML('afterbegin',ingredientImage(item.name));
+    }
+    window.FoodPhotos.observe(main);
     const active=['notes','entry','feedback'].includes(page)?'notes':['shelf','create'].includes(page)?'shelf':['family','pantry'].includes(page)?page:'home';
     document.querySelector('#navigation').innerHTML=[['home','search','오늘 한끼'],['pantry','fridge','냉장고'],['notes','book','먹은 기록'],['shelf','recipe','우리집 손맛'],['family','people','우리 가족']].map(([key,symbol,label])=>`<a href="#${key}" ${active===key?'aria-current="page"':''}><span class="nav-icon">${icon(symbol)}</span>${label}</a>`).join('');
     document.title=`${titles[page]||({notes:'내 요리 노트',shelf:'내 레시피'}[page])||'오늘 한끼'} · 우리집 한끼`;
@@ -526,7 +566,12 @@
     if(status)status.textContent=okay?'임시 저장됨 · 이 기기에만 저장':'임시 저장 실패 · 내용을 복사해 주세요.';
   }
   document.addEventListener('input', event => {
-    if(event.target.dataset.scanKey&&event.target.type!=='checkbox'){const found=scan.items[Number(event.target.dataset.scanIndex)];if(found){found[event.target.dataset.scanKey]=event.target.value;const apply=document.querySelector('#scan-apply');if(apply){apply.textContent=`${scanCount()}개 냉장고에 넣기`;apply.disabled=!scanCount();}}}
+    if(event.target.dataset.scanKey&&event.target.type!=='checkbox'){const found=scan.items[Number(event.target.dataset.scanIndex)];if(found){found[event.target.dataset.scanKey]=event.target.value;if(event.target.dataset.scanKey==='name'){
+        const row=event.target.closest('.scan-product');
+        row.querySelector('[data-food-photo]').outerHTML=ingredientImage(found.name,false);
+        row.querySelector('[type=checkbox]').setAttribute('aria-label',found.name+' 넣기');
+        row.querySelector('.scan-quantity').setAttribute('aria-label',found.name+' 양');
+      }const apply=document.querySelector('#scan-apply');if(apply){apply.textContent=`${scanCount()}개 냉장고에 넣기`;apply.disabled=!scanCount();}}}
     if(event.target.id==='pantry-name')pantryInput.name=event.target.value;
     if(event.target.id==='staple-name')stapleInput=event.target.value;
     if(event.target.id==='pantry-edit-quantity'&&pantryEdit)pantryEdit.quantity=event.target.value;
@@ -692,27 +737,47 @@
   },true);
   document.addEventListener('change',async event=>{
     if(event.target.closest('#family-form')){updateFamilyField(event.target);if(['kind','allergyStatus'].includes(event.target.dataset.memberKey)||event.target.dataset.familyKey)refreshControl(event.target);}
+    if(event.target.dataset.scanKey==='name'){
+      const row=event.target.closest('.scan-product');
+      row.querySelector('[data-food-photo]').outerHTML=ingredientImage(event.target.value,row.querySelector('[type=checkbox]').checked);
+      window.FoodPhotos.observe(document.querySelector('#main'));
+    }
     if(event.target.dataset.scanKey==='checked'){const found=scan.items[Number(event.target.dataset.scanIndex)];if(found){found.checked=event.target.checked;const apply=document.querySelector('#scan-apply');if(apply){apply.textContent=`${scanCount()}개 냉장고에 넣기`;apply.disabled=!scanCount();}}}
     if(event.target.id==='pantry-photo') {
-      const file=event.target.files?.[0];if(!file||scan.status==='busy')return;
-      if(file.size>25*1024*1024){toast('25MB 이하의 사진을 골라주세요.');event.target.value='';return;}
-      scan={status:'busy',items:[],message:''};render({focus:false,scroll:false});
-      const objectUrl=URL.createObjectURL(file);
-      try {
-        let picture;
-        try{const image=new Image();image.src=objectUrl;await image.decode();const scale=Math.min(1,1600/Math.max(image.width,image.height)),canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);picture=canvas.toDataURL('image/jpeg',.82);}
-        catch{throw new Error('사진을 열지 못했어요. 다른 사진으로 다시 시도해 주세요.');}
-        let response;
-        try{response=await fetch('api/pantry/scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:picture})});}
-        catch{throw new Error('연결이 끊겼어요. 인터넷을 확인하고 다시 시도해 주세요.');}
-        const data=await response.json().catch(()=>null);
-        if(!response.ok||!Array.isArray(data?.items))throw new Error(data?.message||'이 주소에서는 사진 읽기를 쓸 수 없어요. 아래에서 직접 추가해 주세요.');
-        const items=data.items.filter(i=>i&&typeof i.name==='string'&&P.key(i.name)).slice(0,40).map(i=>({name:i.name.slice(0,60),quantity:typeof i.quantity==='string'?i.quantity.slice(0,60):'',checked:true}));
-        if(!items.length)throw new Error('사진에서 재료를 찾지 못했어요. 글자가 잘 보이게 다시 찍거나 아래에서 직접 추가해 주세요.');
-        scan={status:'review',items,message:''};
-      } catch(error){scan={status:'idle',items:[],message:error.message};}
-      finally{URL.revokeObjectURL(objectUrl);}
-      if(route().page==='pantry'){pantryTab='ingredients';render({focus:false,scroll:false});document.querySelector(scan.status==='review'?'#scan-check-0':'#pantry-photo')?.focus();}
+      const files=Array.from(event.target.files||[]);if(!files.length||scan.status==='busy')return;
+      if(files.length>5){toast('사진은 한 번에 5장까지 골라 주세요.');event.target.value='';return;}
+      const items=scan.items.map(i=>({...i})),failures=[];
+      let duplicates=0,read=0;
+      scan={status:'busy',items,current:1,total:files.length,message:`사진 1 / ${files.length} 읽는 중…`};
+      const repaint=()=>{if(route().page==='pantry')render({focus:false,scroll:false});};
+      repaint();
+      for(let n=0;n<files.length;n++){
+        const file=files[n];let objectUrl;
+        scan.current=n+1;scan.message=`사진 ${n+1} / ${files.length} 읽는 중…`;repaint();
+        try {
+          if(file.size>25*1024*1024)throw new Error('25MB 이하의 사진을 골라 주세요.');
+          let picture;
+          try{objectUrl=URL.createObjectURL(file);const image=new Image();image.src=objectUrl;await image.decode();const scale=Math.min(1,1600/Math.max(image.width,image.height)),canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);picture=canvas.toDataURL('image/jpeg',.82);}
+          catch{throw new Error('사진을 열지 못했어요. JPG나 PNG로 다시 골라 주세요.');}
+          let response;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),70000);
+          try{response=await fetch('api/pantry/scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:picture}),signal:controller.signal});}
+          catch{throw new Error('연결을 확인하고 다시 골라 주세요.');}
+          finally{clearTimeout(timer);}
+          const data=await response.json().catch(()=>null);
+          if(!response.ok||!Array.isArray(data?.items))throw new Error(data?.message||'사진 읽기를 마치지 못했어요. 다시 골라 주세요.');
+          const next=data.items.filter(i=>i&&typeof i.name==='string'&&P.key(i.name)).slice(0,40).map(i=>({name:i.name.slice(0,60),quantity:typeof i.quantity==='string'?i.quantity.slice(0,60):'',checked:true}));
+          if(!next.length)throw new Error('재료를 찾지 못했어요. 글자가 잘 보이는 사진을 골라 주세요.');
+          for(const item of next){
+            if(items.some(i=>P.key(i.name)===P.key(item.name))){duplicates++;continue;}
+            items.push(item);
+          }
+          read++;
+        } catch(error){failures.push(`${n+1}번 사진: ${error.message}`);}
+        finally{if(objectUrl)URL.revokeObjectURL(objectUrl);}
+      }
+      const message=[`${files.length}장 중 ${read}장 읽었어요.`,...failures,duplicates?'겹친 재료는 처음 읽은 양을 남겼어요. 합칠 양을 확인해 주세요.':''].filter(Boolean).join(' ');
+      scan={status:items.length?'review':'idle',items,message};
+      if(route().page==='pantry'){pantryTab='ingredients';repaint();document.querySelector(items.length?'#scan-check-0':'#pantry-photo')?.focus();}
     }
     if(event.target.id==='recipe-photo') {
       const file=event.target.files?.[0];if(!file)return;
@@ -735,7 +800,7 @@
   window.addEventListener('hashchange',()=>{const {page,params}=route();if(page==='recipe')servings=recipe(params.get('id'))?.servings||2;render();});
   window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if(route().page==='about')render({focus:false,scroll:false});});
   window.addEventListener('storage',event=>{if(event.key===KEY&&event.newValue){try{const data=JSON.parse(event.newValue);if(validState(data)){state={...blank(),...data,family:F.normalize(data.family),pantry:P.normalize(data.pantry),selections:selectionHistory(data.selections)};if(!['create','feedback','cook','family','pantry'].includes(route().page))render({focus:false,scroll:false});}}catch{/* Leave current data intact. */}}});
-  document.addEventListener('error',event=>{const img=event.target;if(img.tagName==='IMG'&&img.closest('.recipe-thumb')){const box=img.closest('.recipe-thumb');box.classList.add('image-failed');box.querySelector('.thumb-fallback > span').textContent='사진을 불러오지 못했어요';}},true);
+
   if('serviceWorker' in navigator && ['https:','http:'].includes(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{/* Core app still works; installation help remains available. */});
   if(route().page==='recipe')servings=recipe(route().params.get('id'))?.servings||2;
   render({focus:false});

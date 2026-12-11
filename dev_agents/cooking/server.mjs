@@ -7,6 +7,7 @@ import { extname, resolve, sep } from 'node:path';
 import { parseEnv } from 'node:util';
 import { PantryScanner, MAX_IMAGE_CHARS } from './lib/scan.mjs';
 import { Store, SECTIONS } from './lib/store.mjs';
+import { Thumbnails } from './lib/thumbnails.mjs';
 import { Gate } from './lib/gate.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -33,6 +34,7 @@ const sharing = Boolean(passcode) || env.SYNC === 'on';
 const store = sharing ? new Store(resolve(root, env.DATA_DIR || '.data')) : null;
 const gate = new Gate(passcode, store ? store.secret() : 'local');
 const scanner = new PantryScanner(env);
+const thumbnails = new Thumbnails(env, resolve(root, env.DATA_DIR || '.data'));
 const usage = { day: '', count: 0 };
 const MAX_STATE_CHARS = 8_000_000;
 
@@ -89,6 +91,21 @@ async function api(request, response, url) {
   if (url.pathname === '/api/logout' && method === 'POST') return send(response, 200, { signedIn: false }, { 'set-cookie': gate.clear(secure(request)) });
   if (!signedIn) return fail(response, 'login_required');
 
+  if (url.pathname === '/api/thumbnails' && method === 'POST') {
+    const { kind, name, lookupOnly } = await body(request, 1500);
+    try { return send(response, 200, { url: await thumbnails.resolve(kind, name, lookupOnly !== true) }); }
+    catch (error) {
+      const status = {invalid_request:400, api_key_missing:503, thumbnail_limit:429, thumbnail_busy:429}[error.message] || 502;
+      return send(response, status, { error: 'thumbnail_unavailable' });
+    }
+  }
+  const imageId = /^\/api\/thumbnails\/([a-f0-9]{64})\.webp$/.exec(url.pathname)?.[1];
+  if (imageId && (method === 'GET' || method === 'HEAD')) {
+    const image = thumbnails.image(imageId);
+    if (!image) return send(response, 404, { error: 'not_found' });
+    response.writeHead(200, { 'content-type': 'image/webp', 'cache-control': 'private, max-age=86400' });
+    return response.end(method === 'HEAD' ? undefined : image);
+  }
   if (url.pathname === '/api/pantry/scan' && method === 'POST') {
     let image;
     try { ({ image } = await body(request, MAX_IMAGE_CHARS + 1000)); } catch (error) { return fail(response, error.message === 'too_large' ? 'too_large' : 'invalid_image'); }

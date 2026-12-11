@@ -19,9 +19,13 @@
 | `OPENAI_API_KEY` | 사진 읽기용. 없으면 사진 버튼만 안 되고 나머지는 동작 | 비밀 |
 | `DATA_DIR` | 저장 폴더. 기본 `/data` | 아니오 |
 | `SCAN_DAILY_LIMIT` | 하루 사진 읽기 횟수. 기본 30 | 아니오 |
+| `THUMBNAIL_DAILY_LIMIT` | 하루 신규 썸네일 생성 요청 수. 기본 24. 저장한 사진은 계속 제공 | 아니오 |
+| `THUMBNAIL_MODEL` | 썸네일 생성 모델. 기본 `gpt-image-2.6-flare` | 아니오 |
 | `SCAN_MODEL` | 사진 읽기 모델 재정의 | 아니오 |
 
 `PORT`는 호스팅이 준다. 암호와 키는 채팅·Git에 남기지 않고 호스팅 화면에 직접 넣는다.
+
+재료·요리 사진과 하루 생성 횟수는 같은 볼륨의 `food-photos.sqlite`에 따로 보관한다. 같은 종류와 이름으로 동시에 요청하면 한 장만 만든다. [OpenAI 이미지 생성 API](https://developers.openai.com/api/docs/guides/image-generation)
 
 ## Fly.io 운영
 

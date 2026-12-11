@@ -96,3 +96,11 @@
 - 실제iPhone은 미검증. 날짜별 신규 수집·상업 이용허락·서버 추천 배치·기기간 동기화는 미구현. 현재4종은 날짜가 바뀌어도 같은 메뉴일 수 있고 소규모 순위 변화만 있다. 운영 단계 설계와 사용권 현황은 PRODUCT.md/SOURCES.md에 별도로 기록했다.
 
 - Fresh finish reviewer `impeccable_finish_reviewer_v8`: **ship**. 현재12개 캡처와 baseline을 모두 열고 기존 시각 시스템·v8 계약과 비교했다. Material fixes 없음. 이 판정은 로컬 시안 범위이며 실제iPhone·운영권한·라이선스·서버 스케줄링·기기간 동기화를 독립 검증한 것은 아니다. DESIGN.md/sidecar는 기존 시각 시스템으로 보존했다.
+
+## 2026-12-11 · 장보기 사진 목록과 썸네일
+
+- 320×667, 390×844, 1440×1000에서 홈·빈 냉장고·사진 읽는 중·품목 확인·보관 칸·레시피·조리·가족·저장한 레시피·먹은 기록을 확인했다. 품목명과 수량을 각각 고치고, 체크를 푼 재료를 제외한 채 저장했다. 캡처는 `.impeccable/review/market/`에 있다.
+- `node verify-thumbnails.mjs`로 기본 사진 재사용, 같은 이름의 동시 요청 한 번 처리, 새 서버 인스턴스에서 재사용, 재료와 요리의 이름 구분, 생성 실패, 일일 한도를 확인했다.
+- `verify-multi-photo.cjs`, `verify-pantry-mobile.cjs`, `verify-mobile.cjs`, `verify-sync.cjs`, `verify-use-up.cjs`, `verify-split.cjs`, `verify-family.cjs`를 통과했다. 실제 휴대폰 카메라는 이번 자동 점검에 포함되지 않았다.
+- Fly 배포 후 운영의 HTML·CSS·앱 스크립트·서비스 워커·사진 파일을 배포본과 대조했고, 상태 확인과 로그인 전 썸네일 요청의 401 응답을 확인했다.
+운영 서버에서 가족 로그인 후 달걀은 기본 사진으로 열렸고, 애호박은 다시 조회해 같은 WebP 사진(48,590바이트)이 열렸다.
