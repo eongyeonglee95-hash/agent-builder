@@ -84,6 +84,12 @@ button:disabled{opacity:.5;cursor:default}
 .ref dd{margin:0}
 .ref ul{margin:0;padding-left:18px;display:grid;gap:4px}
 .ref .borrow{background:var(--shelf);border-radius:12px;padding:12px 14px}
+.ref .diff{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ref .kick dd{font-size:16px;font-weight:700}
+.money-note{font-size:12px;color:var(--muted);margin-top:4px}
+.summary{background:var(--brand-soft);border-radius:16px;padding:18px;display:grid;gap:8px}
+.summary h3{color:var(--brand)}
+.summary ul{margin:0;padding-left:18px;display:grid;gap:6px}
 .ref .src{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
 .ref .src a{color:var(--brand);font-weight:700}
 .empty{padding:24px;border:1px dashed var(--line);border-radius:16px;color:var(--muted);text-align:left}
@@ -141,6 +147,15 @@ button:disabled{opacity:.5;cursor:default}
   <section aria-labelledby="ref" data-tab="research" hidden>
     <h2 id="ref">자료조사</h2>
     <p class="sec-sub">잘 만든 해외 앱을 화면 사진과 함께 모아요. 새로 찾을 때마다 위에 쌓여요.</p>
+    <div class="summary" style="margin-bottom:18px">
+      <h3>조사해 보니 (12월 11일)</h3>
+      <ul>
+        <li><b>돈은 장보기(파는 쪽)에서 벌어요.</b> Instacart는 2025년 매출 약 5조 원에 흑자, Picnic은 약 3조 원이지만 아직 적자예요. 레시피·냉장고 앱(Crouton, Mela, NoWaste)은 혼자 만드는 작은 앱이고, 추정 매출은 한 달 수백만~2천만 원대예요.</li>
+        <li><b>잘 되는 앱의 한 방은 하나씩이에요.</b> Crouton은 요리 중 화면, Mela는 디자인, Picnic은 앱이 곧 마트, Instacart는 마트 1,000곳을 한 앱에.</li>
+        <li><b>우리 한 방 후보: 냉장고 → 오늘 메뉴 → 장보기가 가족 안에서 한 번에 이어지는 것.</b> 조사한 앱 중 이 셋을 다 잇고 가족이 같이 쓰는 앱은 없었어요. 레시피 앱은 냉장고를 모르고, 냉장고 앱은 메뉴를 모르고, 장보기 앱은 우리 집을 몰라요.</li>
+        <li>나중에 돈을 생각한다면 장보기 쪽(컬리·이마트 연결)이 길이에요. 지금은 가족이 매일 쓰게 만드는 게 먼저예요.</li>
+      </ul>
+    </div>
     <div class="refs" id="refs"><p class="empty">자료를 불러오는 중이에요.</p></div>
   </section>
 
@@ -186,7 +201,7 @@ button:disabled{opacity:.5;cursor:default}
     const shots=(Array.isArray(r.shots)?r.shots:[]).filter(x=>safeUrl(x&&x.url));
     const li=a=>(Array.isArray(a)?a:[]).map(x=>`<li>${esc(x)}</li>`).join('');
     const src=(Array.isArray(r.sources)?r.sources:[]).filter(x=>safeUrl(x&&x.url)).map(x=>`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.label||'출처')}</a>`).join('');
-    return `<article class="ref"><div class="ref-head"><h3>${esc(r.app)}</h3><span class="ref-kind">${esc(r.kind||'')}</span>${r.award?`<span class="ref-award">${esc(r.award)}</span>`:''}</div>${shots.length?`<div class="ref-shots">${shots.map(x=>`<img src="${esc(safeUrl(x.url))}" alt="${esc(r.app)} ${esc(x.caption||'화면')}" loading="lazy">`).join('')}</div>`:''}<dl><div><dt>특징</dt><dd><ul>${li(r.traits)}</ul></dd></div>${r.borrow?`<div class="borrow"><dt>우리 앱에 가져올 것</dt><dd>${esc(r.borrow)}</dd></div>`:''}</dl>${src?`<div class="src">${src}${r.at?`<span>${esc(day(r.at))} 조사</span>`:''}</div>`:''}</article>`;
+    return `<article class="ref"><div class="ref-head"><h3>${esc(r.app)}</h3><span class="ref-kind">${esc(r.kind||'')}</span>${r.award?`<span class="ref-award">${esc(r.award)}</span>`:''}</div>${shots.length?`<div class="ref-shots">${shots.map(x=>`<img src="${esc(safeUrl(x.url))}" alt="${esc(r.app)} ${esc(x.caption||'화면')}" loading="lazy">`).join('')}</div>`:''}<dl>${r.kick?`<div class="kick"><dt>한 방 (사람들이 이걸 쓰는 이유)</dt><dd>${esc(r.kick)}</dd></div>`:''}${r.money?`<div><dt>돈 버는 방식·매출</dt><dd><ul>${li(r.money)}</ul>${r.moneyNote?`<p class="money-note">${esc(r.moneyNote)}</p>`:''}</dd></div>`:''}${r.users?`<div><dt>누가 쓰나</dt><dd><ul>${li(r.users)}</ul></dd></div>`:''}<div><dt>특징</dt><dd><ul>${li(r.traits)}</ul></dd></div>${r.borrow?`<div class="borrow"><dt>우리가 적용하면 좋을 점</dt><dd>${esc(r.borrow)}</dd></div>`:''}${r.diff?`<div class="diff"><dt>우리와 다른 점</dt><dd>${esc(r.diff)}</dd></div>`:''}</dl>${src?`<div class="src">${src}${r.at?`<span>${esc(day(r.at))} 조사</span>`:''}</div>`:''}</article>`;
   }
   (async()=>{
     const db=await window.claude?.use?.('db');
