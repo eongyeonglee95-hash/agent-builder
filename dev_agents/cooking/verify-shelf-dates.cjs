@@ -36,10 +36,13 @@ async function run(browser,width) {
     }, ingredients);
     await page.goto(base+'#pantry');
     const fridge = page.locator('section[aria-labelledby="shelf-fridge"]');
-    const urgent = page.locator('section[aria-labelledby="shelf-urgent"]');
-    await expect(fridge.locator('.fridge-name')).toHaveText(['대파','양파','당근','닭다리살','소고기']);
-    await expect(urgent.locator('.fridge-tag')).toHaveText(['2일 지남','오늘까지']);
-    const scallions = fridge.getByRole('button',{name:'대파',exact:true});
+    const urgent = page.locator('section[aria-labelledby="shelf-d3"]');
+    await expect(fridge.locator('.fridge-name')).toHaveText(['당근','소고기']);
+    await expect(page.locator('[aria-labelledby="shelf-d7"] .fridge-name')).toHaveText(['닭다리살','양파']);
+    await expect(page.locator('[aria-labelledby="shelf-over"] .fridge-tag')).toHaveText(['2일 지남']);
+    await expect(page.locator('.fridge-chip')).toHaveCount(7);
+    await expect(urgent.locator('.fridge-tag')).toHaveText(['오늘까지','예상 3일 남음']);
+    const scallions = urgent.getByRole('button',{name:'대파',exact:true});
     await expect(scallions).toHaveAccessibleDescription('예상 3일 남음');
     await expect(fridge.getByRole('button',{name:'당근',exact:true})).toHaveAccessibleDescription('기한 미확인');
     const layout = await page.locator('.fridge-chip').evaluateAll(async chips => {
