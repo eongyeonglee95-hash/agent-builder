@@ -42,3 +42,13 @@ body {background:var(--outer)}
 .fridge-unit .fridge-soon .fridge-tag,.fridge-unit .fridge-over .fridge-tag {background:var(--accent-soft);color:var(--accent)}
 /* Home: why this dish first, in the same words as the fridge. */
 .menu-card .menu-why {margin:8px 0 2px;font-size:12px;font-weight:700;line-height:1.4;color:var(--accent)}
+/* Food kinds inside each compartment (12/11): colored small title + thin left stripe only. */
+.kind-veg{--kind:#5b8a4e;--kind-soft:#eaf2e4}.kind-meat{--kind:#9c4a3c;--kind-soft:#f6e4de}.kind-fish{--kind:#3f7d86;--kind-soft:#e3f0f1}.kind-dairy{--kind:#a07c22;--kind-soft:#f8f0d8}
+.kind-fruit{--kind:#c9702f;--kind-soft:#fbeadb}.kind-grain{--kind:#8a7458;--kind-soft:#f1ebe1}.kind-sauce{--kind:#6b4a3a;--kind-soft:#efe5df}.kind-etc{--kind:#7a7268;--kind-soft:#f0ede8}
+.fridge-kinds {display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
+.fridge-unit .fridge-kind {display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;border-radius:999px;background:var(--kind-soft);color:var(--kind);font-size:12px;font-weight:700;line-height:1.4}
+.fridge-unit .fridge-kind::before {content:'';width:8px;height:8px;border-radius:50%;background:var(--kind)}
+.fridge-unit .fridge-kind span {font-weight:500;opacity:.8}
+.fridge-unit .fridge-chip[class*="kind-"] {background:var(--kind-soft)}
+.fridge-unit .fridge-chip[class*="kind-"] .fridge-name {color:var(--kind)}
+.fridge-unit .fridge-chip[class*="kind-"][aria-expanded="true"] {background:var(--kind-soft);box-shadow:0 0 0 1.5px var(--action)}

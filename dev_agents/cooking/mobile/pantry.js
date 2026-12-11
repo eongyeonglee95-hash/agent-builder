@@ -26,6 +26,8 @@
     /(?:쌀|현미|잡곡|보리|귀리|밀가루|떡|국수|라면|파스타|면|빵)$/,
     /(?:소금|설탕|간장|된장|고추장|후추|기름|식용유|식초|깨|맛술|케첩|마요네즈|소스|가루)$/
   ];
+  // Fridge groups by food type (12/11): same order as FOOD_TYPES, last one is everything else.
+  const KINDS=[['veg','채소'],['meat','정육'],['fish','수산'],['dairy','달걀·유제품·두부'],['fruit','과일'],['grain','쌀·면·빵'],['sauce','양념·소스'],['etc','그 밖']];
   function foodType(name){
     const product=key(name).replace(/(?:국거리(?:용)?|불고기용|볶음용|조림용|구이용|찌개용|볶음탕용|슬라이스)$/,'');
     const rank=FOOD_TYPES.findIndex(pattern=>pattern.test(product));
@@ -107,7 +109,7 @@
     out.ready.sort(by);out.buy.sort(by);out.rest.sort(by);
     return out;
   }
-  const api={STAPLES,QUICK,SHELF,PLACES,SNACK,isSnack,placeOf,shelfRows,remainingLabel,empty,key,normalize,names,match,merge,addMany,usingIngredients,sortOut,today,shelfDays,freshness};
+  const api={KINDS,foodType,STAPLES,QUICK,SHELF,PLACES,SNACK,isSnack,placeOf,shelfRows,remainingLabel,empty,key,normalize,names,match,merge,addMany,usingIngredients,sortOut,today,shelfDays,freshness};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.TablePantry=api;
 })(typeof window==='undefined'?null:window);

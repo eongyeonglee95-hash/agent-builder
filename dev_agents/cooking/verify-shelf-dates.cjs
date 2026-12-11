@@ -42,6 +42,7 @@ async function run(browser,width) {
     await expect(fridge.locator('.fridge-name')).toHaveText(['달걀','우유','대파','양파','당근','닭다리살','소고기']);
     await expect(fridge.locator('.fridge-tag').first()).toHaveText('2일 지남');
     await expect(page.locator('.fridge-chip')).toHaveCount(7);
+    await expect(fridge.locator('.fridge-kind')).toHaveText(['달걀·유제품·두부 2','채소 3','정육 2']);
     const scallions = fridge.getByRole('button',{name:'대파',exact:true});
     await expect(scallions).toHaveAccessibleDescription('예상 3일 남음');
     await expect(fridge.getByRole('button',{name:'당근',exact:true})).toHaveAccessibleDescription('기한 미확인');
@@ -68,7 +69,8 @@ async function run(browser,width) {
     await page.getByRole('button',{name:'소고기 양·날짜 고치기'}).click();
     await page.locator('#pantry-edit-useby').fill('2026-12-12');
     await page.locator('#pantry-edit-form [type=submit]').click();
-    await expect(fridge.locator('.fridge-name')).toHaveText(['달걀','우유','소고기','대파','양파','당근','닭다리살']);
+    await expect(fridge.locator('.fridge-name')).toHaveText(['달걀','우유','소고기','닭다리살','대파','양파','당근']);
+    await expect(fridge.locator('.fridge-kind')).toHaveText(['달걀·유제품·두부 2','정육 2','채소 3']);
     await expect(fridge.getByRole('button',{name:'소고기',exact:true})).toHaveAccessibleDescription('1일 남음');
     await page.getByRole('group',{name:'소고기 보관 장소'}).getByRole('button',{name:'냉동'}).click();
     await page.reload();
