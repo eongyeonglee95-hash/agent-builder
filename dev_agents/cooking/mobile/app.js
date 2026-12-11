@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const KEY = 'today-table-mobile-v1';
-  const seeds = window.TABLE_RECIPES, catalogue = window.TABLE_CATALOGUE, houseRecipes = (window.TABLE_HOUSE_RECIPES||[]).map(r=>({...r,house:true,external:false,sample:false})), publicRecipes = (window.TABLE_PUBLIC_RECIPES||[]).map(r=>({...r,public:true,external:false,sample:false,servings:null})), F = window.TableFamily, P = window.TablePantry, R = window.TableRecommendations;
-  const blank = () => ({version: 1, recipes: [], entries: [], saved: [], selections:[], active: null, draft: {}, feedback: {}, family: F.empty(),pantry:P.empty()});
+  const seeds = window.TABLE_RECIPES, catalogue = window.TABLE_CATALOGUE, houseRecipes = (window.TABLE_HOUSE_RECIPES||[]).map(r=>({...r,house:true,external:false,sample:false})), publicRecipes = (window.TABLE_PUBLIC_RECIPES||[]).map(r=>({...r,public:true,external:false,sample:false,servings:null})), F = window.TableFamily, P = window.TablePantry, S = window.TableShopping, R = window.TableRecommendations;
+  const blank = () => ({version: 1, recipes: [], entries: [], saved: [], selections:[], active: null, draft: {}, feedback: {}, family: F.empty(),pantry:P.empty(),shopping:[]});
   let state = blank(), readError = '', toastTimer, installPrompt, shelfTab = 'mine';
   let servings = 2, selectedCompare = 'soy-light', photoBusy = false;
   let compareIds = [], resultFilter = '전체', lastQuery = '', eaters = [], familyDraft = null, pantrySort=false, resultLimit=5;
@@ -80,7 +80,7 @@
   }
   try {
     const stored = localStorage.getItem(KEY);
-    if (stored) { const parsed = JSON.parse(stored); if (!validState(parsed)) throw new Error(); state = {...blank(), ...parsed, family:F.normalize(parsed.family),pantry:P.normalize(parsed.pantry),selections:selectionHistory(parsed.selections)}; }
+    if (stored) { const parsed = JSON.parse(stored); if (!validState(parsed)) throw new Error(); state = {...blank(), ...parsed, family:F.normalize(parsed.family),pantry:P.normalize(parsed.pantry),shopping:S.normalize(parsed.shopping),selections:selectionHistory(parsed.selections)}; }
   } catch { readError = '저장된 기록을 읽지 못했어요. 지금 기록이 지워질까 봐 저장을 멈췄어요. 브라우저 저장 권한을 확인해 주세요.'; }
   function toast(message) {
     const el = document.querySelector('#toast'); el.textContent = message; el.classList.add('visible');
@@ -812,6 +812,7 @@
     if('pantry' in patch)next.pantry=P.normalize(patch.pantry);
     if('family' in patch)next.family=F.normalize(patch.family);
     if('selections' in patch)next.selections=selectionHistory(patch.selections);
+    if('shopping' in patch)next.shopping=S.normalize(patch.shopping);
     try{localStorage.setItem(KEY,JSON.stringify(next));}catch{return false;}
     state=next;
     if(route().page!=='family')familyDraft=null;

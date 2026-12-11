@@ -41,7 +41,8 @@
     recipes:keyed(item=>item.id,true),
     entries:keyed(item=>item.id,true,items=>items.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))),
     saved:keyed(item=>String(item),false),
-    selections:keyed(item=>item.recipeId,true)
+    selections:keyed(item=>item.recipeId,true),
+    shopping:keyed(item=>P.key(item.name),false)
   };
   const NAMES=Object.keys(SPECS);
 

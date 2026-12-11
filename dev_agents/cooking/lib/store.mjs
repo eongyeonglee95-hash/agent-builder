@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
 
-export const SECTIONS = ['pantry', 'family', 'recipes', 'entries', 'saved', 'selections'];
+export const SECTIONS = ['pantry', 'family', 'recipes', 'entries', 'saved', 'selections', 'shopping'];
 
 export class Store {
   constructor(directory) {
