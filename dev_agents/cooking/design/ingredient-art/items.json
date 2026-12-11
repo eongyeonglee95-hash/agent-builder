@@ -1,0 +1,16 @@
+[
+  {"id":"radish","name":"무","category":"vegetable","subject":"One Korean radish, plump white root with pale green shoulder and short leafy top."},
+  {"id":"cabbage","name":"양배추","category":"vegetable","subject":"One round pale-green cabbage with layered outer leaves, one small cut wedge beside it showing the dense interior."},
+  {"id":"mushroom","name":"버섯","category":"vegetable","subject":"A compact group of two brown shiitake mushrooms with visible short cream stems."},
+  {"id":"scallions","name":"대파","category":"vegetable","subject":"Two long green scallions with white lower stems, loosely leaning together."},
+  {"id":"carrot","name":"당근","category":"vegetable","subject":"One orange carrot with a short green leafy top."},
+  {"id":"eggs","name":"달걀","category":"protein","subject":"Two intact warm ivory chicken eggs, one slightly behind the other. No carton."},
+  {"id":"tofu","name":"두부","category":"protein","subject":"One ivory tofu block with a single slice beside it, subtle porous texture. No plate."},
+  {"id":"beef","name":"소고기","category":"protein","subject":"One raw red beef cut with a simple pale marbling pattern, recognizable as an ingredient. No board or tray."},
+  {"id":"soy-sauce","name":"간장","category":"seasoning","subject":"One short clear glass bottle filled with dark brown soy sauce, narrow neck and dark brown cap. No label."},
+  {"id":"salt","name":"소금","category":"seasoning","subject":"One short transparent cylindrical jar with fine white salt and a cream shaker lid. No label."},
+  {"id":"sugar","name":"설탕","category":"seasoning","subject":"One low square transparent jar of white sugar crystals with a pale wooden lid. Shape must differ from the salt shaker. No label."},
+  {"id":"sesame-oil","name":"참기름","category":"seasoning","subject":"One slender amber glass bottle of golden sesame oil with a small warm red screw cap. No label."},
+  {"id":"gochujang","name":"고추장","category":"seasoning","subject":"One small open warm-brown ceramic jar showing thick deep red pepper paste, matching lid resting beside it. No label."},
+  {"id":"doenjang","name":"된장","category":"seasoning","subject":"One small open warm-brown ceramic jar showing tan textured soybean paste, matching lid resting beside it. Same jar family as gochujang, distinct paste color. No label."}
+]
