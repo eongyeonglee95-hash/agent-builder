@@ -35,7 +35,7 @@ assert.equal(R.dishKey({title:'계란 볶음밥'}),R.dishKey({dish:'달걀볶음
 console.log('PASS: unique dishes, stable daily ranking, day variety, pantry weighting, no staples-only boost, hard exclusions, unknown labels, time preference, good/poor feedback, recency penalty, no padding, immutable sources.');
 
 const {chromium,expect}=require(process.env.PLAYWRIGHT_MODULE||'/Users/hanwha/agent-builder/dev_agents/retire-together/web/node_modules/@playwright/test');
-const BASE='http://127.0.0.1:4175/',KEY='today-table-mobile-v1';
+const BASE=process.env.TEST_BASE||'http://127.0.0.1:4175/',KEY='today-table-mobile-v1';
 async function shot(p,name,selector){
  await p.waitForFunction(()=>[...document.images].every(i=>i.complete));
  const f=await p.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important}'});
@@ -45,7 +45,7 @@ async function shot(p,name,selector){
 }
 (async()=>{
  const b=await chromium.launch({channel:'chromium-headless-shell'}),context=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.goto(BASE);await expect(p.locator('.brand')).toContainText('우리집 한끼');await expect(p.locator('.menu-card')).toHaveCount(7);await expect(p.locator('.course-label')).toHaveText(['국','반찬','한끼 요리']);
+ await p.goto(BASE);await expect(p.locator('.brand')).toContainText('우리집 한끼');await expect(p.locator('.menu-card')).toHaveCount(7);await expect(p.locator('.course-label')).toHaveCount(0);await expect(p.locator('.menu-visual .menu-category')).toHaveCount(7);
  const links=await p.locator('.menu-card').evaluateAll(els=>els.map(x=>x.getAttribute('href')));
  for(const link of links){await p.locator(`.menu-card[href="${link}"]`).click();await expect(p.locator('.candidate, .detail-title').first()).toBeVisible();await p.getByRole('link',{name:'이전 화면',exact:true}).click();await expect(p.locator('.menu-card')).toHaveCount(7);}
  for(const [width,height]of [[320,740],[375,812],[390,844],[430,932],[844,390],[1440,1000]]){
@@ -53,11 +53,11 @@ async function shot(p,name,selector){
   for(const card of await p.locator('.menu-card').all()){const box=await card.boundingBox();assert.ok(box.width>=44&&box.height>=44);}
   await shot(p,`v8-home-${width}`);
  }
- await p.setViewportSize({width:390,height:844});await shot(p,'v8-home-lower','.course-grid ~ .course-grid ~ .course-grid');
+ await p.setViewportSize({width:390,height:844});await shot(p,'v8-home-lower','.home-feed .menu-card:last-child');
  await p.locator('.recommendation-rules summary').click();await expect(p.locator('.recommendation-rules')).toContainText('최근에 먹은 건 뒤로 뺐어요');await shot(p,'v8-rules','.recommendation-rules');
  await p.goto(BASE+'#pantry');await (await addOpen(p)).locator('#pantry-name').fill('두부');await p.locator('#pantry-form [type="submit"]').click();await (await addOpen(p)).locator('#pantry-name').fill('대파');await p.locator('#pantry-form [type="submit"]').click();await p.goto(BASE+'#home');await expect(p.locator('.menu-card').first()).toContainText('간장두부조림');await expect(p.locator('.menu-card').first()).toContainText('냉장고 속 두부·대파로 만들어요');await p.reload();await expect(p.locator('.menu-card').first()).toContainText('간장두부조림');await shot(p,'v8-personalized');
  await p.goto(BASE+'#family');await p.locator('#member-toggle-2').click();await p.locator('#member-allergy-2').selectOption('specified');await p.locator('[data-action="allergen"][data-value="대두"]').click();await p.locator('[data-action="allergen"][data-value="달걀"]').click();await p.locator('#family-form [type="submit"]').click();await p.goto(BASE+'#home');await expect(p.locator('.menu-card',{hasText:'간장두부조림'})).toHaveCount(0);await expect(p.locator('.menu-card',{hasText:'달걀볶음밥'})).toHaveCount(0);await shot(p,'v8-allergy-filtered');
  await p.evaluate(key=>localStorage.removeItem(key),KEY);await p.reload();await p.locator('.menu-card').first().focus();await expect(p.locator('.menu-card').first()).toBeFocused();assert.notEqual(await p.locator('.menu-card').first().evaluate(e=>getComputedStyle(e).outlineStyle),'none');
- const broken=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await broken.route('**/assets/*.jpg',r=>r.abort());await broken.route('https://www.foodsafetykorea.go.kr/**',r=>r.abort());const bp=await broken.newPage();await bp.goto(BASE);await expect(bp.locator('.menu-card .image-failed')).toHaveCount(7);await expect(bp.locator('.menu-time')).toHaveCount(7);await shot(bp,'v8-image-failure');await bp.locator('.menu-card').first().click();await expect(bp.locator('.candidate, .detail-title').first()).toBeVisible();
- assert.deepEqual(errors,[]);await b.close();console.log('PASS: 1 fridge pick + 6 menu links in 국/반찬/한끼 요리, 320–1440 layouts/touch targets, mobile lower section, visible rationale, pantry persistence/reranking, all-excluded recovery, focus and image failure.');
+ const broken=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await broken.route('**/assets/**/*.jpg',r=>r.abort());await broken.route('https://www.foodsafetykorea.go.kr/**',r=>r.abort());const bp=await broken.newPage();await bp.goto(BASE);await expect(bp.locator('.menu-card .image-failed')).toHaveCount(7);await expect(bp.locator('.menu-time')).toHaveCount(7);await shot(bp,'v8-image-failure');await bp.locator('.menu-card').first().click();await expect(bp.locator('.candidate, .detail-title').first()).toBeVisible();
+ assert.deepEqual(errors,[]);await b.close();console.log('PASS: one photo feed with 7 menu links and in-photo categories, 320–1440 layouts/touch targets, mobile lower section, visible rationale, pantry persistence/reranking, all-excluded recovery, focus and image failure.');
 })().catch(e=>{console.error(e);process.exit(1)});

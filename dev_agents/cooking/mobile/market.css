@@ -1,59 +1,55 @@
-/* White grocery shelves, plum controls and small, softly lit product photographs. */
+/* Photo-led cooking, neutral controls and small ingredient photographs. */
 :root {
-  --ink:#282128; --muted:#6f6672; --line:#ece6ec; --subtle:#f7f5f7; --outer:#f4f0f4;
-  --plum:#714481; --accent:#eddef3; --accent-soft:#f8f2fa; --green:#43614a; --green-soft:#eff5ee;
+  --ink:#1c1d1b; --muted:#62645e; --line:#e6e8e0; --subtle:#f4f5f1; --outer:#eceee9;
+  --action:#1c1d1b; --accent:#f5d64e; --accent-soft:#f4f5f1; --green:#43614a; --green-soft:#eff5ee;
   --radius:14px; --nav-height:68px; --gutter:20px;
 }
 .app-header {height:62px;padding-inline:var(--gutter);border-bottom:1px solid var(--line)}
-.brand,.desktop-brand,.gate-brand {color:var(--plum);letter-spacing:-.035em}
-.brand-symbol {background:var(--accent-soft);color:var(--plum)}
+.brand,.desktop-brand,.gate-brand {color:var(--action);letter-spacing:-.035em}
+.brand-symbol {background:var(--accent-soft);color:var(--action)}
 #main {padding-top:20px}
 h1 {font-size:clamp(24px,6vw,29px);line-height:1.32}
 h2 {font-size:20px}
 .button {min-height:48px;border-radius:12px;font-size:15px}
-.button.primary,.button.yellow,.gate .button.primary {background:var(--plum);color:white}
-.button.secondary {background:var(--accent-soft);color:var(--plum)}
+.button.primary,.button.yellow,.gate .button.primary {background:var(--action);color:white}
+.button.secondary {background:var(--accent-soft);color:var(--action)}
 .chip {border-color:var(--line)}
-.chip[aria-pressed="true"],.chip.active {background:var(--accent-soft);color:var(--plum);border-color:var(--plum)}
-:focus-visible {outline-color:var(--plum)}
-.input {border-color:#cfc6d1}
+.chip[aria-pressed="true"],.chip.active {background:var(--accent-soft);color:var(--action);border-color:var(--action)}
+:focus-visible {outline-color:var(--action)}
+.input {border-color:#b3b7ac}
 .bottom-nav {padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
 .bottom-nav a {font-size:11px;min-height:55px;gap:2px}
-.bottom-nav a[aria-current="page"] {color:var(--plum)}
+.bottom-nav a[aria-current="page"] {color:var(--action)}
 .bottom-nav a[aria-current="page"] .nav-icon {background:var(--accent-soft)}
 .nav-icon {width:41px;height:27px}
-.home-intro {
-  min-height:140px;display:flex;align-items:center;padding:16px 6%;
-  background:#f1e6f8 url('assets/market/table.jpg') center/cover no-repeat;border-radius:16px;
-}
-.home-intro h1 {color:#462c50;font-size:clamp(26px,7.5vw,40px);max-width:49%;line-height:1.13;letter-spacing:-.04em}
+.home-intro {padding:6px 0 2px;min-height:0;background:none}
+.home-intro h1 {color:var(--ink);font-size:30px;line-height:1.25;letter-spacing:-.035em}
 .search-form {margin-top:14px}
 .search-form input {min-height:46px;padding:10px 53px 10px 15px;border:1px solid var(--line);background:var(--subtle);border-radius:12px;font-size:15px}
-.search-form button {top:1px;right:2px;background:transparent;color:var(--plum)}
+.search-form button {top:1px;right:2px;background:transparent;color:var(--action)}
 .home-pantry {margin-top:9px;padding:3px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:white}
-.home-pantry > a svg,.home-pantry .text-button,.menu-section > .section-heading a {color:var(--plum)}
+.home-pantry > a svg,.home-pantry .text-button,.menu-section > .section-heading a {color:var(--action)}
 .menu-section {margin-top:22px}
 .menu-section > .section-heading {margin-bottom:12px}
-.menu-grid:not(.course-grid) .menu-card {
-  display:grid;grid-template-columns:minmax(96px,36%) minmax(0,1fr);
-  grid-template-rows:auto auto auto auto;align-content:center;align-items:center;gap:2px 15px;
-  padding:10px;background:#faf7fb;border-radius:14px;
-}
-.menu-grid:not(.course-grid) .recipe-thumb {grid-column:1;grid-row:1 / 6;width:100%;height:100%;min-height:116px;aspect-ratio:1;margin:0;border-radius:10px}
-.menu-grid:not(.course-grid) .menu-card > :not(.recipe-thumb) {grid-column:2}
-.menu-grid:not(.course-grid) h3 {font-size:19px;line-height:1.3}
-.menu-grid:not(.course-grid) .menu-time,.menu-grid:not(.course-grid) .menu-reason {font-size:12px;margin:2px 0}
-.menu-grid:not(.course-grid) .menu-ingredients {display:none}
-.menu-grid:not(.course-grid) .menu-card .menu-open {justify-content:flex-start;min-height:26px;width:auto;margin:3px 0 0;background:transparent;color:var(--plum);font-size:13px}
-.menu-grid:not(.course-grid) .menu-open svg {width:16px;height:16px}
-.course-label {margin:22px 0 9px;font-size:16px;color:var(--ink)}
-.course-grid {gap:16px}
-.course-grid .menu-card .recipe-thumb,.course-grid .menu-card:first-child .recipe-thumb {border-radius:12px;aspect-ratio:1.32}
-.course-grid .menu-reason {color:var(--muted)}
+/* Two columns flow in reading order, with image proportions varied like a saved recipe board. */
+.home-feed {columns:2;column-gap:14px}
+.home-feed .menu-card {display:inline-block;width:100%;margin:0 0 24px;break-inside:avoid;vertical-align:top;border-radius:0}
+.menu-visual {position:relative;display:block;width:100%;margin-bottom:10px}
+.home-feed .menu-card .recipe-thumb,.home-feed .menu-card:first-child .recipe-thumb {display:block;width:100%;height:auto;aspect-ratio:4/5;margin:0;border-radius:14px}
+.home-feed .menu-card:nth-child(3n+2) .recipe-thumb {aspect-ratio:1}
+.home-feed .menu-card:nth-child(3n) .recipe-thumb {aspect-ratio:5/6}
+.menu-category {position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border-radius:7px;background:white;color:var(--ink);font-size:12px;font-weight:650;line-height:1.3}
+.menu-category .icon {width:14px;height:14px}
+.home-feed .menu-card h3,.home-feed .menu-card:first-child h3 {font-size:16px;line-height:1.4;letter-spacing:-.02em;margin:0 0 5px}
+.home-feed .menu-card .menu-time {font-size:12px;margin:0;color:var(--muted)}
+.home-feed .menu-card .menu-ingredients {display:block;font-size:12px;line-height:1.5;margin:5px 0 0;color:var(--muted)}
+.home-feed .menu-card .menu-reason {display:block;font-size:12px;line-height:1.5;margin:4px 0 0;color:var(--green)}
+.home-feed .menu-card .menu-open {display:none}
+.home-feed .menu-card:focus-visible {outline:2px solid var(--ink);outline-offset:4px;border-radius:14px}
 .recipe-thumb {display:block;background:var(--accent-soft) url('assets/market/basket.jpg') center/cover}
 .recipe-thumb.image-failed img,.recipe-thumb.image-failed .thumb-credit {display:block}
 .recipe-thumb-large {aspect-ratio:1.75}
-.thumb-credit {background:#322835db;color:white;font-size:10px;line-height:1.4}
+.thumb-credit {background:#1c1d1b;color:white;font-size:10px;line-height:1.4}
 .recipe-row > .recipe-thumb,.note-teaser > .recipe-thumb,.entry > .recipe-thumb {flex:0 0 70px;width:70px;height:70px;border-radius:10px}
 .recipe-row .recipe-thumb img {width:100%;height:100%;border-radius:0}
 .note-teaser {align-items:center}
@@ -62,10 +58,10 @@ h2 {font-size:20px}
 .candidate {border-color:var(--line)}
 .candidate-source,.candidate-time > span {color:var(--muted)}
 .selected-col,.compare-table .selected-col,.compare-reason,.pill.yellow,.notice.yellow {background:var(--accent-soft)}
-.step-controls .primary,.registration-footer .yellow {background:var(--plum);color:white}
-.progress-track span.done {background:var(--plum)}
-.tabs button[aria-selected="true"] {color:var(--plum);border-color:var(--plum)}
-.empty-symbol {color:var(--plum);background:var(--accent-soft)}
+.step-controls .primary,.registration-footer .yellow {background:var(--action);color:white}
+.progress-track span.done {background:var(--action)}
+.tabs button[aria-selected="true"] {color:var(--action);border-color:var(--action)}
+.empty-symbol {color:var(--action);background:var(--accent-soft)}
 .pantry-start {padding:20px 0 0;column-gap:12px;grid-template-columns:minmax(0,1fr) 92px;align-items:center}
 .pantry-start::before {content:'';grid-column:2;grid-row:1/3;width:92px;aspect-ratio:1;border-radius:14px;background:url('assets/market/basket.jpg') center/cover}
 .pantry-start-title,.pantry-start > .help {grid-column:1;margin:0}
@@ -82,7 +78,7 @@ h2 {font-size:20px}
   gap:4px;min-width:0;min-height:76px;padding:5px 3px;border:1px solid transparent;
   background:white;border-radius:10px;font-size:13px;line-height:1.35;overflow-wrap:anywhere
 }
-.fridge-chip[aria-expanded="true"] {border-color:var(--plum);box-shadow:none;background:var(--accent-soft)}
+.fridge-chip[aria-expanded="true"] {border-color:var(--action);box-shadow:none;background:var(--accent-soft)}
 .fridge-chip .fridge-tag {
   max-width:100%;padding:2px 4px;border-radius:6px;background:var(--subtle);color:var(--ink);
   font-size:11px;font-weight:650;line-height:1.45;font-variant-numeric:tabular-nums;word-break:keep-all
@@ -96,12 +92,12 @@ h2 {font-size:20px}
 .scan-progress {margin:24px 0;padding:30px 16px;background:var(--accent-soft);border-radius:16px;text-align:center}
 .scan-progress img {width:88px;height:88px;margin:0 auto 16px;border-radius:16px}
 .scan-progress p {margin:6px 0 15px;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
-.scan-progress progress {width:min(220px,80%);height:7px;accent-color:var(--plum)}
+.scan-progress progress {width:min(220px,80%);height:7px;accent-color:var(--action)}
 .scan-review {margin-top:20px}
 .scan-list {border-top:1px solid var(--line)}
 .scan-list .scan-product {display:grid;grid-template-columns:44px 58px minmax(0,1fr);gap:8px;align-items:center;padding:9px 0}
 .scan-select {display:grid;place-items:center;width:44px;min-height:58px;cursor:pointer}
-.scan-list input[type="checkbox"] {width:21px;height:21px;margin:0;accent-color:var(--plum)}
+.scan-list input[type="checkbox"] {width:21px;height:21px;margin:0;accent-color:var(--action)}
 .scan-fields {display:grid;grid-template-columns:minmax(0,1fr) minmax(56px,31%);gap:6px;align-items:center}
 .scan-fields .input {width:100%;min-width:0;min-height:44px;padding:6px 7px;border:1px solid var(--line);border-radius:8px;font-size:16px;line-height:1.3}
 .scan-name {font-weight:650}
@@ -113,7 +109,6 @@ h2 {font-size:20px}
   :root {--gutter:14px}
   .scan-list .scan-product {grid-template-columns:44px 46px minmax(0,1fr);gap:4px}
   .scan-product .market-item-photo {width:46px;height:46px}
-  .home-intro {min-height:112px}
 }
 @media(min-width:900px) {
   :root {--gutter:32px;--market-width:min(57vw,720px);--market-right:max(5vw,calc((100vw - 1080px) / 2))}
@@ -124,8 +119,6 @@ h2 {font-size:20px}
   .desktop-brand::before {content:'';display:block;width:72px;aspect-ratio:1;border-radius:14px;background:url('assets/market/basket.jpg') center/cover;margin-bottom:14px}
   .app-shell {width:var(--market-width);max-width:none;margin:20px var(--market-right) 0 auto;border-radius:18px;box-shadow:none}
   .bottom-nav,.registration-footer {width:var(--market-width);max-width:none;right:var(--market-right);left:auto;transform:none}
-  .home-intro {min-height:180px;background-position:center 54%}
-  .menu-grid:not(.course-grid) .recipe-thumb {max-height:168px;min-height:130px}
 }
 @media(max-height:500px) {.scan-review #scan-apply {position:static}.registration-footer {max-width:100%}}
 .pantry-quick .quick-search {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
@@ -136,7 +129,7 @@ h2 {font-size:20px}
 .pantry-quick .market-item-photo {width:100%;height:auto;aspect-ratio:1}
 .pantry-quick .chip > .icon {
   position:absolute;top:3px;right:3px;width:17px;height:17px;padding:2px;
-  background:white;border-radius:50%;color:var(--plum)
+  background:white;border-radius:50%;color:var(--action)
 }
 @media(min-width:900px) {.pantry-quick .quick-search {grid-template-columns:repeat(6,minmax(0,1fr))}}
 .scan-amount {display:flex;align-items:center;min-width:0;gap:5px;font-size:12px;color:var(--muted)}
@@ -146,7 +139,7 @@ h2 {font-size:20px}
 .scan-amount span {padding-left:5px}
 .scan-fields .scan-quantity {flex:1;width:4em;font-size:16px;min-height:38px}
 .scan-fields .input:hover {border-color:var(--line)}
-.scan-fields .input:focus {border-color:var(--plum);background:white;outline:1px solid var(--plum)}
+.scan-fields .input:focus {border-color:var(--action);background:white;outline:1px solid var(--action)}
 .scan-select {height:100%}
 .scan-product .market-item-photo {align-self:center}
 .gate form {align-self:flex-start}

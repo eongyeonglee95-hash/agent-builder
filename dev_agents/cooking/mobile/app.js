@@ -307,32 +307,31 @@
   function menuCard(item,index){
     const r=item.recipe;
     return `<a class="menu-card" href="${(r.public||r.house)&&item.count===1?`${href('recipe',r.id)}&from=home`:`#results?q=${encodeURIComponent(item.dish)}`}" aria-label="${esc(item.dish)} 레시피 보기">
-      ${recipeImage(r)}<h3>${esc(item.dish)}</h3><p class="menu-time">${icon('clock')}${esc(paceLabel(r))}</p>
+      <span class="menu-visual">${recipeImage(r)}<span class="menu-category">${icon(courseOf(r)==='국'?'plate':courseOf(r)==='반찬'?'pan':'plate')}${esc(courseOf(r))}</span></span><h3>${esc(item.dish)}</h3><p class="menu-time">${icon('clock')}${esc(paceLabel(r))}</p>
       <p class="menu-ingredients">${(r.mainIngredients||r.ingredients.slice(0,3).map(i=>i.name)).map(esc).join(' · ')}</p>
       <p class="menu-reason">${esc(index===0&&item.rescue?.length?`${item.reasons[0]}. 오늘 먼저 써요`:index===0&&item.have.length?`냉장고 속 ${fridgeNames(item).join('·')}${item.have.length>3?' 등':''}${withRo(item.have.length>3?'등':fridgeNames(item).at(-1))} 만들어요`:item.reasons[0])}</p>
       ${item.review.members.some(m=>m.allergens.length)?'<p class="menu-check">원문·제품 표시 확인</p>':''}
       <span class="menu-open">${index===0?`${icon('pan')}이걸로 뚝딱`:`${item.count>1?`레시피 ${item.count}개 보기`:'레시피 보기'}${icon('chevron')}`}</span></a>`;
   }
-  // 오늘의 한끼: 국 2, 반찬 2, 한끼 요리 2. 모자란 칸은 비워 둔다.
-  // 맨 위에 오늘 가장 잘 맞는 하나를 크게, 그 아래 국·반찬·한끼 요리 2개씩(맨 위 메뉴는 빼고).
+  // 사진 목록 하나에 추천 순서대로 보여주고, 분류는 사진 안에 표시한다.
   // 평일에는 1시간 넘게 걸리는 메뉴를 빼고, 토·일과 공휴일(대체공휴일 포함)에는 같이 추천한다. 해마다 목록을 늘린다.
   const HOLIDAYS=new Set(['2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-02','2026-05-05','2026-05-25','2026-06-03','2026-08-17','2026-09-24','2026-09-25','2026-09-28','2026-10-05','2026-10-09','2026-12-25','2027-01-01','2027-02-08','2027-02-09','2027-03-01','2027-05-05','2027-05-13','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-04','2027-10-11','2027-12-27']);
   const weekend=()=>{const d=new Date(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return [0,6].includes(d.getDay())||HOLIDAYS.has(k);};
-  function pickByCourse(ranked){
+  function pickHomeMenus(ranked){
     // 냉장고 재료를 가장 많이 쓰는 메뉴를 맨 위로. 냉장고가 비었으면 그냥 1등.
     // 기한이 다가온 재료를 쓰는 메뉴가 있으면 그게 먼저.
     const fridge=ranked.filter(item=>item.have.length>=Math.min(2,Math.max(...ranked.map(x=>x.have.length))));
     const top=ranked.find(item=>item.rescue?.length)||fridge[0]||ranked[0];
-    return {top,groups:COURSES.map(([course,label])=>[label,ranked.filter(item=>item!==top&&courseOf(item.recipe)===course).slice(0,2)]).filter(([,items])=>items.length)};
+    return top?[top,...ranked.filter(item=>item!==top).slice(0,6)]:[];
   }
   function home() {
-    const recent=state.entries[0],recommended=pickByCourse(R.rank({recipes:all().filter(r=>(!r.public||r.everyday)&&(weekend()||estMinutes(r)<=45)),family:state.family,pantry:state.pantry,entries:state.entries,limit:Infinity}).items);
+    const recent=state.entries[0],recommended=pickHomeMenus(R.rank({recipes:all().filter(r=>(!r.public||r.everyday)&&(weekend()||estMinutes(r)<=45)),family:state.family,pantry:state.pantry,entries:state.entries,limit:Infinity}).items);
     return `<div class="home-intro"><h1>오늘 뭐 먹지?</h1></div>
       <form class="search-form" id="search-form"><label class="sr-only" for="search">만들고 싶은 요리나 재료</label><input id="search" name="query" type="search" maxlength="80" placeholder="먹고 싶은 거, 있는 재료" required enterkeyhint="search" autocomplete="off"><button aria-label="레시피 찾기" type="submit">${icon('search')}</button></form>
       <div class="home-pantry"><a href="#pantry">${icon('fridge')}냉장고 <span>${state.pantry.ingredients.length}개${urgentItems().length?` · 얼른 먹어요 ${urgentItems().length}개`:''}</span></a>${state.pantry.ingredients.length?`<button class="text-button" data-action="pantry-search">냉털하기 ${icon('chevron')}</button>`:`<a class="text-button" href="#pantry">재료 추가 ${icon('plus')}</a>`}</div>
       ${state.active?`<a class="resume-row" href="#cook">${icon('pan')}<span><strong>${esc(state.active.title)}</strong><small>${(state.active.step||0)+1}단계부터 계속</small></span>${icon('chevron')}</a>`:''}
       <section class="section menu-section" aria-labelledby="menu-heading"><div class="section-heading"><h2 id="menu-heading">오늘의 한끼</h2><a class="text-button" href="#family">우리 가족 ${icon('chevron')}</a></div>
-      ${recommended.top?`<div class="menu-grid">${menuCard(recommended.top,0)}</div>${recommended.groups.map(([label,items])=>`<h3 class="course-label">${label}</h3><div class="menu-grid course-grid">${items.map(x=>menuCard(x,1)).join('')}</div>`).join('')}`:`<div class="notice"><p>우리 가족이 먹을 수 있는 메뉴가 아직 없어요.</p><a class="text-button" href="#create">내 레시피 등록 ${icon('plus')}</a></div>`}
+      ${recommended.length?`<div class="home-feed">${recommended.map((item,index)=>menuCard(item,index)).join('')}</div>`:`<div class="notice"><p>우리 가족이 먹을 수 있는 메뉴가 아직 없어요.</p><a class="text-button" href="#create">내 레시피 등록 ${icon('plus')}</a></div>`}
       <details class="recommendation-rules"><summary>추천 기준</summary><p>냉장고 재료와 요리 시간, 지난번 평가를 보고 골랐어요. 최근에 먹은 건 뒤로 뺐어요.</p><p>피할 재료가 든 메뉴는 뺐어요. 그래도 전체 재료와 제품 표시는 직접 확인해 주세요.</p></details>
       </section>
       ${recent?`<section class="section recent-cook"><div class="section-heading"><h2>최근 요리</h2><a class="text-button" href="#notes">전체 보기</a></div><a class="note-teaser" href="${href('entry',recent.id)}">${recipeImage(recent.recipeSnapshot||recipe(recent.recipeId)||{title:recent.title})}<div><strong>${esc(recent.title)}</strong><p>${esc(recent.next||advice(recent))}</p></div>${icon('chevron')}</a><button class="button secondary" data-action="recook" data-id="${esc(recent.id)}">${icon('pan')}다시 만들기</button></section>`:''}
