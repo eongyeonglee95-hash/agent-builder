@@ -120,6 +120,22 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;back
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;z-index:11}
 .toast.show{opacity:1}
 .review-summary{font-size:15px;line-height:1.6}.review-shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.review-shots figure{margin:0}.review-shots img{width:100%;height:180px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:8px}.review-shots figcaption{font-size:12px;line-height:1.5;margin-top:5px}.review-check{display:flex;gap:10px;align-items:start;padding:12px 0;font-size:15px;line-height:1.5;cursor:pointer}.review-check input{margin-top:4px;flex-shrink:0;width:20px;height:20px;accent-color:#36543f}.review-complete{margin-top:14px;min-height:44px}.review-complete:disabled{opacity:.45;cursor:not-allowed}.review-meta{font-size:12px;color:var(--muted);line-height:1.5}.review-findings{font-size:14px;line-height:1.7;padding-left:20px}.review-blocked{color:#a13d30}
+.board-link{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:16px 18px;background:var(--blue-soft);border-radius:16px;color:var(--blue);font-weight:700}
+.board-link small{display:block;color:var(--sub);font-size:13px;font-weight:400}
+.board-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+.board-tools label{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:14px}
+.board-tools select{min-height:42px;padding:8px 34px 8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.board-summary{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding:0 0 4px}
+.board-summary span{flex:none;padding:8px 11px;border-radius:10px;background:var(--card);font-size:13px;color:var(--sub)}
+.board-summary b{color:var(--ink)}
+.agg-task{display:block;text-decoration:none}
+.agg-task .project{font-size:12px;color:var(--muted);margin:0 0 5px}
+.agg-task .tt{font-size:14px}
+.agg-task .task-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px;font-size:12px;color:var(--muted)}
+.task-attachment{color:var(--blue);font-weight:600}
+.project-preview{display:inline-flex;align-items:center;gap:8px}
+@media(max-width:899px){.page.wide{width:100%;min-width:0}.kanban{grid-template-columns:minmax(0,1fr);min-width:0;width:100%;overflow-x:visible}.col,.list,.task,.agg-task{min-width:0;max-width:100%;width:100%}.agg-task .tt{display:block;overflow-wrap:anywhere}.board-summary{margin-inline:-4px}.review-shots{grid-template-columns:repeat(2,minmax(0,1fr))}.review-shots img{height:150px}}
+@media(max-width:520px){.board-tools{display:grid;grid-template-columns:1fr;gap:8px}.board-tools label{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;min-width:0}.board-tools select{width:100%;min-width:0}.board-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.board-summary span{white-space:nowrap}.agg-task .tt span{min-width:0;overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -152,7 +168,7 @@ const short=t=>{let a=t||'',b='';const m=a.match(/^(.*?)\s*\(([^()]*)\)\s*$/);if
 const progress=t=>{const s=t.steps||[],ok=s.filter(x=>x.startsWith('✓')).length,cur=s.find(x=>!x.startsWith('✓'));return{n:s.length,ok,cur:cur?cur.replace(/^\[결정\]\s*/,'').replace(/\s*\([^)]*\)\s*$/,''):''}};
 const avatar=a=>{const [bg,fg]=COLORS[a.dir]||['#f2f4f6','#4e5968'];return `<span class="avatar" style="background:${bg};color:${fg}">${esc(a.name[0])}</span>`};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)}
-const route=()=>{const h=location.hash.slice(1);const m=h.match(/^\/agent\/([^?]+)(?:\?tab=(\w+))?/);return m?{page:'agent',dir:m[1],tab:m[2]||'tasks'}:{page:'home'}};
+const route=()=>{const h=location.hash.slice(1);if(h.startsWith('/board')){const q=new URLSearchParams(h.split('?')[1]||'');return{page:'board',assignee:q.get('assignee')||'all',project:q.get('project')||'all'}}const m=h.match(/^\/agent\/([^?]+)(?:\?(.+))?/);if(!m)return{page:'home'};const q=new URLSearchParams(m[2]||'');return{page:'agent',dir:m[1],tab:q.get('tab')||'tasks',open:q.get('open')||''}};
 let cache={},openTask=null,dragging=null,dragFrom=null,moved=false,showAllDone=false;
 
 // ---------- 첫 화면 ----------
@@ -162,7 +178,8 @@ function home(list){
   const sub=a=>{if(!a.counts)return `${a.owner?`${a.owner} 담당 · `:''}할 일 목록 없음 · ${when(a.lastDate)}`;const c=a.counts,parts=[];
     if(c.doing)parts.push(`<b>진행 중 ${c.doing}</b>`);if(c.review)parts.push(`<b>확인 ${c.review}</b>`);parts.push(`할 일 ${c.todo}`);return parts.join(' · ')+` · ${when(a.lastDate)}`};
   return `<div class="page"><div class="topbar"><span class="t"></span><span class="time" id="time"></span></div>
-    <h1>내 에이전트</h1><p class="lead">${list.length}개 · 누르면 할 일과 개발 정보가 나와요</p>
+    <h1>에이전트 작업 보드</h1><p class="lead">프로젝트별 진행과 담당자별 작업을 한곳에서 봐요.</p>
+    <a class="board-link" href="#/board"><span>전체 작업 모아보기<small>모든 에이전트의 카드를 상태·담당별로 모아요</small></span>${chev}</a>
     <section class="card"><div class="card-title">오늘 확인할 것<span>${checks.length}</span></div>
       ${checks.length?checks.slice(0,6).map(x=>`<a class="row alert-row" href="#/agent/${x.a.dir}"><span class="dot"></span><div class="main"><div class="sub" style="color:var(--muted);font-size:13px">${esc(x.a.name)}</div><div style="font-weight:600">${plain(x.text)}</div></div>${chev}</a>`).join(''):'<p class="empty-line">지금은 없어요.</p>'}</section>
     <section class="card"><div class="card-title">에이전트</div>
@@ -206,9 +223,25 @@ function infoTab(a){
 function agentPage(a,tab){
   return `<div class="page ${tab==='tasks'?'wide':''}"><div class="topbar"><a class="back" href="#/" aria-label="뒤로">${backIcon}</a><span class="t">${esc(a.name)}</span><span class="time" id="time"></span></div>
     <div class="hero"><div style="display:flex;gap:14px;align-items:center">${avatar(a)}<div><h1>${esc(a.name)}${a.owner?`<span class="owner ${whoCls(a.owner)}">${esc(a.owner)} 담당</span>`:''}</h1><div class="lead" style="margin:0">${esc(a.desc)}</div></div></div>
-      <div class="actions">${a.live?`<a class="btn primary" href="${esc(a.live)}" target="_blank" rel="noopener"><span class="st" data-ping="${esc(a.live)}"></span>우리 앱 열기</a>`:''}${a.local?`<a class="btn" href="${esc(a.local)}" target="_blank" rel="noopener"><span class="st" data-ping="${esc(a.local)}"></span>고치는 중인 앱</a>`:''}<a class="btn" href="${esc(a.repo)}" target="_blank" rel="noopener">깃허브</a></div></div>
+      <div class="actions">${a.live?`<a class="btn primary" href="${esc(a.live)}" target="_blank" rel="noopener"><span class="st" data-ping="${esc(a.live)}"></span>우리 앱 열기</a>`:''}${a.local?`<a class="btn" href="${esc(a.local)}" target="_blank" rel="noopener"><span class="st" data-ping="${esc(a.local)}"></span>고치는 중인 앱</a>`:''}${a.preview?`<a class="btn project-preview" href="${esc(a.preview)}" target="_blank" rel="noopener">목업 보기</a>`:''}<a class="btn" href="${esc(a.repo)}" target="_blank" rel="noopener">깃허브</a></div></div>
     <div class="seg" role="tablist"><button role="tab" aria-selected="${tab==='tasks'}" data-tab="tasks">할 일</button><button role="tab" aria-selected="${tab==='info'}" data-tab="info">개발 정보</button></div>
     ${tab==='tasks'?tasksTab(a):infoTab(a)}</div>`;
+}
+
+function aggregatePage(data,assignee,project){
+  const projects=data.projects||[],all=data.tasks||[],shown=all.filter(t=>(assignee==='all'||t.assignee===assignee)&&(project==='all'||t.dir===project));
+  const counts=Object.fromEntries(STAGES.map(([k])=>[k,shown.filter(t=>t.stage===k).length]));
+  const agents=['all',...new Set(all.map(t=>t.assignee).filter(Boolean))];
+  const filtered=Object.fromEntries(STAGES.map(([k])=>[k,shown.filter(t=>t.stage===k)]));
+  const opts=(items,current,label)=>items.map(x=>`<option value="${esc(x.value)}" ${x.value===current?'selected':''}>${esc(x.label)}</option>`).join('');
+  const projectOptions=[{value:'all',label:'모든 프로젝트'},...projects.map(p=>({value:p.dir,label:p.name}))];
+  const agentOptions=[{value:'all',label:'모든 담당자'},...agents.slice(1).map(x=>({value:x,label:x==='미지정'?'담당 미정':x}))];
+  const links=projects.filter(p=>p.preview&&(project==='all'||p.dir===project)).map(p=>`<a class="btn project-preview" href="${esc(p.preview)}" target="_blank" rel="noopener">${esc(p.name)} 목업</a>`).join('');
+  return `<div class="page wide"><div class="topbar"><a class="back" href="#/" aria-label="에이전트 목록">${backIcon}</a><span class="t">전체 작업 보드</span><span class="time" id="time"></span></div>
+    <div class="hero"><h1>모든 에이전트의 작업</h1><div class="lead" style="margin:0">카드는 각 프로젝트의 원본 할 일과 검수 이미지로 이어져요.</div><div class="actions">${links}</div></div>
+    <div class="board-tools"><label>담당<select id="board-assignee">${opts(agentOptions,assignee)}</select></label><label>프로젝트<select id="board-project">${opts(projectOptions,project)}</select></label></div>
+    <div class="board-summary">${STAGES.map(([k,name])=>`<span><b>${counts[k]}</b> ${name}</span>`).join('')}<span><b>${shown.length}</b> 전체 카드</span></div>
+    <div class="kanban">${STAGES.map(([k,name,desc])=>`<section class="col ${k}"><div class="col-h"><h2>${name}</h2><span class="c">${filtered[k].length}</span></div><div class="col-d">${desc||'완료된 작업'}</div><div class="list">${filtered[k].length?filtered[k].map(t=>{const p=progress(t),id=t.id||'';return `<a class="task agg-task ${esc(t.cat||'X')}" href="#/agent/${encodeURIComponent(t.dir)}?tab=tasks${id?`&open=${encodeURIComponent(id)}`:''}"><div class="project">${esc(t.project)}${t.group?` · ${esc(t.group)}`:''}</div><div class="tt"><span>${plain(short(t.title)[0])}</span></div><div class="meta"><span>${esc(id)}</span><span class="who ${whoCls(t.assignee)}">${esc(t.assignee==='미지정'?'담당 미정':t.assignee)}</span></div>${p.n&&t.stage!=='done'&&t.stage!=='todo'?`<div class="bar"><span style="width:${Math.round(p.ok/p.n*100)}%"></span></div><div class="prog">${p.ok}/${p.n}단계${p.cur?` · ${plain(p.cur)}`:''}</div>`:''}<div class="task-foot"><span>${t.editable?'프로젝트 보드에서 열기':'읽기 전용 원본'}</span>${t.screenshotCount?`<span class="task-attachment">검수 캡처 ${t.screenshotCount}</span>`:t.hasReview?'<span class="task-attachment">검수 기록</span>':''}</div></a>`}).join(''):'<p class="none">비어 있어요</p>'}</div></section>`).join('')}</div></div>`;
 }
 
 // ---------- 카드 자세히 ----------
@@ -234,10 +267,13 @@ let lastKey='';
 async function load(force){
   const r=route();
   try{
-    const data=await (await fetch(r.page==='home'?'/api/agents':`/api/agents/${encodeURIComponent(r.dir)}`,{cache:'no-store'})).json();
+    const endpoint=r.page==='home'?'/api/agents':r.page==='board'?'/api/board':`/api/agents/${encodeURIComponent(r.dir)}`;
+    const data=await (await fetch(endpoint,{cache:'no-store'})).json();
     const key=JSON.stringify([r,data,showAllDone]);
     if(key!==lastKey||force){lastKey=key;if(dragging)return;
-      if(r.page==='home')$('#app').innerHTML=home(data);else{cache.cur=data;$('#app').innerHTML=agentPage(data,r.tab);if(openTask)openDrawer(openTask)}
+      if(r.page==='home')$('#app').innerHTML=home(data);
+      else if(r.page==='board')$('#app').innerHTML=aggregatePage(data,r.assignee,r.project);
+      else{cache.cur=data;$('#app').innerHTML=agentPage(data,r.tab);if(r.open)openDrawer(r.open);else if(openTask)openDrawer(openTask)}
       ping();}
     const t=$('#time');if(t)t.textContent=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 기준';
   }catch{$('#app').innerHTML='<div class="page"><h1>못 불러왔어요</h1><p class="lead">저장소 폴더에서 node tools/taskboard/server.mjs 를 켜 주세요.</p></div>'}
@@ -255,7 +291,12 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('[data-more]')){showAllDone=true;return load(true)}
   if(e.target.closest('[data-review-complete]'))return saveReview({action:'complete'});
   const cp=e.target.closest('[data-copy]');if(cp){try{await navigator.clipboard.writeText($(cp.dataset.copy).textContent);toast('복사했어요')}catch{toast('복사하지 못했어요')}return}
-  const o=e.target.closest('.task,[data-open]');if(o&&!moved){const id=o.dataset.id||o.dataset.open;if(id)openDrawer(id)}
+  const o=e.target.closest('.task,[data-open]');if(o&&!moved&&!o.classList.contains('agg-task')){const id=o.dataset.id||o.dataset.open;if(id)openDrawer(id)}
+});
+document.addEventListener('change',e=>{
+  if(!e.target.matches('#board-assignee,#board-project'))return;
+  const r=route(),assignee=e.target.id==='board-assignee'?e.target.value:r.assignee,project=e.target.id==='board-project'?e.target.value:r.project;
+  location.hash=`#/board?assignee=${encodeURIComponent(assignee)}&project=${encodeURIComponent(project)}`;
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();if(e.key==='Enter'&&e.target.classList?.contains('task'))openDrawer(e.target.dataset.id)});
 document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.task');if(!c||c.draggable!==true&&c.getAttribute('draggable')!=='true')return;moved=true;dragging=c.dataset.id;dragFrom=c.closest('.list').dataset.col;c.classList.add('dragging')});

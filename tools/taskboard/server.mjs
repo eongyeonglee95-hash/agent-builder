@@ -18,7 +18,7 @@ const REPO_URL = 'https://github.com/eongyeonglee95-hash/agent-builder';
 
 // 폴더마다 사람이 읽는 이름·한 줄 설명·실행 방법. 없는 폴더는 README 첫 줄로 채운다.
 const META = {
-  cooking: { name: '우리집 한끼', desc: '가족 요리·냉장고 앱', run: 'cd dev_agents/cooking && node server.mjs', local: 'http://127.0.0.1:4175/' },
+  cooking: { name: '우리집 한끼', desc: '가족 요리·냉장고 앱', run: 'cd dev_agents/cooking && node server.mjs', local: 'http://127.0.0.1:4175/', preview: 'http://127.0.0.1:4176/prototypes/our-table-polish.html' },
   'retire-together': { name: '둘이서은퇴', desc: '부부 연금·현금 리밸런싱 가계 노트', run: 'cd dev_agents/retire-together && sh scripts/dev-web.sh --restart', local: 'http://127.0.0.1:5180/' },
   'english-daily': { name: '하루 한 장', desc: '영어 작문 노트·코치', run: 'cd dev_agents/english-daily && npm run dev', owner: 'Codex' },
   saju: { name: '사주', desc: '2027 신년운세 (다섯 렌즈)', run: '아직 실행할 앱이 없어요 (조사 단계)' },
@@ -49,7 +49,6 @@ export function parseTasks(md) {
       else if (h2 === '할 일') { t.stage = t.who && !/추천/.test(t.who) ? 'build' : 'todo'; d.tasks.push(t); }
       continue;
     }
-    header = null;
     if (h2 === '순서' && line) d.order = line.split('→').map(x => x.trim()).filter(Boolean);
     if (h2 === '결정' && line.startsWith('- ')) d.decisions.push(line.slice(2));
     if (h2 === '완료' && line.startsWith('- ')) {
@@ -165,12 +164,27 @@ async function detail(dir) {
     .map(l => { const [date, who, msg] = l.split('\t'); return { date, who, msg }; });
   const top = (await readdir(base).catch(() => [])).filter(f => f.endsWith('.md'));
   const docs = (await readdir(path.join(base, 'docs')).catch(() => [])).filter(f => f.endsWith('.md')).map(f => `docs/${f}`);
-  return { ...s, run: meta.run || '', repo: `${REPO_URL}/tree/main/dev_agents/${dir}`, docs: [...top, ...docs].slice(0, 30), log, tasks, reviews: await reviews(base) };
+  return { ...s, run: meta.run || '', preview: meta.preview || '', repo: `${REPO_URL}/tree/main/dev_agents/${dir}`, docs: [...top, ...docs].slice(0, 30), log, tasks, reviews: await reviews(base) };
 }
 async function agents() {
   const dirs = (await readdir(agentsDir, { withFileTypes: true })).filter(e => e.isDirectory() && !e.name.startsWith('.')).map(e => e.name);
   const list = await Promise.all(dirs.map(summary));
   return list.sort((a, b) => b.lastDate.localeCompare(a.lastDate));
+}
+async function aggregateBoard() {
+  const list = await agents(), projects = await Promise.all(list.map(a => detail(a.dir)));
+  const tasks = projects.flatMap(project => {
+    if (!project.tasks) return [];
+    const active = project.tasks.tasks || [];
+    const mine = (project.tasks.mine || []).map(t => ({ ...t, stage: 'review', who: '사용자 확인' }));
+    return [...active, ...mine].map(task => {
+      const who = task.who || project.owner || '';
+      const assignee = /claude/i.test(who) ? 'Claude' : /codex|gpt/i.test(who) ? 'Codex' : /사용자/.test(who) ? '사용자' : '미지정';
+      return { ...task, dir: project.dir, project: project.name, assignee, editable: project.editable,
+        hasReview: Boolean(project.reviews?.[task.id]), screenshotCount: project.reviews?.[task.id]?.screenshots?.length || 0 };
+    });
+  });
+  return { projects: projects.map(p => ({ dir:p.dir, name:p.name, preview:p.preview || '' })), tasks };
 }
 
 // ---------- HTTP ----------
@@ -184,6 +198,7 @@ createServer(async (req, res) => {
   try {
     if (p === '/' || p === '/index.html') return send(res, 200, await readFile(path.join(here, 'index.html'), 'utf8'), 'text/html; charset=utf-8');
     if (p === '/api/agents') return send(res, 200, await agents());
+    if (p === '/api/board') return send(res, 200, await aggregateBoard());
     const shot=p.match(/^\/review-assets\/([a-z0-9-]+)\/(.+)$/);
     if(shot){const d=await safeDir(shot[1]);const asset=d&&await screenshot(path.join(agentsDir,d),decodeURIComponent(shot[2]));if(!asset)return send(res,404,{});res.writeHead(200,{'content-type':asset.type,'cache-control':'no-store','x-content-type-options':'nosniff'});return res.end(asset.data);}
     const rv=p.match(/^\/api\/agents\/([a-z0-9-]+)\/reviews\/([A-D]-\d+)$/);
