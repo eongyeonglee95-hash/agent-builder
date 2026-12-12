@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>우리집 한끼</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" as="font" type="font/woff2" href="webfonts/WantedSansVariable.woff2" crossorigin>
+  <link rel="stylesheet" href="../fridge.css">
+  <link rel="stylesheet" href="system.css">
+  <link rel="stylesheet" href="app.css">
+  <script src="../../mobile/pantry.js" defer></script>
+  <script src="ui.js" defer></script>
+  <script src="kitchen.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="device" id="device">
+    <main id="screen" tabindex="-1"></main>
+    <nav class="tabbar" aria-label="주요 메뉴"></nav>
+    <div id="message" role="status" hidden></div>
+  </div>
+  <dialog id="drawer" aria-labelledby="drawer-title"></dialog>
+</body>
+</html>

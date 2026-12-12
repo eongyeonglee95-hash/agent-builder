@@ -1,0 +1,76 @@
+{
+  "revision": "2026-12-13-type",
+  "reviewedAt": "2026-12-13T00:42:11+09:00",
+  "reviewer": "Codex",
+  "url": "http://127.0.0.1:4176/prototypes/hankki/system.html",
+  "environment": "로컬 HTML · Playwright Chromium과 WebKit · 휴대폰 너비 320·375·390·430px, 비교 화면 1100px · 아이폰 실기기 미확인",
+  "summary": "베이글 팻 원 로고, 원티드 산스 제목과 본문, 흰 바탕과 노란 선택 표시를 기본으로 두었습니다. 다섯 메뉴에서 글꼴과 색상을 직접 바꿀 수 있습니다.",
+  "blocked": false,
+  "findings": [
+    "390px에서 첫 요리의 이름, 조리 시간, 기한과 먼저 쓸 재료 네 개가 이어집니다. 냉장고의 상부칸과 하부칸에는 한 줄에 네 개씩 사진 아래로 날짜가 보입니다.",
+    "320px에서도 사진 넣기와 추가 버튼이 한 줄에 들어갑니다. 전체 14개 중 3일 이내는 4개, 7일 이내는 9개가 표시됩니다. 기한이 가까운 재료는 작은 점과 날짜로 구분했습니다.",
+    "1100px에서는 로고 11종이 한 번에 보이고 375px에서는 목록을 스크롤할 수 있습니다. 두 브라우저에서 로고 11종, 제목 11종, 본문 3종의 로딩과 적용, 강조색 4개, 메뉴를 포함한 시안 주소를 확인했습니다.",
+    "재료 등록과 삭제 되돌리기, 조리 시간을 뺀 레시피 저장과 수정, 검색과 장보기, 식사 기록과 가족 추가를 확인했습니다. 입력값은 새로고침 후에도 같은 브라우저에 남습니다.",
+    "사진 넣기는 예시 재료 네 개를 씁니다. 운영 앱과 ChatGPT Site에는 배포하지 않았습니다. 실기기 입력과 실제 사진 인식은 확인 범위에 포함되지 않습니다."
+  ],
+  "screenshots": [
+    {
+      "file": "B-17/2026-12-13-type/guide.png",
+      "caption": "글꼴 11종과 기본 시안"
+    },
+    {
+      "file": "B-17/2026-12-13-type/today.png",
+      "caption": "오늘 한끼 · 390px"
+    },
+    {
+      "file": "B-17/2026-12-13-type/pantry.png",
+      "caption": "우리집 냉장고 · 390px"
+    },
+    {
+      "file": "B-17/2026-12-13-type/small.png",
+      "caption": "3일 이내 · 320px"
+    },
+    {
+      "file": "B-17/2026-12-13-type/notes.png",
+      "caption": "먹은 기록 · 390px"
+    },
+    {
+      "file": "B-17/2026-12-13-type/shelf.png",
+      "caption": "우리집 손맛 · 390px"
+    },
+    {
+      "file": "B-17/2026-12-13-type/sheet.png",
+      "caption": "레시피 등록 · 430px"
+    },
+    {
+      "file": "B-17/2026-12-13-type/family.png",
+      "caption": "우리 가족 · 390px"
+    },
+    {
+      "file": "B-17/2026-12-13-type/webkit.png",
+      "caption": "검은고딕과 LINE Seed KR · WebKit"
+    },
+    {
+      "file": "B-17/2026-12-13-type/mobile-chooser.png",
+      "caption": "제목 선택 · WebKit 375px"
+    },
+    {
+      "file": "B-17/2026-12-13-type/webkit-photo.png",
+      "caption": "사진 등록 예시 · WebKit 375px"
+    }
+  ],
+  "checks": [
+    {
+      "id": "type-choice",
+      "label": "베이글 팻 원 로고와 원티드 산스 제목 조합이 마음에 들어요."
+    },
+    {
+      "id": "yellow-mark",
+      "label": "선택한 메뉴와 저장 표시를 노랑으로 구별하기 편해요."
+    },
+    {
+      "id": "device-dates",
+      "label": "휴대폰에서 냉장고 사진과 날짜가 잘 보여요."
+    }
+  ]
+}

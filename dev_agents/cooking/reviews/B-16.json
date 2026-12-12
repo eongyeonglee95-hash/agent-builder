@@ -1,0 +1,55 @@
+{
+  "revision": "2026-12-13-color",
+  "reviewedAt": "2026-12-13T00:07:51+09:00",
+  "reviewer": "Codex",
+  "url": "http://127.0.0.1:4176/prototypes/palette/?view=fridge&tone=teal",
+  "environment": "로컬 색상 비교 · Chromium 320·390·1260px · 예시 재료 · 아이폰 실기기 미확인",
+  "summary": "오늘 한끼와 냉장고에서 같은 사진과 배치로 기존 색과 청록, 파랑, 자주를 비교했습니다. 이후 B-17에서 흰 바탕에 원래 노랑을 쓰는 조합으로 바꿨습니다.",
+  "blocked": false,
+  "findings": [
+    "오늘 한끼의 베이지색 바탕과 메뉴, 냉장고의 나무색 선반과 찬장을 흰색과 회색으로 바꿨습니다. 사진 색과 글자 크기는 양쪽이 같습니다.",
+    "320px에서 첫 메뉴 제목과 조리 시간이 보이고, 390px에서 재료 네 열과 날짜가 겹치지 않습니다. 3일 이내를 누르면 밑줄이 옮겨가고 재료가 4개 남습니다.",
+    "흰색 바탕의 보조 글자와 청록색 명암비는 각각 6.00 대 1과 6.61 대 1입니다. 청록, 파랑, 자주, 기존 배색으로 바뀌는 것을 확인했습니다.",
+    "오늘 한끼는 고정 화면이며 냉장고는 예시 데이터를 씁니다. 운영 앱과 ChatGPT Site에는 반영하지 않았습니다."
+  ],
+  "screenshots": [
+    {
+      "file": "B-16/2026-12-13-color/today.png",
+      "caption": "오늘 한끼 · 기존과 추천"
+    },
+    {
+      "file": "B-16/2026-12-13-color/fridge.png",
+      "caption": "냉장고 · 기존과 추천"
+    },
+    {
+      "file": "B-16/2026-12-13-color/teal.png",
+      "caption": "청록 · 390px"
+    },
+    {
+      "file": "B-16/2026-12-13-color/blue.png",
+      "caption": "파랑 · 390px"
+    },
+    {
+      "file": "B-16/2026-12-13-color/plum.png",
+      "caption": "자주 · 390px"
+    },
+    {
+      "file": "B-16/2026-12-13-color/filter.png",
+      "caption": "3일 이내 · 390px"
+    },
+    {
+      "file": "B-16/2026-12-13-color/today-small.png",
+      "caption": "오늘 한끼 · 320px"
+    }
+  ],
+  "checks": [
+    {
+      "id": "white-ink",
+      "label": "흰 바탕에서 사진과 날짜가 잘 보여요."
+    },
+    {
+      "id": "teal-choice",
+      "label": "우리집 한끼의 강조색으로 짙은 청록이 좋아요."
+    }
+  ]
+}

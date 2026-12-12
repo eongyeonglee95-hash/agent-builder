@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>우리집 한끼 · 디자인 시스템</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="system.css">
+  <link rel="stylesheet" href="guide.css">
+  <script defer src="ui.js"></script>
+  <script defer src="guide.js"></script>
+</head>
+<body>
+  <main class="studio">
+    <section class="panel" aria-label="글꼴과 색상">
+      <header class="row between">
+        <h1 class="row"><img src="mark.svg" width="30" height="30" alt="">우리집 한끼</h1>
+        <button id="defaults" class="link">처음 조합</button>
+      </header>
+      <div class="row between headline"><h2>글꼴과 색상</h2><button class="link" id="rules">사용 기준</button></div>
+      <div id="roles" class="pill-choice" role="group" aria-label="글꼴 적용 위치">
+        <button data-role="brand">로고</button>
+        <button data-role="titles">제목</button>
+        <button data-role="font">본문</button>
+        <button data-role="accent">강조색</button>
+      </div>
+      <div class="options" id="options" role="group" aria-label="글꼴 선택"></div>
+      <footer class="row between">
+        <button id="copy" class="btn soft">링크 복사</button>
+        <a href="./" class="btn" id="open" target="_blank" rel="noopener">시안 열기 <span aria-hidden="true">↗</span></a>
+      </footer>
+    </section>
+    <div class="touchbar">
+      <button class="row" id="choose"><span id="summary"></span><span class="arrows" aria-hidden="true">⌄</span></button>
+      <a id="direct" href="./" target="_blank" rel="noopener">시안 열기 ↗</a>
+    </div>
+    <iframe id="example" title="우리집 한끼 시안" src="about:blank"></iframe>
+  </main>
+  <dialog id="chooser" aria-label="글꼴과 색상 선택"></dialog>
+  <dialog id="spec" aria-label="사용 기준">
+    <div class="row between"><h2>사용 기준</h2><button class="icon-btn" aria-label="닫기" id="dismiss">×</button></div>
+    <p class="usage muted">로고는 짧고 굵게, 요리명은 한눈에, 숫자는 같은 폭으로.</p>
+    <section class="samples" aria-label="글자 크기">
+      <div><span class="wordmark">우리집 한끼</span><small id="logo-size"></small></div>
+      <div><span class="display dish">간장 닭다리구이</span><small>큰 제목 26</small></div>
+      <div><span class="heading dish">먼저 쓸 재료</span><small>소제목 20</small></div>
+      <div><span>양념장은 따로</span><small>본문 16</small></div>
+      <div><span class="info numbers">25분 · 3인분</span><small>조리 정보 14</small></div>
+      <div><span class="caption numbers">내일 · 12.16</span><small>날짜 13</small></div>
+    </section>
+    <dl class="standards">
+      <dt>색상</dt><dd id="swatches"></dd>
+      <dt>간격</dt><dd>4px 기준 · 화면 양쪽 20px · 문단 사이 24px</dd>
+      <dt>터치</dt><dd>기본 버튼 48px · 아이콘 영역 44px</dd>
+      <dt>사진</dt><dd>메뉴는 가로 사진, 재료는 정사각형</dd>
+      <dt>기한</dt><dd>3일 이내는 갈색 점, 4~7일은 초록 점과 날짜</dd>
+    </dl>
+    <a class="link" href="webfonts/README.md" download="우리집-한끼-글꼴.md">글꼴 출처와 이용 조건 받기 (.md) ↓</a>
+  </dialog>
+</body>
+</html>

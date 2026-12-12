@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fcfaf6">
+<title>우리집 한끼 · 냉장고</title>
+<style>
+:root{color-scheme:light;--paper:#fffefa;--ink:#282a26;--muted:#73766e;--line:#e6e5de;--sage:#e6ece4;--sage-dark:#718774;--yellow:#f5d64e;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);background:#f0f0eb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh}button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--sage-dark);outline-offset:2px}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 30px}
+.direction-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:10px}
+.direction-tab{min-height:46px;padding:5px 3px;border:1px solid #dedfd8;border-radius:11px;background:#fff;color:#656960;font-size:10px;line-height:1.2}
+.direction-tab[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#e8e8e1}
+.phone{height:min(790px,calc(100dvh - 112px));min-height:650px;overflow:hidden;border:1px solid #deded6;border-radius:26px;background:var(--paper);box-shadow:0 16px 45px #30312818;display:flex;flex-direction:column}
+.main{flex:1;overflow:auto;padding:18px 17px 24px;scrollbar-width:none}
+.main::-webkit-scrollbar{display:none}
+.page-head{display:flex;align-items:end;justify-content:space-between;gap:8px;margin-bottom:12px}
+.page-head h2{font-size:22px;letter-spacing:-.05em;margin:0}
+.page-head p{font-size:11px;color:var(--muted);margin:4px 0 0}
+.count{font-size:11px;color:var(--muted)}
+.plain-button{min-height:44px;font-size:13px;font-weight:700}
+.pantry-filters{display:flex;gap:5px;margin:4px 0 13px}
+.filter{flex:1;min-height:48px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#565c54;font-size:12px;letter-spacing:-.04em}
+.filter b{display:block;margin-top:3px;color:var(--ink);font-size:13px}
+.filter[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ink)}
+.date-row{width:100%;display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.date-row b{flex:1;min-width:0;text-align:left;font-size:15px;overflow-wrap:anywhere}
+.date-row small{font-size:12px;color:var(--muted)}
+.suggest-card{overflow:hidden;margin:12px 0;border:1px solid var(--line);border-radius:15px;background:#fff}
+.suggest-card img.hero{width:100%;height:145px;object-fit:cover}
+.suggest-info{padding:12px}
+.suggest-info h3{margin:0;font-size:16px}
+.suggest-info p{margin:5px 0 9px;color:var(--muted);font-size:10px}
+.ingredient-strip{display:flex;gap:5px;overflow:auto;margin:9px 0}
+.ingredient-strip img{width:43px;height:43px;object-fit:cover;border-radius:9px}
+.suggest-actions{display:flex;gap:7px;margin-top:11px}
+.suggest-actions button{flex:1;min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:11px;font-weight:700}
+.suggest-actions button:first-child{background:var(--yellow);border-color:var(--yellow)}
+.note{padding:10px;border-radius:11px;background:#f5f4ee;color:#666a62;font-size:10px;line-height:1.45}
+.toast{position:fixed;z-index:5;left:50%;bottom:76px;transform:translateX(-50%);max-width:90%;padding:10px 13px;border-radius:99px;background:#242723;color:#fff;font-size:11px;white-space:nowrap}
+.concept-view{display:none}
+.concept-view.active{display:block}
+</style>
+<link rel="stylesheet" href="fridge.css">
+<script src="../mobile/pantry.js" defer></script>
+<script src="fridge.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="direction-tabs" aria-label="시안 비교">
+    <button class="direction-tab" data-concept="shelves">1 선반</button>
+    <button class="direction-tab" data-concept="expiry">2 기한</button>
+    <button class="direction-tab" data-concept="intake">3 담기</button>
+    <button class="direction-tab" data-concept="cook">4 요리</button>
+  </nav>
+  <div class="phone">
+    <main class="main" id="main">
+      <section class="concept-view active" data-view="shelves">
+        <header class="fridge-top">
+          <h1>우리집 냉장고</h1>
+          <button class="photo" data-add="sample">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h3L9 4h6l2 2.5h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2v-10q0-2 2-2Z"/><circle cx="12" cy="13" r="4.25"/></svg>
+            사진 넣기
+          </button>
+          <button class="manual" data-add="manual" aria-label="직접 입력">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>
+          </button>
+        </header>
+        <div class="periods" role="group" aria-label="남은 기한"></div>
+        <div id="shelves"></div>
+      </section>
+      <section class="concept-view" data-view="expiry">
+        <div class="page-head"><div><h2>먼저 쓸 재료</h2><p>기한이 가까운 순서</p></div><button class="plain-button" data-add="manual">재료 넣기</button></div>
+        <div class="pantry-filters"></div>
+        <div id="expiry-lists"></div>
+      </section>
+      <section class="concept-view" data-view="intake" aria-label="일괄 등록"></section>
+      <section class="concept-view" data-view="cook">
+        <div class="page-head"><div><h2>오늘 먼저 쓸 재료</h2><p>3일 안에 먹을 재료 4개</p></div><button class="plain-button" data-concept="expiry">전체 보기</button></div>
+        <div class="ingredient-strip"><img src="../mobile/assets/market/sprouts.jpg" alt="콩나물"><img src="../mobile/assets/market/tofu.jpg" alt="두부"><img src="../mobile/assets/market/chicken.jpg" alt="닭다리살"><img src="../mobile/assets/market/cabbage.jpg" alt="배추"></div>
+        <article class="suggest-card"><img class="hero" src="../mobile/assets/tableware/tofu-stew.jpg" alt="두부 된장찌개"><div class="suggest-info"><h3>두부 된장찌개</h3><p>두부 · 배추 사용 · 20분</p><div class="ingredient-strip"><img src="../mobile/assets/market/tofu.jpg" alt="두부"><img src="../mobile/assets/market/cabbage.jpg" alt="배추"><img src="../mobile/assets/market/onion.jpg" alt="양파"></div><small>있는 재료 2개 · 더 필요한 재료 1개</small><div class="suggest-actions"><button data-toast="레시피 재료와 냉장고 재고를 비교해요.">재료 확인</button><button data-toast="장볼 것에 양파를 담았어요.">없는 것 담기</button></div></div></article>
+        <article class="suggest-card"><img class="hero" src="../mobile/assets/tableware/sprout-rice.jpg" alt="콩나물밥"><div class="suggest-info"><h3>콩나물밥</h3><p>콩나물 사용 · 50분</p><small>있는 재료 2개 · 더 필요한 재료 0개</small><div class="suggest-actions"><button data-toast="레시피를 열어요.">레시피 보기</button><button data-toast="요리 기록을 시작해요.">요리 시작</button></div></div></article>
+      </section>
+    </main>
+  </div>
+</div>
+<dialog id="sheet" aria-labelledby="sheet-heading"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

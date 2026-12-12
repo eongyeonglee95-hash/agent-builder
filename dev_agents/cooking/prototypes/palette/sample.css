@@ -1,0 +1,36 @@
+/* Compare only colors. Keep the current type sizes, photo files and layout. */
+:root[data-preview] {
+  --paper: var(--preview-base);
+  --base: var(--preview-base);
+  --ink: var(--preview-ink);
+  --line: var(--preview-line);
+  --muted: var(--preview-muted);
+  --subtle: var(--preview-subtle);
+  --action: var(--preview-accent);
+  --accent: var(--preview-accent);
+  --focus: var(--preview-accent);
+  --sage: var(--preview-tint);
+  --soon: #B96A22;
+  --week: #4B8279;
+  background: var(--base);
+  color: var(--ink);
+}
+[data-preview] .today-home .brand, [data-preview] .today-home .icon-button { color: var(--ink) }
+[data-preview] .today-home .brand-symbol,
+[data-preview] .today-home .bottom-nav a[aria-current] .nav-icon { color: var(--accent); background: var(--preview-tint) }
+[data-preview] .bottom-nav a[aria-current], [data-preview] .recipe-link { color: var(--accent) }
+[data-preview] .menu-visual .menu-category, [data-preview] .menu-visual .thumb-credit { background: #fffffff2; color: var(--ink) }
+[data-preview] .home-feed .menu-card :is(.menu-time,.menu-reason) { color: var(--muted) }
+[data-preview] .home-feed .menu-card .menu-why { color: var(--ink) }
+[data-preview] .periods button[aria-pressed=true] { border-bottom-color: var(--accent); color: var(--accent) }
+[data-preview] .photo, [data-preview] .submit { color: white; background: var(--accent) }
+[data-preview] .cabinet { background: var(--preview-rim); box-shadow: inset 0 -2px #141d2510 }
+[data-preview] .bin { background: var(--paper) }
+[data-preview] .bin.room, [data-preview] .bin.closed,
+[data-preview] :is(.manual,.dismiss,.remove,.substitute) { background: var(--subtle); color: var(--ink) }
+[data-preview] .bin.room { box-shadow: inset 0 -2px var(--line) }
+[data-preview] .bin-toggle .where { color: var(--accent) }
+[data-preview] .shelf::before { background: var(--line); box-shadow: inset 0 -1px #17253310,0 2px 2px #17253307 }
+[data-preview] .stamp, [data-preview] .slot { color: var(--muted) }
+[data-preview] .stamp:is(.soon,.week,.past) { color: var(--ink) }
+[data-preview] .slot, [data-preview] .stock-row :is(input,select) { border-color: #a4adb5 }

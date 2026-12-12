@@ -1,0 +1,54 @@
+* { box-sizing: border-box }
+:root { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; background: #f2f4f6; color: #181b1d; -webkit-font-smoothing: antialiased }
+body, figure, h1, h2, ul, p { margin: 0 }
+button { border: 0; cursor: pointer; background: none; color: inherit; font: inherit; min-height: 44px; padding: 0; touch-action: manipulation }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+main { margin: 0 auto; max-width: 1210px; display: grid; grid-template-columns: minmax(214px,258px) repeat(2,minmax(0,390px)); justify-content: center; gap: clamp(16px,2.4vw,38px); padding: 25px clamp(18px,3vw,48px) 30px }
+aside { padding: 6px 12px 0 0 }
+.identity { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 760; letter-spacing: -.04em }
+.identity svg { color: var(--accent) }
+h1 { margin: 32px 0 18px; font-size: 28px; letter-spacing: -.055em }
+.switch { display: flex; background: #e6e9ed; padding: 3px; border-radius: 12px }
+.switch button { flex: 1; font-size: 14px; font-weight: 590; border-radius: 9px; color: #555b64 }
+.switch button[aria-pressed=true] { background: #fff; color: #181b1d; box-shadow: 0 1px 3px #0e152212; font-weight: 740 }
+.themes { display: grid; gap: 7px; margin: 23px 0 29px }
+.themes button { display: flex; align-items: center; gap: 10px; min-height: 50px; background: #fff; padding: 0 14px; border-radius: 12px; border: 1px solid #e2e5e9; font-size: 15px; font-weight: 620 }
+.themes button[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 .5px var(--accent) }
+.themes button[data-tone=original] { display: none }
+i { display: inline-block; width: 20px; height: 20px; border-radius: 50%; background: var(--color); box-shadow: inset 0 0 0 1px #1016200d }
+small { font-size: 12px; margin-left: auto; color: #07695a }
+.spec { border-top: 1px solid #dadddf; padding-top: 22px }
+h2 { font-size: 15px; letter-spacing: -.025em }
+ul { padding: 0; list-style: none; margin-top: 10px }
+li { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 13px; color: #474b54 }
+li i { width: 18px; height: 18px; border-radius: 5px }
+code { font: 12px ui-monospace, Menlo, monospace; color: #343941; margin-left: auto }
+p { margin-top: 17px; line-height: 1.62; word-break: keep-all; font-size: 14px; color: #505860; letter-spacing: -.015em }
+.sources { margin-top: 24px; font-size: 12px; color: #555d64 }
+a { color: inherit; text-underline-offset: 3px }
+figcaption { min-height: 39px; font-weight: 680; font-size: 15px; display: flex; justify-content: space-between; padding: 0 4px; align-items: center }
+figcaption span { color: #5d646b; font-weight: 500; font-size: 13px }
+iframe { display: block; border: 0; width: 100%; background: white; border-radius: 22px; height: clamp(660px,calc(100dvh - 86px),844px); box-shadow: 0 0 0 1px #1016200d, 0 10px 32px #0b223009 }
+@media (max-width: 966px) {
+  main { grid-template-columns: repeat(2, minmax(0,390px)); gap: 8px 18px; padding: 10px 16px 22px }
+  aside { display: contents }
+  h1, .identity, .themes small { display: none }
+  .switch { width: 100%; max-width: 265px; justify-self: start; padding: 2px }
+  .themes { margin: 0; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px }
+  .themes button { padding: 0 5px; font-size: 13px; gap: 6px; justify-content: center; min-height: 44px }
+  i { width: 13px; height: 13px }
+  .spec { grid-row: 3; grid-column: 1/-1; margin: 16px 6px 0 }
+  ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px }
+  iframe { height: 800px }
+}
+@media (max-width: 708px) {
+  main { grid-template-columns: minmax(0,430px); padding: 0 0 16px; gap: 0 }
+  .switch { margin: 5px auto; width: 65%; background: transparent; padding: 0 }
+  .switch button[aria-pressed=true] { background: none; border-radius: 0; box-shadow: inset 0 -2px #181b1d }
+  .themes { margin: 0 10px 9px; grid-template-columns: repeat(4,minmax(0,1fr)) }
+  .themes button[data-tone=original] { display: flex }
+  #original,figcaption { display: none }
+  iframe { border-radius: 0; height: clamp(612px,calc(100dvh - 107px),844px); box-shadow: none }
+  .spec { grid-row: 4; margin: 12px 18px }
+  ul { grid-template-columns: 1fr }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>우리집 한끼 · 색상 비교</title>
+  <link rel="stylesheet" href="studio.css">
+  <script src="studio.js" defer></script>
+</head>
+<body>
+  <main>
+    <aside>
+      <div class="identity">
+        <svg width="29" height="29" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <circle cx="13" cy="13" r="7.5"/><path d="M2 4v5q0 2 2 2V4m0 7v11m20-18v18m0-18q-4 2-4 9h4"/>
+        </svg>우리집 한끼
+      </div>
+      <h1>색상 비교</h1>
+      <div class="switch" role="group" aria-label="화면">
+        <button data-view="today">오늘 한끼</button>
+        <button data-view="fridge">냉장고</button>
+      </div>
+      <div class="themes" role="group" aria-label="포인트 색">
+        <button data-tone="original"><i></i>기존</button>
+        <button data-tone="teal"><i></i>청록<small>추천</small></button>
+        <button data-tone="blue"><i></i>파랑</button>
+        <button data-tone="plum"><i></i>자주</button>
+      </div>
+      <section class="spec">
+        <h2>색상표</h2>
+        <ul id="swatches"></ul>
+        <p id="note"></p>
+        <p class="sources">참고 화면<br>
+          <a href="https://mela.recipes/" target="_blank" rel="noreferrer">Mela</a> ·
+          <a href="https://picnic.app/nl/recepten/" target="_blank" rel="noreferrer">Picnic</a> ·
+          <a href="https://crouton.app/" target="_blank" rel="noreferrer">Crouton</a> ·
+          <a href="https://www.nowasteapp.com/home/" target="_blank" rel="noreferrer">NoWaste</a>
+        </p>
+      </section>
+    </aside>
+    <figure id="original">
+      <figcaption>기존 <span id="base-name"></span></figcaption>
+      <iframe title="기존 배색" sandbox="allow-scripts"></iframe>
+    </figure>
+    <figure id="sample">
+      <figcaption aria-live="polite"><b id="name"></b> <span id="accent"></span></figcaption>
+      <iframe title="선택한 배색" sandbox="allow-scripts"></iframe>
+    </figure>
+  </main>
+</body>
+</html>

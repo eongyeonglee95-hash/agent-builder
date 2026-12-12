@@ -1,0 +1,63 @@
+{
+  "revision": "2026-12-12-small-photos",
+  "reviewedAt": "2026-12-12T23:55:03+09:00",
+  "reviewer": "Codex",
+  "url": "http://127.0.0.1:4176/prototypes/fridge-directions.html#FR-01",
+  "environment": "로컬 HTML · Chromium 320·375·390·430px · 예시 재료 · 아이폰 실기기 미확인",
+  "summary": "사진을 네 열로 맞추고 선반 아래에 날짜를 적었습니다. 운영 화면은 비교용으로만 열었고 변경은 로컬 목업에만 적용했습니다.",
+  "blocked": false,
+  "findings": [
+    "390px에서 운영 화면 사진은 약 58px, 이전 목업은 최대 86px였습니다. 사진을 약 50px로 맞추고 빨간 배지와 굵은 테두리를 없앴습니다. 320px 화면에서도 예시 14개와 찬장까지 보입니다.",
+    "기한은 오늘, 내일, 월.일로 표시합니다. 3일 이내는 살구색 점, 4~7일은 초록색 점으로 표시합니다. 예시 14개에서 3일 이내 4개, 7일 이내는 그 4개를 포함해 9개입니다.",
+    "21개를 넣은 별도 예시에서 네 열과 사진 크기가 유지됐습니다. 기한이 없으면 재료 이름을, 사진과 기한이 모두 없으면 이름과 수량을 표시합니다.",
+    "하부칸의 빈자리를 누르니 위치가 하부칸으로 열렸습니다. 사진을 누르면 수량과 기한을 수정할 수 있습니다. 사진 넣기는 예시 4개로 동작하며 사진 인식은 연결하지 않았습니다."
+  ],
+  "screenshots": [
+    {
+      "file": "B-15/2026-12-12-small-photos/fridge.png",
+      "caption": "390px · 전체 14개"
+    },
+    {
+      "file": "B-15/2026-12-12-small-photos/compact.png",
+      "caption": "320px · 작은 화면"
+    },
+    {
+      "file": "B-15/2026-12-12-small-photos/full-fridge.png",
+      "caption": "390px · 예시 21개"
+    },
+    {
+      "file": "B-15/2026-12-12-small-photos/full-end.png",
+      "caption": "390px · 21개 중 아래쪽"
+    },
+    {
+      "file": "B-15/2026-12-12-small-photos/three-days.png",
+      "caption": "375px · 3일 이내"
+    },
+    {
+      "file": "B-15/2026-12-12-small-photos/week.png",
+      "caption": "390px · 7일 이내"
+    },
+    {
+      "file": "B-15/2026-12-12-small-photos/lower-add.png",
+      "caption": "320px · 하부칸에 추가"
+    },
+    {
+      "file": "B-15/2026-12-12-small-photos/detail.png",
+      "caption": "430px · 재료 수정"
+    },
+    {
+      "file": "B-15/2026-12-12-small-photos/intake.png",
+      "caption": "390px · 사진 등록 예시"
+    }
+  ],
+  "checks": [
+    {
+      "id": "small-photos",
+      "label": "휴대폰에서 작은 사진만 봐도 재료가 구별돼요."
+    },
+    {
+      "id": "under-shelf-date",
+      "label": "선반 아래 날짜를 보고 먼저 쓸 재료를 고르기 편해요."
+    }
+  ]
+}
