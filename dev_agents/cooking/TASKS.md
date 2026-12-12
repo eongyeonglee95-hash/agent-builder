@@ -21,6 +21,8 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 | B-0 | 냉장고 화면 다시 짜기 (빈 냉장고 안내, 찍기·적기 버튼, 쉼표로 여러 개 넣기, 양념은 링크로) | Claude | 확인해 주세요 | mobile/app.js, mobile/styles.css | ✓ 화면 초안 → ✓ 만들기 → ✓ 테스트 → ✓ 실제 주소에 올리기 (v20) → 휴대폰으로 냉장고 화면 열어 보고 괜찮으면 완료로 옮기기 |
 
 | B-9 | 정체성 시안을 앱에 넣기: 사는 곳은 마켓처럼(냉장고=재고조사+컬리), 먹는 곳은 잡지처럼(추천=Picnic, 레시피=Mela) | Claude | 진행 중 | mobile/identity.css(새 파일, market.css 뒤에 읽음), mobile/app.js(냉장고·첫 화면·레시피 마크업), mobile/index.html, mobile/sw.js | ✓ 시안 design/identity-draft.html 사용자 승인(12/11) → ✓ 공통: 따뜻한 흰 바탕·먹색 버튼·토마토는 요리 시작만·요리 이름 명조 (identity.css, 테스트 7개 통과) → ✓ 냉장고 종류별 색: 칸 제목 아래 종류 알약(채소 3 · 정육 2…)과 재료 칸을 종류 색으로, 기한 가까운 재료가 든 종류가 앞 (테스트 7개 통과, 커밋 e9774b0) → ✓ 레시피(Mela): 휴대폰에서 사진 꽉 차게, 명조 제목, 시간·인분 한 줄, 분량 토마토색, 재료마다 있어요(초록 체크)/없어요(점선)와 "8개 중 4개 있어요". 원문 링크 레시피는 비교 상자 그대로 (테스트 13개 통과, 커밋 79d8bf0) → 첫 화면 추천은 Codex TD-01(5b1aede)로 대신함 → ✓ 올리기 (Codex 배포 table-home-td01-v1에 같이 들어감, 실제 주소 identity.css에서 종류 색·재료 표시 확인 12/11) → 테스트 → 올리기 → 휴대폰 확인 |
+| A-4 | 장보기 목록: 모자란 재료 담기, 가족이 같이 보기 | Codex (Claude 세션 인계 12/12) | 만드는 중 | mobile/app.js, mobile/market.css, mobile/identity.css, mobile/shopping.js, mobile/sw.js, TASKS.md | ✓ 목록 담기·샀어요→냉장고·가족 공유 코드와 테스트 → ✓ 화면 초안(design/shopping-draft.html) → ✓ 사용자 구현 지시로 Codex 인계 (12/12) → ✓ 레시피에서 재료 담기·냉장고 장보기 요약·공유 목록 화면 구현 → ✓ 코드 확인(git diff --check) → Fly CLI 인증 필요 → 운영 배포 → 휴대폰 확인 |
+| B-14 | 실사용 화면을 휴대폰형 HTML 목업으로 다듬고 최종 앱에 반영 | Codex | 확인해 주세요 | prototypes/our-table-polish.html → mobile/ 화면 파일(A-4·B-9 완료 후) | ✓ 기존 `prototype.html` 회사 제안용 백업 유지 → ✓ 오늘 한끼·냉장고·먹은 기록·우리집 손맛·우리 가족 목업 → ✓ 사용자 요청(12/12): Loop처럼 가족이 함께 먹은 날만 보이는 월간 식사 캘린더 추가, 날짜별 메뉴 확인·기록 흐름 목업 → 사용자가 화면 확인·수정 방향 반영 → A-4·B-9 파일 작업이 끝난 뒤 목업을 실제 앱에 옮기고 모바일 검토 |
 | B-12 | 양념 화면 고도화: 실물 병, 둘 곳(냉장고 문 칸·찬장), 남은 양, 떨어지면 장볼 것에 | Claude | 기획 | mobile/seasoning.js, mobile/pantry.js(staples), mobile/app.js(양념 화면·냉장고), mobile/shopping.js, mobile/identity.css | ✓ 사용자 요청(12/11): "우리 조미료도" → 다듬기(B) 고름, "실물 느낌 나는 병이 좋으려나" → [디자인 노트 챌린지](https://claude.ai/artifact/N8wh4xCk2ieYPr75XbWFso#challenges) c005에 과정별로 적음 → 실물 병 3개(간장·고추장·참기름) 캐릭터와 비교 시안 → 둘 곳 나누기 → 남은 양 세 단계 → 다 쓰면 장볼 것에(A-4와 같이) → 추천에 "간장만 사면 돼요" → 테스트·올리기 → 휴대폰 확인 |
 
 | D-5 | 사용설명서·개발 과정 PDF 계속 다듬기 (완료 처리 없음) | Claude (12/11 사용자 인계) | 계속 관리 | docs/team-guide.md(원본), docs/team-guide/(캡처), scripts/build-team-guide.py → docs/team-guide.html, docs/team-guide-날짜.pdf | ✓ 초판(12/11): 두부 한 모 장면으로 냉장고 → 메뉴 → 장볼 목록(시안) → 먹고 난 반응 → 다음 추천, 배포 앱 캡처, 단계마다 지금 사용 가능/시안/예정, 기획 고민 2개 → ✓ [HTML 아티팩트](https://claude.ai/artifact/SUCkPzB4hvCASnPDeJ1wnq) · A4 PDF 7쪽(docs/team-guide-2026-12-11.pdf), 사진과 설명이 같은 쪽인지 확인 → 팀원 피드백 반영 → 기능이 바뀔 때 캡처·설명 갱신 → 기획·디자인 결정과 Claude·Codex 개발·검증 과정 기록 → DB·RAG를 실제 사례로 설명 |
@@ -42,7 +44,6 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 ### A. 기능
 | # | 할 일 | 담당 | 메모 |
 |---|---|---|---|
-| A-4 | 장보기 목록: 모자란 재료 담기, 가족이 같이 보기 | Claude | 지금 있는 가족 동기화를 그대로 써요. ✓ 목록 담기·샀어요→냉장고·가족 공유 코드와 테스트(mobile/shopping.js, verify-shopping.cjs) → ✓ [화면 초안](design/shopping-draft.html) (레시피에서 담기·냉장고 아래 "장볼 것"·장보기 목록, 커밋 9abf249) → 사용자 확인 받기 → 화면 만들기 → 올리기 → 휴대폰 확인 |
 | A-5 | "뭐 해 먹지?" 물으면 레시피·냉장고·지난 요리 기록에서 찾아 근거와 같이 답하기 (RAG) | Codex 추천 | 서버에 새 파일로 만들면 화면 작업과 안 겹쳐요. 사진 읽기에 쓰는 GPT 키를 같이 써요.. 기존 SQLite를 재사용해 내 가족부터 적용한다. 직접 쓴 기록·이용 가능한 레시피만 검색하고 출처·메모 날짜를 표시한다. 등록한 제외 재료는 규칙으로 먼저 거르고, 재료 정보가 부족하면 확인 필요로 남긴다. 근거가 없으면 추측하지 않는다. 수정·삭제한 기록은 검색에도 반영한다 |
 
 ### B. 디자인·사용성

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf8f3">
+  <title>우리집 한끼 · 화면 목업</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fffefa;
+      --outer: #e9e9e3;
+      --ink: #242522;
+      --muted: #77786f;
+      --line: #e9e7df;
+      --soft: #f5f3ec;
+      --yellow: #f5d64e;
+      --yellow-soft: #fff7d4;
+      --green: #496c4b;
+      --green-soft: #edf3e9;
+      --tomato: #c85239;
+      --serif: "Gowun Batang", "AppleMyungjo", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--outer);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--outer); }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; background: transparent; }
+    a { color: inherit; text-decoration: none; }
+    .workspace { max-width: 1060px; margin: 0 auto; padding: 30px 24px 44px; }
+    .workspace-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin: 0 0 20px; }
+    .eyebrow { color: var(--muted); font-size: 12px; letter-spacing: .12em; font-weight: 700; }
+    .workspace-head h1 { margin: 6px 0 0; font-size: 23px; letter-spacing: -.04em; }
+    .workspace-head p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+    .mock-badge { display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px; border: 1px solid #dcdacf; border-radius: 999px; color: #5a5b54; background: rgba(255,254,250,.75); font-size: 12px; white-space: nowrap; }
+    .mock-badge i { width: 7px; height: 7px; border-radius: 50%; background: #779b6d; }
+    .stage { display: flex; justify-content: center; }
+    .device { width: 402px; height: 858px; padding: 10px; border-radius: 48px; background: #20211f; box-shadow: 0 24px 60px #25251d24, 0 4px 10px #25251d15; }
+    .screen { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; border-radius: 39px; background: var(--paper); }
+    .status { height: 38px; flex: 0 0 38px; display: flex; align-items: center; justify-content: space-between; padding: 0 25px; font-size: 12px; font-weight: 700; }
+    .status .island { width: 92px; height: 22px; border-radius: 99px; background: #171815; }
+    .app-head { min-height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 7px 22px 10px; }
+    .wordmark { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 800; letter-spacing: -.04em; }
+    .brand-mark { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 11px; background: var(--yellow); font-size: 17px; }
+    .head-action { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); font-size: 16px; }
+    main { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 4px 22px 28px; scrollbar-width: none; }
+    main::-webkit-scrollbar { display: none; }
+    h2, h3, p { margin: 0; }
+    h1, h2, h3 { text-wrap: balance; word-break: keep-all; }
+    .page-title { margin: 5px 0 5px; font-size: 25px; line-height: 1.28; letter-spacing: -.045em; }
+    .lead { color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 25px 0 10px; }
+    .section-head h2 { font-size: 16px; letter-spacing: -.03em; }
+    .section-head span, .text-link { color: var(--muted); font-size: 12px; }
+    button.text-link { padding: 0; border: 0; background: transparent; }
+    .search-box { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 16px 0 12px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--muted); font-size: 13px; }
+    .chips { display: flex; gap: 7px; overflow: auto; margin: 0 -2px; padding: 0 2px 2px; scrollbar-width: none; }
+    .chip { flex: 0 0 auto; padding: 7px 11px; border: 1px solid var(--line); border-radius: 99px; background: #fff; font-size: 11px; }
+    .chip.active { border-color: var(--ink); background: var(--ink); color: #fff; }
+    .hero-dish { overflow: hidden; margin-top: 17px; border: 1px solid var(--line); border-radius: 20px; background: #fff; }
+    .hero-photo { position: relative; height: 185px; overflow: hidden; background: #efeee8; }
+    .hero-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-pill { position: absolute; top: 12px; left: 12px; padding: 6px 9px; border-radius: 99px; background: #fffefaed; color: #55564e; font-size: 10px; font-weight: 700; }
+    .dish-copy { padding: 14px 15px 8px; }
+    .dish-meta { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
+    .dish-meta .dot { width: 3px; height: 3px; border-radius: 50%; background: #a5a49a; }
+    .dish-copy h3 { margin-top: 5px; font: 700 22px/1.3 var(--serif); letter-spacing: -.04em; }
+    .dish-copy p { margin-top: 5px; color: var(--muted); font-size: 12px; }
+    .dish-actions { display: flex; gap: 8px; padding: 10px 14px 14px; }
+    .button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; }
+    .button.yellow { background: var(--yellow); color: var(--ink); }
+    .button.light { border: 1px solid var(--line); background: #fff; color: var(--ink); }
+    .button.full { width: 100%; }
+    .dish-actions .button:first-child { flex: 1; }
+    .dish-actions .button:last-child { flex: 1.3; }
+    .fridge-peek { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 13px 14px; border-radius: 15px; background: var(--soft); }
+    .fridge-emoji { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 12px; background: #fff; font-size: 18px; }
+    .fridge-peek b { display: block; font-size: 12px; }
+    .fridge-peek span { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .quiet-note { margin: 13px 2px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .bottom-nav { flex: 0 0 auto; display: grid; grid-template-columns: repeat(5,1fr); padding: 8px 7px max(13px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #fffefa; }
+    .nav-item { min-width: 0; min-height: 51px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; border-radius: 12px; background: transparent; color: #888980; font-size: 9px; }
+    .nav-item .ico { width: 27px; height: 25px; display: grid; place-items: center; border-radius: 9px; font-size: 17px; }
+    .nav-item.active { color: var(--ink); font-weight: 750; }
+    .nav-item.active .ico { background: var(--yellow); }
+    .rows { margin-top: 17px; border-top: 1px solid var(--line); }
+    .food-row { display: flex; align-items: center; gap: 11px; min-height: 67px; border-bottom: 1px solid var(--line); }
+    .food-thumb { flex: 0 0 48px; width: 48px; height: 48px; overflow: hidden; border-radius: 13px; background: var(--soft); }
+    .food-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .food-row-copy { flex: 1; min-width: 0; }
+    .food-row-copy b { display: block; font-size: 13px; }
+    .food-row-copy span { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .food-row button { padding: 7px 9px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 11px; }
+    .pantry-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0 15px; }
+    .pantry-actions { display:flex; gap:7px; }
+    .pantry-actions button { min-height:38px; padding:0 11px; border:1px solid var(--line); border-radius:11px; background:#fff; font-size:11px; font-weight:700; }
+    .pantry-actions button:first-child { background:var(--ink); color:#fff; border-color:var(--ink); }
+    .expiry-filters { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin:0 0 15px; }
+    .expiry-filter { min-height:49px; padding:7px 5px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--muted); font-size:10px; line-height:1.25; }
+    .expiry-filter b { display:block; margin-top:3px; color:var(--ink); font-size:13px; }
+    .expiry-filter.soon { border-color:#edd7ce; background:#fff8f4; color:#a64b36; }
+    .expiry-filter.soon b { color:#a64b36; }
+    .expiry-filter.active { box-shadow:inset 0 0 0 1px var(--ink); color:var(--ink); }
+    .fridge-body { overflow:hidden; border:1px solid #dfe2dc; border-radius:19px; background:#f5f7f4; box-shadow:0 3px 0 #e7e9e4; }
+    .fridge-compartment { padding:12px 11px 13px; }
+    .fridge-compartment + .fridge-compartment { border-top:7px solid #e5e8e3; box-shadow:inset 0 2px 0 #fff; }
+    .fridge-compartment.lower { background:#f1f5ef; }
+    .compartment-label { display:flex; align-items:center; justify-content:space-between; margin:0 2px 9px; color:#696e65; font-size:11px; font-weight:750; }
+    .compartment-label span:last-child { font-weight:500; color:var(--muted); }
+    .pantry-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+    .pantry-item { min-width:0; min-height:69px; display:flex; align-items:center; gap:8px; padding:7px; border:1px solid #e6e9e3; border-radius:12px; background:#fff; text-align:left; }
+    .pantry-item img { flex:0 0 42px; width:42px; height:42px; object-fit:cover; border-radius:9px; background:#f5f3ec; }
+    .pantry-item b { display:block; overflow:hidden; font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
+    .pantry-item small { display:block; margin-top:4px; color:#72776e; font-size:9px; }
+    .pantry-item small.soon { color:#b24e37; font-weight:750; }
+    .pantry-item small.within-week { color:#8a6d37; font-weight:700; }
+    .expiry-note { display:block; margin-top:2px; color:#85877e; font-size:9px; }
+    .pantry-empty { grid-column:1/-1; padding:12px 7px; color:var(--muted); font-size:11px; text-align:center; }
+    .storage-card, .share-card { margin-top: 17px; padding: 14px; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+    .storage-card h3, .share-card h3 { font-size: 13px; }
+    .storage-card p, .share-card p { margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .status-line { display: flex; align-items: center; gap: 7px; margin-top: 11px; color: var(--green); font-size: 11px; font-weight: 700; }
+    .status-line i { width: 7px; height: 7px; border-radius: 50%; background: #6f9667; }
+    .member { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .member-icon { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 15px; background: var(--soft); font-size: 19px; }
+    .member-copy { flex: 1; }
+    .member-copy b { display: block; font-size: 13px; }
+    .member-copy span { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .empty-state { display: grid; justify-items: center; padding: 42px 18px 28px; text-align: center; }
+    .empty-illustration { width: 66px; height: 66px; display: grid; place-items: center; border-radius: 22px; background: var(--yellow-soft); font-size: 28px; }
+    .empty-state h2 { margin-top: 16px; font-size: 18px; }
+    .empty-state p { margin-top: 7px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .empty-state .button { margin-top: 17px; }
+    .record-card { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+    .record-card h3 { font: 700 18px var(--serif); }
+    .record-card p { margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .notes-calendar { margin-top:17px; padding:13px 11px 11px; border:1px solid var(--line); border-radius:16px; background:#fff; }
+    .notes-monthbar { display:flex; align-items:center; gap:7px; margin-bottom:11px; }
+    .notes-monthbar > div { min-width:0; flex:1; text-align:center; }
+    .notes-monthbar strong { display:block; font-size:15px; }
+    .notes-monthbar small { display:block; margin-top:2px; color:var(--muted); font-size:10px; }
+    .notes-monthbar button { min-width:34px; height:34px; border:1px solid var(--line); border-radius:10px; background:#fff; font-size:14px; }
+    .notes-monthbar button:last-child { width:auto; padding:0 9px; font-size:10px; }
+    .notes-weekdays,.notes-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); text-align:center; }
+    .notes-weekdays { padding-bottom:6px; color:var(--muted); font-size:10px; }
+    .notes-weekdays span:first-child { color:var(--tomato); }.notes-weekdays span:last-child { color:#647a94; }
+    .notes-days { grid-auto-rows:43px; }
+    .meal-day { min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px; padding:2px 0; border-radius:9px; }
+    .meal-day:active { background:var(--soft); }
+    .meal-day.outside { opacity:.35; }
+    .meal-day.selected { background:var(--yellow-soft); }
+    .meal-day .day-number { display:grid; place-items:center; width:24px; height:24px; border-radius:50%; font-size:11px; }
+    .meal-day.recorded .day-number { background:var(--ink); color:white; font-weight:750; }
+    .meal-day.today .day-number { outline:1px solid var(--tomato); outline-offset:2px; }
+    .meal-day .day-mark { width:4px; height:4px; border-radius:50%; background:var(--tomato); }
+    .calendar-hint { margin:7px 2px 0; color:var(--muted); font-size:10px; line-height:1.4; }
+    .notes-entry { margin-top:10px; padding:12px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+    .notes-entry .dish-meta { margin-bottom:5px; }
+    .notes-entry h3 { font:700 17px/1.35 var(--serif); }
+    .notes-entry p { margin-top:4px; color:var(--muted); font-size:11px; line-height:1.45; }
+    .notes-add { margin-top:13px; }
+    .rating-row { display: flex; gap: 7px; margin-top: 15px; }
+    .rating { flex: 1; min-height: 42px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-size: 11px; }
+    .rating.active { border-color: #c5d5bd; background: var(--green-soft); color: #355b37; font-weight: 700; }
+    textarea, input[type="text"] { width: 100%; min-height: 45px; padding: 11px 12px; border: 1px solid #d8d8d0; border-radius: 11px; background: #fff; font-size: 13px; }
+    textarea { min-height: 75px; resize: vertical; }
+    label.field { display: block; margin-top: 15px; font-size: 12px; font-weight: 700; }
+    label.field input, label.field textarea { display: block; margin-top: 7px; font-weight: 400; }
+    .save-foot { padding: 10px 20px 15px; border-top: 1px solid var(--line); background: #fffefa; }
+    .prototype-hint { margin: 8px 0 0; color: var(--muted); text-align: center; font-size: 10px; }
+    .toast { position: absolute; z-index: 5; left: 50%; bottom: 87px; transform: translateX(-50%); padding: 10px 14px; border-radius: 99px; background: var(--ink); color: white; white-space: nowrap; font-size: 11px; box-shadow: 0 8px 24px #0002; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 740px) {
+      body { background: var(--paper); }
+      .workspace { min-height: 100dvh; padding: 0; }
+      .workspace-head { display: none; }
+      .stage { display: block; }
+      .device { width: 100%; height: 100dvh; min-height: 600px; padding: 0; border-radius: 0; box-shadow: none; }
+      .screen { border-radius: 0; }
+      .status { padding-top: env(safe-area-inset-top); }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="workspace">
+    <header class="workspace-head">
+      <div>
+        <div class="eyebrow">우리집 한끼 · 모바일 화면 제안</div>
+        <h1>가족이 같이 쓰는 요리 노트</h1>
+        <p>실제 앱의 메뉴와 분위기를 바탕으로 만든 별도 HTML 목업입니다.</p>
+      </div>
+      <span class="mock-badge"><i></i>목업 · 입력은 브라우저에 저장되지 않아요</span>
+    </header>
+    <div class="stage">
+      <div class="device" aria-label="우리집 한끼 휴대폰 화면 목업">
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="island" aria-hidden="true"></span><span>▰ ▴ ◉</span></div>
+          <header class="app-head"><a class="wordmark" href="#home" data-go="home"><span class="brand-mark">🍲</span>우리집 한끼</a><button class="head-action" aria-label="메뉴 안내" data-note="가족이 함께 쓰는 요리 노트예요.">···</button></header>
+          <main id="main" tabindex="-1"></main>
+          <nav class="bottom-nav" aria-label="주요 메뉴" id="bottom-nav"></nav>
+          <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <script>
+    const meals = [
+      { name: '콩나물밥', kind: '한끼', time: '50–60분', why: '냉장실 콩나물을 써요', image: '../mobile/assets/tableware/sprout-rice.jpg', ingredients: '콩나물 · 쌀 · 소고기' },
+      { name: '간장두부조림', kind: '반찬', time: '20분 안에', why: '두부가 있어요', image: '../mobile/assets/tableware/soy-tofu.jpg', ingredients: '두부 · 대파 · 간장' },
+      { name: '소고기미역국', kind: '국', time: '30분쯤', why: '가족이 자주 찾는 국이에요', image: '../mobile/assets/tableware/seaweed-soup.jpg', ingredients: '소고기 · 미역 · 참기름' },
+    ];
+    const navItems = [
+      ['home', '⌂', '오늘 한끼'], ['pantry', '▤', '냉장고'], ['notes', '▧', '먹은 기록'], ['shelf', '♡', '우리집 손맛'], ['family', '♧', '우리 가족'],
+    ];
+    const labels = {home:'오늘 한끼', pantry:'냉장고', notes:'먹은 기록', shelf:'우리집 손맛', family:'우리 가족', detail:'레시피', record:'먹은 기록 남기기', create:'내 레시피 적기'};
+    const today = new Date();
+    const isoDay = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const initialPage=location.hash.slice(1),validPages=['home','pantry','notes','shelf','family','detail','record','create'];
+    const S = {page:validPages.includes(initialPage)?initialPage:'home', meal:0, pantryFilter:'all', records:[
+      {name:'콩나물밥',rating:'또 해요',memo:'양념장은 따로 두니 아이도 잘 먹었어요.',date:isoDay(new Date(today.getFullYear(),today.getMonth(),3)),who:'가족 3명'},
+      {name:'간장두부조림',rating:'또 해요',memo:'',date:isoDay(new Date(today.getFullYear(),today.getMonth(),8)),who:'가족 2명'},
+      {name:'소고기미역국',rating:'그럭저럭',memo:'미역을 조금 더 불리기',date:isoDay(new Date(today.getFullYear(),today.getMonth(),12)),who:'가족 3명'},
+    ], recipes:[], rating:'또 해요', notesMonth:new Date(today.getFullYear(),today.getMonth(),1), notesDate:null, recordDate:isoDay(today), recordName:'', toastTimer:null};
+    const $ = (q, root=document) => root.querySelector(q);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function setPage(page) { S.page=page;if(location.hash!==`#${page}`)history.replaceState(null,'',`${location.pathname}${location.search}#${page}`);render(); $('#main').scrollTop=0; }
+    function button(label, action, cls='button') { return `<button class="${cls}" data-action="${action}">${label}</button>`; }
+    function home() {
+      const m=meals[0];
+      return `<h1 class="page-title">오늘 뭐 먹지?</h1>
+        <button class="search-box" style="width:100%;text-align:left" data-page="pantry"><span>⌕</span> 냉장고 재료로 메뉴 찾기</button>
+        <div class="chips"><span class="chip active">오늘 저녁</span><span class="chip">30분 안에</span><span class="chip">가족 3명</span></div>
+        <div class="section-head"><h2>오늘의 한 끼</h2><span>예시 메뉴</span></div>
+        <article class="hero-dish"><div class="hero-photo"><img src="${m.image}" alt="콩나물밥 예시 사진"><span class="photo-pill">냉장실 콩나물, 내일까지</span></div><div class="dish-copy"><div class="dish-meta"><span>${m.kind}</span><i class="dot"></i><span>${m.time}</span><i class="dot"></i><span>주요 재료 3가지</span></div><h3>${m.name}</h3><p>${m.why} · ${m.ingredients}</p></div><div class="dish-actions">${button('레시피 보기','detail','button light')}${button('요리 시작','detail','button yellow')}</div></article>
+        <div class="fridge-peek"><span class="fridge-emoji">🥬</span><div><b>냉장고에 재료 28개</b><span>콩나물과 두부를 먼저 써볼까요?</span></div><button class="text-link" data-page="pantry">보기 ›</button></div>
+        <div class="section-head"><h2>다른 메뉴</h2><button class="text-link" data-page="shelf">우리집 손맛 ›</button></div>
+        <div class="rows">${meals.slice(1).map((x,i)=>`<div class="food-row"><div class="food-thumb"><img src="${x.image}" alt=""></div><div class="food-row-copy"><b>${x.name}</b><span>${x.time} · ${x.ingredients}</span></div><button data-detail="${i+1}">보기</button></div>`).join('')}</div>
+        <p class="quiet-note">사진과 메뉴는 화면 확인용 예시예요.</p>`;
+    }
+    function pantry() {
+      const items=[
+        {name:'콩나물',days:1,place:'upper',image:'sprouts.jpg'}, {name:'두부',days:3,place:'upper',image:'tofu.jpg'},
+        {name:'우유',days:6,place:'upper',image:'milk.jpg'}, {name:'달걀',days:20,place:'upper',image:'eggs.jpg'},
+        {name:'닭다리',days:1,place:'lower',image:'chicken.jpg'}, {name:'양배추',days:2,place:'lower',image:'cabbage.jpg'},
+        {name:'오이',days:4,place:'lower',image:'cucumber.jpg'}, {name:'버섯',days:4,place:'lower',image:'mushroom.jpg'},
+        {name:'대파',days:6,place:'lower',image:'scallions.jpg'}, {name:'당근',days:9,place:'lower',image:'carrot.jpg'},
+      ];
+      const visible=items.filter(item=>S.pantryFilter==='all'||(S.pantryFilter==='3'&&item.days<=3)||(S.pantryFilter==='7'&&item.days<=7)||(S.pantryFilter==='later'&&item.days>7));
+      const count=key=>items.filter(item=>key==='3'?item.days<=3:key==='7'?item.days<=7:item.days>7).length;
+      const filterButton=(key,label,number,soon=false)=>`<button class="expiry-filter ${soon?'soon ':''}${S.pantryFilter===key?'active':''}" data-action="pantry-filter" data-filter="${key}">${label}<b>${number}개</b></button>`;
+      const compartment=(place,label)=>{const group=visible.filter(item=>item.place===place);return `<section class="fridge-compartment ${place==='lower'?'lower':''}"><h2 class="compartment-label"><span>${label}</span><span>${group.length}개</span></h2><div class="pantry-grid">${group.length?group.map(item=>`<button class="pantry-item" data-note="${item.name} · 수량과 기한을 확인할 수 있어요."><img src="../mobile/assets/market/${item.image}" alt=""><span><b>${item.name}</b><small class="${item.days<=3?'soon':item.days<=7?'within-week':''}">${item.days<=3?'3일 이내':item.days<=7?'7일 이내':'여유 있음'}</small><i class="expiry-note">예상 ${item.days}일 남음</i></span></button>`).join(''):'<p class="pantry-empty">이 칸에는 해당 재료가 없어요.</p>'}</div></section>`;};
+      return `<h1 class="page-title">우리집 냉장고</h1><div class="pantry-top"><div class="dish-meta"><span>냉장실</span><i class="dot"></i><span>${items.length}개</span></div><div class="pantry-actions"><button data-note="사진으로 재료를 넣어요.">▧ 사진 넣기</button><button data-note="재료 이름과 수량을 적어요.">＋ 적기</button></div></div><div class="expiry-filters">${filterButton('3','3일 이내',count('3'),true)}${filterButton('7','7일 이내',count('7'))}${filterButton('later','여유 있음',count('later'))}</div><div class="fridge-body">${compartment('upper','상부칸')}${compartment('lower','하부칸')}</div><div class="section-head"><h2>찬장</h2><span>실온 3개</span></div><div class="pantry-grid"><button class="pantry-item" data-note="쌀 · 수량과 기한을 확인할 수 있어요."><img src="../mobile/assets/market/rice.jpg" alt=""><span><b>쌀</b><small>기한 미확인</small></span></button><button class="pantry-item" data-note="감자 · 수량과 기한을 확인할 수 있어요."><img src="../mobile/assets/market/potato.jpg" alt=""><span><b>감자</b><small>여유 있음</small></span></button><button class="pantry-item" data-note="양파 · 수량과 기한을 확인할 수 있어요."><img src="../mobile/assets/market/onion.jpg" alt=""><span><b>양파</b><small>여유 있음</small></span></button></div><p class="quiet-note">재료 사진과 수량은 화면 확인용 예시예요.</p>`;
+    }
+    function notes() {
+      const y=S.notesMonth.getFullYear(),m=S.notesMonth.getMonth(),first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());
+      const monthRecords=S.records.filter(r=>{const d=new Date(`${r.date}T12:00:00`);return d.getFullYear()===y&&d.getMonth()===m}).sort((a,b)=>b.date.localeCompare(a.date));
+      const selected=S.notesDate&&monthRecords.some(r=>r.date===S.notesDate)?S.notesDate:null;
+      const days=Array.from({length:42},(_,i)=>new Date(start.getFullYear(),start.getMonth(),start.getDate()+i));
+      const calendar=days.map(d=>{const key=isoDay(d),items=monthRecords.filter(r=>r.date===key),outside=d.getMonth()!==m;return `<button type="button" class="meal-day${outside?' outside':''}${items.length?' recorded':''}${key===selected?' selected':''}${key===isoDay(today)?' today':''}" data-action="notes-day" data-date="${key}" aria-label="${key}${items.length?`, 가족 식사 ${items.length}번: ${items.map(item=>esc(item.name)).join(', ')}`:''}"><span class="day-number">${d.getDate()}</span>${items.length?'<i class="day-mark"></i>':''}</button>`}).join('');
+      const visible=selected?monthRecords.filter(r=>r.date===selected):monthRecords;
+      return `<h1 class="page-title">먹은 기록</h1><p class="lead">가족이 함께 먹은 날만 달력에 남겨요.</p>
+        <section class="notes-calendar" aria-label="가족 식사 월간 달력"><div class="notes-monthbar"><button type="button" data-action="notes-month" data-delta="-1" aria-label="이전 달">‹</button><div><strong>${y}년 ${m+1}월</strong><small>${monthRecords.length}번 함께 먹었어요</small></div><button type="button" data-action="notes-month" data-delta="1" aria-label="다음 달">›</button><button type="button" data-action="notes-current">이번 달</button></div><div class="notes-weekdays" aria-hidden="true">${['일','월','화','수','목','금','토'].map(day=>`<span>${day}</span>`).join('')}</div><div class="notes-days">${calendar}</div><p class="calendar-hint">● 메뉴를 기록한 날 · 날짜를 누르면 그날의 식사를 볼 수 있어요.</p></section>
+        <div class="section-head"><h2>${selected?`${Number(selected.slice(8))}일 가족 식사`:'이번 달 가족 식사'}</h2>${selected?`<button type="button" class="text-link" data-action="notes-clear-day">월 전체</button>`:`<span>${monthRecords.length}회</span>`}</div>
+        ${visible.length?visible.map(r=>`<article class="notes-entry" data-record-date="${r.date}"><div class="dish-meta"><span>${Number(r.date.slice(5,7))}월 ${Number(r.date.slice(8))}일</span><i class="dot"></i><span>${esc(r.who||'가족과 함께')}</span></div><h3>${esc(r.name)}</h3><p>${esc(r.rating)}${r.memo?` · ${esc(r.memo)}`:''}</p></article>`).join(''):`<div class="empty-state" style="padding:22px 12px"><p>${selected?'이 날은 아직 식사 기록이 없어요.':'이번 달 가족 식사가 아직 기록되지 않았어요.'}</p></div>`}
+        <button class="button light full notes-add" data-action="notes-add">＋ 가족 식사 기록하기</button><p class="quiet-note">평일 식사는 건너뛰고, 함께 모여 먹은 날만 적어도 괜찮아요.</p>`;
+    }
+    function shelf() {
+      const list=[...meals.slice(0,2).map(m=>m.name),...S.recipes];
+      return `<h1 class="page-title">우리집 손맛</h1><p class="lead">우리 가족이 저장한 레시피를 모아봐요.</p><button class="button yellow full" style="margin-top:16px" data-page="create">＋ 내 레시피 적기</button><div class="section-head"><h2>우리집 레시피</h2><span>가족 공유</span></div>${list.map((name,i)=>`<div class="food-row"><div class="food-thumb"><img src="${meals[i%2].image}" alt=""></div><div class="food-row-copy"><b>${esc(name)}</b><span>가족이 함께 볼 수 있어요</span></div><span style="color:var(--green);font-size:11px">공유 중</span></div>`).join('')}<div class="share-card"><h3>저장 위치가 헷갈리지 않게</h3><p>작성 중인 내용은 이 기기에 임시 저장되고, 저장을 누르면 가족과 함께 보는 레시피가 됩니다.</p></div>`;
+    }
+    function family() {
+      return `<h1 class="page-title">우리 가족</h1><p class="lead">함께 먹는 가족의 입맛과 요리 기준이에요.</p><div class="share-card"><h3>우리 가족 공간</h3><p>가족 암호로 들어온 휴대폰끼리 냉장고와 요리 기록을 같이 봐요.</p><div class="status-line"><i></i>가족과 공유 중</div></div><div class="section-head"><h2>함께 먹는 사람</h2><button class="text-link" data-note="가족 구성원 추가는 목업에서 준비 중이에요.">+ 추가</button></div>${[['🙂','나','어른 · 알레르기 미입력'],['🧑','배우자','어른 · 알레르기 미입력'],['🧒','아이','아이 · 7세 · 알레르기 미입력']].map(([emoji,name,desc])=>`<div class="member"><div class="member-icon">${emoji}</div><div class="member-copy"><b>${name}</b><span>${desc}</span></div><button class="text-link" data-note="${name}의 입맛을 수정할 수 있어요.">수정</button></div>`).join('')}<div class="section-head"><h2>요리 기준</h2></div><div class="food-row"><div class="food-row-copy"><b>요리 시간</b><span>30분 안에</span></div><button data-note="요리 시간과 도구를 바꿀 수 있어요.">수정</button></div><p class="quiet-note">가족 설정은 이 목업에서만 보이는 예시입니다.</p>`;
+    }
+    function detail() {
+      const m=meals[S.meal];
+      return `<button class="text-link" data-page="home">‹ 오늘 한끼</button><div class="hero-dish" style="margin-top:12px"><div class="hero-photo"><img src="${m.image}" alt="${m.name}"></div><div class="dish-copy"><div class="dish-meta"><span>${m.kind}</span><i class="dot"></i><span>${m.time}</span></div><h3>${m.name}</h3><p>${m.ingredients}</p></div></div><div class="section-head"><h2>요리하고 나서</h2></div><p class="lead">먹은 메뉴와 짧은 메모를 남겨요.</p><button class="button yellow full" style="margin-top:18px" data-page="record">요리 다 했어요 · 기록 남기기</button><p class="quiet-note">이 버튼은 목업 안에서 기록 흐름을 보여줍니다.</p>`;
+    }
+    function record() {
+      const m=meals[S.meal];
+      return `<button class="text-link" data-page="notes">‹ 먹은 기록</button><h1 class="page-title" style="margin-top:17px">${S.recordDate===isoDay(today)?'오늘':'가족과 먹은 날'} 뭐 먹었나요?</h1><p class="lead">${S.recordDate} · 함께 먹은 메뉴를 기억해 둬요.</p><div class="record-card"><div class="dish-meta"><span>가족 식사</span><i class="dot"></i><span>가족 3명</span></div><label class="field" style="margin-top:10px">함께 먹은 메뉴<input id="record-name" type="text" maxlength="60" value="${esc(S.recordName||'')}" placeholder="예: 가족과 먹은 갈비찜" required></label><div class="rating-row">${['또 해요','그럭저럭','다신 안 해요'].map(r=>`<button type="button" class="rating ${S.rating===r?'active':''}" data-rating="${r}">${r}</button>`).join('')}</div><label class="field">다음에는 이렇게 바꿔요<textarea id="record-memo" placeholder="예: 간은 조금 덜 짜게"></textarea></label></div><div class="share-card"><h3>가족과 함께 보는 기록</h3><p>저장하면 가족 암호로 들어온 휴대폰에서도 볼 수 있어요.</p></div><button class="button yellow full" style="margin-top:16px" data-action="save-record">가족 식사로 기록하기</button>`;
+    }
+    function create() {
+      return `<button class="text-link" data-page="shelf">‹ 우리집 손맛</button><h1 class="page-title" style="margin-top:17px">내 레시피 적기</h1><p class="lead">이름, 재료와 분량, 만드는 순서만 적으면 돼요.</p><label class="field">요리 이름<input id="recipe-name" type="text" placeholder="예: 엄마표 두부조림"></label><label class="field">재료와 분량<textarea id="recipe-ingredients" placeholder="한 줄에 한 재료씩"></textarea></label><label class="field">만드는 순서<textarea id="recipe-steps" placeholder="순서마다 줄을 바꿔 적어요"></textarea></label><div class="storage-card"><h3>저장 위치 · 가족과 공유</h3><p>작성 중 임시 저장은 이 기기에만 남아요. 아래 저장을 누르면 가족 레시피에 들어갑니다.</p><div class="status-line"><i></i>가족 암호를 쓰는 기기에서 함께 보기</div></div><button class="button yellow full" style="margin-top:16px" data-action="save-recipe">우리집 레시피로 저장</button><p class="prototype-hint">목업 화면이므로 입력 내용은 실제 저장되지 않습니다.</p>`;
+    }
+    const pages={home,pantry,notes,shelf,family,detail,record,create};
+    function render() {
+      $('#main').innerHTML=pages[S.page]();
+      const active = ['detail','record'].includes(S.page)?'notes':S.page==='create'?'shelf':S.page;
+      $('#bottom-nav').innerHTML=navItems.map(([key,icon,label])=>`<button class="nav-item ${active===key?'active':''}" data-page="${key}" ${active===key?'aria-current="page"':''}><span class="ico">${icon}</span><span>${label}</span></button>`).join('');
+    }
+    function toast(message) { const el=$('#toast'); el.textContent=message; el.hidden=false; clearTimeout(S.toastTimer); S.toastTimer=setTimeout(()=>el.hidden=true,1800); }
+    document.addEventListener('click', e => {
+      const page=e.target.closest('[data-page]'); if(page){e.preventDefault();if(page.dataset.page==='record'){S.recordDate=isoDay(today);S.recordName=meals[S.meal].name;}setPage(page.dataset.page);return;}
+      const detailButton=e.target.closest('[data-detail]');if(detailButton){S.meal=Number(detailButton.dataset.detail);setPage('detail');return;}
+      const rate=e.target.closest('[data-rating]');if(rate){S.rating=rate.dataset.rating;render();return;}
+      const action=e.target.closest('[data-action]');if(!action)return;
+      if(action.dataset.action==='pantry-filter'){S.pantryFilter=action.dataset.filter;render();return;}
+      if(action.dataset.action==='notes-month'){S.notesMonth=new Date(S.notesMonth.getFullYear(),S.notesMonth.getMonth()+Number(action.dataset.delta),1);S.notesDate=null;render();return;}
+      if(action.dataset.action==='notes-current'){S.notesMonth=new Date(today.getFullYear(),today.getMonth(),1);S.notesDate=null;render();return;}
+      if(action.dataset.action==='notes-day'){S.notesDate=action.dataset.date;const d=new Date(`${S.notesDate}T12:00:00`);S.notesMonth=new Date(d.getFullYear(),d.getMonth(),1);render();return;}
+      if(action.dataset.action==='notes-clear-day'){S.notesDate=null;render();return;}
+      if(action.dataset.action==='notes-add'){S.recordDate=S.notesDate||isoDay(today);S.recordName='';S.meal=0;setPage('record');return;}
+      if(action.dataset.action==='save-record'){
+        const name=$('#record-name')?.value.trim();if(!name){$('#record-name')?.focus();toast('함께 먹은 메뉴를 적어주세요.');return;}
+        S.records.unshift({name,rating:S.rating,memo:$('#record-memo')?.value.trim()||'',date:S.recordDate,who:'가족과 함께'});
+        const savedDate=new Date(`${S.recordDate}T12:00:00`);S.notesMonth=new Date(savedDate.getFullYear(),savedDate.getMonth(),1);S.notesDate=S.recordDate;
+        setPage('notes');toast('먹은 기록을 가족 노트에 담았어요.');
+      }
+      if(action.dataset.action==='save-recipe'){
+        const name=$('#recipe-name')?.value.trim(); if(!name){$('#recipe-name')?.focus();toast('요리 이름을 먼저 적어주세요.');return;}
+        S.recipes.unshift(name);setPage('shelf');toast('가족 레시피에 저장했어요.');
+      }
+      if(action.dataset.action==='add-pantry'){
+        const input=$('#pantry-input'); if(!input?.value.trim()){input?.focus();toast('재료 이름을 적어주세요.');return;} toast(`${input.value.trim()} · 목업에서는 저장되지 않아요.`);
+      }
+    });
+    document.addEventListener('click',e=>{const note=e.target.closest('[data-note]');if(note)toast(note.dataset.note);});
+    render();
+  </script>
+</body>
+</html>

@@ -125,6 +125,53 @@ h2 {font-size:20px}
 .scan-product:has(input[type=checkbox]:not(:checked)) .market-item-photo {opacity:.45}
 .scan-review .button.secondary {margin-top:8px}
 .scan-review #scan-apply {position:sticky;bottom:calc(var(--nav-height) + env(safe-area-inset-bottom) + 6px);z-index:2}
+
+/* A-4: shared shopping list, entered from recipe ingredients and the fridge. */
+.shopping-cart {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;margin:16px 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none}
+.shopping-cart > span {display:flex;flex-direction:column;gap:4px;min-width:0}
+.shopping-cart strong {font-size:15px}
+.shopping-cart small {overflow:hidden;color:var(--muted);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.shopping-cart > svg {flex:none}
+.shopping-share {display:flex;align-items:center;gap:8px;margin:0 0 18px;color:var(--muted);font-size:13px}
+.shopping-share svg {width:18px;height:18px;flex:none}
+.shopping-list {margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.shopping-item {display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;gap:8px;align-items:center;min-height:72px;padding:8px 0;border-bottom:1px solid var(--line)}
+.shopping-select {position:relative;display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
+.shopping-select input {position:absolute;inset:0;width:44px;height:44px;margin:0;opacity:0;cursor:pointer}
+.shopping-select > span {width:24px;height:24px;border:1.5px solid var(--line);border-radius:8px}
+.shopping-select input:checked + span {position:relative}
+.shopping-select input:checked + span::after {content:'';position:absolute;left:6px;top:2px;width:8px;height:13px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.shopping-select input:focus-visible + span {outline:3px solid var(--green);outline-offset:3px}
+.shopping-copy {display:flex;flex-direction:column;gap:3px;min-width:0}
+.shopping-copy strong {overflow-wrap:anywhere;font-size:15px}
+.shopping-copy small {overflow:hidden;color:var(--muted);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.shopping-kind {max-width:120px;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.shopping-remove {display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--muted)}
+.shopping-remove svg {width:18px;height:18px}
+.shopping-empty {padding:22px 0 14px}
+.shopping-empty p {margin:0 0 5px;font-weight:700}
+.shopping-empty span {color:var(--muted);font-size:13px}
+.shopping-form {display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;margin-top:16px}
+.shopping-form .input {min-width:0;min-height:48px;padding-inline:12px;border-radius:12px}
+.shopping-form .button {min-width:64px;min-height:48px;padding-inline:10px}
+.shopping-help {margin:7px 2px 0}
+.shopping-cta {margin-top:16px}
+.shopping-cta .button {width:100%}
+.shopping-notice {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;padding:11px 13px;border-radius:12px;font-size:13px}
+.shopping-notice a {flex:none;font-weight:700;text-decoration:none}
+.ingredients li {display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px}
+.ingredients .ingredient-name {min-width:0;overflow-wrap:anywhere}
+.ingredients .ingredient-amount {color:var(--muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.shopping-add-button {min-height:44px;padding:0 9px;border:1px solid var(--accent);border-radius:999px;background:var(--paper);color:var(--accent);font-size:12px;font-weight:700;white-space:nowrap}
+.shopping-added {display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:var(--muted);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
+.shopping-add-all {width:100%;margin-top:14px}
+.shopping-unknown {margin-top:12px}
+@media(max-width:359px) {
+  .shopping-item {grid-template-columns:40px minmax(0,1fr) auto 40px;gap:5px}
+  .shopping-kind {padding-inline:6px;font-size:10px}
+  .ingredients li {gap:5px}
+  .shopping-add-button {padding-inline:6px;font-size:11px}
+}
 @media(max-width:350px) {
   :root {--gutter:14px}
   .scan-list .scan-product {grid-template-columns:44px 46px minmax(0,1fr);gap:4px}

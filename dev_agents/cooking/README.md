@@ -7,6 +7,8 @@ PLUS US 요리 Agent 실습 폴더. 집·회사 어디서든 이어서 작업할
 
 최신 요청은 **요리 검색 → 레시피 비교 → 조리 → 피드백 → 다음번에 다시 만들기**와 **내 레시피 직접 등록**이다. 이전 가족 일정형 목업과 별도로 [mobile/index.html](mobile/index.html)에 구현했다. 제품 범위는 [PRODUCT.md](PRODUCT.md), 화면 계약은 [.impeccable/surfaces/mobile.md](.impeccable/surfaces/mobile.md)에 있다.
 
+실사용 화면을 바탕으로 메뉴 이동·먹은 기록·가족 공유 표현을 검토하는 별도 [휴대폰형 목업](prototypes/our-table-polish.html)을 둔다. 기존 [prototype.html](prototype.html)은 회사 제안용 A·B·C 시안으로 보존한다. 목업에서 정한 내용을 실제 `mobile/` 앱에 반영할 때는 진행 중인 A-4·B-9의 화면 파일 작업이 끝난 뒤 이어간다.
+
 [TD-01 · 오늘 뭐 먹지?](https://today-table-mobile-hw-1207.eongyeonglee95.chatgpt.site/#TD-01) — GPT Sites 모바일 시안 v9 (2026-12-11). 첫 접시와 두 후보를 한 화면에서 본다. 접근 권한이 있는 ChatGPT 계정으로 연다. Site ID는 `appgprj_6b1639e2aa1481918c86ff895c3ee538`, 배포 소스 커밋은 `f74f4ffbd266e18432fc0ec8e882f520060f1350`이다.
 
 - 휴대폰 우선 정적 웹앱. 검색·비교·인분 조정·레시피 저장·단계별 조리·피드백·재조리·내 레시피 등록/수정·사진 추가.
