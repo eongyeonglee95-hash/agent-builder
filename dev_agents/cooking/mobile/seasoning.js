@@ -64,7 +64,31 @@
     for(const i of ITEMS)if(!owned(next,i.name)&&next.length<40)next.push(i.name);
     return next;
   }
-  const api={GROUPS,ITEMS,art,find,owned,addAll};
+  // Row-major order in spices-c. The last cell is a neutral porcelain jar.
+  const customPatterns=[
+    /올리브|olive/, /케[첩찹]|ketchup/, /마요|mayo/, /머스[터타]드|겨자|mustard/,
+    /꿀|허니|honey/, /잼|쨈|마멀레이드|jam$/, /발사믹|balsamic/, /칠리|스리라차|핫소스|타바스코|chili/,
+    /허브|바질|파슬리|오레가노|로즈마리|herb/, /카레|커리|강황|curry/, /땅콩|피넛|견과|peanut/
+  ];
+  function portraitIndex(name){
+    const k=key(name);
+    const exact=ITEMS.findIndex(i=>key(i.name)===k);
+    if(exact>=0)return exact;
+    const custom=customPatterns.findIndex(pattern=>pattern.test(k));
+    if(custom>=0)return 24+custom;
+    const similar=ITEMS.findIndex(i=>k.endsWith(key(i.name)));
+    if(similar>=0)return similar;
+    if(/오일|기름|카놀라유|포도씨유|해바라기유|oil$/.test(k))return 11;
+    if(/소스|케챂|sauce/.test(k))return 20;
+    if(/가루|분말|파우더/.test(k))return 13;
+    if(/시럽|물엿|조청|당$/.test(k))return 4;
+    return 35;
+  }
+  function portrait(item){
+    const n=portraitIndex(item.name);
+    return `<i aria-hidden="true" class="spice-art spice-${'abc'[Math.floor(n/12)]}" style="background-position:${(n%4)*100/3}% ${Math.floor(n%12/4)*50}%"></i>`;
+  }
+  const api={GROUPS,ITEMS,art,portrait,find,owned,addAll};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.TableSeasoning=api;
 })(typeof window!=='undefined'?window:null);

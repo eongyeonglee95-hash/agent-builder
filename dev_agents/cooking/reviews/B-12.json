@@ -1,0 +1,46 @@
+{
+  "revision": "rice-v1",
+  "reviewedAt": "2026-12-12T15:29:26.827Z",
+  "reviewer": "Codex",
+  "url": "http://127.0.0.1:4193/#pantry",
+  "environment": "로컬 Chrome · 320/390px · 임시 데이터",
+  "summary": "FR-05 볼에 밥알 한 톨을 붙인 도자기 양념 36종. 로컬 검수, 배포와 실기기 확인 전.",
+  "blocked": false,
+  "findings": [
+    "320px·390px에서 네 열의 이름과 뚜껑이 보인다. 어두운 간장과 굴소스의 표정은 작게 보이지만 마개와 병 모양이 다르다.",
+    "선택 표시가 얼굴을 가리지 않는다. 긴 이름은 카드에서 두 줄, 선반에서는 말줄임으로 표시된다.",
+    "새로고침 후 간장과 직접 넣은 양념 12종이 13가지로 표시되고 올리브유를 빼면 12가지가 된다."
+  ],
+  "screenshots": [
+    {
+      "file": "B-12/rice-v1/shelf.png",
+      "caption": "390px · 기본 양념"
+    },
+    {
+      "file": "B-12/rice-v1/custom390.png",
+      "caption": "390px · 직접 넣은 양념"
+    },
+    {
+      "file": "B-12/rice-v1/small.png",
+      "caption": "320px · 기본 양념"
+    },
+    {
+      "file": "B-12/rice-v1/custom320.png",
+      "caption": "320px · 직접 넣은 양념"
+    },
+    {
+      "file": "B-12/rice-v1/mixed.png",
+      "caption": "390px · 보유 양념 선반"
+    },
+    {
+      "file": "B-12/rice-v1/fridge.png",
+      "caption": "390px · 냉장고"
+    }
+  ],
+  "checks": [
+    {
+      "id": "rice-phone",
+      "label": "휴대폰에서 도자기 양념의 색과 모양을 구분하기 쉬워요"
+    }
+  ]
+}

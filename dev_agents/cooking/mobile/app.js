@@ -118,8 +118,8 @@
   function sourceBadge(r){return `<span class="source-monogram ${r.sourceType==='video'?'video':''}">${esc(r.sourceMark||'만')}</span><span>${esc(sourceLabel(r))}</span>`;}
   function meta(r) { return `<div class="meta"><span>${icon('clock')}${esc(recipeTime(r))}</span><span>${icon('people')}${esc(recipeServings(r))}</span><span>${esc(r.external?r.equipment:r.difficulty || '직접 등록')}</span></div>`; }
   function bookmark(r) { const saved = state.saved.includes(r.id); return `<button class="icon-button" data-action="bookmark" data-id="${esc(r.id)}" aria-label="${saved ? '저장 취소' : '레시피 저장'}" aria-pressed="${saved}">${saved ? icon('check') : icon('bookmark')}</button>`; }
-  function empty(title, description, target = 'home', label = '요리 찾으러 가기', symbol = 'book') {
-    return `<div class="empty"><div class="empty-symbol">${icon(symbol)}</div><h2>${esc(title)}</h2><p>${description}</p><a class="button primary" href="#${target}">${label}</a></div>`;
+  function empty(title, description, target = 'home', label = '요리 찾으러 가기') {
+    return `<div class="empty"><div class="friend rice" aria-hidden="true"></div><h2>${esc(title)}</h2><p>${description}</p><a class="button primary" href="#${target}">${label}</a></div>`;
   }
   function eaterPicker(){
     const f=state.family;
@@ -192,6 +192,9 @@
   function urgentItems(p=state.pantry){return p.ingredients.map((i,n)=>({i,n,f:P.freshness(i)})).filter(x=>x.f&&x.f.state!=='ok').sort((a,b)=>a.f.left-b.f.left);}
   // A (12/11 사용자 선택): 넣어 둔 곳으로 나눈다. 냉동실·냉장실은 냉장고 한 몸통, 실온은 아래 찬장 선반. 기한 가까운 재료는 자기 칸 맨 앞.
   const PLACE_NAMES={fridge:'냉장',freezer:'냉동',room:'실온'};
+  function seasoningLink(p){
+    return `<button class="text-button fridge-staples" data-action="pantry-tab" data-value="staples">${window.TableSeasoning.portrait({name:'소금'})}양념 ${p.staples.length} ${icon('chevron')}</button>`;
+  }
   function pantryLists(p){
     const now=new Date();
     const chip=({i,n,f})=>`<button type="button" class="fridge-chip fridge-${Number.isFinite(f?.left)?f.state:'unknown'}"
@@ -208,7 +211,7 @@
     const at=v=>rows.filter(x=>P.placeOf(x.i)===v);
     const body=shelf('freezer','냉동실',at('freezer'))+shelf('fridge','냉장실',at('fridge'));
     return `<div class="fridge-unit" data-day="${P.today(now)}">${body?`<div class="fridge">${body}</div>`:''}${shelf('room','찬장 선반 · 실온',at('room'))}</div>
-      <button class="text-button fridge-staples" data-action="pantry-tab" data-value="staples">양념 ${p.staples.length} ${icon('chevron')}</button>`;
+      ${seasoningLink(p)}`;
   }
   function pantryAddForm(){
     return `<form id="pantry-form" class="pantry-add"><label class="field" for="pantry-name">재료 이름</label><div class="pantry-add-row"><input class="input" id="pantry-name" maxlength="600" value="${esc(pantryInput.name)}" placeholder="양파, 대파, 콩나물" required autocomplete="off"><button class="button primary" type="submit">넣기</button></div><p class="help">쉼표로 나누면 여러 개가 한 번에 들어가요.</p><p class="field-error" id="pantry-error" role="alert"></p></form>`;
@@ -218,14 +221,17 @@
     return left.length?`<div class="pantry-quick"><h2 class="quiet-heading">자주 사는 재료</h2><div class="quick-search">${left.map(n=>`<button class="chip" data-action="pantry-quick" data-value="${n}">${icon('plus')}${n}</button>`).join('')}</div></div>`:'';
   }
   function staplesPage(p,sync){
-    const SE=window.TableSeasoning,friends=SE.ITEMS,mine=friends.filter(i=>SE.owned(p.staples,i.name)),others=p.staples.filter(s=>!SE.find(s)),full=mine.length===friends.length;
-    const shelf=mine.length?mine.map(i=>`<button type="button" class="spice-shelf-item${stapleNew&&P.key(stapleNew)===P.key(i.name)?' spice-new':''}" data-action="staple" data-value="${esc(i.name)}" data-place="shelf" aria-label="${esc(i.name)} 빼기">${SE.art(i)}<span>${esc(i.name)}</span></button>`).join(''):'<p class="spice-empty">아래에서 고르거나 한 번에 다 담아 보세요.</p>';
-    const card=i=>{const on=SE.owned(p.staples,i.name);return `<button type="button" class="spice-card" data-action="staple" data-value="${esc(i.name)}" aria-pressed="${on}"><span class="spice-portrait">${SE.art(i)}<b aria-hidden="true">${on?icon('check'):icon('plus')}</b></span><span class="spice-name">${esc(i.name)}</span></button>`;};
+    const SE=window.TableSeasoning,friends=SE.ITEMS;
+    const others=p.staples.filter(name=>!SE.find(name)).map(name=>({name})).reverse();
+    const mine=[...others,...friends.filter(i=>SE.owned(p.staples,i.name))];
+    const full=mine.length-others.length===friends.length;
+    const shelf=mine.length?mine.map(i=>`<button type="button" class="spice-shelf-item${stapleNew&&P.key(stapleNew)===P.key(i.name)?' spice-new':''}" data-action="staple" data-value="${esc(i.name)}" data-place="shelf" aria-label="${esc(i.name)} 빼기">${SE.portrait(i)}<span>${esc(i.name)}</span></button>`).join(''):'<p class="spice-empty">아래에서 고르거나 한 번에 다 담아 보세요.</p>';
+    const card=i=>{const on=SE.owned(p.staples,i.name);return `<button type="button" class="spice-card" data-action="staple" data-value="${esc(i.name)}" aria-pressed="${on}"><span class="spice-portrait">${SE.portrait(i)}<b aria-hidden="true">${on?icon('check'):icon('plus')}</b></span><span class="spice-name">${esc(i.name)}</span></button>`;};
     return `<div class="section-heading page-heading"><h1>기본 양념</h1><button class="text-button" data-action="pantry-tab" data-value="ingredients">냉장고로 ${icon('chevron')}</button></div>${sync}
-      <section class="spice-shelf" aria-labelledby="spice-shelf-title"><div class="spice-shelf-head"><h2 id="spice-shelf-title">우리 집 양념</h2><span>${mine.length} / ${friends.length}</span></div><div class="spice-shelf-row">${shelf}</div>${mine.length?'<p class="spice-shelf-note">없는 양념은 눌러서 빼요.</p>':''}</section>
+      <section class="spice-shelf" aria-labelledby="spice-shelf-title"><div class="spice-shelf-head"><h2 id="spice-shelf-title">우리 집 양념</h2><span>${mine.length}가지</span></div><div class="spice-shelf-row">${shelf}</div>${mine.length?'<p class="spice-shelf-note">없는 양념은 눌러서 빼요.</p>':''}</section>
       <div class="spice-bulk"><button type="button" class="button ${full?'secondary':'primary'}" data-action="staple-all" ${full?'disabled':''}>${full?'다 담았어요':'한 번에 다 담기'}</button>${stapleUndo?'<button type="button" class="button secondary" data-action="staple-undo">되돌리기</button>':''}</div>
       <h2 class="spice-group">자주 쓰는 양념 ${friends.length}가지</h2><div class="spice-grid">${friends.map(card).join('')}</div>
-      ${others.length?`<h2 class="spice-group">직접 넣은 양념</h2><div class="taste-tags">${others.map(n=>`<button class="chip" data-action="staple" data-value="${esc(n)}" aria-pressed="true">${icon('check')}${esc(n)}</button>`).join('')}</div>`:''}
+      ${others.length?`<h2 class="spice-group">직접 넣은 양념</h2><div class="spice-grid custom-spices">${others.map(card).join('')}</div>`:''}
       <form id="staple-form" class="custom-staple"><label class="field" for="staple-name">다른 양념 추가</label><div><input class="input" id="staple-name" maxlength="60" value="${esc(stapleInput)}" placeholder="올리브유" required autocomplete="off"><button class="icon-button" type="submit" aria-label="양념 추가">${icon('plus')}</button></div><p class="field-error" id="staple-error" role="alert"></p></form>`;
   }
   function pantryPage(){
@@ -243,7 +249,7 @@
       <div class="pantry-start"><p class="pantry-start-title">냉장고가 비어 있어요</p><p class="help">영수증이나 컬리 주문 화면을 찍으면 한 번에 들어가요.</p>
       ${scanBlock()}
       ${pantryAdding?pantryAddForm():`<button class="button secondary" data-action="pantry-add-open">${icon('note')}직접 적기</button>`}</div>
-      ${undo}${quickChips(keys)}`;
+      ${undo}${seasoningLink(p)}${quickChips(keys)}`;
     return `<div class="section-heading page-heading"><h1>우리집 냉장고</h1><div class="pantry-actions">${scanBlock(true)}<button class="button secondary pantry-add-toggle" data-action="${pantryAdding?'pantry-add-close':'pantry-add-open'}" aria-expanded="${pantryAdding}">${icon(pantryAdding?'check':'plus')}${pantryAdding?'닫기':'적기'}</button></div></div>${sync}
       ${scan.message?`<p class="help" role="status">${esc(scan.message)}</p>`:''}
       ${pantryAdding?`${pantryAddForm()}${quickChips(keys)}`:''}
@@ -264,7 +270,7 @@
     }).join('');
     const share=window.TableSync?.active?'가족이 같이 봐요 · 누가 사도 다 같이 지워져요':'이 기기에만 저장돼요';
     return `<div class="section-heading page-heading"><h1>장볼 것 ${list.length}</h1></div><p class="shopping-share">${icon('people')}${esc(share)}</p>
-      ${list.length?`<ul class="shopping-list">${rows}</ul>`:`<div class="shopping-empty"><p>장볼 것이 없어요</p><span>레시피에서 필요한 재료를 담거나, 아래에 직접 적어 주세요.</span></div>`}
+      ${list.length?`<ul class="shopping-list">${rows}</ul>`:`<div class="shopping-empty"><i class="friend onion" aria-hidden="true"></i><p>장볼 것이 없어요</p><span>레시피에서 필요한 재료를 담거나, 아래에 직접 적어 주세요.</span></div>`}
       <form id="shopping-form" class="shopping-form"><label class="sr-only" for="shopping-name">더 살 것 적기</label><input id="shopping-name" name="items" class="input" maxlength="600" value="${esc(shoppingInput)}" placeholder="더 살 것 적기" autocomplete="off" required><button class="button primary" type="submit">담기</button></form><p class="help shopping-help">쉼표로 여러 재료를 한 번에 담을 수 있어요.</p>
       <div class="cta-dock shopping-cta"><button type="button" class="button primary" data-action="shopping-bought" ${selectedCount?'':'disabled'}>${selectedCount?`고른 ${selectedCount}개 샀어요 · 냉장고에 넣기`:'산 재료를 골라 주세요'}</button></div>`;
   }
@@ -824,7 +830,7 @@
       if(!k){document.querySelector('#staple-error').textContent='양념 이름을 적어주세요.';return;}
       if(P.names(state.pantry).some(n=>P.key(n)===k)){document.querySelector('#staple-error').textContent='냉장고에 이미 저장된 재료예요.';return;}
       if(state.pantry.staples.length>=40){document.querySelector('#staple-error').textContent='양념은 40개까지 넣을 수 있어요.';return;}
-      if(savePantry({staples:[...state.pantry.staples,name]})){stapleInput='';refreshControl(event.target,'#staple-name');toast(`${name} 담았어요.`);}return;
+      if(savePantry({staples:[...state.pantry.staples,name]})){stapleInput='';stapleUndo=null;stapleNew=name;refreshControl(event.target,'#staple-name');toast(`${name} 담았어요.`);}return;
     }
     if(event.target.id==='family-form'){
       event.preventDefault();const draft=getFamilyDraft();
