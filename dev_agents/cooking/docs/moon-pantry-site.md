@@ -19,7 +19,7 @@
 
 ## 자료와 검수 범위
 
-- 이 시안은 본인 전용 ChatGPT Sites에 올렸다. Fly 운영 앱·개발기·이전 시안에는 이 안을 적용하지 않았다. 브라우저의 `hankki-moon-preview-1`에 예시 데이터와 글씨 선택을 보관한다. 가족 로그인, 장보기 주문, 계정 동기화는 연결하지 않았다. 예시 요리는 7개, 식재료는 14개, 처음 채운 양념은 9개다.
+- 이 시안은 본인 전용 ChatGPT Sites에 올렸다. B-22에서 [양념 화면과 동작](moon-spice.md)을 개발기와 [Fly 운영 앱](https://our-table.fly.dev/#spice)에 적용했다. 아래의 예시 데이터와 글씨 선택은 시안에만 있다. 브라우저의 `hankki-moon-preview-1`에 예시 데이터와 글씨 선택을 보관한다. 가족 로그인, 장보기 주문, 계정 동기화는 연결하지 않았다. 예시 요리는 7개, 식재료는 14개, 처음 채운 양념은 9개다.
 - 자개문은 B-19의 `moon-tide.png`와 `peony.png`를 원본 비율로 썼다. 음식 사진과 재료는 프로젝트에 있던 예시 이미지다. 새 [백자 항아리](../reviews/B-20/2026-12-14-moon-jars/soy.png)는 image_gen으로 만든 투명 PNG다. 작은 황동 꼭지와 청화 한 줄이 있는 빈 백자에 CSS로 한글을 얹었다. 생성 원본은 `exec-24a8ec06-8ac3-4215-b558-87bd9749b271.png`다. 글꼴은 각각의 이용 조건과 함께 시안에 포함했다.
 - 별도 Sites 저장소 `sites/hankki-moon-pantry`의 최초 시안은 `5b405735e`다. [B-21 사진 수정](../reviews/B-21.json)으로 8:5 비율을 적용한 `bf99610`을 비공개 배포했다. 개인용 사이트에 배포한 묶음과 로컬 정적 파일 48개가 같은지 확인했다. 로그인하지 않은 브라우저는 로그인 화면에서 멈추므로 캡처는 같은 파일을 로컬에서 열어 찍었다. 실제 아이폰과 계정 로그인 후 화면은 확인하지 않았다.
 - 재검사할 때 요리 폴더에서 `python3 -m http.server 4191 --bind 127.0.0.1 --directory sites/hankki-moon-pantry/dist`를 실행한다. 다른 터미널에서 같은 폴더로 이동한 뒤 `node verify-moon-pantry.cjs`와 `BROWSER=webkit node verify-moon-pantry.cjs`를 실행한다. 각 브라우저가 설치되어 있어야 한다.
