@@ -4,6 +4,12 @@
 
 [달항아리 네 시안과 자개문](moon-table.md) · [직접 눌러 보기](http://127.0.0.1:4176/prototypes/moon-table/)
 
+## 간장 닭다리구이 사진 · B-21
+
+[앱 미리보기](http://127.0.0.1:4185/#home)와 [비공개 사이트](https://hankki-moon-pantry.eongyeonglee95.chatgpt.site/#home)의 첫 사진은 원본 720×450과 같은 8:5다. 화면 너비가 390px이면 각각 350×219px, 351×219px로 보인다. 같은 줄의 추천은 넘길 때 높이가 바뀌지 않는다. [검수 캡처](../reviews/B-21.json)
+
+비공개 사이트는 별도 Sites 저장소의 `bf99610`을 배포했다. 정적 파일을 4291 포트에 열고 앱 미리보기를 실행한 상태에서 `node verify-home-photo.cjs`와 `BROWSER=webkit node verify-home-photo.cjs`로 검사한다.
+
 ## 실제 앱 HTML 미리보기 · B-18
 
 [오늘 한끼](http://127.0.0.1:4185/#home) · [냉장고](http://127.0.0.1:4185/#pantry) · [먹은 기록](http://127.0.0.1:4185/#notes) · [우리집 손맛](http://127.0.0.1:4185/#shelf) · [우리 가족](http://127.0.0.1:4185/#family)
