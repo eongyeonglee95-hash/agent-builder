@@ -193,7 +193,10 @@
   // A (12/11 사용자 선택): 넣어 둔 곳으로 나눈다. 냉동실·냉장실은 냉장고 한 몸통, 실온은 아래 찬장 선반. 기한 가까운 재료는 자기 칸 맨 앞.
   const PLACE_NAMES={fridge:'냉장',freezer:'냉동',room:'실온'};
   function seasoningLink(p){
-    return `<button class="text-button fridge-staples" data-action="pantry-tab" data-value="staples">${window.TableSeasoning.portrait({name:'소금'})}양념 ${p.staples.length} ${icon('chevron')}</button>`;
+    return `<button type="button" class="spice-closed" data-action="pantry-tab" data-value="staples" aria-label="양념 찬장 열기 · ${p.staples.length}가지">
+      <span class="lacquer" aria-hidden="true"></span>
+      <span class="door-caption"><strong>양념 찬장</strong><span>${p.staples.length}가지</span><small>AI 예시</small>열기 ${icon('chevron')}</span>
+    </button>`;
   }
   function pantryLists(p){
     const now=new Date();
@@ -210,8 +213,7 @@
     const rows=P.shelfRows(p.ingredients,now).map((x,k)=>({...x,k})).sort((a,b)=>(urgent(b)-urgent(a))||(urgent(a)?a.f.left-b.f.left:0)||a.k-b.k).map((x,k2)=>({...x,k2}));
     const at=v=>rows.filter(x=>P.placeOf(x.i)===v);
     const body=shelf('freezer','냉동실',at('freezer'))+shelf('fridge','냉장실',at('fridge'));
-    return `<div class="fridge-unit" data-day="${P.today(now)}">${body?`<div class="fridge">${body}</div>`:''}${shelf('room','찬장 선반 · 실온',at('room'))}</div>
-      ${seasoningLink(p)}`;
+    return `<div class="fridge-unit" data-day="${P.today(now)}">${body?`<div class="fridge">${body}</div>`:''}${shelf('room','찬장 선반 · 실온',at('room'))}</div>`;
   }
   function pantryAddForm(){
     return `<form id="pantry-form" class="pantry-add"><label class="field" for="pantry-name">재료 이름</label><div class="pantry-add-row"><input class="input" id="pantry-name" maxlength="600" value="${esc(pantryInput.name)}" placeholder="양파, 대파, 콩나물" required autocomplete="off"><button class="button primary" type="submit">넣기</button></div><p class="help">쉼표로 나누면 여러 개가 한 번에 들어가요.</p><p class="field-error" id="pantry-error" role="alert"></p></form>`;
@@ -227,12 +229,47 @@
     const full=mine.length-others.length===friends.length;
     const shelf=mine.length?mine.map(i=>`<button type="button" class="spice-shelf-item${stapleNew&&P.key(stapleNew)===P.key(i.name)?' spice-new':''}" data-action="staple" data-value="${esc(i.name)}" data-place="shelf" aria-label="${esc(i.name)} 빼기">${SE.portrait(i)}<span>${esc(i.name)}</span></button>`).join(''):'<p class="spice-empty">아래에서 고르거나 한 번에 다 담아 보세요.</p>';
     const card=i=>{const on=SE.owned(p.staples,i.name);return `<button type="button" class="spice-card" data-action="staple" data-value="${esc(i.name)}" aria-pressed="${on}"><span class="spice-portrait">${SE.portrait(i)}<b aria-hidden="true">${on?icon('check'):icon('plus')}</b></span><span class="spice-name">${esc(i.name)}</span></button>`;};
-    return `<div class="section-heading page-heading"><h1>기본 양념</h1><button class="text-button" data-action="pantry-tab" data-value="ingredients">냉장고로 ${icon('chevron')}</button></div>${sync}
+    return `<div class="section-heading page-heading"><h1>양념 찬장</h1><button class="text-button" data-action="pantry-tab" data-value="ingredients">냉장고로 ${icon('chevron')}</button></div>${sync}
       <section class="spice-shelf" aria-labelledby="spice-shelf-title"><div class="spice-shelf-head"><h2 id="spice-shelf-title">우리 집 양념</h2><span>${mine.length}가지</span></div><div class="spice-shelf-row">${shelf}</div>${mine.length?'<p class="spice-shelf-note">없는 양념은 눌러서 빼요.</p>':''}</section>
       <div class="spice-bulk"><button type="button" class="button ${full?'secondary':'primary'}" data-action="staple-all" ${full?'disabled':''}>${full?'다 담았어요':'한 번에 다 담기'}</button>${stapleUndo?'<button type="button" class="button secondary" data-action="staple-undo">되돌리기</button>':''}</div>
       <h2 class="spice-group">자주 쓰는 양념 ${friends.length}가지</h2><div class="spice-grid">${friends.map(card).join('')}</div>
       ${others.length?`<h2 class="spice-group">직접 넣은 양념</h2><div class="spice-grid custom-spices">${others.map(card).join('')}</div>`:''}
       <form id="staple-form" class="custom-staple"><label class="field" for="staple-name">다른 양념 추가</label><div><input class="input" id="staple-name" maxlength="60" value="${esc(stapleInput)}" placeholder="올리브유" required autocomplete="off"><button class="icon-button" type="submit" aria-label="양념 추가">${icon('plus')}</button></div><p class="field-error" id="staple-error" role="alert"></p></form>`;
+  }
+  function cabinetPage(){
+    const p=state.pantry, spices=route().params.get('tab')==='spices';
+    const rows=P.shelfRows(p.ingredients).sort((a,b)=>(a.f?.left??Infinity)-(b.f?.left??Infinity));
+    const first=rows.slice(0,spices?4:2).map(({i,f})=>{
+      const href=f?.left<0?'#pantry':'#results?q='+encodeURIComponent(i.name);
+      return `<a class="cabinet-row" href="${href}">${ingredientImage(i.name,false)}<strong>${esc(i.name)}</strong>
+        ${spices?`<span>${esc(i.quantity)}</span>`:''}<small>${P.remainingLabel(f)}</small>${icon('chevron')}</a>`;
+    }).join('');
+    const label=spices?'양념 찬장 열기':'찬장 열기';
+    const action=spices?'pantry-tab':'cabinet-open';
+    return `<section class="cabinet" data-day="${P.today()}">
+      <h1 class="sr-only">우리집 냉장고</h1>
+      <nav class="cabinet-tabs" aria-label="찬장 선택">
+        <a href="#cabinet" ${spices?'':'aria-current="page"'}>식재료 <span>${p.ingredients.length}</span></a>
+        <a href="#cabinet?tab=spices" ${spices?'aria-current="page"':''}>양념 찬장 <span>${p.staples.length}</span></a>
+      </nav>
+      <button type="button" class="cabinet-art" data-action="${action}" data-value="staples" aria-label="${label}">
+        <span class="lacquer${spices?'':' moon-tide'}" aria-hidden="true"></span>
+      </button>
+      <small class="cabinet-caption">${spices?'모란과 나비':'달밤의 학'} · AI 예시</small>
+      <div class="cabinet-first">${first?`<h2>먼저 쓸 재료</h2>${first}`:`<button type="button" data-action="cabinet-add">${icon('plus')} 첫 재료 넣기</button>`}</div>
+      <button type="button" class="cabinet-enter" data-action="${action}" data-value="staples">${label} ${icon('chevron')}</button>
+    </section>`;
+  }
+  // Animate only the artwork, never a copy of a family's saved items.
+  function swingDoors(){
+    if(!matchMedia('(prefers-reduced-motion: no-preference)').matches)return;
+    const door=document.querySelector('.cabinet-art .lacquer, .spice-closed .lacquer');
+    if(!door)return;
+    const rect=door.getBoundingClientRect(), overlay=door.cloneNode(false);
+    overlay.classList.add('swing-doors');
+    Object.assign(overlay.style,{top:rect.top+'px',left:rect.left+'px',width:rect.width+'px',height:rect.height+'px'});
+    document.body.append(overlay);
+    Promise.allSettled(overlay.getAnimations({subtree:true}).map(a=>a.finished)).then(()=>overlay.remove());
   }
   function pantryPage(){
     const p=state.pantry,keys=new Set(P.names(p).map(P.key)),staples=[...P.STAPLES,...p.staples.filter(s=>!P.STAPLES.includes(s))];
@@ -253,7 +290,7 @@
     return `<div class="section-heading page-heading"><h1>우리집 냉장고</h1><div class="pantry-actions">${scanBlock(true)}<button class="button secondary pantry-add-toggle" data-action="${pantryAdding?'pantry-add-close':'pantry-add-open'}" aria-expanded="${pantryAdding}">${icon(pantryAdding?'check':'plus')}${pantryAdding?'닫기':'적기'}</button></div></div>${sync}
       ${scan.message?`<p class="help" role="status">${esc(scan.message)}</p>`:''}
       ${pantryAdding?`${pantryAddForm()}${quickChips(keys)}`:''}
-      ${undo}${pantryLists(p)}${shoppingCart()}
+      ${undo}${seasoningLink(p)}${pantryLists(p)}${shoppingCart()}
       <button class="button yellow section" data-action="pantry-search">${icon('search')}이 재료로 뭐 해 먹지</button>`;
   }
   function shoppingCart(){
@@ -394,7 +431,7 @@
     const recent=state.entries[0],recommended=pickHomeMenus(R.rank({recipes:all().filter(r=>(!r.public||r.everyday)&&(weekend()||estMinutes(r)<=45)),family:state.family,pantry:state.pantry,entries:state.entries,limit:Infinity}).items);
     const count=state.pantry.ingredients.length, urgent=urgentItems().length;
     const fridgeLabel=count?`냉장고 재료 ${count}개${urgent?`, 얼른 먹어요 ${urgent}개`:''}`:'재료 넣기';
-    return `<div id="TD-01"><div class="today-heading"><h1>오늘 뭐 먹지?</h1><a class="fridge-link" href="#pantry" aria-label="${esc(fridgeLabel)}">${icon('fridge')}${count?`냉장고 ${count}`:'재료 넣기'}</a></div>
+    return `<div id="TD-01"><div class="today-heading"><h1>오늘 뭐 먹지?</h1><a class="fridge-link" href="#cabinet" aria-label="${esc(fridgeLabel)}">${icon('fridge')}${count?`냉장고 ${count}`:'재료 넣기'}</a></div>
       <form class="search-form" id="search-form" hidden><label class="sr-only" for="search">만들고 싶은 요리나 재료</label><input id="search" name="query" type="search" maxlength="80" placeholder="요리나 재료 검색" required enterkeyhint="search" autocomplete="off"><button aria-label="레시피 찾기" type="submit">${icon('search')}</button></form>
       ${state.active?`<a class="resume-row" href="#cook">${icon('pan')}<span><strong>${esc(state.active.title)}</strong><small>${(state.active.step||0)+1}단계부터 계속</small></span>${icon('chevron')}</a>`:''}
       <section class="menu-section" aria-label="오늘의 추천 요리">
@@ -584,14 +621,18 @@
   function notFound() { return empty('이 기록을 찾을 수 없어요','삭제됐거나 다른 기기에 있는 기록일 수 있어요.'); }
   function render({focus=true, scroll=true}={}) {
     const {page,params}=route();
-    const pages={home,results:()=>results(params),compare:()=>compare(params),recipe:()=>detail(params),cook,feedback,notes,entry:()=>entry(params),shelf,create:()=>create(params),about,family:familyPage,pantry:pantryPage,shopping:shoppingPage,tour};
-    const top=['home','notes','shelf','pantry'].includes(page);
-    const titles={results:'레시피 찾기',compare:'레시피 비교',recipe:'레시피',cook:'지금 요리 중',feedback:'잘 먹었습니다',entry:'요리 노트',create:'내 레시피 적기',about:'설치와 내 기록',family:'우리 가족',pantry:'우리 집 냉장고',shopping:'장볼 것',tour:'가족에게 알려주기'};
+    const pages={home,results:()=>results(params),compare:()=>compare(params),recipe:()=>detail(params),cook,feedback,notes,entry:()=>entry(params),shelf,create:()=>create(params),about,family:familyPage,cabinet:cabinetPage,pantry:pantryPage,shopping:shoppingPage,tour};
+    const top=['cabinet','home','notes','shelf','pantry'].includes(page);
+    const titles={results:'레시피 찾기',compare:'레시피 비교',recipe:'레시피',cook:'지금 요리 중',feedback:'잘 먹었습니다',entry:'요리 노트',create:'내 레시피 적기',about:'설치와 내 기록',family:'우리 가족',cabinet:'자개 찬장',pantry:'우리 집 냉장고',shopping:'장볼 것',tour:'가족에게 알려주기'};
     const back={results:params.get('from')==='pantry'?'#pantry':'#home',compare:`#${lastResults}`,recipe:params.get('from')==='home'?'#home':`#${lastResults}`,cook:'#home',feedback:'#cook',entry:'#notes',create:'#shelf',about:'#home',shopping:'#pantry',tour:'#home'};
     const previousSearch=page==='home' && document.querySelector('#TD-01 #search-form:not([hidden])');
     document.body.classList.toggle('today-home',page==='home');
     const homeSearch=page==='home'?`<button type="button" class="icon-button" data-action="toggle-search" aria-label="요리 검색" aria-controls="search-form" aria-expanded="${Boolean(previousSearch)}">${icon('search')}</button>`:'';
     document.querySelector('#header').innerHTML=top?`<a class="brand" href="#home"><span class="brand-symbol">${icon('plate')}</span>우리집 한끼</a>${homeSearch}<a class="icon-button" href="#about" aria-label="설치와 내 기록 안내">${icon('info')}</a>`:`<a class="icon-button" href="${back[page]||'#home'}" aria-label="이전 화면">${icon('back')}</a><div class="header-title">${titles[page]||'우리집 한끼'}</div><a class="icon-button" href="#home" aria-label="요리 찾기 홈">${icon('search')}</a>`;
+    const bar=document.querySelector('#header');
+    bar.classList.toggle('cabinet-header',page==='cabinet');
+    if(page==='cabinet')bar.innerHTML=`<a class="brand" href="#home">우리집 한끼</a>
+      <button class="text-button" data-action="cabinet-add">재료 넣기 ${icon('plus')}</button>`;
     document.querySelector('#main').innerHTML=`${readError?`<p class="storage-warning" role="alert">${esc(readError)}</p>`:''}${(pages[page]||notFound)()}`;
     const main = document.querySelector('#main');
     if(previousSearch){
@@ -603,8 +644,8 @@
       chip.insertAdjacentHTML('afterbegin',ingredientImage(chip.dataset.value,false));
     }
     window.FoodPhotos.observe(main);
-    const active=['notes','entry','feedback'].includes(page)?'notes':['shelf','create'].includes(page)?'shelf':page==='shopping'?'pantry':['family','pantry'].includes(page)?page:'home';
-    document.querySelector('#navigation').innerHTML=[['home','plate','오늘 한끼'],['pantry','fridge','냉장고'],['notes','book','먹은 기록'],['shelf','recipe','우리집 손맛'],['family','people','우리 가족']].map(([key,symbol,label])=>`<a href="#${key}" ${active===key?'aria-current="page"':''}><span class="nav-icon">${icon(symbol)}</span>${label}</a>`).join('');
+    const active=['notes','entry','feedback'].includes(page)?'notes':['shelf','create'].includes(page)?'shelf':['shopping','cabinet'].includes(page)?'pantry':['family','pantry'].includes(page)?page:'home';
+    document.querySelector('#navigation').innerHTML=[['home','plate','오늘 한끼'],['pantry','fridge','냉장고'],['notes','book','먹은 기록'],['shelf','recipe','우리집 손맛'],['family','people','우리 가족']].map(([key,symbol,label])=>`<a href="#${key==='pantry'?'cabinet':key}" ${active===key?'aria-current="page"':''}><span class="nav-icon">${icon(symbol)}</span>${label}</a>`).join('');
     document.title=`${titles[page]||({notes:'내 요리 노트',shelf:'내 레시피'}[page])||'오늘 한끼'} · 우리집 한끼`;
     if (scroll) window.scrollTo({top:0,behavior:'instant'});
     if (focus) document.querySelector('#main').focus({preventScroll:true});
@@ -682,8 +723,20 @@
       if(!form.hidden)form.elements.query.focus();
       return;
     }
+    if(action==='cabinet-open'||action==='cabinet-add'){
+      pantryAdding=action==='cabinet-add';
+      if(!pantryAdding)swingDoors();
+      openPantry('pantry');
+      return;
+    }
     if(action==='pantry-search'){pantrySort=true;go('results?from=pantry');}
-    if(action==='pantry-tab'){pantryTab=value;pantryAdding=false;render({focus:false});document.querySelector('h1')?.focus?.();return;}
+    if(action==='pantry-tab'){
+      if(value==='staples')swingDoors();
+      pantryTab=value;
+      pantryAdding=false;
+      openPantry('pantry');
+      return;
+    }
     if(action==='shopping-add'||action==='shopping-add-all'){
       const title=button.dataset.title||'';
       const r=action==='shopping-add-all'?recipe(route().params.get('id')):null;
@@ -938,12 +991,43 @@
     }
   });
   function refreshShelfDate(){
-    const shelf=document.querySelector('.fridge-unit[data-day]');
+    const shelf=document.querySelector('.fridge-unit[data-day],.cabinet[data-day]');
     if(document.visibilityState==='visible' && shelf && shelf.dataset.day!==P.today())showShared();
   }
   document.addEventListener('visibilitychange',refreshShelfDate);
   window.addEventListener('pageshow',refreshShelfDate);
-  window.addEventListener('hashchange',()=>{const {page,params}=route();if(page==='recipe')servings=recipe(params.get('id'))?.servings||2;else{shoppingNotice='';shoppingNoticeRecipe='';}render();});
+  // A reload, restored tab or history entry must start at a closed door.
+  let enteringCabinet=false;
+  function openPantry(path){
+    if(route().page==='cabinet'){
+      enteringCabinet=true;
+      const door=route().params.get('tab')==='spices'?'spices':'food';
+      path+=(path.includes('?')?'&':'?')+'door='+door;
+    }
+    go(path);
+  }
+  function closeRestoredDoors(){
+    const {page,params}=route();
+    if(page!=='pantry'||!params.has('door'))return false;
+    history.replaceState(history.state,'',params.get('door')==='spices'?'#cabinet?tab=spices':'#cabinet');
+    return true;
+  }
+  closeRestoredDoors();
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted&&(closeRestoredDoors()||pantryTab==='staples')){
+      pantryTab='ingredients';
+      render({focus:false});
+    }
+  });
+  window.addEventListener('hashchange',()=>{
+    if(!enteringCabinet)closeRestoredDoors();
+    enteringCabinet=false;
+    const {page,params}=route();
+    if(page!=='pantry')pantryTab='ingredients';
+    if(page==='recipe')servings=recipe(params.get('id'))?.servings||2;else{shoppingNotice='';shoppingNoticeRecipe='';}
+    render();
+    if(page==='pantry'&&pantryAdding)document.querySelector('#pantry-name')?.focus();
+  });
   window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if(route().page==='about')render({focus:false,scroll:false});});
   window.addEventListener('storage',event=>{if(event.key===KEY&&event.newValue){try{const data=JSON.parse(event.newValue);if(validState(data)){state={...blank(),...data,family:F.normalize(data.family),pantry:P.normalize(data.pantry),shopping:S.normalize(data.shopping),selections:selectionHistory(data.selections)};if(!['create','feedback','cook','family','pantry'].includes(route().page))render({focus:false,scroll:false});}}catch{/* Leave current data intact. */}}});
 
