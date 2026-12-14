@@ -153,7 +153,11 @@ async function appReview(){
       };
       await shot('closed');
       assert.equal(await frame.locator('.spice-shelf-item').count(),0);
-      await art.click();
+      await art.tap();
+      await frame.locator('.inlay.is-open .inlay-shelf').first().waitFor();
+      assert.equal(await frame.locator('.spice-card').count(),0);
+      await shot('peek');
+      await door.tap();
       const salt=frame.locator('.spice-card[data-value="설탕"]');
       await salt.waitFor();
       await frame.locator('.editing').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
