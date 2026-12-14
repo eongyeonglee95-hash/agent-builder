@@ -9,11 +9,12 @@
   <meta name="apple-mobile-web-app-title" content="우리집 한끼">
   <meta name="description" content="냉장고 재료로 오늘 한끼를 정하고, 해 먹은 걸 적어 둬요.">
   <title>우리집 한끼</title>
-  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/moon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap">
+  <link rel="preload" href="assets/webfonts/EastSeaDokdo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/webfonts/Jua.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/webfonts/WantedSansVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="market.css">
   <link rel="stylesheet" href="identity.css">
@@ -35,15 +36,14 @@
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
   <aside class="desktop-note" aria-label="앱 안내">
     <a href="#home" class="desktop-brand">우리집 한끼</a>
-    <h2>우리 집<br>요리 노트</h2>
     <div class="desktop-links">
       <a href="#home">오늘 한끼</a>
       <a href="#pantry">냉장고</a>
       <a href="#notes">먹은 기록</a>
-      <a href="#create">레시피 등록</a>
+      <a href="#shelf">우리집 손맛</a>
       <a href="#family">우리 가족</a>
     </div>
-    <p class="desktop-caption">가족과 같이 쓰는 요리 노트</p>
+    <a class="text-button" href="#about">설치·백업</a>
   </aside>
   <div class="app-shell">
     <header id="header" class="app-header"></header>

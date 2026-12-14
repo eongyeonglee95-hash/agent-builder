@@ -38,7 +38,7 @@ const thumbnails = new Thumbnails(env, resolve(root, env.DATA_DIR || '.data'));
 const usage = { day: '', count: 0 };
 const MAX_STATE_CHARS = 8_000_000;
 
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.md': 'text/markdown; charset=utf-8' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.md': 'text/markdown; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 const messages = {
   api_key_missing: 'AI 연결 설정이 아직 없어요. 재료는 직접 추가할 수 있어요.',
   invalid_image: '사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.',

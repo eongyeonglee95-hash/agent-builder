@@ -35,14 +35,24 @@ async function run(browser,width) {
       }));
     }, ingredients);
     await page.goto(base+'#pantry');
-    // A (12/11): 넣어 둔 곳으로 나누고, 기한 가까운 재료는 자기 칸 맨 앞.
-    const fridge = page.locator('section[aria-labelledby="shelf-fridge"]');
+    // B-18: each shelf is sorted by date. Date filters keep the underlying locations.
+    const fridge = page.getByRole('region',{name:'냉장실',exact:true});
+    const upper = page.locator('.fridge-comp-upper');
+    const lower = page.locator('.fridge-comp-lower');
     const freezer = page.locator('section[aria-labelledby="shelf-freezer"]');
     await expect(page.locator('[aria-labelledby^="shelf-d"],[aria-labelledby="shelf-over"]')).toHaveCount(0);
-    await expect(fridge.locator('.fridge-name')).toHaveText(['달걀','우유','대파','양파','당근','닭다리살','소고기']);
-    await expect(fridge.locator('.fridge-tag').first()).toHaveText('2일 지남');
+    await expect(upper.locator('.fridge-name')).toHaveText(['달걀','우유']);
+    await expect(lower.locator('.fridge-name')).toHaveText(['대파','닭다리살','양파','소고기','당근']);
+    await expect(fridge.locator('.fridge-tag')).toHaveText(['기한 지남','오늘','예상 D-3','D-4','D-6','D-8','']);
+    await expect(fridge.getByRole('button',{name:'달걀',exact:true})).toHaveAccessibleDescription('2일 지남');
     await expect(page.locator('.fridge-chip')).toHaveCount(7);
-    await expect(fridge.locator('.fridge-kind')).toHaveText(['달걀·유제품·두부 2','채소 3','정육 2']);
+    const filters=page.getByRole('group',{name:'남은 기한'}).getByRole('button');
+    await expect(filters).toHaveText(['전체 7','3일 이내 2','7일 이내 4']);
+    await filters.nth(1).click();
+    await expect(fridge.locator('.fridge-name')).toHaveText(['우유','대파']);
+    await filters.nth(2).click();
+    await expect(fridge.locator('.fridge-name')).toHaveText(['우유','대파','닭다리살','양파']);
+    await filters.first().click();
     const scallions = fridge.getByRole('button',{name:'대파',exact:true});
     await expect(scallions).toHaveAccessibleDescription('예상 3일 남음');
     await expect(fridge.getByRole('button',{name:'당근',exact:true})).toHaveAccessibleDescription('기한 미확인');
@@ -52,7 +62,7 @@ async function run(browser,width) {
         const tag = chip.querySelector('.fridge-tag').getBoundingClientRect();
         const photo = chip.querySelector('img').getBoundingClientRect();
         const box = chip.getBoundingClientRect();
-        return tag.bottom <= photo.top && tag.left >= box.left && tag.right <= box.right && photo.width > 0;
+        return tag.top >= photo.bottom && tag.left >= box.left && tag.right <= box.right && photo.width > 0 && photo.width <= 56;
       }) && document.documentElement.scrollWidth <= innerWidth;
     });
     assert.ok(layout,'Labels and photos fit at '+width);
@@ -67,10 +77,14 @@ async function run(browser,width) {
     await beef.click();
     await expect(page.locator('.fridge-panel')).toContainText('200g');
     await page.getByRole('button',{name:'소고기 양·날짜 고치기'}).click();
+    assert.ok((await page.locator('#pantry-edit-useby').boundingBox()).width>=200,'Full date visible on small screens');
     await page.locator('#pantry-edit-useby').fill('2026-12-12');
     await page.locator('#pantry-edit-form [type=submit]').click();
-    await expect(fridge.locator('.fridge-name')).toHaveText(['달걀','우유','소고기','닭다리살','대파','양파','당근']);
-    await expect(fridge.locator('.fridge-kind')).toHaveText(['달걀·유제품·두부 2','정육 2','채소 3']);
+    await expect(lower.locator('.fridge-name')).toHaveText(['소고기','대파','닭다리살','양파','당근']);
+    await page.getByRole('group',{name:'소고기 보관 장소'}).getByRole('button',{name:'상부칸'}).click();
+    await page.reload();
+    await expect(upper.locator('.fridge-name')).toHaveText(['달걀','우유','소고기']);
+    await beef.click();
     await expect(fridge.getByRole('button',{name:'소고기',exact:true})).toHaveAccessibleDescription('1일 남음');
     await page.getByRole('group',{name:'소고기 보관 장소'}).getByRole('button',{name:'냉동'}).click();
     await page.reload();

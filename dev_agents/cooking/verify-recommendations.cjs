@@ -34,8 +34,51 @@ assert.equal(R.dishKey({title:'계란 볶음밥'}),R.dishKey({dish:'달걀볶음
  assert.ok(urgent.items.indexOf(first)<=urgent.items.findIndex(x=>!x.rescue.length),'Expiring-ingredient dishes come before the rest');}
 console.log('PASS: unique dishes, stable daily ranking, day variety, pantry weighting, no staples-only boost, hard exclusions, unknown labels, time preference, good/poor feedback, recency penalty, no padding, immutable sources.');
 
-const {chromium,expect}=require(process.env.PLAYWRIGHT_MODULE||'/Users/hanwha/agent-builder/dev_agents/retire-together/web/node_modules/@playwright/test');
+const {chromium,expect}=require(process.env.PLAYWRIGHT_MODULE||'../retire-together/web/node_modules/@playwright/test');
 const BASE=process.env.TEST_BASE||'http://127.0.0.1:4175/',KEY='today-table-mobile-v1';
+async function verifyHomeControls(p){
+ await p.setViewportSize({width:390,height:660});
+ await p.evaluate(key=>{
+  const t=new Date();
+  const day=n=>new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()+n)).toISOString().slice(0,10);
+  const ingredients=[['우유',5],['두부',1],['오이',7],['토마토',4],['버섯',6],['대파',3],['당근',2],['감자',8],['쌀'],['양파',-1]]
+    .map(([name,days])=>({name,useBy:days===undefined?undefined:day(days)}));
+  localStorage.setItem(key,JSON.stringify({version:1,pantry:{ingredients,staples:[]},entries:[],recipes:[],saved:[]}));
+ },KEY);
+ await p.reload();
+ const ingredients=p.locator('.priority-items'),track=p.locator('.dish-track');
+ await expect(ingredients.locator('a')).toHaveCount(10);
+ assert.equal(await ingredients.evaluate(el=>new Set([...el.children].map(a=>a.offsetTop)).size),1);
+ await expect(ingredients.locator('a').first()).toContainText('두부');
+ await expect(ingredients.locator('a').last()).toHaveAttribute('href','#pantry');
+ const at=async i=>{
+  await expect(p.locator('.dish-pages [aria-pressed=true]')).toHaveAttribute('aria-controls','dish-'+i);
+  await expect.poll(()=>track.evaluate(el=>el.scrollLeft/el.clientWidth)).toBeCloseTo(i,2);
+ };
+ const drag=async (row,dx)=>{
+  const {x,y,width,height}=await row.boundingBox(),start=x+width*.75,mid=y+height*.55;
+  await p.mouse.move(start,mid);await p.mouse.down();await p.mouse.move(start-dx,mid,{steps:8});await p.mouse.up();
+ };
+ await drag(track,110);await at(1);
+ await drag(ingredients,190);assert.ok(await ingredients.evaluate(el=>el.scrollLeft>90));await at(1);
+ await p.locator('.dish-pages button').last().click();await at(2);
+ await p.keyboard.press('ArrowLeft');await at(1);
+ const save=p.locator('#dish-1 [data-action="bookmark"]');
+ await save.click();await expect(save).toHaveAttribute('aria-pressed','true');
+ assert.deepEqual(await p.evaluate(key=>JSON.parse(localStorage.getItem(key)).saved,KEY),[await save.getAttribute('data-id')]);
+ await p.locator('#dish-1 a').click();await p.getByRole('link',{name:'이전 화면',exact:true}).click();await at(1);
+ for(const route of ['home','pantry','notes','shelf','family']){
+  if(route!=='home')await p.locator('#navigation [href="#'+route+'"]').click();
+  await expect(p.locator('body')).toHaveAttribute('data-page',route);
+  const brand=p.locator('#header .brand');
+  await expect(brand).toHaveText('우리집 한끼');
+  await p.evaluate(()=>scrollTo({top:300,behavior:'instant'}));
+  const {y}=await brand.boundingBox();assert.ok(y>=0&&y<12,route+' keeps the logo visible');
+  await brand.click();await at(1);assert.equal(await p.evaluate(()=>scrollY),0);
+ }
+ await p.locator('#navigation [href="#pantry"]').click();
+ await p.locator('#header [href="#home?search"]').click();await expect(p.locator('#search')).toBeFocused();
+}
 async function shot(p,name,selector){
  await p.waitForFunction(()=>[...document.images].every(i=>i.complete));
  const f=await p.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important}'});
@@ -52,11 +95,14 @@ async function shot(p,name,selector){
   const box=await tile.boundingBox();
   assert.ok(Math.abs(box.height-box.width)<1,'Square, uncropped dish photos');
  }
- const [left,right]=await Promise.all([1,2].map(i=>p.locator('.menu-visual').nth(i).boundingBox()));
+ await expect(p.locator('.dish-track .lead-dish')).toHaveCount(3);
+ await expect(p.locator('.dish-pages button')).toHaveCount(3);
+ await expect(p.locator('.home-feed > .menu-card')).toHaveCount(4);
+ const [left,right]=await Promise.all([0,1].map(i=>p.locator('.home-feed > .menu-card .menu-visual').nth(i).boundingBox()));
  assert.ok(Math.abs(left.y-right.y)<1 && Math.abs(left.width-right.width)<1,'Compare two dishes side by side below the lead card');
 
  const lead=await p.locator('.menu-visual').first().boundingBox();
- assert.ok(lead.width>left.width && lead.y<140,'The first dish is largest and starts just below the heading');
+ assert.ok(lead.width>left.width && lead.height<190 && lead.y<100,'The first dish is compact and slightly larger than the secondary photos');
  const search=p.getByRole('button',{name:'요리 검색'});
  await search.click();await expect(p.locator('#search')).toBeFocused();await p.keyboard.press('Escape');await expect(search).toBeFocused();
  const links=await p.locator('.menu-card').evaluateAll(els=>els.map(x=>x.getAttribute('href')));
@@ -69,9 +115,10 @@ async function shot(p,name,selector){
  await p.setViewportSize({width:390,height:844});await shot(p,'v8-home-lower','.home-feed .menu-card:last-child');
  await expect(p.getByText('추천 기준',{exact:true})).toHaveCount(0);
  await expect(p.getByRole('link',{name:'이용 안내',exact:true})).toHaveCount(0);
- await p.goto(BASE+'#pantry');await (await addOpen(p)).locator('#pantry-name').fill('두부');await p.locator('#pantry-form [type="submit"]').click();await (await addOpen(p)).locator('#pantry-name').fill('대파');await p.locator('#pantry-form [type="submit"]').click();await p.goto(BASE+'#home');await expect(p.locator('.menu-card').first()).toContainText('간장두부조림');await expect(p.locator('.menu-card').first()).toContainText('냉장고 속 두부·대파로 만들어요');await p.reload();await expect(p.locator('.menu-card').first()).toContainText('간장두부조림');await shot(p,'v8-personalized');
+ await p.goto(BASE+'#pantry');await (await addOpen(p)).locator('#pantry-name').fill('두부');await p.locator('#pantry-form [type="submit"]').click();await (await addOpen(p)).locator('#pantry-name').fill('대파');await p.locator('#pantry-form [type="submit"]').click();await p.goto(BASE+'#home');await expect(p.locator('.menu-card').first()).toContainText('간장두부조림');await expect(p.locator('.lead-dish').first().locator('.menu-why')).toHaveText('두부 · 대파');await p.reload();await expect(p.locator('.menu-card').first()).toContainText('간장두부조림');await shot(p,'v8-personalized');
  await p.goto(BASE+'#family');await p.locator('#member-toggle-2').click();await p.locator('#member-allergy-2').selectOption('specified');await p.locator('[data-action="allergen"][data-value="대두"]').click();await p.locator('[data-action="allergen"][data-value="달걀"]').click();await p.locator('#family-form [type="submit"]').click();await p.goto(BASE+'#home');await expect(p.locator('.menu-card',{hasText:'간장두부조림'})).toHaveCount(0);await expect(p.locator('.menu-card',{hasText:'달걀볶음밥'})).toHaveCount(0);await shot(p,'v8-allergy-filtered');
  await p.evaluate(key=>localStorage.removeItem(key),KEY);await p.reload();await p.locator('.menu-card').first().focus();await expect(p.locator('.menu-card').first()).toBeFocused();assert.notEqual(await p.locator('.menu-card').first().evaluate(e=>getComputedStyle(e).outlineStyle),'none');
  const broken=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await broken.route('**/assets/**/*.jpg',r=>r.abort());await broken.route('https://www.foodsafetykorea.go.kr/**',r=>r.abort());const bp=await broken.newPage();await bp.goto(BASE);await expect(bp.locator('.menu-card .image-failed')).toHaveCount(7);await expect(bp.locator('.menu-time')).toHaveCount(7);await shot(bp,'v8-image-failure');await bp.locator('.menu-card').first().click();await expect(bp.locator('.candidate, .detail-title').first()).toBeVisible();
- assert.deepEqual(errors,[]);await b.close();console.log('PASS: one photo feed with 7 menu links and in-photo categories, 320–1440 layouts/touch targets, mobile lower section, no generic rules or guide link, pantry persistence/reranking, all-excluded recovery, focus and image failure.');
+ await verifyHomeControls(p);
+ assert.deepEqual(errors,[]);await b.close();console.log('PASS: 3 recommendations, 4 more recipes, independent drags, bookmarks and back, sticky logo across 5 tabs, search, 320–1440 layouts, pantry persistence, allergen filtering and image fallback.');
 })().catch(e=>{console.error(e);process.exit(1)});
