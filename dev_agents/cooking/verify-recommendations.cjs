@@ -1,5 +1,4 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const addOpen=async pg=>{if(!(await pg.locator('#pantry-name').count()))await pg.locator('[data-action="pantry-add-open"]').first().click();return pg;};
 const R=require('./mobile/recommendations.js'),F=require('./mobile/family.js');
 const ctx={window:{}};vm.runInNewContext(fs.readFileSync('mobile/catalogue.js','utf8'),ctx);
 const catalogue=JSON.parse(JSON.stringify(ctx.window.TABLE_CATALOGUE));
@@ -30,120 +29,150 @@ const sparse=R.rank({recipes:[{...fixtures[0],minutes:null},{...fixtures[1],samp
 assert.equal(JSON.stringify(catalogue),original,'Ranking does not mutate source data');
 assert.equal(R.dishKey({title:'계란 볶음밥'}),R.dishKey({dish:'달걀볶음밥'}));
 {const urgent=R.rank({...base,pantry:{staples:[],ingredients:[{name:'두부',addedAt:'2026-12-06'},{name:'감자',addedAt:'2026-12-09'}]},limit:Infinity});
- const first=urgent.items.find(x=>x.rescue.length);assert.ok(first,'A dish using soon-to-expire tofu is ranked');assert.equal(first.rescue[0],'두부');assert.match(first.reasons[0],/두부 (오늘|내일)까지예요/);
+ const first=urgent.items.find(x=>x.rescue.length);assert.ok(first,'A dish using soon-to-expire tofu is ranked');assert.equal(first.rescue[0],'두부');assert.match(first.reasons[0].description,/두부 예상 기한은 (오늘|내일)까지예요/);
  assert.ok(urgent.items.indexOf(first)<=urgent.items.findIndex(x=>!x.rescue.length),'Expiring-ingredient dishes come before the rest');}
 console.log('PASS: unique dishes, stable daily ranking, day variety, pantry weighting, no staples-only boost, hard exclusions, unknown labels, time preference, good/poor feedback, recency penalty, no padding, immutable sources.');
 
-const {chromium,expect}=require(process.env.PLAYWRIGHT_MODULE||'../retire-together/web/node_modules/@playwright/test');
-const BASE=process.env.TEST_BASE||'http://127.0.0.1:4175/',KEY='today-table-mobile-v1';
-async function verifyHomeControls(p){
- await p.setViewportSize({width:390,height:660});
- await p.evaluate(key=>{
-  const t=new Date();
-  const day=n=>new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()+n)).toISOString().slice(0,10);
-  const ingredients=[['우유',5],['두부',1],['오이',7],['토마토',4],['버섯',6],['대파',3],['당근',2],['감자',8],['쌀'],['양파',-1]]
-    .map(([name,days])=>({name,useBy:days===undefined?undefined:day(days)}));
-  localStorage.setItem(key,JSON.stringify({version:1,pantry:{ingredients,staples:[]},entries:[],recipes:[],saved:[]}));
- },KEY);
- await p.reload();
- const ingredients=p.locator('.priority-items'),track=p.locator('.dish-track');
- await expect(ingredients.locator('a')).toHaveCount(10);
- await expect(p.locator('.priority h2')).toHaveCSS('font-size','17px');
- assert.equal(await ingredients.evaluate(el=>new Set([...el.children].map(a=>a.offsetTop)).size),1);
- await expect(ingredients.locator('a').first()).toContainText('두부');
- await expect(ingredients.locator('a').last()).toHaveAttribute('href','#cabinet');
- const at=async i=>{
-  await expect(p.locator('.dish-pages [aria-pressed=true]')).toHaveAttribute('aria-controls','dish-'+i);
-  await expect.poll(()=>track.evaluate(el=>el.scrollLeft/el.clientWidth)).toBeCloseTo(i,2);
+// Separate the ranking contract from home placement. A recipe can be ranked yet
+// left out of today's suggestions (another source for yesterday's meal, for example).
+const day=new Date(2026,11,16,14);
+const chicken={id:'pan',title:'닭구이',course:'반찬',minutes:25,ingredients:[{name:'닭다리살'},{name:'간장'}]};
+const homeRecipes=[chicken,...fixtures,{...fixtures[0],id:'variant'},{...fixtures[1],id:'partial',dish:'링크',ingredientCoverage:'partial'},
+ {...fixtures[1],id:'gone',dish:'양파전',ingredients:[{name:'양파'}]},{...fixtures[2],id:'missing',dish:'감자전',ingredients:[{name:'감자'},{name:'참기름'}]}];
+const setup={recipes:homeRecipes,eligible:homeRecipes,now:day,pantry:{ingredients:[{name:'닭다리살',useBy:'2026-12-17'},{name:'양파',useBy:'2026-12-15'},{name:'감자'}],staples:['간장']}};
+const past=(d,title,recipeId)=>({date:new Date(2026,11,d,10).toISOString(),recipeId,title});
+const plan=R.homePlan({...setup,entries:[past(13,'닭조림'),past(14,'가','variant'),past(15,'나','r1'),past(17,'닭구이','pan')]});
+assert.equal(plan.lead.key,'닭구이');
+assert.ok(plan.detailReasons.includes('이번 주 고기 요리 처음'));
+assert.equal(plan.omitted.item.key,'나');
+assert.equal(plan.omitted.days,1);
+assert.ok(plan.alternatives.every(({item})=>!['가','나'].includes(item.key)));
+assert.ok(plan.ready.length>2);
+assert.ok(plan.ready.every(i=>!['가','나','닭구이','링크','양파전','감자전',...plan.alternatives.map(a=>a.item.key)].includes(i.key)));
+assert.ok(!R.homePlan({...setup,entries:[past(14,'소고기볶음')]}).detailReasons.includes('이번 주 고기 요리 처음'));
+assert.ok(!R.homePlan({...setup,entries:[past(14,'닭구이','pan')]}).lead.key.includes('닭'));
+assert.equal(R.homePlan({...setup,entries:[past(13,'닭구이','pan')]}).omitted,undefined);
+assert.equal(R.homePlan({...setup,entries:[],family:family(['닭고기'])}).lead.key.includes('닭'),false);
+assert.equal(R.homePlan({...setup,entries:[],pantry:{ingredients:[],staples:[]}}).ready.length,0);
+assert.equal(R.homePlan({...setup,entries:[],active:{recipeId:'pan'}}).lead.key.includes('닭'),false);
+console.log('PASS: calendar exclusions, weekly variety, duplicates, shopping and missing ingredients, family and active recipe.');
+
+const {chromium,webkit,expect}=require(process.env.PLAYWRIGHT_MODULE||'../retire-together/web/node_modules/@playwright/test');
+const engine=process.env.BROWSER==='webkit'?webkit:chromium;
+const BASE=process.env.TEST_BASE||'http://127.0.0.1:4185/',KEY='today-table-mobile-v1';
+const output=process.env.HOME_OUT;
+async function testHome(b){
+ const p=await b.newPage({viewport:{width:390,height:844},timezoneId:'Asia/Seoul',locale:'ko-KR',isMobile:true,hasTouch:true,
+   reducedMotion:'reduce',serviceWorkers:'block'});
+ const errors=[];p.on('pageerror',err=>errors.push(err.message));
+ await p.route('**/*',route=>{
+   const request=route.request(),url=request.url();
+   if(url===BASE+'api/config')return route.fulfill({json:{sharing:false}});
+   return url.startsWith(BASE)&&request.method()==='GET'&&!url.startsWith(BASE+'api/')?route.continue():route.abort();
+ });
+ const $=s=>p.locator(s),back=()=>p.getByRole('link',{name:'이전 화면',exact:true}).click();
+ const shot=async name=>{
+   if(!output)return;
+   await p.evaluate(async()=>{await document.fonts.ready;await Promise.allSettled([...document.images].filter(i=>i.getBoundingClientRect().top<innerHeight).map(i=>i.decode()))});
+   await p.screenshot({path:output+'/'+engine.name()+'-'+name+'.png',animations:'disabled'});
  };
- const drag=async (row,dx)=>{
-  const {x,y,width,height}=await row.boundingBox(),start=x+width*.75,mid=y+height*.55;
-  await p.mouse.move(start,mid);await p.mouse.down();await p.mouse.move(start-dx,mid,{steps:8});await p.mouse.up();
- };
- await drag(track,110);await at(1);
- await drag(ingredients,190);assert.ok(await ingredients.evaluate(el=>el.scrollLeft>90));await at(1);
- await p.locator('.dish-pages button').last().click();await at(2);
- await p.keyboard.press('ArrowLeft');await at(1);
- const save=p.locator('#dish-1 [data-action="bookmark"]');
- await save.click();await expect(save).toHaveAttribute('aria-pressed','true');
- assert.deepEqual(await p.evaluate(key=>JSON.parse(localStorage.getItem(key)).saved,KEY),[await save.getAttribute('data-id')]);
- await p.locator('#dish-1 a').click();await p.getByRole('link',{name:'이전 화면',exact:true}).click();await at(1);
- for(const route of ['home','cabinet','notes','shelf','family']){
-  if(route!=='home')await p.locator('#navigation [href="#'+route+'"]').click();
-  await expect(p.locator('body')).toHaveAttribute('data-page',route);
-  const brand=p.locator('#header .brand');
-  await expect(brand).toHaveText('우리집 한끼.');
-  await expect(brand).toHaveAccessibleName('우리집 한끼');
-  await p.evaluate(()=>scrollTo({top:300,behavior:'instant'}));
-  const {y}=await brand.boundingBox();assert.ok(y>=0&&y<12,route+' keeps the logo visible');
-  await brand.click();await at(1);assert.equal(await p.evaluate(()=>scrollY),0);
+ const data=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)),KEY);
+ const set=async value=>{await p.evaluate(({key,value})=>localStorage.setItem(key,JSON.stringify(value)),{key:KEY,value});await p.reload()};
+ p.setDefaultTimeout(5000);
+ await p.clock.setFixedTime(new Date('2026-12-14T12:00:00+09:00'));
+ await p.goto(BASE+'index.html#home');
+ const initial=await data();
+ const lead=$('.lead-dish'),cta=$('.decision .button'),save=$('.decision button');
+ await expect(lead).toHaveCount(1);
+ await expect($('.dish-track,.dish-pages,.mini-dish,.fridge-more')).toHaveCount(0);
+ await expect($('.today-line')).toHaveText('오늘 저녁');
+ await expect(lead.locator('h2')).toHaveText('간장 닭다리구이');
+ await expect($('.menu-time span')).toHaveText(['25분','4인분','프라이팬']);
+ await expect($('.menu-why li')).toHaveText(['닭다리살 D-1','장보기 없이']);
+ await expect($('.alternatives strong').first()).toHaveText('배추 된장국');
+ await expect($('.alternatives .dish-copy strong')).toHaveText(['배추 된장국','달걀볶음밥']);
+ await expect($('.alternatives .dish-copy small')).toHaveText(['국물이 당기면','가장 빨리']);
+ await expect($('.skipped')).toHaveText('콩나물밥은 어제 드셔서 이번엔 뺐어요 · 그래도 보기');
+ await expect($('.priority h2')).toHaveText('3일 안에 끝나는 재료 4개');
+ await expect($('.priority-items time')).toHaveText(['D-1','D-1','D-2','D-3']);
+ await expect($('.priority-items .urgent')).toHaveCount(2);
+ await expect($('.ready-dishes .dish-row')).toHaveCount(2);
+ await expect($('.table-row button')).toHaveCount(3);
+ await expect($('.table-row time')).toHaveText(['지난 목','지난 수','지난 월']);
+ await expect($('.bag-link span')).toHaveText('2');
+ await expect(cta).toHaveText('이걸로 할게요');
+ const dishes=await $('.home-feed [data-key]').evaluateAll(nodes=>nodes.map(x=>x.dataset.key));
+ assert.equal(new Set(dishes).size,dishes.length);
+ assert.doesNotMatch(await $('#TD-01').innerText(),/먼저 써요|뚝딱|분쯤|분 이내|다시 만들기|다른 요리|점심/);
+ for(const [width,height]of [[320,740],[375,812],[390,844],[430,932],[844,390],[1440,1000]]){
+   await p.setViewportSize({width,height});
+   await p.evaluate(async()=>{await document.fonts.ready;scrollTo({top:0,behavior:'instant'})});
+   await expect(lead.locator('h2')).toHaveCSS('font-size','24px');
+   await expect(lead.locator('h2')).toHaveCSS('font-weight','900');
+   const photo=await lead.locator('img').boundingBox(),question=await lead.locator('h2').boundingBox();
+   assert(Math.abs(photo.width/photo.height-1.6)<.01&&photo.y>=question.y+question.height);
+   const thumb=await $('.alternatives img').first().boundingBox();
+   assert.equal(thumb.width,56);assert.equal(thumb.height,56);
+   const action=await cta.boundingBox(),nav=await $('#navigation').boundingBox();
+   if(width<500)assert(action.y+action.height<=nav.y);
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   assert(await $('.home-feed :is(button,a)').evaluateAll(els=>els.every(e=>e.offsetWidth>=44&&e.offsetHeight>=44)));
+   if([320,390,430].includes(width)){
+     await shot('home-'+width);
+     await p.evaluate(()=>scrollTo({top:document.body.scrollHeight,behavior:'instant'}));
+     await shot('lower-'+width);
+   }
+   console.log('PASS',engine.name(),width,'layout and controls');
  }
- await p.evaluate(()=>{location.hash='pantry'});
- await p.locator('#header [href="#home?search"]').click();await expect(p.locator('#search')).toBeFocused();
-}
-async function shot(p,name,selector){
- await p.waitForFunction(()=>[...document.images].every(i=>i.complete));
- const f=await p.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important}'});
- await p.evaluate(s=>{document.activeElement?.blur();scrollTo({top:s?document.querySelector(s).getBoundingClientRect().top+scrollY-20:0,behavior:'instant'})},selector);
- await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
- await p.screenshot({path:`.impeccable/review/${name}.png`});await f.evaluate(e=>e.remove());
+ await p.setViewportSize({width:390,height:844});
+ await $('#header .brand').click();
+ await expect.poll(()=>p.evaluate(()=>scrollY)).toBe(0);
+ await save.click();await expect(save).toHaveAttribute('aria-pressed','true');
+ await p.reload();await expect(save).toHaveAttribute('aria-pressed','true');
+ await save.click();assert.deepEqual((await data()).saved,initial.saved);await p.reload();
+ await cta.click();await expect($('.detail-title h1')).toHaveText('간장 닭다리구이');
+ await expect($('.servings output')).toHaveText('4인분');
+ assert.equal((await data()).entries.length,initial.entries.length);
+ await expect($('.more-reasons')).toContainText('이번 주 고기 요리 처음');
+ await shot('detail');await back();
+ await $('.skipped').click();await expect($('.detail-title h1')).toHaveText('한 번에 짓는 밥솥 콩나물밥');await back();
+ for(const row of await $('.dish-row').all()){
+   await row.click();await expect($('.detail-title h1')).toBeVisible();await back();
+ }
+ await $('.priority-items a').filter({hasText:'배추'}).click();
+ await expect($('.results-heading')).toContainText('배추');
+ const ids=await $('.candidate-main,.previous-choice').evaluateAll(els=>els.map(e=>new URLSearchParams(e.hash.split('?')[1]).get('id')));
+ assert(ids.includes('preview-cabbage'));
+ assert(await p.evaluate(ids=>ids.every(id=>[...window.TABLE_PUBLIC_RECIPES,...window.TABLE_HOUSE_RECIPES].find(r=>r.id===id)?.ingredients.some(i=>window.TablePantry.key(i.name)==='배추')),ids));
+ await shot('ingredient');await back();
+ const ready=$('.ready-dishes .section-heading a');
+ const count=Number((await ready.innerText()).match(/\d+/)[0]);
+ await ready.click();await expect($('.candidate')).toHaveCount(count);
+ await expect($('.results-heading h1')).toHaveText('장 안 보고 바로');
+ await $('.candidate-main').first().click();await back();await expect($('.results-heading h1')).toHaveText('장 안 보고 바로');await back();
+ await $('.table-row button').first().click();await expect($('.progress-header')).toContainText('4인분');
+ assert.equal((await data()).active.referenceEntry.id,'preview-1');
+ await p.goto(BASE+'index.html#home');
+ await set({...initial,shopping:[],family:family(['닭고기','달걀'])});
+ await expect($('.bag-link span')).toHaveCount(0);
+ assert.doesNotMatch(await $('.lead-dish,.alternatives,.ready-dishes').allInnerTexts().then(list=>list.join('')),/간장 닭다리구이|달걀볶음밥/);
+ await expect($('.menu-time')).toContainText('1인분');
+ await set({...initial,entries:[],pantry:{ingredients:[],staples:[]}});
+ await expect($('.ready-dishes,.priority,.recent-cook,.skipped')).toHaveCount(0);
+ const search=p.getByRole('button',{name:'요리 검색'});
+ await search.click();await expect($('#search')).toBeFocused();await p.keyboard.press('Escape');await expect(search).toBeFocused();
+ await p.clock.setFixedTime(new Date('2026-12-14T21:00:00+09:00'));
+ await set(initial);
+ await expect($('.today-line')).toHaveText('내일 아침');await shot('morning');
+ await p.route('**/assets/**/*.jpg',r=>r.request().url().endsWith('/surfaces.jpg')?r.continue():r.abort());
+ await p.reload();await expect($('.lead-photo .image-failed')).toBeVisible();
+ await cta.focus();await expect(cta).toBeFocused();
+ assert.notEqual(await cta.evaluate(e=>getComputedStyle(e).outlineStyle),'none');
+ await shot('fallback');await cta.click();await expect($('.detail-title')).toBeVisible();
+ assert.deepEqual(errors,[]);
+ console.log('PASS',engine.name(),'recommendations, pantry, exclusion, shopping, family, navigation, bookmarks, history, missing photo');
 }
 (async()=>{
- const b=await chromium.launch({channel:'chromium-headless-shell'}),context=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
- // Keep the photos and time groups stable even though the daily ranking rotates.
- await p.clock.setFixedTime(new Date('2026-12-14T12:00:00+09:00'));
- await p.goto(BASE);await expect(p.locator('.brand')).toContainText('우리집 한끼');await expect(p.locator('.menu-card')).toHaveCount(7);await expect(p.locator('.course-label')).toHaveCount(0);await expect(p.locator('.menu-visual .menu-category')).toHaveCount(7);
- const tableware={soupPot:'국',sidePlate:'반찬',riceBowl:'한끼'};
- for(const tile of await p.locator('.menu-visual').all()){
-  assert.equal(await tile.locator('.menu-category').innerText(),tableware[await tile.getAttribute('data-vessel')]);
-  const box=await tile.boundingBox();
-  assert.ok(box.width>box.height,'Use a landscape frame without stretching the photo');
- }
- await expect(p.locator('.dish-track .lead-dish')).toHaveCount(3);
- await expect(p.locator('.dish-pages button')).toHaveCount(3);
- await expect(p.locator('.home-feed > .mini-dish > .menu-card')).toHaveCount(4);
- const [left,right]=await Promise.all([0,1].map(i=>p.locator('.home-feed > .mini-dish > .menu-card .menu-visual').nth(i).boundingBox()));
- assert.ok(Math.abs(left.y-right.y)<1 && Math.abs(left.width-right.width)<1,'Compare two dishes side by side below the lead card');
-
- const lead=await p.locator('.menu-visual').first().boundingBox();
- const title=p.locator('.lead-dish h2').first(),titleBox=await title.boundingBox();
- assert.ok(lead.width>=345 && lead.width>left.width*2 && lead.height>=180 && lead.height<=200 && lead.y<100,'Wide, low first photo at 390px');
- assert.ok(titleBox.y>=lead.y+lead.height && Math.abs(titleBox.x-lead.x)<1,'Title below the picture');
- await expect(title).toHaveCSS('font-size','20px');
- await expect(p.locator('.more-head h2').first()).toHaveCSS('font-size','17px');
- await expect(p.locator('.mini-dish h2').first()).toHaveCSS('font-size','15px');
- const mini=p.locator('.mini-dish [data-action="bookmark"]').first();
- await expect(mini).toHaveAccessibleDescription(await p.locator('.mini-dish h2').first().textContent());
- await mini.click();await expect(mini).toHaveAttribute('aria-pressed','true');
- await mini.click();await expect(mini).toHaveAttribute('aria-pressed','false');
- assert.deepEqual(await p.evaluate(key=>JSON.parse(localStorage.getItem(key)).saved,KEY),[]);
- await expect(p.locator('.more-head h2').first()).toHaveText('30분 이내');
- const quick=p.getByRole('link',{name:'30분 이내 전체 보기'});
- await quick.click();await expect(p.locator('.results-heading h1')).toHaveText('30분 이내');
- await expect(p.locator('.candidate').first()).toBeVisible();
- assert.ok((await p.locator('.candidate-time strong').allTextContents()).every(t=>parseInt(t)>0&&parseInt(t)<=30&&!t.includes('쯤')));
- await p.locator('.candidate-main').first().click();await expect(p.locator('.detail-title')).toBeVisible();
- const back=p.getByRole('link',{name:'이전 화면',exact:true});
- await back.click();await expect(p.locator('.results-heading h1')).toHaveText('30분 이내');
- await back.click();await expect(quick).toBeVisible();
- const search=p.getByRole('button',{name:'요리 검색'});
- await search.click();await expect(p.locator('#search')).toBeFocused();await p.keyboard.press('Escape');await expect(search).toBeFocused();
- const links=await p.locator('.menu-card').evaluateAll(els=>els.map(x=>x.getAttribute('href')));
- for(const link of links){await p.locator(`.menu-card[href="${link}"]`).click();await expect(p.locator('.candidate, .detail-title').first()).toBeVisible();await p.getByRole('link',{name:'이전 화면',exact:true}).click();await expect(p.locator('.menu-card')).toHaveCount(7);}
- for(const [width,height]of [[320,740],[375,812],[390,844],[430,932],[844,390],[1440,1000]]){
-  await p.setViewportSize({width,height});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-  for(const card of await p.locator('.menu-card').all()){const box=await card.boundingBox();assert.ok(box.width>=44&&box.height>=44);}
-  await expect(title).toHaveCSS('font-size',width<=355?'19px':'20px');
-  assert.ok(await p.locator('.menu-info h2').evaluateAll(els=>els.every(el=>el.scrollWidth<=el.clientWidth+1 && el.scrollHeight<=el.clientHeight+1)));
-  await shot(p,`v8-home-${width}`);
- }
- await p.setViewportSize({width:390,height:844});await shot(p,'v8-home-lower','.home-feed > .mini-dish:last-child .menu-card');
- await expect(p.getByText('추천 기준',{exact:true})).toHaveCount(0);
- await expect(p.getByRole('link',{name:'이용 안내',exact:true})).toHaveCount(0);
- await p.goto(BASE+'#pantry');await (await addOpen(p)).locator('#pantry-name').fill('두부');await p.locator('#pantry-form [type="submit"]').click();await (await addOpen(p)).locator('#pantry-name').fill('대파');await p.locator('#pantry-form [type="submit"]').click();await p.goto(BASE+'#home');await expect(p.locator('.menu-card').first()).toContainText('간장두부조림');await expect(p.locator('.lead-dish').first().locator('.menu-why')).toHaveText('두부 · 대파');await p.reload();await expect(p.locator('.menu-card').first()).toContainText('간장두부조림');await shot(p,'v8-personalized');
- await p.goto(BASE+'#family');await p.locator('#member-toggle-2').click();await p.locator('#member-allergy-2').selectOption('specified');await p.locator('[data-action="allergen"][data-value="대두"]').click();await p.locator('[data-action="allergen"][data-value="달걀"]').click();await p.locator('#family-form [type="submit"]').click();await p.goto(BASE+'#home');await expect(p.locator('.menu-card',{hasText:'간장두부조림'})).toHaveCount(0);await expect(p.locator('.menu-card',{hasText:'달걀볶음밥'})).toHaveCount(0);await shot(p,'v8-allergy-filtered');
- await p.evaluate(key=>localStorage.removeItem(key),KEY);await p.reload();await p.locator('.menu-card').first().focus();await expect(p.locator('.menu-card').first()).toBeFocused();assert.notEqual(await p.locator('.menu-card').first().evaluate(e=>getComputedStyle(e).outlineStyle),'none');
- const broken=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await broken.route('**/assets/**/*.jpg',r=>r.abort());await broken.route('https://www.foodsafetykorea.go.kr/**',r=>r.abort());const bp=await broken.newPage();await bp.goto(BASE);await expect(bp.locator('.menu-card .image-failed')).toHaveCount(7);await expect(bp.locator('.menu-time')).toHaveCount(7);await shot(bp,'v8-image-failure');await bp.locator('.menu-card').first().click();await expect(bp.locator('.candidate, .detail-title').first()).toBeVisible();
- await verifyHomeControls(p);
- assert.deepEqual(errors,[]);await b.close();console.log('PASS: 3 recommendations, 4 more recipes, independent drags, bookmarks and back, sticky logo across 5 tabs, search, 320–1440 layouts, pantry persistence, allergen filtering and image fallback.');
-})().catch(e=>{console.error(e);process.exit(1)});
+ const b=await engine.launch(engine===chromium?{channel:'chromium-headless-shell'}:{});
+ try{await testHome(b)}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

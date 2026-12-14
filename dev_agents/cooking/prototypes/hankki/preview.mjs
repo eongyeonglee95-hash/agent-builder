@@ -36,7 +36,13 @@ function seedPreview(){
     'SSG.COM':[['사과','4개'],['두부','1모'],['우유','1L']]
   };
   const storageKey='today-table-mobile-v1';
-  if(localStorage.getItem(storageKey))return;
+  const saved=localStorage.getItem(storageKey);
+  // Upgrade the original demo only. Never reset edits, the shopping list or a saved family.
+  let old;
+  if(saved){
+    try{old=JSON.parse(saved);}catch{return;}
+    if(!old?.entries?.some?.(e=>e.id==='preview-0')||old.homePreviewVersion)return;
+  }
   const day=offset=>{
     const d=new Date();
     return new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()+offset)).toISOString().slice(0,10);
@@ -45,13 +51,17 @@ function seedPreview(){
     ['콩나물',1],['두부',3],['우유',6],['달걀',20],['닭다리살',1],['배추',2],['오이',4],['토마토',4],
     ['버섯',4],['대파',6],['당근',9],['쌀'],['감자'],['양파']
   ].map(([name,d])=>({name,...(d?{useBy:day(d)}:{})}));
-  const entries=[['콩나물밥','sprout-cooker',-1,'양념장은 따로'],['간장 닭조림','soy-light',-4,'간장은 한 숟갈만'],['달걀볶음밥','egg-rice-wtable',-7,'대파를 넉넉하게']]
-    .map(([title,recipeId,days,next],i)=>({id:'preview-'+i,title,recipeId,next,date:day(days)+'T10:00:00Z',tags:[],rating:'good',servings:3}));
+  const entries=[['콩나물밥','sprout-cooker',-1,'양념장은 따로'],['간장 닭조림','soy-light',-4,'간장은 한 숟갈만'],['달걀볶음밥','egg-rice-wtable',-7,'대파를 넉넉하게'],
+    ['소고기미역국','seaweed-wtable',-5,'미역을 조금 더'],['찜닭','house-jjimdak',-7,'당면은 마지막에']]
+    .map(([title,recipeId,days,next],i)=>({id:'preview-'+i,title,recipeId,next,date:day(days)+'T10:00:00Z',tags:[],rating:i===3?'okay':'good',servings:4}));
+  const family={example:true,members:['나','배우자','첫째','둘째'].map((name,i)=>({name,kind:i<2?'adult':'child'}))};
   localStorage.setItem(storageKey,JSON.stringify({
-    version:1,recipes:[],saved:entries.map(e=>e.recipeId),entries,pantry:{
+    version:1,recipes:[],saved:entries.slice(0,3).map(e=>e.recipeId),pantry:{
       ingredients,staples:['소금','설탕','간장','참기름','고추장','된장','후추','식초','맛술'],
       spiceStock:[{name:'간장',level:'low'}]
-    }
+    },shopping:[{name:'사과'},{name:'미역'}],...old,homePreviewVersion:2,
+    family:old?.family?.members?.length?old.family:family,
+    entries:[...(old?.entries||entries.slice(0,3)),...entries.slice(3)].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))
   }));
 }
 
@@ -71,6 +81,20 @@ const previewDish={
     {title:'마무리',text:'닭고기를 속까지 익히고 간장 양념을 넣어 윤기가 나도록 졸인다.'}
   ]
 };
+
+// Complete, local versions of the prototype dishes. Unlike a link to a recipe,
+// these can be checked against every stocked ingredient, including seasonings.
+const previewRecipes=[previewDish,
+  {id:'preview-cabbage',title:'배추 된장국',dish:'배추 된장국',course:'국',minutes:25,servings:4,equipment:'냄비',
+    ingredients:[{name:'배추',amount:6,unit:'장'},{name:'두부',amount:0.5,unit:'모'},{name:'대파',amount:1,unit:'대'},{name:'된장',amount:2,unit:'큰술'},{name:'물',amount:900,unit:'ml'}],
+    steps:[{title:'썰기',text:'배추와 두부는 한입 크기로 썰고 대파는 어슷하게 썰어요.'},{title:'끓이기',text:'물에 된장을 풀고 배추가 부드러워지면 두부와 대파를 넣어 한 번 더 끓여요.'}]},
+  {id:'preview-tofu',title:'간장두부조림',dish:'간장두부조림',course:'반찬',minutes:20,servings:4,equipment:'팬',
+    ingredients:[{name:'두부',amount:1,unit:'모'},{name:'대파',amount:0.5,unit:'대'},{name:'간장',amount:2,unit:'큰술'},{name:'참기름',amount:1,unit:'작은술'},{name:'물',amount:100,unit:'ml'}],
+    steps:[{title:'썰기',text:'두부는 도톰하게 썰고 대파는 송송 썰어요.'},{title:'졸이기',text:'팬에 두부를 놓고 간장과 물을 섞어 부어요. 약한 불에 졸인 뒤 대파와 참기름을 더해요.'}]},
+  {id:'preview-stew',title:'된장두부찌개',dish:'된장두부찌개',course:'국',minutes:30,servings:4,equipment:'냄비',
+    ingredients:[{name:'두부',amount:1,unit:'모'},{name:'감자',amount:1,unit:'개'},{name:'된장',amount:2,unit:'큰술'},{name:'물',amount:500,unit:'ml'}],
+    steps:[{title:'썰기',text:'감자와 두부를 깍둑썰기해요.'},{title:'끓이기',text:'물에 된장을 풀고 감자를 넣어 익혀요. 두부를 넣고 한소끔 더 끓여요.'}]}
+];
 
 const port=Number(process.env.PORT||4185);
 createServer(async(req,res)=>{
@@ -92,7 +116,7 @@ createServer(async(req,res)=>{
     }
     if(path==='/weekend-recipes.js'){
       const recipes=await readFile(file,'utf8');
-      return send(200,`${recipes}\nwindow.TABLE_HOUSE_RECIPES.push(${JSON.stringify(previewDish)});`,type);
+      return send(200,`${recipes}\nwindow.TABLE_HOUSE_RECIPES.push(...${JSON.stringify(previewRecipes)});`,type);
     }
     // No offline installation or API calls to a remote app on this preview origin.
     if(path==='/sw.js')return send(200,'// Local review',type);

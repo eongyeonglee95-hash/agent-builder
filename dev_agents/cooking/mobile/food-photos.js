@@ -22,7 +22,7 @@
     된장국:['doenjang-soup','sage'], 된장두부찌개:['tofu-stew','sky'], 소고기미역국:['seaweed-soup','apricot'],
     달걀볶음밥:['egg-rice','sky'], 닭고기볶음밥:['chicken-rice','apricot'], 콩나물밥:['sprout-rice','sage']
   }));
-  const tableKey=name=>key(name).replace(/^계란볶음밥$/,'달걀볶음밥');
+  const tableKey=name=>key(name).replace(/^계란볶음밥$/,'달걀볶음밥').replace(/^배추된장국$/,'된장국');
   function tableSample(name) {
     const sample=tableDishes.get(tableKey(name));
     return sample?'assets/tableware/'+sample[0]+'.jpg':'';

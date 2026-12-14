@@ -1,9 +1,9 @@
-const {chromium, expect} = require(process.env.PLAYWRIGHT_MODULE || '/Users/hanwha/agent-builder/dev_agents/retire-together/web/node_modules/@playwright/test');
+const {chromium, expect} = require(process.env.PLAYWRIGHT_MODULE || '../retire-together/web/node_modules/@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const ROOT = __dirname;
-const BASE = 'http://127.0.0.1:4175/';
+const BASE = process.env.TEST_BASE || 'http://127.0.0.1:4175/';
 const KEY = 'today-table-mobile-v1';
 const OUTPUT = path.join(ROOT,'.impeccable/review');
 const errors=[];
@@ -24,7 +24,7 @@ const check = async (page, name) => {
   const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
   const page=await context.newPage();
   page.on('pageerror',error=>errors.push(error.message));
-  await page.goto(BASE); await expect(page.getByRole('heading',{name:'오늘 뭐 먹지?'})).toBeVisible();
+  await page.goto(BASE); await expect(page.getByRole('heading',{name:'오늘의 추천'})).toBeVisible();
   // Render the project-native vector icon into installation assets.
   const svg=fs.readFileSync(path.join(ROOT,'mobile/assets/icon.svg'),'utf8');
   for(const size of [192,512]){
@@ -35,7 +35,7 @@ const check = async (page, name) => {
     fs.writeFileSync(path.join(ROOT,`mobile/assets/icon-${size}.png`),Buffer.from(png,'base64'));
   }
   await page.reload(); await page.evaluate(()=>document.fonts.ready);
-  await check(page,'home'); await expect(page.locator('.menu-card')).toHaveCount(7); await capture(page,'mobile');
+  await check(page,'home'); await expect(page.locator('.lead-dish')).toHaveCount(1); await expect(page.locator('.alternatives .dish-row')).toHaveCount(2); await capture(page,'mobile');
   await page.getByRole('button',{name:'요리 검색'}).click();await page.locator('#search').fill('간장닭조림');await page.locator('#search-form [type=submit]').click();
   await expect(page.getByRole('link',{name:/3개 나란히 보기/})).toBeVisible();
   await page.getByRole('link',{name:/3개 나란히 보기/}).click();
@@ -110,7 +110,7 @@ const check = async (page, name) => {
   await expect.poll(()=>second.evaluate(key=>JSON.parse(localStorage.getItem(key)||'{}').entries?.length,KEY)).toBe(2);
   // Cache and offline navigation.
   await page.goto(BASE);await page.evaluate(async()=>{const reg=await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));return reg.scope;});
-  await context.setOffline(true);await page.reload();await expect(page.getByRole('heading',{name:'오늘 뭐 먹지?'})).toBeVisible();await context.setOffline(false);
+  await context.setOffline(true);await page.reload();await expect(page.getByRole('heading',{name:'오늘의 추천'})).toBeVisible();await context.setOffline(false);
   // Screenshot every required viewport with clean user state.
   const shots=await browser.newContext({viewport:{width:375,height:812},isMobile:true,hasTouch:true});const clean=await shots.newPage();await clean.goto(BASE);await check(clean,'375');await capture(clean,'mobile-375');
   await clean.setViewportSize({width:430,height:932});await check(clean,'430');await capture(clean,'mobile-430');

@@ -66,60 +66,42 @@ async function verifyHeader(p){
 
 async function verifySummary(p){
   await p.setViewportSize({width:320,height:740});
-  await p.clock.install({time:new Date('2026-12-14T10:59:00+09:00')});
-  await p.clock.pauseAt(new Date('2026-12-14T10:59:59+09:00'));
+  await p.clock.install({time:new Date('2026-12-14T20:58:00+09:00')});
+  await p.clock.pauseAt(new Date('2026-12-14T20:59:59+09:00'));
   await p.reload();
   const line=p.locator('.today-line');
-  await expect(line).toHaveText('월요일 아침 · 닭다리살 먼저 써요');
-  await expect(line).toHaveCSS('font-size','14px');
+  await expect(line).toHaveText('오늘 저녁');
+  await expect(line).toHaveCSS('font-size','13px');
   await expect(line).toHaveCSS('color','rgb(107, 100, 85)');
-  await expect(line).toHaveCSS('font-weight','400');
-  await expect(line.locator('strong')).toHaveText('닭다리살');
-  await expect(line.locator('strong')).toHaveCSS('font-weight','700');
+  await expect(p.locator('.priority-items a')).toHaveCount(2);
+  await expect(p.locator('.urgent time')).toHaveText(['D-0','D-1']);
   const bar=await p.locator('#header').boundingBox();
   assert.equal((await line.boundingBox()).y,bar.y+bar.height);
   await p.locator('[data-action="toggle-search"]').dispatchEvent('click');
   await p.locator('#search').fill('찌개');
-  await p.clock.fastForward(2000);
-  await expect(line).toHaveText('월요일 점심 · 닭다리살 먼저 써요');
+  await p.clock.fastForward(1000);
+  await expect(line).toHaveText('내일 아침');
   await expect(p.locator('#search')).toHaveValue('찌개');
-  await p.clock.fastForward('06:00:00');
-  await expect(line).toHaveText('월요일 저녁 · 닭다리살 먼저 써요');
-  await p.clock.fastForward('07:00:00');
-  await expect(line).toHaveText('화요일 아침 · 두부 먼저 써요');
+  await p.clock.fastForward('03:00:00');
+  await expect(line).toHaveText('오늘 저녁');
   await expect(p.locator('#search')).toHaveValue('찌개');
   await p.locator('[data-action="toggle-search"]').dispatchEvent('click');
   await p.clock.fastForward(100);
-  async function change(items){
-    await p.evaluate(({items,key})=>{
-      const data=JSON.parse(localStorage.getItem(key));
-      data.pantry.ingredients=items;
-      const newValue=JSON.stringify(data);
-      localStorage.setItem(key,newValue);
-      window.dispatchEvent(new StorageEvent('storage',{key,newValue}));
-    },{items,key});
-  }
-  for(const items of [[],ingredients.slice(0,2)]){
-    await change(items);
-    await expect(line).toHaveText('화요일 아침');
-    await expect(line.locator('strong')).toHaveCount(0);
-  }
-  const name='닭다리살 <i>한 팩</i> '+ '길게 쓴 식재료 '.repeat(4);
-  await change([{name,useBy:'2026-12-15'}]);
-  await expect(line.locator('strong')).toHaveText(name.trim());
-  await expect(line.locator('i')).toHaveCount(0);
-  await p.evaluate(()=>document.fonts.ready);
-  await expect.poll(()=>line.evaluate(el=>{
-    const name=el.querySelector('strong');
-    return el.offsetHeight===20&&el.scrollWidth===el.clientWidth&&name.scrollWidth>name.clientWidth;
-  })).toBe(true);
-  // The estimated tofu date and the printed egg date tie. Use shelf order.
-  await change([{name:'두부',addedAt:'2026-12-15'},ingredients[2]]);
-  await expect(line.locator('strong')).toHaveText('달걀');
-  await change([{name:'두부',addedAt:'2026-12-14'},ingredients[2]]);
-  await expect(line.locator('strong')).toHaveText('두부');
-  assert.equal(await line.locator('strong').textContent(),await p.locator('.priority-name').first().textContent());
-  console.log('PASS',engine.name(),'meal boundaries, midnight, stock edits, empty, expired, unknown, estimated and long names');
+  await expect(p.locator('.urgent time')).toHaveText(['D-0']);
+  const name='닭다리살 <i>한 팩</i> '+'길게 쓴 식재료 '.repeat(4);
+  await p.evaluate(({name,key})=>{
+    const data=JSON.parse(localStorage.getItem(key));
+    data.pantry.ingredients=[{name,useBy:'2026-12-15'},{name:'두부',addedAt:'2026-12-14'},
+      {name:'콩나물',useBy:'2026-12-16'},{name:'대파',useBy:'2026-12-16'}];
+    const newValue=JSON.stringify(data);
+    localStorage.setItem(key,newValue);
+    window.dispatchEvent(new StorageEvent('storage',{key,newValue}));
+  },{name,key});
+  await expect(p.locator('.priority-items i')).toHaveCount(0);
+  await expect(p.locator('.priority-items')).toContainText(name.trim());
+  await expect(p.locator('.priority-items')).toContainText('예상 D-3');
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  console.log('PASS',engine.name(),'21:00, midnight, search persistence, D-0, estimated, expired, undated and long names');
 }
 
 (async()=>{

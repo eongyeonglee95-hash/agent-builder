@@ -75,113 +75,88 @@ body:has(.brand-header) .desktop-brand {display:none}
   :root {--brand-height:calc(46px + env(safe-area-inset-top))}
   .brand-header {padding-block:calc(1px + env(safe-area-inset-top)) 1px}
 }
-/* Keep the header in a single layer above the moving covers and menu photos. */
+/* TD-01 · 오늘 한끼 */
 .brand-header,.bag-link span {transform:translateZ(0)}
 .bag-link {position:relative}
-.bag-link span {position:absolute;right:7px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:1px solid var(--ink)}
-/* TD-01 · one landscape photo with the title and bookmark underneath. */
-.today-line {
-  display:flex;align-items:baseline;white-space:pre;margin:0 0 12px;
-  font:400 14px/20px var(--font);color:#6B6455
+.bag-link span {
+  position:absolute;right:0;top:1px;min-width:18px;padding:0 4px;border-radius:12px;
+  font:850 11px/18px var(--font);text-align:center;background:var(--accent);color:var(--ink)
 }
-.today-line span {flex:none}
-.today-line strong {font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.today-line {margin:0 0 6px;font:500 13px/20px var(--font);color:#6B6455}
 #TD-01 :is(.search-form,.resume-row) {margin:0 0 12px}
-#TD-01 .menu-section {margin:0}
-.home-feed {gap:16px 12px}
-#TD-01 .section-heading h2 {font-size:1.0625rem}
-#TD-01 .section-heading .text-button {font-size:.875rem}
-#TD-01 .section-heading .icon {width:16px;height:16px}
-.more-head {grid-column:1/-1;margin:0 0 -12px}
-.featured,.priority {grid-column:1/-1;min-width:0}
-.swipe-row {overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;user-select:none;-webkit-user-select:none}
-.swipe-row::-webkit-scrollbar {display:none}
-.swipe-row.dragging {scroll-snap-type:none;cursor:grabbing}
-.swipe-row.dragging * {cursor:grabbing}
-.dish-track {display:flex;scroll-snap-type:x mandatory}
-.featured {
-  --picture-height:clamp(154px,49vw,220px);
-  position:relative;margin-top:0
+.home-feed {display:flex;flex-direction:column;gap:24px}
+.home-feed section {min-width:0}
+.home-feed h2 {font:850 18px/1.35 var(--font);letter-spacing:-.04em;text-wrap:pretty}
+.home-feed .lead-dish h2 {font-size:24px;font-weight:900;line-height:1.26;margin-bottom:13px;overflow-wrap:anywhere}
+.home-feed .menu-visual {margin:0}
+.home-feed .menu-visual .recipe-thumb {width:100%;height:auto;aspect-ratio:1;border-radius:10px}
+.home-feed .menu-visual img {object-fit:cover}
+.home-feed .menu-visual img:is([src^="https://www.foodsafetykorea.go.kr/"],[src^="assets/market/fsk-"]) {object-position:center bottom}
+.lead-photo {display:block;border-radius:14px}
+.lead-photo .menu-visual .recipe-thumb {aspect-ratio:8/5;border-radius:14px}
+.lead-photo .menu-visual img[src$="/soy-chicken-thumb.jpg"] {object-fit:contain}
+.lead-photo .recipe-thumb:not(.photo-ready) {background-size:300% auto}
+.home-feed .thumb-credit {inset:auto auto 8px 8px;background:#191c1ec9;color:white;line-height:1.3}
+.home-feed .menu-time {display:flex;flex-wrap:wrap;gap:4px 16px;font:620 14px/1.5 var(--font);color:#41474b;margin:11px 0 9px}
+.menu-time span,.menu-why li {display:inline-flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}
+.menu-time .icon {width:17px;height:17px;color:#595f61}
+.menu-why {display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
+.menu-why li {font:650 13px/1.45 var(--font);padding:4px 9px;border-radius:7px;color:#40484b;background:var(--subtle);word-break:keep-all;font-variant-numeric:tabular-nums}
+.menu-why .icon {width:15px;height:15px;stroke-width:1.9}
+.menu-why [data-kind="tomorrow"] {color:#78520c;background:var(--accent-soft)}
+.menu-why :is([data-kind="today"],[data-kind="over"]) {color:#813705;background:#ffe3cb}
+.menu-why [data-kind="ready"] {color:#345a44;background:var(--green-soft)}
+.menu-why [data-kind="ready"] .icon {stroke-width:2.5}
+.home-feed .menu-check {display:block;font:500 13px/1.4 var(--font);color:var(--muted);margin:4px 0 0}
+.decision {display:flex;gap:8px;margin-top:14px}
+.decision .button.primary {flex:1;margin:0;background:#191a1b;font:800 16px/1.3 var(--font)}
+.decision .icon-button {width:48px;border:1px solid #d5dadd;border-radius:12px}
+.decision .icon-button[aria-pressed=true] svg {fill:var(--accent)}
+.alternatives h2 {margin-bottom:4px}
+.dish-row {display:grid;grid-template-columns:56px minmax(0,1fr) 20px;align-items:center;gap:13px;padding:10px 0}
+.dish-row+.dish-row,.table-row+.table-row {border-top:1px solid var(--line)}
+.dish-row .thumb-credit {inset:auto auto 2px 2px;padding:1px 3px;font-size:10px;border-radius:4px}
+.dish-copy {display:grid;gap:1px;line-height:1.36;overflow-wrap:anywhere}
+.dish-copy small {font-size:13px;font-weight:700;color:#806020}
+.dish-copy strong,.table-row strong {font-size:16px;font-weight:800;letter-spacing:-.025em}
+.dish-copy>span,.table-row small,.table-row time,.skipped {font-size:13px;color:var(--muted)}
+.dish-row>.icon {width:18px;height:18px;justify-self:end;color:var(--muted)}
+.skipped {display:block;min-height:44px;padding:11px 0 8px;line-height:1.65;word-break:keep-all}
+.skipped strong {white-space:nowrap;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.home-feed section+section:not(.alternatives) {border-top:1px solid var(--line);padding-top:18px}
+.home-feed .alternatives+.priority {margin-top:-10px}
+.priority-items {display:flex;flex-wrap:wrap;gap:8px 6px;margin-top:13px}
+.priority-items a {
+  display:inline-flex;align-items:center;max-width:100%;gap:5px;min-height:44px;padding:7px 10px;
+  border-radius:22px;background:var(--subtle);font-size:14px;font-weight:720;overflow-wrap:anywhere
 }
-.lead-dish {
-  flex:0 0 100%;min-width:0;position:relative;scroll-snap-align:start;scroll-snap-stop:always
-}
-.home-feed .menu-visual {margin-bottom:8px}
-.home-feed .lead-dish .menu-visual {margin-bottom:10px}
-.home-feed .menu-card .recipe-thumb,.home-feed .menu-card:first-child .recipe-thumb {border-radius:14px;aspect-ratio:var(--photo-ratio)}
-.home-feed .lead-dish .menu-card .recipe-thumb {
-  height:var(--picture-height);aspect-ratio:auto;border-radius:16px
-}
-.home-feed .menu-visual .recipe-thumb img {object-fit:cover}
-/* Keep the bottom edge with the source mark in view on public food photos. */
-.home-feed .menu-visual .recipe-thumb img:is([src^="https://www.foodsafetykorea.go.kr/"],[src^="assets/market/fsk-"]) {object-position:center bottom}
-.home-feed .menu-visual .recipe-thumb:not(.photo-ready) {background-size:300% auto}
-.menu-visual .thumb-credit {left:8px;right:auto;bottom:8px;color:#fff;background:#191c1ec4}
-.home-feed .menu-info {display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;min-width:0}
-.home-feed .menu-info h2 {flex:0 0 100%;margin:0;font:400 .9375rem/1.35 var(--title);letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:pretty}
-.home-feed .lead-dish h2 {font-size:1.25rem;line-height:1.3;text-wrap:balance}
-.home-feed .menu-card :is(.menu-time,.menu-why) {font-size:.8125rem;color:var(--muted);font-weight:550;line-height:1.45;margin:0}
-.home-feed .menu-card .menu-time {display:inline-flex;gap:5px}
-.home-feed .lead-dish .menu-time {font-size:.875rem}
-.home-feed .menu-time .icon {width:15px;height:15px}
-.home-feed .menu-card .menu-why {color:var(--ink);overflow-wrap:anywhere}
-.home-feed .menu-card .menu-check {display:block;flex-basis:100%;margin:0}
-.lead-dish .menu-info {padding-right:42px}
-.lead-dish .icon-button {position:absolute;top:var(--picture-height);right:0;justify-content:flex-end;padding-right:2px}
-.home-feed .icon-button[aria-pressed=true] svg {fill:var(--accent)}
-.mini-dish {--photo-ratio:1.23;position:relative;min-width:0}
-.mini-dish .menu-info {padding-right:30px}
-.mini-dish .icon-button {position:absolute;top:0;right:-6px;margin-top:calc(100% / var(--photo-ratio));padding:8px 4px 0 0;justify-content:flex-end;align-items:flex-start}
-.mini-dish .icon-button .icon {width:21px;height:21px}
-.mini-dish .menu-time {min-width:0;overflow-wrap:anywhere}
+.priority-items time {font-size:13px;color:#555d62;white-space:nowrap;font-variant-numeric:tabular-nums}
+.priority-items .urgent {background:#ffe3cb;color:#813705}
+.priority-items .urgent time {color:#a13e00}
+.home-feed .section-heading {margin:-9px 0 0;gap:4px}
+.home-feed .section-heading a {display:flex;align-items:center;gap:2px;min-height:44px;font-size:14px;font-weight:650;color:var(--muted);white-space:nowrap}
+.home-feed .section-heading .icon {width:15px;height:15px}
+.home-feed .recent-cook {margin-top:-8px}
+.table-row {display:flex;align-items:center;gap:8px}
+.table-row a {display:grid;grid-template-columns:45px minmax(0,1fr);flex:1;min-width:0;gap:8px;align-items:center;padding:12px 0}
+.table-row time {font-weight:600}
+.table-row small,.table-row strong {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.table-row button {min-height:44px;padding:0 11px;font:730 13px var(--font);border-radius:11px;background:var(--subtle)}
 @media(max-width:355px) {
-  .home-feed .mini-dish .menu-time {font-size:.75rem}
-  .mini-dish .menu-time .icon {display:none}
+  .home-feed {gap:18px}
+  .alternatives .dish-row {padding-block:8px}
+  .table-row a {grid-template-columns:40px minmax(0,1fr);gap:4px}
+  .menu-why li {padding-inline:7px}
+  .table-row button {padding-inline:8px}
+  .priority-items a {padding-inline:13px}
+  .priority-items:has(a:nth-child(4)):not(:has(a:nth-child(5))) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .priority-items:has(a:nth-child(4)):not(:has(a:nth-child(5))) a {justify-content:space-between}
 }
-.home-feed .lead-dish :focus-visible {outline-offset:-2px}
-.dish-pages {display:flex;position:absolute;top:var(--picture-height);left:50%;transform:translate(-50%,-100%)}
-.dish-pages button {width:44px;height:44px;display:grid;place-items:center;padding:0}
-.dish-pages button::before {content:'';width:35px;height:4px;background:#ffffffbc;border-radius:4px;box-shadow:0 1px 3px #181c2033}
-.dish-pages button[aria-pressed=true]::before {background:var(--accent)}
-.dish-pages button:focus-visible {outline-color:var(--ink);outline-offset:-3px;background:#fffc;border-radius:8px}
-.priority {border-top:1px solid var(--line);padding-top:6px}
-.priority .section-heading {margin-bottom:4px}
-@media(max-width:355px) {
-  .home-feed .lead-dish h2 {font-size:1.1875rem}
-  .lead-dish .menu-info {gap:3px 7px}
-}
-@media(max-height:500px) {.featured {--picture-height:clamp(130px,39dvh,170px)}}
-/* Keep the 720×450 chicken photo intact across the whole recommendation rail. */
-.featured:has(.lead-dish img[src$="/soy-chicken-thumb.jpg"]) {
-  container-type:inline-size;
-  --picture-height:62.5cqw;
-  position:relative;
-  & .lead-dish .menu-card {display:block}
-  & .lead-dish .menu-visual {position:relative;margin-bottom:10px}
-  & .lead-dish .recipe-thumb {height:var(--picture-height);aspect-ratio:auto}
-  & .lead-dish .menu-info {padding:0 42px 0 0}
-  & .lead-dish .icon-button {top:var(--picture-height)}
-  & .dish-pages {position:absolute;top:var(--picture-height);left:50%;transform:translate(-50%,-100%);margin:0}
-  & .dish-pages button:not([aria-pressed=true])::before {background:#ffffffbc}
-}
-.home-feed .lead-dish .recipe-thumb img[src$="/soy-chicken-thumb.jpg"] {object-fit:contain}
 
-.priority-items {
-  display:grid;grid-auto-flow:column;grid-auto-columns:25%;
-  margin-inline:calc(var(--gutter) * -1);padding:5px var(--gutter);scroll-padding-inline:var(--gutter);
-  scroll-snap-type:x proximity
-}
-.priority-items:has(a:nth-child(5)) {grid-auto-columns:calc((100% + var(--gutter)) / 4.5)}
-.priority-items a {display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;scroll-snap-align:start}
-.priority-items a:focus-visible {outline-offset:-3px}
-.priority-name {max-width:100%;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:620}
-.priority-items .market-item-photo,.fridge-chip .market-item-photo {
+.fridge-chip .market-item-photo {
   width:clamp(48px,14vw,56px);height:auto;aspect-ratio:1;border-radius:50%;border:2px solid white;
   box-shadow:0 0 0 1px var(--line),0 3px 5px -3px #0003
 }
-.fridge-more {width:100%;display:flex;align-items:center;gap:6px;margin-top:20px;min-height:48px;border-top:1px solid var(--line);font-size:14px;font-weight:650}
-.fridge-more .icon {width:18px;height:18px}
-.fridge-more .icon:last-child {margin-left:auto}
 /* Frequent ingredients: one row that scrolls sideways instead of a 4-column grid with holes. */
 .pantry-quick .quick-search {display:flex;flex-wrap:nowrap;overflow-x:auto;gap:10px;padding-bottom:4px;margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter);scrollbar-width:none}
 .pantry-quick .quick-search::-webkit-scrollbar {display:none}
@@ -311,6 +286,8 @@ body:has(#order-dialog[open]) {overflow:hidden}
 .shopping-notice a {color:var(--ink)}
 @media (max-width:899px){.recipe-thumb-large {width:auto;margin:0 calc(var(--gutter,20px)*-1) 18px;border-radius:0;aspect-ratio:4/3}}
 .detail-title h1 {font-size:26px;line-height:1.3}
+.more-reasons {display:flex;flex-wrap:wrap;gap:2px 0;margin:4px 0 10px;padding:0;list-style:none;font:600 14px/1.5 var(--font);color:#6B6455}
+.more-reasons li + li::before {content:'·';margin-inline:7px}
 .detail-title ~ .meta {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;margin:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .detail-title ~ .meta span {justify-content:center;padding:10px 4px;font-size:13px;color:var(--ink);font-weight:600}
 .detail-title ~ .meta span + span {border-left:1px solid var(--line)}

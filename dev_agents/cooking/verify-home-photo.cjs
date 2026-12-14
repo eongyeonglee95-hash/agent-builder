@@ -27,13 +27,19 @@ for(const engine of engines){
    assert(dim.nw>0&&dim.nh>0&&Math.abs(dim.h-dim.w*dim.nh/dim.nw)<1,'Keep full native photo ratio');
    assert.equal(dim.fit,'contain');
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-   const dots=p.locator(app?'.dish-pages button':'.dots .dot');
+   if(app){
+    await expect(p.locator('.dish-track,.dish-pages')).toHaveCount(0);
+    await expect(p.locator('.lead-dish')).toHaveCount(1);
+    await p.close();
+    continue;
+   }
+   const dots=p.locator('.dots .dot');
    assert.equal(await dots.count(),3);
    if(width===390){
     const first=await photo.boundingBox();
     await dots.nth(1).click();
     await expect(dots.nth(1)).toHaveAttribute('aria-pressed','true');
-    const second=await p.locator(app?'.lead-dish .menu-visual':'.slide .picture').nth(1).boundingBox();
+    const second=await p.locator('.slide .picture').nth(1).boundingBox();
     assert(Math.abs(second.height-first.height)<1,'The rail keeps a fixed height');
     await dots.first().click();
     await expect(dots.first()).toHaveAttribute('aria-pressed','true');
