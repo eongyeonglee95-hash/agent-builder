@@ -1,6 +1,6 @@
 # 우리집 한끼의 상단 바와 오늘 한 줄
 
-[앱 미리보기](http://127.0.0.1:4185/#home) · [다섯 탭 비교](../reviews/B-24/2026-12-14-wordmark-r2/headers.png) · [저녁 예시](../reviews/B-24/2026-12-14-wordmark-r2/evening-430.png) · [검수 기록](../reviews/B-24.json)
+[운영 홈](https://our-table.fly.dev/#home) · [운영 탭별 비교](../reviews/B-24/2026-12-14-fly-v41/headers.png) · [저녁 예시](../reviews/B-24/2026-12-14-fly-v41/home-430.png) · [검수 기록](../reviews/B-24.json)
 
 ## 로고
 
@@ -26,5 +26,7 @@
 - 회갈색 14px으로 표시하고 재료 이름만 굵게 한다. 긴 이름은 말줄임표로 줄여 문장 끝이 보이게 한다.
 
 ## 다시 확인하기
+
+Fly v41을 다시 검수할 때는 [운영 커밋](../DEPLOY.md)의 `verify-brand.cjs`를 사용한다. `BASE_URL=https://our-table.fly.dev/ node verify-brand.cjs`로 Chromium을, 같은 명령 앞에 `BROWSER=webkit`을 붙여 WebKit을 확인한다. 별도의 브라우저 환경에서 예시 재료를 쓰고 가족 API를 차단한다.
 
 `node prototypes/hankki/preview.mjs`로 예시 데이터가 있는 4185 화면을 연다. 별도의 로컬 개발 앱이 4186에서 실행 중이면 `node verify-brand.cjs`와 `BROWSER=webkit node verify-brand.cjs`로 상단 바 이미지, 글꼴과 간격, 접근성 이름, 시간 전환과 재료 선택을 확인한다. 검증은 새 브라우저 환경에서 예시 재료로 진행한다.

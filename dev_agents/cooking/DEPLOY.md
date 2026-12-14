@@ -2,6 +2,15 @@
 
 상태(2026-12-09): **Fly.io에 올렸다.** 주소 https://our-table.fly.dev , 앱 이름 `our-table`, 도쿄(nrt), shared-cpu-1x 256MB 1대, 볼륨 `hankki_data` 1GB(`/data`). 올린 직후 확인한 것: 첫 화면, `/healthz`, 암호 없이는 401, 틀린 암호 401, 맞는 암호 로그인과 Secure 쿠키, 저장 버전 조회. 실제 휴대폰 두 대 공유와 사진 읽기는 아직 확인하지 않았다.
 
+## 2026년 12월 14일 · Fly v41 · B-24와 B-25
+
+[홈](https://our-table.fly.dev/#home)과 다른 탭에 같은 로고와 검색·장보기 버튼을 적용했다. 홈은 요일과 끼니, 먼저 쓸 재료를 표시한다. [양념 찬장](https://our-table.fly.dev/#spice)에는 아직 담지 않은 양념도 노란 +가 붙은 흰 단지로 보인다. 보유 수량은 직접 담은 양념만 센다. [상단 바 검수](reviews/B-24.json) · [양념 찬장 검수](reviews/B-25.json)
+
+- 개발 코드는 [main @ 403ff87](https://github.com/eongyeonglee95-hash/agent-builder/commit/403ff87a8bdadcdc20779cf35051e393a11c8ac0)에 있다. 운영은 v40의 `c3c2074`에서 분리한 [release/our-table-wordmark-spices-20261214 @ b1262ba](https://github.com/eongyeonglee95-hash/agent-builder/commit/b1262ba524e45ee809789fe3951f9b89af7d959c)다. 운영의 추천 배치와 로그인 흐름을 유지했다. 다른 세션에서 작업 중인 새 홈과 예시 재고는 배포하지 않았다.
+- 운영 커밋의 `Dockerfile`, `fly.toml`, `package.json`, `server.mjs`, `lib`, `mobile`, `scripts/dish-photo.mjs`만 내보내 `fly deploy --app our-table --ha=false --remote-only`로 배포했다. 서버와 DB 구조는 그대로다. 도쿄의 기존 서버 한 대와 `hankki_data` 볼륨, 상태 검사, DNS, 로그인 필요 설정을 확인했다. 앱의 공개 HTML·JS·CSS·매니페스트·글꼴·이미지 88개가 커밋과 일치한다.
+- 운영 커밋에서 `BASE_URL=https://our-table.fly.dev/ node verify-brand.cjs`, `node verify-spice.cjs https://our-table.fly.dev/`와 `node verify-cabinet.cjs https://our-table.fly.dev/`를 Chromium과 WebKit으로 실행했다. 별도 브라우저 저장소에 예시 재고를 넣고 실제 가족 API 접근과 쓰기를 차단했다. 운영 가족 데이터는 조회하거나 수정하지 않았다.
+- 두 브라우저에서 로컬 v40을 v41로 교체하고 새로고침, 기존 재료와 장보기 보존, 양념 추가와 오프라인 재시작을 확인했다. 실제 아이폰 조작과 VoiceOver는 사용자 확인이 남았다.
+
 ## 2026년 12월 14일 · Fly v40 · B-23
 
 [식재료 찬장](https://our-table.fly.dev/#cabinet)에서 문을 열면 보관 칸별로 재료를 모두 보여 준다. 같은 화면에서 기한을 좁혀 보고, 수량과 포장 날짜를 고치거나 다른 칸으로 옮길 수 있다. [화면 검수](reviews/B-23.json)
