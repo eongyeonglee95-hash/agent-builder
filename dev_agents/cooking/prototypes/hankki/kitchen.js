@@ -70,11 +70,12 @@ const Kitchen = (()=>{
   const stock=()=>data.items.map((item,i)=>({...item,i,left:TablePantry.freshness(item)?.left??null}))
     .sort((a,b)=>(a.left??Infinity)-(b.left??Infinity));
   const due=(i,days)=>i.left!=null && i.left>=0 && i.left<=days;
-  const stamp=item=>{
+  const stamp=(item,showName=false)=>{
     if(item.left==null) return `<span class="stamp unknown">${esc(typeof images[TablePantry.key(item.name)]==='string'?item.name:item.quantity||'–')}</span>`;
-    const label=item.left<0?'기한 지남':item.left===0?'오늘':item.left===1?'내일':item.useBy.split('-').slice(1).map(Number).join('.');
+    const label=item.left<0?'기한 지남':item.left===0?'오늘':`D-${item.left}`;
     const mode=item.left<0?'past':item.left<=3?'soon':item.left<=7?'week':'later';
-    return `<time class="stamp ${mode}" datetime="${esc(item.useBy)}">${label}</time>`;
+    const time=`<time datetime="${esc(item.useBy)}" aria-label="${TablePantry.remainingLabel(item)}">${label}</time>`;
+    return `<span class="stamp ${mode}">${showName?esc(item.name)+' ':''}${time}</span>`;
   };
   return {data,save,all,stock,recipes,picture,stamp,due};
 })();

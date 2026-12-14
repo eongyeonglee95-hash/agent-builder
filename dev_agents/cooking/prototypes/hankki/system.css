@@ -11,10 +11,14 @@
 @font-face { font-family: DoHyeon; src: url("webfonts/DoHyeon.woff2") format("woff2"); font-weight: 400; font-display: swap }
 @font-face { font-family: LineSeed; src: url("webfonts/LINESeedKR-Bd.woff2") format("woff2"); font-weight: 700; font-display: swap }
 @font-face { font-family: Gmarket; src: url("webfonts/GmarketBold.otf") format("opentype"); font-weight: 700; font-display: swap }
+@font-face { font-family: Paperlogy; src: url("webfonts/Paperlogy-7Bold.woff2") format("woff2"); font-weight: 700; font-display: swap }
 @font-face { font-family: Paperlogy; src: url("webfonts/Paperlogy.woff2") format("woff2"); font-weight: 800; font-display: swap }
 @font-face { font-family: Jua; src: url("webfonts/Jua.woff2") format("woff2"); font-weight: 400; font-display: swap }
 @font-face { font-family: Gugi; src: url("webfonts/Gugi.woff2") format("woff2"); font-weight: 400; font-display: swap }
 @font-face { font-family: Dot; src: url("webfonts/42dotSans.woff2") format("woff2"); font-weight: 300 800; font-display: swap }
+@font-face { font-family: NanumBrush; src: url("webfonts/NanumBrush.woff2") format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: YeonSung; src: url("webfonts/YeonSung.woff2") format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: EastSeaDokdo; src: url("webfonts/EastSeaDokdo.woff2") format("woff2"); font-weight: 400; font-display: swap }
 :root {
   color-scheme: light;
   --paper: #fff;
@@ -23,7 +27,7 @@
   --line: #e7e9eb;
   --soft: #f5f6f7;
   --frame: #eff1f3;
-  --point: #f5c518;
+  --point: #f5d64e;
   --on-point: #171819;
   --soon: #b96928;
   --week: #628060;
@@ -31,9 +35,9 @@
   --focus: #292b2f;
   --base-font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   --sans: Wanted, var(--base-font);
-  --brand-font: Bagel;
+  --brand-font: NanumBrush;
   --brand-weight: 400;
-  --brand-size: 1.5rem;
+  --brand-size: 2.25rem;
   --tracking: -.02em;
   --recipe: var(--sans);
   --display: 760 1.625rem/1.28 var(--sans);
@@ -64,9 +68,17 @@
 }
 :root[data-font=pretendard] { --sans: Pretendard, var(--base-font) }
 :root[data-font=dot] { --sans: Dot, var(--base-font) }
-:root[data-accent=light] { --point: #f5d64e }
+:root[data-accent=yellow] { --point: #f5c518 }
 :root[data-accent=mono] { --point: #e4e6e8 }
 :root[data-accent=teal] { --point: #07695a; --on-point: #fff }
+:root[data-mark=moon] {
+  --ink: #1c2022;
+  --soft: #f4f6f6;
+  --line: #e5e9e9;
+  --frame: #ebeeee;
+}
+.brand-icon { flex: none; display: inline-block; width: 36px; height: 36px; background: url("moon.svg") center/contain no-repeat }
+[data-mark=bowl] .brand-icon { background-image: url("mark.svg"); width: 33px; height: 33px }
 *, *::before, *::after { box-sizing: border-box }
 body, h1, h2, h3, p, ol, ul, fieldset, figure { margin: 0; padding: 0 }
 body { font: var(--body); letter-spacing: -.02em; word-break: keep-all; overflow-wrap: anywhere }
@@ -82,6 +94,7 @@ h3, .label { font: var(--label); letter-spacing: -.025em }
   font-synthesis: none;
 }
 :is(.mini-title,.entry-content) .dish { font-weight: var(--heading-weight,660) }
+:is([data-titles=paper],[data-titles=jua],[data-titles=dohyeon]) :is(.dish,.page-top h1,.section-head h2,.drawer-body > header h2) { letter-spacing: -.02em }
 .wordmark {
   font-family: var(--brand-font), var(--sans);
   font-weight: var(--brand-weight);

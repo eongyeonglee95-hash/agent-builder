@@ -1,76 +1,84 @@
 {
-  "revision": "2026-12-13-type",
-  "reviewedAt": "2026-12-13T00:42:11+09:00",
+  "revision": "2026-12-13-moon",
+  "reviewedAt": "2026-12-13T01:11:22+09:00",
   "reviewer": "Codex",
-  "url": "http://127.0.0.1:4176/prototypes/hankki/system.html",
-  "environment": "로컬 HTML · Playwright Chromium과 WebKit · 휴대폰 너비 320·375·390·430px, 비교 화면 1100px · 아이폰 실기기 미확인",
-  "summary": "베이글 팻 원 로고, 원티드 산스 제목과 본문, 흰 바탕과 노란 선택 표시를 기본으로 두었습니다. 다섯 메뉴에서 글꼴과 색상을 직접 바꿀 수 있습니다.",
+  "url": "http://127.0.0.1:4176/prototypes/hankki/system.html?mark=moon&brand=brush&titles=paper&font=wanted&accent=light#home",
+  "environment": "로컬 HTML · Playwright Chromium과 WebKit · 휴대폰 너비 320·375·390·430px, 데스크톱 1100·1200px · 실제 아이폰 미확인",
+  "summary": "백자 달항아리와 연노랑을 쓴 세 시안을 기존 밥그릇 시안과 비교할 수 있습니다. 재료에는 남은 일수를 표시하고, 수정할 때 실제 날짜를 보여 줍니다.",
   "blocked": false,
   "findings": [
-    "390px에서 첫 요리의 이름, 조리 시간, 기한과 먼저 쓸 재료 네 개가 이어집니다. 냉장고의 상부칸과 하부칸에는 한 줄에 네 개씩 사진 아래로 날짜가 보입니다.",
-    "320px에서도 사진 넣기와 추가 버튼이 한 줄에 들어갑니다. 전체 14개 중 3일 이내는 4개, 7일 이내는 9개가 표시됩니다. 기한이 가까운 재료는 작은 점과 날짜로 구분했습니다.",
-    "1100px에서는 로고 11종이 한 번에 보이고 375px에서는 목록을 스크롤할 수 있습니다. 두 브라우저에서 로고 11종, 제목 11종, 본문 3종의 로딩과 적용, 강조색 4개, 메뉴를 포함한 시안 주소를 확인했습니다.",
-    "재료 등록과 삭제 되돌리기, 조리 시간을 뺀 레시피 저장과 수정, 검색과 장보기, 식사 기록과 가족 추가를 확인했습니다. 입력값은 새로고침 후에도 같은 브라우저에 남습니다.",
-    "사진 넣기는 예시 재료 네 개를 씁니다. 운영 앱과 ChatGPT Site에는 배포하지 않았습니다. 실기기 입력과 실제 사진 인식은 확인 범위에 포함되지 않습니다."
+    "390px에서 로고에는 나눔손글씨 붓, 제목에는 페이퍼로지 700을 썼습니다. 로고와 요리 이름이 각각 한 줄에 들어갑니다. 배민 연성과 도현, 동해독도와 주아도 같은 사진에 맞춰 비교했습니다.",
+    "급한 순서대로 네 개씩 놓았습니다. 320px에서도 흰 테두리가 서로 닿지 않고 사진과 남은 일수 사이에 선반이 보입니다. 3일 이내는 갈색 점, 4~7일은 초록 점입니다. 전체 14개 중 3일 이내는 4개, 7일 이내는 9개입니다.",
+    "두 브라우저에서 12월 31일 자정을 넘겨 D-3이 D-2로 바뀌고 기한이 지난 재료가 필터에서 빠지는지 확인했습니다. 열린 입력 창의 수량이 유지됐고, WebKit에서 기한을 지운 뒤 저장이 막히던 문제도 고쳤습니다.",
+    "글꼴 14종을 로고에, 11종을 제목에, 3종을 본문에 적용해 확인했습니다. 네 조합의 다섯 메뉴, 강조색 전환, 현재 메뉴가 담긴 링크와 저장, 식사 기록과 재료 수정도 확인했습니다.",
+    "운영 앱과 ChatGPT Site는 그대로입니다. 사진 등록은 예시 재료로 동작합니다. 실제 기기에서 보는 크기와 색감은 확인이 필요합니다."
   ],
   "screenshots": [
     {
-      "file": "B-17/2026-12-13-type/guide.png",
-      "caption": "글꼴 11종과 기본 시안"
+      "file": "B-17/2026-12-13-moon/three.png",
+      "caption": "달항아리 세 조합 · 각 390px"
     },
     {
-      "file": "B-17/2026-12-13-type/today.png",
-      "caption": "오늘 한끼 · 390px"
+      "file": "B-17/2026-12-13-moon/studio.png",
+      "caption": "글꼴과 색상 · 기존 시안과 비교"
     },
     {
-      "file": "B-17/2026-12-13-type/pantry.png",
+      "file": "B-17/2026-12-13-moon/brush-paper.png",
+      "caption": "1안 · 나눔손글씨 붓과 페이퍼로지"
+    },
+    {
+      "file": "B-17/2026-12-13-moon/yeon-dohyeon.png",
+      "caption": "2안 · 배민 연성과 도현"
+    },
+    {
+      "file": "B-17/2026-12-13-moon/east-jua.png",
+      "caption": "3안 · 동해독도와 주아"
+    },
+    {
+      "file": "B-17/2026-12-13-moon/pantry.png",
       "caption": "우리집 냉장고 · 390px"
     },
     {
-      "file": "B-17/2026-12-13-type/small.png",
+      "file": "B-17/2026-12-13-moon/small.png",
       "caption": "3일 이내 · 320px"
     },
     {
-      "file": "B-17/2026-12-13-type/notes.png",
-      "caption": "먹은 기록 · 390px"
+      "file": "B-17/2026-12-13-moon/week.png",
+      "caption": "7일 이내 · WebKit 430px"
     },
     {
-      "file": "B-17/2026-12-13-type/shelf.png",
-      "caption": "우리집 손맛 · 390px"
+      "file": "B-17/2026-12-13-moon/detail.png",
+      "caption": "두부 D-3 · 관련 요리"
     },
     {
-      "file": "B-17/2026-12-13-type/sheet.png",
-      "caption": "레시피 등록 · 430px"
+      "file": "B-17/2026-12-13-moon/mobile-chooser.png",
+      "caption": "휴대폰 조합 선택 · WebKit 375px"
     },
     {
-      "file": "B-17/2026-12-13-type/family.png",
-      "caption": "우리 가족 · 390px"
+      "file": "B-17/2026-12-13-moon/notes.png",
+      "caption": "먹은 기록"
     },
     {
-      "file": "B-17/2026-12-13-type/webkit.png",
-      "caption": "검은고딕과 LINE Seed KR · WebKit"
+      "file": "B-17/2026-12-13-moon/shelf.png",
+      "caption": "우리집 손맛"
     },
     {
-      "file": "B-17/2026-12-13-type/mobile-chooser.png",
-      "caption": "제목 선택 · WebKit 375px"
-    },
-    {
-      "file": "B-17/2026-12-13-type/webkit-photo.png",
-      "caption": "사진 등록 예시 · WebKit 375px"
+      "file": "B-17/2026-12-13-moon/family.png",
+      "caption": "우리 가족"
     }
   ],
   "checks": [
     {
-      "id": "type-choice",
-      "label": "베이글 팻 원 로고와 원티드 산스 제목 조합이 마음에 들어요."
+      "id": "moon-brand",
+      "label": "달항아리와 붓글씨가 우리집 한끼에 어울려요."
     },
     {
-      "id": "yellow-mark",
-      "label": "선택한 메뉴와 저장 표시를 노랑으로 구별하기 편해요."
+      "id": "moon-heading",
+      "label": "휴대폰에서 페이퍼로지로 쓴 요리 이름이 잘 읽혀요."
     },
     {
-      "id": "device-dates",
-      "label": "휴대폰에서 냉장고 사진과 날짜가 잘 보여요."
+      "id": "moon-days",
+      "label": "냉장고에서 재료 사진과 남은 일수를 한눈에 구별할 수 있어요."
     }
   ]
 }

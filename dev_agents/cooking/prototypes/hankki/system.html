@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <title>우리집 한끼 · 디자인 시스템</title>
-  <link rel="icon" href="mark.svg">
+  <link rel="icon" href="moon.svg">
   <link rel="stylesheet" href="system.css">
   <link rel="stylesheet" href="guide.css">
   <script defer src="ui.js"></script>
@@ -15,17 +15,24 @@
   <main class="studio">
     <section class="panel" aria-label="글꼴과 색상">
       <header class="row between">
-        <h1 class="row"><img src="mark.svg" width="30" height="30" alt="">우리집 한끼</h1>
-        <button id="defaults" class="link">처음 조합</button>
+        <h1 class="row"><span class="brand-icon" aria-hidden="true"></span>우리집 한끼</h1>
+        <button id="defaults" class="link">기본 조합</button>
       </header>
       <div class="row between headline"><h2>글꼴과 색상</h2><button class="link" id="rules">사용 기준</button></div>
-      <div id="roles" class="pill-choice" role="group" aria-label="글꼴 적용 위치">
+      <div id="roles" class="pill-choice" role="group" aria-label="비교 항목">
+        <button data-role="pair">조합</button>
         <button data-role="brand">로고</button>
         <button data-role="titles">제목</button>
         <button data-role="font">본문</button>
         <button data-role="accent">강조색</button>
       </div>
       <div class="options" id="options" role="group" aria-label="글꼴 선택"></div>
+      <template id="reference">
+        <a href="https://www.metmuseum.org/art/collection/search/45432" target="_blank" rel="noopener" class="reference">
+          <img src="DP231900.jpg" alt="조선 백자 달항아리" width="126" height="168">
+          <span><b>백자 달항아리</b><small>조선, 18세기 후반</small><small>메트로폴리탄 미술관 ↗</small></span>
+        </a>
+      </template>
       <footer class="row between">
         <button id="copy" class="btn soft">링크 복사</button>
         <a href="./" class="btn" id="open" target="_blank" rel="noopener">시안 열기 <span aria-hidden="true">↗</span></a>
@@ -40,21 +47,21 @@
   <dialog id="chooser" aria-label="글꼴과 색상 선택"></dialog>
   <dialog id="spec" aria-label="사용 기준">
     <div class="row between"><h2>사용 기준</h2><button class="icon-btn" aria-label="닫기" id="dismiss">×</button></div>
-    <p class="usage muted">로고는 짧고 굵게, 요리명은 한눈에, 숫자는 같은 폭으로.</p>
+    <p class="usage muted">붓글씨는 로고에만 쓰고, 남은 일수는 같은 폭의 숫자로 표시해요.</p>
     <section class="samples" aria-label="글자 크기">
       <div><span class="wordmark">우리집 한끼</span><small id="logo-size"></small></div>
       <div><span class="display dish">간장 닭다리구이</span><small>큰 제목 26</small></div>
       <div><span class="heading dish">먼저 쓸 재료</span><small>소제목 20</small></div>
       <div><span>양념장은 따로</span><small>본문 16</small></div>
       <div><span class="info numbers">25분 · 3인분</span><small>조리 정보 14</small></div>
-      <div><span class="caption numbers">내일 · 12.16</span><small>날짜 13</small></div>
+      <div><span class="caption numbers">오늘 · D-3 · D-7</span><small>기한 13</small></div>
     </section>
     <dl class="standards">
       <dt>색상</dt><dd id="swatches"></dd>
       <dt>간격</dt><dd>4px 기준 · 화면 양쪽 20px · 문단 사이 24px</dd>
       <dt>터치</dt><dd>기본 버튼 48px · 아이콘 영역 44px</dd>
       <dt>사진</dt><dd>메뉴는 가로 사진, 재료는 정사각형</dd>
-      <dt>기한</dt><dd>3일 이내는 갈색 점, 4~7일은 초록 점과 날짜</dd>
+      <dt>기한</dt><dd>3일 이내는 갈색 점, 4~7일은 초록 점</dd>
     </dl>
     <a class="link" href="webfonts/README.md" download="우리집-한끼-글꼴.md">글꼴 출처와 이용 조건 받기 (.md) ↓</a>
   </dialog>

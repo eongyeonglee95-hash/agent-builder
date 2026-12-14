@@ -49,7 +49,7 @@
     const soon=stock().filter(item=>due(item,3));
     const featured=heroList(), r=featured[state.slide];
     return `<header class="row between masthead">
-      <h1 class="wordmark"><img src="mark.svg" alt="">우리집 한끼</h1>
+      <h1 class="wordmark"><span class="brand-icon" aria-hidden="true"></span>우리집 한끼</h1>
       <div class="row actions">${action('search','레시피 검색','search')}${action('shopping','장볼 것','bag',data.shopping.some(i=>!i.done)?'data-filled="true"':'')}</div>
     </header>
     <section aria-label="오늘의 추천" class="feature">
@@ -58,7 +58,7 @@
       <div class="feature-details">${featureDetails(r)}</div>
     </section>
     ${soon.length?`<section class="block priority">${duo('먼저 쓸 재료',link('냉장고','due'))}
-      <div class="priority-list">${soon.map(item=>`<button data-op="ingredient" data-index="${item.i}" aria-label="${esc(item.name)} 기한과 레시피">
+      <div class="priority-list">${soon.map(item=>`<button data-op="ingredient" data-index="${item.i}" aria-label="${esc(item.name)} · ${TablePantry.remainingLabel(item)} · 레시피">
         ${picture(item.name)}<span class="food-name">${esc(item.name)}</span>${stamp(item)}</button>`).join('')}</div>
     </section>`:''}
     <section class="block quick">${duo('30분 이내',link('전체 보기','quick'))}
@@ -67,9 +67,8 @@
   }
   function featureDetails(r){
     const first=stock().find(item=>r.ingredients.includes(item.name)&&due(item,7));
-    const date=first && (first.left===0?'오늘까지':first.left===1?'내일까지':first.left+'일 남음');
     return `<button class="lead" data-op="recipe" data-id="${r.id}"><h2 class="display dish">${esc(r.name)}</h2>
-      <span class="lead-info">${info(r)}${first?`<span class="due-info">${esc(first.name)} ${date}</span>`:''}</span></button>${bookmark(r)}`;
+      <span class="lead-info">${info(r)}${first?stamp(first,true):''}</span></button>${bookmark(r)}`;
   }
   function connectCarousel(){
     const el=$('.feature-track');
@@ -95,7 +94,7 @@
       const shelves=[];
       for(let start=0;start<rows.length;start+=4){
         const cells=rows.slice(start,start+4).map(item=>`<button class="item" data-op="edit-stock" data-index="${item.i}"
-          aria-label="${esc([item.name,item.quantity,TablePantry.remainingLabel(TablePantry.freshness(item))].filter(Boolean).join(' · '))}">${picture(item.name)}${stamp(item)}</button>`);
+          aria-label="${esc([item.name,item.quantity,TablePantry.remainingLabel(item)].filter(Boolean).join(' · '))}">${picture(item.name)}${stamp(item)}</button>`);
         if(!state.limit && cells.length<4)cells.push(`<button class="item" data-place="${place}" data-op="add-stock" aria-label="${places[place]}에 추가"><span class="slot">${icon('plus')}</span><span class="stamp">추가</span></button>`);
         shelves.push(`<div class="shelf">${cells.join('')}</div>`);
       }
@@ -308,6 +307,11 @@
     list.oninput=e=>{
       if(e.target.name==='name')$('.preview',e.target.closest('.batch')).innerHTML=picture(e.target.value.trim());
     };
+    list.onchange=e=>{
+      // WebKit can keep a cleared optional date :invalid even when validity.valid is true.
+      const input=e.target;
+      if(input.name==='useBy'&&!input.value&&input.validity.valid&&input.matches(':invalid'))input.value='';
+    };
     list.onclick=e=>{
       if(e.target.closest('[data-op=omit]')) {e.target.closest('.batch').remove();update()}
     };
@@ -425,6 +429,24 @@
   drawer.addEventListener('click',e=>{if(e.target===drawer)drawer.close()});
   drawer.addEventListener('close',()=>{if(!drawer.open)drawer.replaceChildren()});
   window.addEventListener('hashchange',route);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!drawer.open)render(true)});
+  // Refresh at local midnight, including a tab returning from sleep. Leave open forms intact.
+  let displayedDay=day(), midnightTimer;
+  function refreshDay(){
+    clearTimeout(midnightTimer);
+    const now=new Date();
+    const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+    midnightTimer=setTimeout(refreshDay,midnight-now+50);
+    if(displayedDay===day())return;
+    displayedDay=day();
+    render(true);
+    const summary=$('.stock-summary',drawer);
+    if(summary){
+      const item=stock().find(i=>i.i===Number(summary.dataset.index));
+      if(item) $('.stamp',summary).outerHTML=stamp(item);
+    }
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});
+  window.addEventListener('pageshow',refreshDay);
   route();
+  refreshDay();
 })();

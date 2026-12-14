@@ -39,34 +39,41 @@ const UI = (() => {
   const food = (file, text='') => file
     ? `<img src="${esc(asset(file))}" alt="${esc(text)}">`
     : `<span class="fallback" aria-hidden="true">${icon('bowl')}</span>`;
-  // Key, Korean display name, font-face, title weight, optically matched wordmark size, tracking.
+  // Key, name, font-face, logo weight, optical logo size, tracking, optional title weight.
   const faces = [
+    ['brush','나눔손글씨 붓','NanumBrush',400,36,-.015],
+    ['yeon','배민 연성','YeonSung',400,27,-.03],
+    ['east','동해독도','EastSeaDokdo',400,36,-.005],
     ['bagel','베이글 팻 원','Bagel',400,24,-.02],
     ['black','검은고딕','BlackHan',400,24,-.03],
     ['line','LINE Seed KR','LineSeed',700,22,-.045],
     ['wanted','원티드 산스','Wanted',750,23,-.04],
-    ['paper','페이퍼로지','Paperlogy',800,22,-.035],
+    ['paper','페이퍼로지','Paperlogy',800,22,-.035,700],
     ['gmarket','G마켓 산스','Gmarket',700,21,-.03],
     ['dohyeon','도현','DoHyeon',400,25,-.03],
     ['jua','주아','Jua',400,25,-.035],
     ['gugi','구기','Gugi',400,23,0],
     ['dot','42dot Sans','Dot',760,23,-.04],
     ['pretendard','프리텐다드','Pretendard',750,23,-.04]
-  ].map(([key,name,family,weight,size,tracking])=>({key,name,family,weight,size,tracking}));
+  ].map(([key,name,family,weight,size,tracking,titleWeight=weight])=>({key,name,family,weight,size,tracking,titleWeight}));
+  const logoOnly = ['brush','yeon','east'];
   const bodyKeys = ['wanted','pretendard','dot'];
   const accents = {yellow:'처음 노랑',light:'연노랑',mono:'무채색',teal:'청록'};
   function design(input){
     return {
-      brand:faces.some(f=>f.key===input.brand)?input.brand:'bagel',
-      titles:faces.some(f=>f.key===input.titles)?input.titles:'wanted',
+      mark:input.mark==='bowl'?'bowl':'moon',
+      brand:faces.some(f=>f.key===input.brand)?input.brand:'brush',
+      titles:faces.some(f=>f.key===input.titles&&!logoOnly.includes(f.key))?input.titles:'paper',
       font:bodyKeys.includes(input.font)?input.font:'wanted',
-      accent:Object.hasOwn(accents,input.accent)?input.accent:'yellow'
+      accent:Object.hasOwn(accents,input.accent)?input.accent:'light'
     };
   }
   function applyDesign(input) {
-    const {font,accent,brand,titles}=design(input);
+    const {mark,font,accent,brand,titles}=design(input);
     const root=document.documentElement;
     const logo=faces.find(f=>f.key===brand),title=faces.find(f=>f.key===titles);
+    root.dataset.mark=mark;
+    root.dataset.titles=titles;
     root.dataset.font=font;
     root.dataset.accent=accent;
     root.style.setProperty('--brand-font',logo.family);
@@ -74,7 +81,9 @@ const UI = (() => {
     root.style.setProperty('--brand-size',logo.size/16+'rem');
     root.style.setProperty('--tracking',logo.tracking+'em');
     root.style.setProperty('--recipe',title.family);
-    root.style.setProperty('--heading-weight',title.weight);
+    root.style.setProperty('--heading-weight',title.titleWeight);
+    const favicon=document.querySelector('link[rel=icon]');
+    if(favicon)favicon.href=mark==='moon'?'moon.svg':'mark.svg';
   }
   const q=new URLSearchParams(location.search);
   applyDesign(Object.fromEntries(q));
@@ -83,5 +92,5 @@ const UI = (() => {
       applyDesign(e.data);
     }
   });
-  return {esc,icon,action,$,day,asset,food,applyDesign,design,faces,bodyKeys,accents};
+  return {esc,icon,action,$,day,asset,food,applyDesign,design,faces,bodyKeys,logoOnly,accents};
 })();
