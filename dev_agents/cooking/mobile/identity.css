@@ -155,17 +155,7 @@ body {background:var(--outer)}
 @media(max-height:550px) and (orientation:landscape){
   .cabinet-art:has(.moon-tide) {max-width:52vh;margin:auto}
 }
-.lacquer.swing-doors {position:fixed;box-sizing:border-box;z-index:9;pointer-events:none;border-color:transparent;box-shadow:none;background:none}
-@media(prefers-reduced-motion:no-preference){
-  .swing-doors::before,.swing-doors::after {animation:swing-panel .48s cubic-bezier(.22,.72,.23,1) forwards}
-  .swing-doors::after {--angle:92deg}
-  @keyframes swing-panel {
-    from {transform:perspective(620px) rotateY(0)}
-    75% {opacity:1}
-    to {transform:perspective(620px) rotateY(var(--angle,-92deg));opacity:0}
-  }
-}
-/* B-19. A closed pair of lacquer panels. No pantry data is painted underneath. */
+/* B-19. The closed panels split at the handles. */
 .spice-closed {display:block;width:100%;margin:14px 0 0;padding:0;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer}
 .lacquer {position:relative;display:grid;overflow:hidden;border:4px solid #191817;border-radius:5px;box-shadow:0 1px 0 #050504,0 3px 5px #231d161b}
 .lacquer {aspect-ratio:3/1;box-sizing:content-box;background-color:#0a0a0a;grid-template-columns:1fr 1fr}
@@ -190,4 +180,66 @@ body {background:var(--outer)}
   .cabinet-first h2 {padding-top:6px}
   .cabinet-row {min-height:44px}
   .cabinet-enter {margin-top:12px;height:48px}
+}
+
+/* Two hinged doors stay in their own frame. The shelf underneath never moves. */
+.inlay {color:#24352f}
+.inlay [hidden] {display:none}
+.inlay.compact {margin-top:14px}
+.inlay.compact .inlay-caption {position:relative;height:0}
+.inlay.compact .cabinet-caption {display:none}
+.inlay.compact .inlay-controls {position:absolute;top:2px;left:0;width:calc(100% - 90px)}
+.inlay.compact + .spice-closed {margin-top:2px}
+.inlay.compact + .spice-closed .door-caption {min-height:44px}
+.inlay.compact.is-open + .spice-closed {width:84px;margin-left:auto}
+.inlay.compact.is-open + .spice-closed .door-caption {justify-content:flex-end;gap:4px}
+.inlay.compact.is-open + .spice-closed .door-caption>:not(.icon) {display:none}
+.inlay.compact.is-open + .spice-closed .door-caption::before {content:"양념"}
+.inlay .cabinet-art {position:relative;isolation:isolate;box-sizing:border-box;aspect-ratio:1;border:4px solid #191817;border-radius:5px;background:#30231a;box-shadow:0 1px 0 #050504,0 3px 5px #231d161b;cursor:default}
+.inlay.jars .cabinet-art {aspect-ratio:3/1}
+.inlay.compact .cabinet-art::after {display:none}
+.inlay .lacquer,.cabinet-contents {position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;overflow:hidden}
+.inlay .lacquer {appearance:none;cursor:pointer;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;background:transparent;z-index:1}
+.inlay .lacquer:focus-visible {outline:3px solid #f7ce70;outline-offset:-4px}
+.inlay .lacquer::before,.inlay .lacquer::after {background-color:#0a0a09;backface-visibility:hidden}
+.inlay.is-open .lacquer {pointer-events:none}
+.inlay.is-open .lacquer::before,.inlay.is-open .lacquer::after {transform:perspective(730px) rotateY(var(--turn,-94deg))}
+.inlay .lacquer::after {--turn:94deg}
+@media(prefers-reduced-motion:no-preference){
+  .inlay .lacquer::before,.inlay .lacquer::after {transition:transform .68s cubic-bezier(.35,.07,.23,1),filter .68s}
+  .inlay.is-open .lacquer::before,.inlay.is-open .lacquer::after {transition-duration:.94s;filter:brightness(.68)}
+  .inlay.is-open .lacquer::after {transition-delay:45ms}
+}
+.cabinet-contents {display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;container-type:inline-size;background:#f9f1df}
+.cabinet-contents::-webkit-scrollbar {display:none}
+.inlay-shelf,.inlay-empty {position:relative;box-sizing:border-box;flex:0 0 100%;min-width:0;scroll-snap-align:start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));list-style:none;padding:0 2%;margin:0;
+  background:linear-gradient(#ac855739,transparent 12%,transparent 85%,#c3955821) 0 0 / 100% 50%,#fffbee;
+  box-shadow:inset 0 0 0 2px #94663d,inset 0 1px 22px #84521d3b}
+.inlay-shelf::after {content:"";position:absolute;top:calc(50% - 3px);height:6px;width:100%;background:linear-gradient(#d3a066,#936337 40%,#86532b);box-shadow:0 3px 5px #48270830}
+.inlay-shelf li {display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:2px;line-height:1.25;letter-spacing:-.03em;text-align:center}
+.inlay-shelf .market-item-photo,.inlay-shelf .spice-art {flex:none;width:clamp(45px,17cqw,76px);height:auto;aspect-ratio:1;margin-bottom:4px}
+.inlay-shelf .market-item-photo {border-radius:50%;box-shadow:0 2px 4px #70471d24}
+.inlay-shelf strong,.inlay-shelf small,.inlay-shelf li>span:not(.market-item-photo) {max-width:96%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.inlay-shelf strong {font-size:clamp(14px,4.6cqw,18px);font-weight:750;color:#183b31}
+.inlay-shelf li>span:not(.market-item-photo) {font-size:clamp(12px,3.8cqw,15px)}
+.inlay-shelf small {font-size:clamp(11px,3.6cqw,14px);color:#56554b;font-weight:600}
+.inlay-shelf small.soon {color:#9c401d}
+.jars .inlay-shelf {display:flex;justify-content:center;background-size:100% 100%;border-bottom:4px solid #956640}
+.jars .inlay-shelf::after {display:none}
+.jars .inlay-shelf li {width:25%;gap:0}
+.jars .inlay-shelf .spice-art {width:18cqw;margin:0;filter:drop-shadow(1px 3px 2px #5d391423)}
+.jars .inlay-shelf strong {font-size:clamp(12px,4cqw,16px)}
+.inlay-empty {display:flex;justify-content:center;align-items:center;font-size:14px;font-weight:600;background-size:100% 100%}
+.inlay-caption {height:44px;display:flex;justify-content:flex-end;align-items:center}
+.inlay-caption .cabinet-caption {margin:0 1px}
+.inlay-controls,.shelf-pager {display:flex;align-items:center;gap:5px}
+.inlay-controls {justify-content:space-between;width:100%}
+.inlay-controls button {min-height:44px;min-width:44px;display:grid;place-items:center;border:0;background:none;font:inherit;font-size:14px;font-weight:650;color:inherit;cursor:pointer;padding:0}
+.inlay-close {margin-left:auto}
+.shelf-pager {margin-left:-10px;font-size:13px;font-variant-numeric:tabular-nums}
+.shelf-pager button:disabled {opacity:.33}
+.shelf-pager .icon {width:16px;height:16px}
+.shelf-pager button:first-child {transform:rotate(180deg)}
+@media(max-height:550px) and (orientation:landscape){
+  .inlay:not(.jars) .cabinet-art {max-width:clamp(268px,58vh,360px)}
 }
