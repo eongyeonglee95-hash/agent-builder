@@ -37,12 +37,12 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
       ${button('search',icon('search'),'moon-tool','',label('요리 검색'))}
       <a class="moon-tool" href="${spicy?bagHref:'#shopping?from=cabinet'}" aria-label="장보기 ${count}개">${bagIcon}${count?'<i></i>':''}</a>`;
   }
-  function tabs(p,spicy){
+  function tabs(p,spicy,adding=false){
     return `<nav class="cabinet-tabs moon-tabs" aria-label="찬장 선택">
       <a href="#cabinet" ${spicy?'':'aria-current="page"'}>식재료 <span>${p.ingredients.length}</span></a>
       <a href="#cabinet?tab=spices" ${spicy?'aria-current="page"':''}>양념 <span>${p.staples.length}</span></a>
       ${spicy?button('add',icon('plus')+'추가','moon-add','',label('양념 추가')+' aria-haspopup="dialog"'):
-        `<button type="button" class="moon-add" data-action="cabinet-add" aria-label="식재료 추가">${icon('plus')}추가</button>`}
+        `<button type="button" class="moon-add" data-action="${adding?'pantry-add-close':'cabinet-add'}" aria-expanded="${adding}" aria-label="식재료 추가${adding?' 닫기':''}">${adding?icon('close')+'닫기':icon('plus')+'추가'}</button>`}
     </nav>`;
   }
   function shelf(items,p,inside=false){
@@ -347,5 +347,5 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
   });
   window.addEventListener('hashchange',()=>{close(false);undo=null;});
   window.addEventListener('pageshow',e=>{if(e.persisted){close(false);setDoors(false);}});
-  return {header,tabs,jar,snapshot,mount,page};
+  return {header,tabs,doorIcon,jar,snapshot,mount,page};
 };

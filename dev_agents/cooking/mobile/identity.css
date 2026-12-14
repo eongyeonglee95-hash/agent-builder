@@ -391,21 +391,8 @@ body:has(#order-dialog[open]) {overflow:hidden}
 .lacquer.moon-tide {aspect-ratio:1}
 .lacquer.moon-tide::before,.lacquer.moon-tide::after {background-image:url('assets/moon-tide.png')}
 .cabinet-caption {display:block;text-align:right;color:#565d57;font-size:11px;margin:12px 1px 14px}
-.cabinet-first {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:0 12px;border-block:1px solid #d6d1c7}
-.cabinet-first h2 {grid-column:1/-1;margin:0;padding-top:10px;font-weight:700;font-size:15px;line-height:1.4}
-.cabinet-row,.cabinet-first button {display:flex;align-items:center;gap:6px;min-height:52px;min-width:0;color:inherit;border:0;text-decoration:none;font-size:15px;background:none;padding:3px 0}
-.cabinet-first button,.cabinet-row:only-of-type,.cabinet:has(.lacquer:not(.moon-tide)) .cabinet-row {grid-column:1/-1}
-.cabinet-row strong,.cabinet-row>span:not(.market-item-photo) {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.cabinet-row .market-item-photo {width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none}
-.cabinet-row .market-item-photo img {width:100%;height:100%;object-fit:cover}
-.cabinet-row small {color:#8b461e;margin-left:auto;font-size:12px;flex:none}
-.cabinet-row .icon {height:13px;width:13px;flex:none}
-.cabinet-first button {cursor:pointer;justify-content:center;font-weight:600}
-.cabinet-enter {display:flex;align-items:center;justify-content:center;position:relative;width:100%;height:52px;border:0;border-radius:9px;background:#192f2b;color:white;font-size:16px;font-weight:700;margin:18px 0 0;cursor:pointer}
-.cabinet-enter .icon {position:absolute;right:16px;width:18px;height:18px}
 @media(max-width:370px){
   .cabinet-tabs a {font-size:19px}
-  .cabinet-row {grid-column:1/-1}
 }
 @media(max-height:550px) and (orientation:landscape){
   .cabinet-art:has(.moon-tide) {max-width:52vh;margin:auto}
@@ -413,17 +400,13 @@ body:has(#order-dialog[open]) {overflow:hidden}
 @media(max-width:370px) {
   .cabinet-tabs {margin-bottom:12px}
   .cabinet-caption {margin:9px 0}
-  .cabinet-first h2 {padding-top:6px}
-  .cabinet-row {min-height:44px}
-  .cabinet-enter {margin-top:12px;height:48px}
 }
 
-/* Two hinged doors stay in their own frame. The shelf underneath never moves. */
+/* Hinges pivot at the left and right frame. */
 .inlay {color:#24352f}
 .inlay [hidden] {display:none}
 .inlay.compact {margin-top:14px}
 .inlay.compact .inlay-caption {position:relative;height:0}
-.inlay.compact .cabinet-caption {display:none}
 .inlay.compact .inlay-controls {position:absolute;top:2px;left:0;width:calc(100% - 90px)}
 .inlay.compact + .spice-closed {margin-top:2px}
 .inlay.compact + .spice-closed .door-caption {min-height:44px}
@@ -478,4 +461,84 @@ body:has(#order-dialog[open]) {overflow:hidden}
 .shelf-pager button:first-child {transform:rotate(180deg)}
 @media(max-height:550px) and (orientation:landscape){
   .inlay:not(.jars) .cabinet-art {max-width:clamp(268px,58vh,360px)}
+}
+
+/* Food and seasonings share the same dark frame and brass shelf edges. */
+.food-cabinet nav.cabinet-tabs.moon-tabs {margin-bottom:0}
+.food {scroll-margin-top:calc(58px + env(safe-area-inset-top))}
+.food .cabinet-top,.food .cabinet-enter,.food .expiry-filters {display:flex;align-items:center}
+.food .cabinet-top {min-height:54px;justify-content:space-between;gap:8px;margin-bottom:2px;position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:2;background:#fff}
+.food .cabinet-enter {gap:6px;height:44px;margin:0;padding:0;background:none;color:var(--ink);font:650 15px/1.35 var(--type);white-space:nowrap}
+.food .cabinet-enter .icon {width:19px;height:19px}
+.food .expiry-filters {border:0;margin:0;gap:clamp(9px,4cqw,19px)}
+.food .expiry-filters button {min-height:44px;font:590 14px/1.3 var(--type);white-space:nowrap}
+.food .expiry-filters span {font-size:13px}
+.food .expiry-filters [aria-pressed=true] {font-weight:760}
+.food .expiry-filters button[aria-pressed=true]::after {bottom:4px;height:2px;background:currentColor}
+.food .expiry-filters button:not([data-value="0"])::before {margin-right:3px}
+.food .cabinet-art {
+  display:grid;grid-template-rows:0fr;container-type:inline-size;aspect-ratio:auto;
+  border:5px solid #1e1c1a;border-radius:7px;
+  box-shadow:0 1px 0 #070809,0 6px 12px -6px #221c1a6b
+}
+.food .cabinet-art::after {inset:100% 9px -10px;background:linear-gradient(to right,#1e1c1a 26px,transparent 26px calc(100% - 26px),#1e1c1a calc(100% - 26px))}
+.food .lacquer {height:auto;bottom:auto;aspect-ratio:1}
+.food .cabinet-contents {
+  display:block;position:relative;height:auto;min-height:100cqw;overflow:hidden;scroll-snap-type:none;
+  background:#f6f6f1;box-shadow:inset 0 3px 10px #43352824
+}
+.food.is-open .cabinet-art {grid-template-rows:1fr}
+.food.is-open .cabinet-caption {display:none}
+.food .cabinet-caption {margin:13px 0 0}
+.food-cabinet .food-search {background:#171c1d;color:#fff;margin:16px 0 0;font:680 15px/1.35 var(--type);min-height:48px;border-radius:12px}
+.food .fridge-unit {margin:0;display:grid;min-height:100cqw}
+.food .fridge-shelf:has([data-action=fold-shelf][aria-expanded=true]) {display:grid;grid-template-rows:max-content 1fr}
+.food .fridge-shelf>[id^=shelf-rows]:not([hidden]) {align-self:center}
+.food :is(.fridge,.chilled) {display:contents}
+.food .fridge-unit .fridge-shelf {
+  margin:0;padding:0 5px 6px;border:0;border-radius:0;
+  background:linear-gradient(#e6e5dd,#faf9f4 25px,#f8f7f1 82%,#eeede6);
+  box-shadow:inset 0 3px 9px #3929101c
+}
+.food .fridge-unit .fridge-shelf:not(:first-child) {border-top:5px solid #282420}
+.food .fridge-shelf h2 button {font:720 14px/1.25 var(--type);min-height:40px;padding:0 9px;gap:4px}
+.food .fridge-shelf h2 .icon:first-child,.food .fridge-chips::before {display:none}
+.food .fridge-shelf:has([aria-expanded=false][data-action=fold-shelf]) {padding-bottom:0}
+.food .fridge-chips {--size:clamp(46px,15cqw,60px)}
+.food .fridge-chips+.fridge-chips {margin-top:7px}
+.food .fridge-chip {min-height:0;padding:0 2px 2px;gap:1px;font-family:var(--type)}
+.food .fridge-chip .market-item-photo {border-radius:50%;margin:1px 0 4px;box-shadow:0 1px 3px #4833111f}
+.food .fridge-chip[aria-expanded=true] .market-item-photo {box-shadow:0 0 0 3px var(--yellow)}
+.food .fridge-name {font-size:14px;font-weight:670}
+.food .shelf-quantity {color:#525650;font-size:12px;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.food .fridge-tag:empty {display:none}
+.food .expiry {font-size:12px}
+.food .expiry.soon,.food .expiry.past {color:#953c19}
+.food .fridge-panel {background:#fff;box-shadow:0 0 0 1px #dcdad2;overflow-wrap:anywhere;scroll-margin-top:calc(120px + env(safe-area-inset-top))}
+.food .fridge-panel .food-recipes {float:right;text-decoration:none}
+.food .fridge-panel::after {content:'';display:block;clear:both}
+.food .undo-row {padding:5px 12px;margin:0;scroll-margin-top:calc(120px + env(safe-area-inset-top))}
+.food .inlay-empty,.food .empty-filter {display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100cqw;margin:0;background:none;box-shadow:none}
+.food .inlay-empty button {display:flex;gap:6px;align-items:center;min-height:44px;font-weight:700}
+.food-add {padding:10px 0 2px;border-bottom:1px solid var(--line)}
+.food-add .pantry-actions {width:100%}
+.food-add .pantry-quick .quick-search {margin-inline:0;padding-inline:0}
+.food-add .pantry-quick {margin:12px 0}
+@container (max-width:340px) {
+  .food .cabinet-top {min-height:46px}
+  .food .fridge-chips {--size:40px}
+  .food .fridge-chip {gap:0;padding-block:0}
+  .food .fridge-chip .market-item-photo {margin:0 0 2px}
+  .food .fridge-unit .fridge-shelf {padding-bottom:5px}
+  .food-cabinet .food-search {margin-top:14px;min-height:44px}
+}
+@container (max-width:369px) {
+  .food .expiry-filters {gap:9px}
+  .food .expiry-filters button,.food .expiry-filters span,.food .fridge-name {font-size:13px}
+  .food .cabinet-enter {font-size:14px;gap:4px}
+  .food .expiry-filters button:not([data-value="0"])::before {display:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  .food .cabinet-art {transition:grid-template-rows .5s cubic-bezier(.35,.07,.23,1)}
+  .food.is-open .cabinet-art {transition-duration:.7s}
 }

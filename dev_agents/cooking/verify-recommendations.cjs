@@ -51,7 +51,7 @@ async function verifyHomeControls(p){
  await expect(p.locator('.priority h2')).toHaveCSS('font-size','17px');
  assert.equal(await ingredients.evaluate(el=>new Set([...el.children].map(a=>a.offsetTop)).size),1);
  await expect(ingredients.locator('a').first()).toContainText('두부');
- await expect(ingredients.locator('a').last()).toHaveAttribute('href','#pantry');
+ await expect(ingredients.locator('a').last()).toHaveAttribute('href','#cabinet');
  const at=async i=>{
   await expect(p.locator('.dish-pages [aria-pressed=true]')).toHaveAttribute('aria-controls','dish-'+i);
   await expect.poll(()=>track.evaluate(el=>el.scrollLeft/el.clientWidth)).toBeCloseTo(i,2);

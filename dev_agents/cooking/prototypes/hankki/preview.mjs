@@ -17,7 +17,11 @@ iframe{display:block;width:min(390px,100vw);height:min(844px,100dvh);border:0;ba
 <iframe title="우리집 한끼 예시 데이터" src="about:blank"></iframe>
 <script>
 const screenEl=document.querySelector('iframe');
-const route=()=>location.hash||'#home';
+// The original fridge mockup used #pantry. Open the same doors as the app's fridge tab.
+const route=()=>{
+  if(location.hash==='#pantry')history.replaceState(null,'','#cabinet');
+  return location.hash||'#home';
+};
 screenEl.src='/index.html'+route();
 screenEl.onload=()=>{
   const app=screenEl.contentWindow;
