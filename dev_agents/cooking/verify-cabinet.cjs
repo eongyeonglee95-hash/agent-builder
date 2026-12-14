@@ -163,7 +163,11 @@ const widths=process.argv.slice(4).map(Number);
          if(moves.length!==2)throw Error('both doors must swing');
          for(const move of moves){move.pause();move.currentTime=475;}
        });
-       if(out)await pg.screenshot({path:out+'/opening-390.png'});
+       // Pausing the animation advances its clock, not the network. Wait for the first shelf's images.
+       if(out){
+         await pg.evaluate(()=>Promise.all([...document.querySelectorAll('.inlay-shelf:first-child img')].map(i=>i.decode())));
+         await pg.screenshot({path:out+'/opening-390.png'});
+       }
        await pg.evaluate(()=>document.querySelector('.lacquer').getAnimations({subtree:true}).forEach(a=>a.play()));
      }
      await shot('first-shelf');

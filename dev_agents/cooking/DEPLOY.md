@@ -2,6 +2,10 @@
 
 상태(2026-12-09): **Fly.io에 올렸다.** 주소 https://our-table.fly.dev , 앱 이름 `our-table`, 도쿄(nrt), shared-cpu-1x 256MB 1대, 볼륨 `hankki_data` 1GB(`/data`). 올린 직후 확인한 것: 첫 화면, `/healthz`, 암호 없이는 401, 틀린 암호 401, 맞는 암호 로그인과 Secure 쿠키, 저장 버전 조회. 실제 휴대폰 두 대 공유와 사진 읽기는 아직 확인하지 않았다.
 
+## 2026년 12월 14일 · Fly v38 · B-19
+
+[자개문을 열어 내용물 보기](https://our-table.fly.dev/#cabinet)를 운영 v37에서 이어서 배포했다. `release/our-table-najeon-20261214`의 `caed2f8`이며 main에는 `f861e5b`로 반영했다. 자개문과 선반 표시, 조작, 오프라인 캐시를 변경했다. 저장 형식과 가족 공유 서버는 유지했다. [모바일 검수 기록](reviews/B-19.json)
+
 ## 2026년 12월 14일 · Fly v37 · B-19
 
 [식재료장](https://our-table.fly.dev/#cabinet)과 [양념 찬장](https://our-table.fly.dev/#cabinet?tab=spices)을 배포했다. v36의 운영 코드와 일치하는 `922a4b4`에서 `release/our-table-najeon-20261214` 브랜치를 분리했다. 그 위에 자개 변경을 적용한 `5fdcc3d`의 앱 파일만 묶어 Fly에 올렸다. 홈 개편과 도자기 재료 담기는 포함하지 않았다. main에는 `c3ea05a`와 `7c09d3d`로 반영했다. 이번 작업에서 GitHub 푸시는 실행하지 않았다.
