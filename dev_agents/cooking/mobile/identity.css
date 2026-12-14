@@ -20,19 +20,67 @@ body {background:var(--outer)}
 /* Accent: what is missing or urgent. */
 .buy-need strong {color:var(--accent)}
 
+/* The five tabs use one wordmark and a common pair of actions. */
+@font-face {font-family:"Black Han Sans";src:url("assets/webfonts/BlackHanSans-logo.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face {font-family:Wanted;src:url("assets/webfonts/WantedSansVariable.woff2") format("woff2");font-weight:400 1000;font-display:swap}
+:root {
+  --brand-height:calc(60px + env(safe-area-inset-top));
+  --font:Wanted,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif
+}
+.tab-title {font-size:clamp(24px,6vw,29px);line-height:1.32;font-weight:750;letter-spacing:-.035em}
+.brand-title {margin:0 auto 0 0;line-height:1}
+.brand,.desktop-brand,.gate-brand {
+  display:flex;align-items:center;gap:6px;white-space:nowrap;font-synthesis:none
+}
+.brand::before,.desktop-brand::before,.gate-brand::before {
+  content:'';flex:none;width:32px;height:32px;background:url("assets/moon.svg") center/contain no-repeat;
+  margin:0;border-radius:0
+}
+.brand-words {display:flex;align-items:baseline;gap:6px}
+.brand-house {font:600 13px/1 var(--font);color:#6B6455;letter-spacing:0}
+.brand-meal {font:400 24px/1 "Black Han Sans",var(--font);color:#1A1A1A;letter-spacing:-.02em}
+.brand-dot {color:#E0A800}
+@media(min-width:900px){
+  body:has(.brand-header) {--market-width:480px;--market-right:calc((100% - var(--market-width)) / 2);--gutter:24px}
+  body:has(.brand-header) .desktop-note {left:max(18px,calc(50% - 500px));width:min(220px,calc(50% - 274px));top:90px}
+  .app-shell:has(> .brand-header) {margin-block:0;min-height:100svh;border-radius:0}
+}
+/* Keep the logo below the status bar, even while scrolling. */
+.app-shell:has(> .brand-header) {padding-top:0}
+.brand-header {
+  position:sticky;top:0;z-index:8;gap:0;--ink:#1c2022;color:var(--ink);
+  height:var(--brand-height);max-width:480px;margin-inline:auto;
+  background:#fbf8f3;border:0;--accent:#f5d64e;
+  padding:calc(6px + env(safe-area-inset-top)) calc(var(--gutter) - 9px) 6px var(--gutter)
+}
+.brand-header + #main {padding-top:6px}
+.brand-header .icon-button {padding:0;appearance:none}
+.today-home .brand-header + #main {padding-top:0}
+body:has(.brand-header) .desktop-brand {display:none}
+@media(max-height:500px) {
+  :root {--brand-height:calc(46px + env(safe-area-inset-top))}
+  .brand-header {padding-block:calc(1px + env(safe-area-inset-top)) 1px}
+}
+/* Keep the header in a single layer above the moving covers and menu photos. */
+.brand-header,.bag-link span {transform:translateZ(0)}
+.bag-link {position:relative}
+.bag-link span {position:absolute;right:7px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:1px solid var(--ink)}
+.today-line {
+  display:flex;align-items:baseline;white-space:pre;margin:0 auto;
+  max-width:calc(480px - 2 * var(--gutter));
+  font:400 14px/20px var(--font);color:#6B6455
+}
+.today-line span {flex:none}
+.today-line strong {font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 /* TD-01: first dish and two alternatives above the fold. */
-.today-home {--gutter:clamp(14px,4vw,22px);--nav-height:60px;background:var(--base)}
-.today-home .app-shell,.today-home .bottom-nav {width:100%;max-width:610px}
+.today-home {--nav-height:60px;background:var(--base)}
+.today-home .app-shell,.today-home .bottom-nav {width:100%;max-width:480px}
 .today-home #main {min-height:0;padding-top:0;padding-bottom:calc(var(--nav-height) + env(safe-area-inset-bottom) + 16px)}
-.today-home .app-header {height:51px;padding:4px var(--gutter);gap:0}
-.today-home .brand {margin-right:auto;gap:7px;font-size:17px}
-.today-home .brand-symbol {width:28px;height:28px;color:#a34430;background:#f3e7db}
-.today-home .brand-symbol svg {width:20px}
-.today-home .icon-button svg {width:21px}
 .today-home .bottom-nav a {min-height:48px;gap:1px}
 .today-home .bottom-nav a[aria-current] .nav-icon {background:#f0e4d9;color:#a34430}
 .today-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:8px}
-.today-heading h1 {font-size:clamp(26px,6.5vw,34px);line-height:1.25}
+.today-heading h2 {font-size:clamp(26px,6.5vw,34px);line-height:1.25}
 .fridge-link,.fridge-more {display:inline-flex;gap:6px;align-items:center;min-height:44px;color:var(--ink);font-size:14px;font-weight:650}
 .fridge-link .icon,.fridge-more .icon {width:18px;height:18px}
 .fridge-more {width:100%;margin-top:12px;border-top:1px solid var(--line)}
@@ -66,9 +114,8 @@ body {background:var(--outer)}
 @media(min-width:760px) {
   .today-home .desktop-note {display:none}
   .today-home .app-shell {max-width:1000px;margin:0 auto;min-height:100svh;border-radius:0;box-shadow:none}
-  .today-home .bottom-nav {max-width:1000px;left:50%;right:auto;transform:translateX(-50%)}
+  .today-home .bottom-nav {left:50%;right:auto;transform:translateX(-50%)}
   .today-heading {padding-block:16px}
-  .today-home .app-header {height:60px}
   .home-feed {grid-template-columns:repeat(12,minmax(0,1fr));column-gap:16px}
   .home-feed > .menu-card:nth-child(n) {grid-column:span var(--tail-span);display:block;border:0;padding:0}
   .home-feed > .menu-card:first-child {grid-column:1/8;grid-row:1/span 2;display:grid;grid-template-columns:56% minmax(0,1fr);gap:18px}
@@ -183,8 +230,6 @@ body:has(#order-dialog[open]) {overflow:hidden}
 .ing-count {margin-left:6px;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted)}
 
 /* The closed cabinet and the pantry editor share the same food data. */
-.cabinet-header .brand {margin-right:auto}
-.cabinet-header .text-button {font-size:14px;color:inherit}
 .cabinet {color:#1c2825;max-width:440px;margin:auto;letter-spacing:-.025em}
 .cabinet-tabs {display:flex;gap:22px;border-bottom:1px solid #d6d1c7;margin-bottom:16px}
 .cabinet-tabs a {display:flex;align-items:baseline;gap:5px;color:#646861;font:700 21px/1.35 var(--serif,AppleMyungjo,serif);padding:9px 0 13px;min-height:48px;text-decoration:none}
@@ -216,10 +261,6 @@ body:has(#order-dialog[open]) {overflow:hidden}
 .door-caption small {margin:0 9px 0 auto;font-size:11px}
 .door-caption .icon {height:14px;width:14px}
 
-@font-face {font-family:CabinetInk;src:url('assets/webfonts/EastSeaDokdo.woff2') format('woff2');font-display:swap}
-.cabinet-header .brand {font:400 30px/1 CabinetInk,serif;letter-spacing:-.02em;gap:6px}
-.cabinet-header .brand::before {content:'';width:29px;height:29px;background:url('assets/moon.svg') center/contain no-repeat}
-.cabinet-header {height:61px}
 @media(max-width:370px) {
   .cabinet-tabs {margin-bottom:12px}
   .cabinet-caption {margin:9px 0}
@@ -289,9 +330,9 @@ body:has(#order-dialog[open]) {overflow:hidden}
 /* Food and seasonings share the same dark frame and brass shelf edges. */
 .food-cabinet nav.cabinet-tabs.moon-tabs {margin-bottom:0}
 .food .fridge-place .chip[aria-pressed=true] {background:var(--ink);border-color:var(--ink);color:#fff}
-.food {scroll-margin-top:calc(58px + env(safe-area-inset-top))}
+.food {scroll-margin-top:var(--brand-height)}
 .food .cabinet-top,.food .cabinet-enter,.food .expiry-filters {display:flex;align-items:center}
-.food .cabinet-top {min-height:54px;justify-content:space-between;gap:8px;margin-bottom:2px;position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:2;background:#fff}
+.food .cabinet-top {min-height:54px;justify-content:space-between;gap:8px;margin-bottom:2px;position:sticky;top:var(--brand-height);z-index:2;background:#fff}
 .food .cabinet-enter {gap:6px;height:44px;margin:0;padding:0;background:none;color:var(--ink);font:650 15px/1.35 var(--type);white-space:nowrap}
 .food .cabinet-enter .icon {width:19px;height:19px}
 .food .expiry-filters {border:0;margin:0;gap:clamp(9px,4cqw,19px)}

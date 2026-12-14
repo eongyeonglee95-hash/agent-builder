@@ -12,6 +12,8 @@
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/webfonts/BlackHanSans-logo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/webfonts/WantedSansVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap">
   <link rel="stylesheet" href="styles.css">
@@ -35,8 +37,11 @@
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <template id="brand-mark">
+    <span class="brand-words"><span class="brand-house">우리집</span> <span class="brand-meal">한끼<span class="brand-dot" aria-hidden="true">.</span></span></span>
+  </template>
   <aside class="desktop-note" aria-label="앱 안내">
-    <a href="#home" class="desktop-brand">우리집 한끼</a>
+    <a href="#home" class="desktop-brand" aria-label="우리집 한끼"></a>
     <h2>우리 집<br>요리 노트</h2>
     <div class="desktop-links">
       <a href="#home">오늘 한끼</a>
