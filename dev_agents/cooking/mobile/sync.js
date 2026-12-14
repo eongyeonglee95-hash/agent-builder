@@ -29,12 +29,28 @@
   });
   const SPECS={
     pantry:{
-      base:data=>({staples:index(data&&data.staples,P.key),ingredients:index(data&&data.ingredients,item=>P.key(item.name))}),
-      merge:(base,local,remote)=>({
-        staples:mergeList(base&&base.staples,local&&local.staples,remote&&remote.staples,P.key,false),
-        ingredients:mergeList(base&&base.ingredients,local&&local.ingredients,remote&&remote.ingredients,item=>P.key(item.name),false),
-        updatedAt:[local&&local.updatedAt,remote&&remote.updatedAt].filter(Boolean).sort().pop()||null
-      })
+      base:data=>({
+        staples:index(data?.staples,P.key),order:list(data?.staples).map(P.key),
+        spiceStock:index(data?.spiceStock,item=>P.key(item.name)),
+        ingredients:index(data?.ingredients,item=>P.key(item.name))
+      }),
+      merge:(base,local,remote)=>{
+        const staples=mergeList(base?.staples,local?.staples,remote?.staples,P.key,false);
+        // Respect an explicit rearrangement while merging additions from the other phone.
+        const order=list(local?.staples).map(P.key),original=list(base?.order);
+        const previous=original.filter(k=>order.includes(k));
+        const retained=order.filter(key=>original.includes(key));
+        if(previous.some((k,n)=>retained[n]!==k)){
+          const position=new Map(order.map((key,n)=>[key,n]));
+          staples.sort((a,b)=>(position.get(P.key(a))??Infinity)-(position.get(P.key(b))??Infinity));
+        }
+        return P.normalize({
+          staples,
+          spiceStock:mergeList(base?.spiceStock,local?.spiceStock,remote?.spiceStock,item=>P.key(item.name),false),
+          ingredients:mergeList(base?.ingredients,local?.ingredients,remote?.ingredients,item=>P.key(item.name),false),
+          updatedAt:[local?.updatedAt,remote?.updatedAt].filter(Boolean).sort().pop()||null
+        });
+      }
     },
     // One record for the whole family: the side that changed it since the last sync wins; a new device takes the shared copy.
     family:{base:()=>null,merge:(base,local,remote,first)=>first?remote:local},
