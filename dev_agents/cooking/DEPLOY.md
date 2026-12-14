@@ -2,6 +2,14 @@
 
 상태(2026-12-09): **Fly.io에 올렸다.** 주소 https://our-table.fly.dev , 앱 이름 `our-table`, 도쿄(nrt), shared-cpu-1x 256MB 1대, 볼륨 `hankki_data` 1GB(`/data`). 올린 직후 확인한 것: 첫 화면, `/healthz`, 암호 없이는 401, 틀린 암호 401, 맞는 암호 로그인과 Secure 쿠키, 저장 버전 조회. 실제 휴대폰 두 대 공유와 사진 읽기는 아직 확인하지 않았다.
 
+## 2026년 12월 14일 · Fly v40 · B-23
+
+[식재료 찬장](https://our-table.fly.dev/#cabinet)에서 문을 열면 보관 칸별로 재료를 모두 보여 준다. 같은 화면에서 기한을 좁혀 보고, 수량과 포장 날짜를 고치거나 다른 칸으로 옮길 수 있다. [화면 검수](reviews/B-23.json)
+
+- GitHub main의 구현은 `60e5ef4`다. 운영은 v39의 `a55c6bd`에서 분리한 `release/our-table-food-shelves-20261214`의 `c3c2074`를 사용한다. 식재료 찬장과 여기에 필요한 선반 분류, 기한 필터, 등록·편집, 오프라인 캐시를 반영했다. 서버, 로그인, DB 구조, 홈과 로고는 v39와 같다.
+- 위 운영 커밋에서 Dockerfile, fly.toml, package.json, server.mjs, lib, mobile, scripts/dish-photo.mjs만 묶어 `fly deploy --ha=false --remote-only`로 배포했다. 도쿄 서버 한 대와 기존 `hankki_data` 볼륨, 상태 검사 및 공개 파일 15개가 배포용 커밋과 일치하는지 확인했다.
+- 실제 운영 주소에서 가족 API를 차단하고 별도 브라우저 저장소에 예시 재료를 담아 검수했다. 새 칸 위치의 기기 간 동기화는 로컬 임시 DB로 확인했다. 운영 사용자의 기록은 조회하거나 수정하지 않았다. 실제 기기와 실제 사진 인식은 확인하지 않았다.
+
 ## 2026년 12월 14일 · Fly v39 · B-22
 
 [달항아리 양념 찬장](https://our-table.fly.dev/#spice)을 배포했다. [사용법과 개발기](docs/moon-spice.md) · [운영 검수](reviews/B-22.json)
