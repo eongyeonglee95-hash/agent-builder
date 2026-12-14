@@ -40,6 +40,12 @@ assert.equal(S.plan('recipes',{version:2,hash:h([]),base:{}},[],2,undefined),nul
     await (await addOpen(a)).locator('#pantry-name').fill('대파');await a.getByRole('button',{name:'넣기',exact:true}).click();
     await expect.poll(async()=>(await (await a.request.get(BASE+'api/state?sections=pantry')).json()).pantry.data?.ingredients?.length).toBe(2);
     await enter(b);await expect(b.locator('.fridge-chip')).toHaveCount(2);await expect(b.locator('.fridge-unit')).toContainText('두부');
+    // A manually moved shelf must survive a sync without changing fridge storage.
+    await openChip(a,'대파');
+    await a.locator('[data-action="pantry-place"][data-value="upper"]').click();
+    await expect.poll(async()=>(await (await a.request.get(BASE+'api/state?sections=pantry')).json()).pantry.data.ingredients.find(i=>i.name==='대파')?.shelf).toBe('upper');
+    await b.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+    await expect(b.locator('.fridge-comp-upper .fridge-name')).toHaveText(['두부','대파']);
     // 4. Both change the fridge before syncing again: B uses up 두부 and adds 양파, A adds 달걀
     await openChip(b,'두부');await b.getByRole('button',{name:'두부 다 썼어요'}).click();
     await (await addOpen(b)).locator('#pantry-name').fill('양파');await b.getByRole('button',{name:'넣기',exact:true}).click();
@@ -51,6 +57,31 @@ assert.equal(S.plan('recipes',{version:2,hash:h([]),base:{}},[],2,undefined),nul
     // 5. Stays after reload, and a third device starts from the shared copy
     await a.reload();await expect(a.locator('.fridge-chip')).toHaveCount(3);await expect(a.locator('#gate')).toHaveCount(0);
     const c=await phone();await enter(c);await expect.poll(()=>names(c)).toEqual(['달걀','대파','양파']);
+    // 6. Spices, order, and shopping share the same records across phones.
+    const refresh=page=>page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+    const read=async key=>(await (await a.request.get(BASE+'api/state?sections='+key)).json())[key]?.data;
+    const modal=(page,selector)=>page.locator('.moon-sheet '+selector);
+    await a.locator('.spice-closed').click();await a.locator('.moon-add').click();
+    for(const name of ['소금','간장','설탕'])await modal(a,`.pick[data-value="${name}"]`).click();
+    await modal(a,'[data-moon="save"]').click();await a.locator('[data-moon="arrange"]').click();
+    await modal(a,'[data-value="간장"]').click();await modal(a,'footer button').click();
+    await a.locator('.shelf-jar[data-value="간장"]').click();await modal(a,'[data-value="low"]').click();
+    await modal(a,'[data-moon="buy"]').click();
+    await expect.poll(async()=>(await read('pantry')).spiceStock?.[0]?.level).toBe('low');
+    await expect.poll(async()=>(await read('shopping'))?.[0]?.name).toBe('간장');
+    await refresh(b);await b.locator('.spice-closed').click();
+    await expect(b.locator('.open-shelves .jar-name')).toHaveText(['간장','소금','설탕']);
+    await expect(b.locator('.low-jar')).toContainText('조금 남음');
+    await b.locator('.low-jar').click();await modal(b,'[data-value="out"]').click();
+    await expect.poll(async()=>(await read('pantry')).staples).toEqual(['소금','설탕']);
+    await refresh(a);await expect(a.locator('.low-jar')).toContainText('다 씀');
+    await a.locator('.shortage .in-bag').click();
+    await a.locator('.shopping-select').click();await a.locator('[data-action="shopping-bought"]').click();
+    await expect.poll(async()=>(await read('shopping')).length).toBe(0);
+    await refresh(c);await c.locator('.spice-closed').click();
+    await expect(c.locator('.open-shelves .jar-name')).toHaveText(['간장','소금','설탕']);
+    await expect(c.locator('.low-jar')).toHaveCount(0);
+    assert.equal((await read('pantry')).ingredients.length,3);
     console.log('verify-sync OK');
   }finally{await browser.close();server.kill();fs.rmSync(data,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exit(1);});

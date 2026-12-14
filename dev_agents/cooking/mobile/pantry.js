@@ -38,6 +38,12 @@
     return items.map((i,n)=>({i,n,f:freshness(i,now),type:foodType(i.name)}))
       .sort((a,b)=>a.type-b.type || (a.f?.left??Infinity)-(b.f?.left??Infinity) || koreanNames.compare(a.i.name,b.i.name));
   }
+  // A saved shelf overrides the display grouping. Keep fridge/freezer/room intact for older phones.
+  function fridgeShelf(item){
+    if(item.shelf==='upper'||item.shelf==='lower')return item.shelf;
+    const kind=KINDS[foodType(item.name)][0];
+    return ['veg','fruit','meat','fish'].includes(kind)&&key(item.name)!=='콩나물'?'lower':'upper';
+  }
   function remainingLabel(f){
     if(!Number.isFinite(f?.left))return '기한 미확인';
     let label;
@@ -69,7 +75,7 @@
     const p=empty(),seen=new Set();
     if(!input||typeof input!=='object')return p;
     for(const name of Array.isArray(input.staples)?input.staples:[]){const n=clean(name),k=key(n);if(k&&!seen.has(k)){p.staples.push(n);seen.add(k);}if(p.staples.length>=40)break;}
-    for(const item of Array.isArray(input.ingredients)?input.ingredients:[]){if(!item||typeof item!=='object')continue;const name=clean(item.name),k=key(name);if(k&&!seen.has(k)){const added=dayOf(item.addedAt),useBy=dayOf(item.useBy),entry={name,quantity:clean(item.quantity)};if(added)entry.addedAt=added;if(useBy)entry.useBy=useBy;if(PLACES.includes(item.place))entry.place=item.place;p.ingredients.push(entry);seen.add(k);}if(p.ingredients.length>=100)break;}
+    for(const item of Array.isArray(input.ingredients)?input.ingredients:[]){if(!item||typeof item!=='object')continue;const name=clean(item.name),k=key(name);if(k&&!seen.has(k)){const added=dayOf(item.addedAt),useBy=dayOf(item.useBy),entry={name,quantity:clean(item.quantity)};if(added)entry.addedAt=added;if(useBy)entry.useBy=useBy;if(PLACES.includes(item.place))entry.place=item.place;if(item.shelf==='upper'||item.shelf==='lower')entry.shelf=item.shelf;p.ingredients.push(entry);seen.add(k);}if(p.ingredients.length>=100)break;}
     // Keep the legacy staples array as the list a recipe can actually use.
     // A depleted jar is only a reminder, never a second fridge ingredient.
     const active=new Set(p.staples.map(key)),tracked=new Set(),stock=[];
@@ -144,7 +150,7 @@
     out.ready.sort(by);out.buy.sort(by);out.rest.sort(by);
     return out;
   }
-  const api={KINDS,foodType,STAPLES,QUICK,SHELF,PLACES,SNACK,isSnack,placeOf,shelfRows,remainingLabel,empty,key,normalize,names,spiceLevel,setSpice,match,merge,addMany,usingIngredients,sortOut,today,shelfDays,freshness};
+  const api={KINDS,foodType,STAPLES,QUICK,SHELF,PLACES,SNACK,isSnack,placeOf,fridgeShelf,shelfRows,remainingLabel,empty,key,normalize,names,spiceLevel,setSpice,match,merge,addMany,usingIngredients,sortOut,today,shelfDays,freshness};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.TablePantry=api;
 })(typeof window==='undefined'?null:window);

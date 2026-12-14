@@ -8,7 +8,7 @@
     scallions: ['대파'], onion: ['양파'], potato: ['감자'], carrot: ['당근'],
     garlic: ['마늘', '통마늘'], cucumber: ['오이', '백오이', '다다기오이'],
     mushroom: ['버섯', '표고', '표고버섯'], sprouts: ['콩나물'], cabbage: ['배추', '알배추'],
-    tomato: ['방울토마토', '대추방울토마토'], 'soy-sauce': ['간장', '진간장', '국간장'],
+    tomato: ['토마토', '방울토마토', '대추방울토마토'], 'soy-sauce': ['간장', '진간장', '국간장'],
     milk: ['우유', '흰우유'], apple: ['사과']
   };
   for (const [file, names] of Object.entries(groups)) {
