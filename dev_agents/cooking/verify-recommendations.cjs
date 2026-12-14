@@ -72,7 +72,8 @@ async function verifyHomeControls(p){
   if(route!=='home')await p.locator('#navigation [href="#'+route+'"]').click();
   await expect(p.locator('body')).toHaveAttribute('data-page',route);
   const brand=p.locator('#header .brand');
-  await expect(brand).toHaveText('우리집 한끼');
+  await expect(brand).toHaveText('우리집 한끼.');
+  await expect(brand).toHaveAccessibleName('우리집 한끼');
   await p.evaluate(()=>scrollTo({top:300,behavior:'instant'}));
   const {y}=await brand.boundingBox();assert.ok(y>=0&&y<12,route+' keeps the logo visible');
   await brand.click();await at(1);assert.equal(await p.evaluate(()=>scrollY),0);

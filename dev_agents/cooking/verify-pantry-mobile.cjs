@@ -25,10 +25,11 @@ async function capture(page,name){await page.addStyleTag({content:'*,*::before,*
  await page.keyboard.press('Enter');await expect(soy).toHaveAttribute('aria-pressed','false');await page.keyboard.press('Enter');await expect(soy).toHaveAttribute('aria-pressed','true');
  await page.locator('#moon-name').fill('올리브유');await page.locator('#moon-add button').click();
  await expect(page.locator('.pick[data-value="올리브유"]')).toHaveAttribute('aria-pressed','true');await page.locator('[data-moon="save"]').click();
- await page.reload();await expect(soy).toHaveCount(0);await expect(page.locator('.shelf-jar[data-value="간장"]')).toBeVisible();
+ await page.reload();await expect(soy).toHaveCount(0);await expect(page.locator('.shelf-jar[data-moon="jar"][data-value="간장"]')).toBeVisible();
  await page.goBack();await expect(page.locator('.fridge-chip')).toHaveCount(2);
  await expect(page.locator('.spice-closed')).toContainText('2가지');await expect(page.locator('.moon-cupboard')).toHaveCount(0);await capture(page,'v3-pantry-filled');
- await page.locator('.spice-closed').click();await expect(page.locator('.open-shelves .jar-name')).toHaveText(['간장','올리브유']);
+ await page.locator('.spice-closed').click();await expect(page.locator('.open-shelves [data-moon="jar"] .jar-name')).toHaveText(['간장','올리브유']);
+ await expect(page.locator('.open-shelves .quick-jar .jar-name')).toHaveText(['소금','설탕','참기름','고추장']);
  await page.goBack();await page.getByRole('button',{name:'이 재료로 뭐 해 먹지'}).click();await expect(page.getByRole('heading',{name:'냉털 메뉴'})).toBeVisible();
  await page.locator('#search').fill('콩나물밥');await page.locator('#search-form button').click();await expect(page.locator('.candidate')).toHaveCount(5);await expect(page.locator('.candidate .recipe-thumb img')).toHaveCount(5);await expect(page.locator('.candidate-ingredients')).toHaveCount(5);await expect(page.locator('.candidate-time')).toHaveCount(5);
  const first=page.locator('.candidate').first();await expect(first.locator('.pantry-have')).toContainText('콩나물');await expect(first.locator('.pantry-have')).toContainText('쌀');await expect(page.locator('.pantry-sort')).toBeVisible();await page.locator('.pantry-sort').click();await expect(page.locator('.pantry-sort')).toBeFocused();

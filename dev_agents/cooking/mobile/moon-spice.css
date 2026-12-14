@@ -2,22 +2,17 @@
 @font-face{font-family:MoonBrush;src:url(assets/webfonts/EastSeaDokdo.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:MoonPaper;src:url(assets/webfonts/Paperlogy-7Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:MoonSans;src:url(assets/webfonts/WantedSansVariable.woff2) format("woff2");font-weight:400 1000;font-display:swap}
-.moon-screen,.moon-sheet,.moon-tabs,.cabinet-header,.inlay.jars{
+.moon-screen,.moon-sheet,.moon-tabs,.inlay.jars{
   --type:MoonSans,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
   --pen:MoonBrush,var(--type);--head:MoonPaper,var(--type);--yellow:#f4d654;
   --adjust:1;--pen-weight:400;--fog:#f2f5f4;--line:#e2e6e5;--ink:#1b2021;--muted:#61696b;
 }
-.moon-screen,.moon-sheet,.moon-cupboard,.moon-tabs,.cabinet-header{font-family:var(--type);color:var(--ink);letter-spacing:-.018em;font-weight:500}
-.moon-screen {--base:#fff;background:#e9edeb;--nav-height:64px}
+.moon-screen,.moon-sheet,.moon-cupboard,.moon-tabs{font-family:var(--type);color:var(--ink);letter-spacing:-.018em;font-weight:500}
+.moon-screen {--base:#fff;--nav-height:64px}
 .moon-screen .app-shell{padding-top:0;min-height:100svh;background:white;container-type:inline-size}
-.moon-screen .desktop-note{display:none}
 .moon-screen #main{padding:0 5cqw calc(90px + env(safe-area-inset-bottom));min-height:0}
 .moon-screen .cabinet{color:var(--ink);width:100%;max-width:none;margin:0}
-.moon-screen .app-header{background:#fff;position:sticky;top:0;z-index:12;padding:env(safe-area-inset-top) 2.75cqw 0 5cqw;height:calc(58px + env(safe-area-inset-top));border:0}
-#header.cabinet-header{display:flex;align-items:center;gap:0}
-#header.cabinet-header .brand{color:#181e20;display:flex;align-items:center;gap:6px;font:400 32px/1 var(--pen);letter-spacing:-.02em;margin-right:auto;white-space:nowrap}
-#header.cabinet-header .brand::before{display:block;content:'';width:30px;height:30px;background:url(assets/moon.svg) center/contain no-repeat}
-.moon-screen .bottom-nav{left:50%;right:auto;transform:translateX(-50%);border-top:1px solid var(--line);background:#fff;min-height:calc(64px + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom)}
+.moon-screen .bottom-nav{border-top:1px solid var(--line);background:#fff;min-height:calc(64px + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom)}
 .moon-screen .bottom-nav a{min-height:63px;gap:4px;color:#62696b;font:540 12px/1.28 var(--type);position:relative;letter-spacing:-.026em}
 .moon-screen .bottom-nav a[aria-current]{color:var(--ink);font-weight:720}
 .moon-screen .bottom-nav a[aria-current]::before{content:'';position:absolute;top:-1px;left:calc(50% - 10px);height:3px;width:20px;background:var(--yellow)}
@@ -28,13 +23,12 @@
 .moon-screen .bottom-nav .nav-icon::after{display:none}
 .moon-screen .moon-cupboard .shelf-jar:focus-visible{outline:2px solid #534739;outline-offset:-2px;border-radius:8px}
 .moon-screen .bottom-nav,.moon-screen .app-shell{max-width:480px;width:100%}
-:is(.moon-cupboard,.moon-tabs,.moon-sheet,.cabinet-header) :is(button,a){font-family:var(--type);text-decoration:none;letter-spacing:inherit;min-width:0}
-:is(.moon-cupboard,.moon-tabs,.moon-sheet,.cabinet-header) button{border:0;background:transparent;padding:0;cursor:pointer;color:inherit;line-height:1.35}
-:is(.moon-cupboard,.moon-tabs,.moon-sheet,.cabinet-header) button:disabled{cursor:default;opacity:.55}
-:is(.moon-cupboard,.moon-tabs,.moon-sheet,.cabinet-header) .icon{display:block;flex:none;width:20px;height:20px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;fill:none}
-:is(.cabinet-header,.moon-sheet) .moon-tool{display:grid;place-items:center;position:relative;flex:none;width:44px;height:44px;color:var(--ink)}
-.moon-tool i{position:absolute;right:7px;top:7px;width:7px;height:7px;border-radius:50%;background:#ae5932}
-:is(.cabinet-header,.moon-sheet) .moon-tool svg{width:22px;height:22px}
+:is(.moon-cupboard,.moon-tabs,.moon-sheet) :is(button,a){font-family:var(--type);text-decoration:none;letter-spacing:inherit;min-width:0}
+:is(.moon-cupboard,.moon-tabs,.moon-sheet) button{border:0;background:transparent;padding:0;cursor:pointer;color:inherit;line-height:1.35}
+:is(.moon-cupboard,.moon-tabs,.moon-sheet) button:disabled{cursor:default;opacity:.55}
+:is(.moon-cupboard,.moon-tabs,.moon-sheet) .icon{display:block;flex:none;width:20px;height:20px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;fill:none}
+.moon-sheet .moon-tool{display:grid;place-items:center;position:relative;flex:none;width:44px;height:44px;color:var(--ink)}
+.moon-sheet .moon-tool svg{width:22px;height:22px}
 nav.cabinet-tabs.moon-tabs{display:flex;align-items:center;gap:24px;min-height:55px;border-bottom:1px solid var(--line);margin-bottom:16px}
 .moon-cupboard nav.cabinet-tabs{margin-bottom:3px}
 nav.moon-tabs a{display:flex;align-items:center;gap:6px;height:54px;position:relative;font:700 18px/1.25 var(--head);color:#697072;box-shadow:none;padding:0;white-space:nowrap;letter-spacing:-.04em}
@@ -47,17 +41,29 @@ nav.moon-tabs button.moon-add{display:flex;align-items:center;gap:3px;margin-lef
 :is(.moon-cupboard,.moon-sheet) .moon-text .icon{width:17px;height:17px}
 :is(.moon-cupboard,.moon-sheet) .moon-cta{display:flex;align-items:center;justify-content:center;background:#171c1d;min-height:48px;width:100%;padding:0 14px;border-radius:12px;color:white;gap:7px;font-size:15px;font-weight:680}
 .moon-cupboard .below{margin-top:19px}
-.moon-cupboard .door-link,.moon-cupboard .low-jar,.moon-cupboard .moon-undo,.moon-cupboard .shortage{display:flex;align-items:center}
+.moon-cupboard .door-link,.moon-cupboard .low-jar,.moon-undo,.moon-cupboard .shortage{display:flex;align-items:center}
 .moon-cupboard .door-link b{font-weight:680}
-.moon-cupboard .moon-undo,.moon-cupboard .shortage{justify-content:space-between;gap:8px;min-height:48px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;font-size:14px}
-.moon-cupboard .shortage .moon-text,.moon-undo .moon-text{color:var(--ink);white-space:nowrap;flex:none}
+.moon-undo,.moon-cupboard .shortage{justify-content:space-between;gap:8px;min-height:48px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;font-size:14px}
+.moon-cupboard .shortage .moon-text,.moon-undo .moon-text{color:var(--ink);white-space:nowrap;flex:none;min-height:44px;font-size:14px;font-weight:620}
 .moon-cupboard .low-jar i{width:7px;height:7px;background:#ae5932;border-radius:50%;flex:none}
 .moon-cupboard .low-jar strong{overflow-wrap:anywhere}
 .moon-cupboard .inner-rail{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
 .moon-cupboard .inner-rail::-webkit-scrollbar{display:none}
-.moon-cupboard .suggestions .porcelain{opacity:.7}
-.moon-cupboard .suggestions .icon{position:absolute;top:6px;right:3px;color:#171c1d;background:var(--yellow);border-radius:50%;padding:2px;width:22px;height:22px}
-.inlay.jars .inlay-shelf a{display:block;width:100%;max-width:82px;aspect-ratio:1}
+/* Yellow plus marks an action. The entire jar is the touch target. */
+:is(.moon-cupboard,.inlay.jars) .quick-jar .porcelain{opacity:.8}
+:is(.moon-cupboard,.inlay.jars) .quick-jar .icon{
+  position:absolute;top:5%;right:7%;width:21px;height:21px;padding:3px;
+  color:#25231c;stroke-width:2;background:var(--yellow);border-radius:50%
+}
+.inlay.jars .inlay-shelf :is(a,button){display:block;width:100%;max-width:82px;aspect-ratio:1;position:relative;padding:0}
+.inlay.jars .inlay-shelf .quick-jar{height:auto}
+.inlay.jars .inlay-shelf .quick-jar .porcelain{width:100%}
+.inlay.jars .quick-jar .icon{top:0;right:0;width:18px;height:18px}
+/* WebKit can leave the right panel over the last jar after the 940ms swing and 45ms delay. */
+.inlay.jars.is-open .lacquer{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .inlay.jars.is-open .lacquer{transition:visibility 0s 1s}
+}
 :is(.moon-cupboard,.moon-sheet,.inlay.jars) .cabinet-top{display:flex;align-items:center;justify-content:space-between;min-height:58px;margin-bottom:5px}
 :is(.moon-cupboard,.moon-sheet,.inlay.jars) .door-link{font-size:.925rem;font-weight:680;min-height:44px;gap:7px}
 :is(.moon-cupboard,.moon-sheet,.inlay.jars) .door-link .icon{width:19px;height:19px}
@@ -97,9 +103,7 @@ nav.moon-tabs button.moon-add{display:flex;align-items:center;gap:3px;margin-lef
 }
 :is(.moon-cupboard,.moon-sheet,.inlay.jars) .pot-row+.pot-row{border-top:6px solid var(--wood)}
 :is(.moon-cupboard,.moon-sheet,.inlay.jars) .pot-row+.pot-row::before{position:absolute;content:'';top:-4px;height:1px;left:0;right:0;background:#95866a9c}
-:is(.moon-cupboard,.moon-sheet,.inlay.jars) .shelf-jar,:is(.moon-cupboard,.moon-sheet,.inlay.jars) .pick,:is(.moon-cupboard,.moon-sheet,.inlay.jars) .pot-space{min-width:0;position:relative;display:grid;justify-items:center;align-content:center;width:100%;height:100%;color:#20292d}
-:is(.moon-cupboard,.moon-sheet,.inlay.jars) .pot-space{min-height:23cqw;color:#697171}
-:is(.moon-cupboard,.moon-sheet,.inlay.jars) .pot-space .icon{width:32px;height:32px;padding:6px;border-radius:50%;border:1px solid #aaaeab}
+:is(.moon-cupboard,.moon-sheet,.inlay.jars) .shelf-jar,:is(.moon-cupboard,.moon-sheet,.inlay.jars) .pick{min-width:0;position:relative;display:grid;justify-items:center;align-content:center;width:100%;height:100%;color:#20292d}
 :is(.moon-cupboard,.moon-sheet,.inlay.jars) .porcelain{display:block;position:relative;width:100%;aspect-ratio:1;container-type:inline-size;isolation:isolate;transition:transform .23s ease}
 :is(.moon-cupboard,.moon-sheet,.inlay.jars) .porcelain::before{content:'';position:absolute;width:57%;bottom:1.5%;left:24%;height:6%;background:#3c3d3880;border-radius:50%;filter:blur(3px);z-index:-1}
 :is(.moon-cupboard,.moon-sheet,.inlay.jars) .porcelain img{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}
@@ -134,10 +138,6 @@ nav.moon-tabs button.moon-add{display:flex;align-items:center;gap:3px;margin-lef
   nav.cabinet-tabs.moon-tabs{gap:18px}
   nav.moon-tabs a{font-size:17px}
   .moon-screen .bottom-nav a{font-size:11px}
-}
-@media(min-width:740px){
-  .moon-screen .app-shell{margin:20px auto 0;border-radius:24px 24px 0 0;min-height:calc(100svh - 20px)}
-  .moon-screen .app-header{border-radius:24px 24px 0 0}
 }
 html:has(.moon-sheet[open]){overflow:hidden}
 dialog.moon-sheet{padding:0;margin:auto;width:min(100% - 28px,410px);max-width:100%;max-height:min(820px,92dvh);background:white;color:var(--ink);border:0;border-radius:23px;flex-direction:column;overflow:hidden;box-shadow:0 22px 90px #1019182e;word-break:keep-all;overflow-wrap:anywhere}

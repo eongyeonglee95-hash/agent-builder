@@ -8,7 +8,6 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
   const levels={full:'넉넉함',low:'조금 남음',out:'다 씀'};
   const bagHref='#shopping?from=spice';
   const doorIcon='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="1"/><path d="M12 5v14M8.5 11v2m7-2v2"/></svg>';
-  const bagIcon='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14L20.5 21h-17L5 7.5ZM9 9V6a3 3 0 0 1 6 0v3"/></svg>';
   const closeIcon='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>';
   const button=(action,text,css='',value='',attrs='')=>
     `<button type="button" class="${css}" data-moon="${action}" data-value="${esc(value)}" ${attrs}>${text}</button>`;
@@ -29,14 +28,6 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
     return `<span class="porcelain n${Math.min(7,count)} ${single?'single-line':''}" aria-hidden="true">
       <img src="assets/moon-jar.png" alt="" draggable="false"><span class="jar-name">${text}</span></span>`;
   }
-  let source='spice';
-  function header(spicy){
-    source=spicy?'spice':'cabinet';
-    const count=get().shopping.length;
-    return `<a class="brand" href="#home">우리집 한끼</a>
-      ${button('search',icon('search'),'moon-tool','',label('요리 검색'))}
-      <a class="moon-tool" href="${spicy?bagHref:'#shopping?from=cabinet'}" aria-label="장보기 ${count}개">${bagIcon}${count?'<i></i>':''}</a>`;
-  }
   function tabs(p,spicy,adding=false){
     return `<nav class="cabinet-tabs moon-tabs" aria-label="찬장 선택">
       <a href="#cabinet" ${spicy?'':'aria-current="page"'}>식재료 <span>${p.ingredients.length}</span></a>
@@ -45,14 +36,37 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
         `<button type="button" class="moon-add" data-action="${adding?'pantry-add-close':'cabinet-add'}" aria-expanded="${adding}" aria-label="식재료 추가${adding?' 닫기':''}">${adding?icon('close')+'닫기':icon('plus')+'추가'}</button>`}
     </nav>`;
   }
+  // Suggestions only occupy vacant spaces in the view. Never seed the family's pantry.
+  function starters(p,limit){
+    if(limit<=0)return [];
+    const taken=names(P.names(p));
+    for(const {name} of p.spiceStock||[])taken.add(P.key(name));
+    return catalogue.filter(name=>!taken.has(P.key(name))).slice(0,limit);
+  }
+  // Keep neighbouring touch targets still while adding jars. Re-entering the tab
+  // or receiving new family stock restores the saved shelf order.
+  let quickLayout=null;
+  function shelfNames(p,size){
+    if(quickLayout?.pantry===p && quickLayout.size===size)return quickLayout.names;
+    return [...p.staples,...starters(p,size-p.staples.length)];
+  }
+  function suggestion(name){
+    return button('suggest',jar(name)+icon('plus'),'shelf-jar quick-jar',name,label(name+' 담기'));
+  }
   function shelf(items,p,inside=false){
     const rail=inside&&items.length>3;
     const row=items.map(name=>{
-      const low=P.spiceLevel(p,name)==='low';
+      const level=P.spiceLevel(p,name);
+      if(!level)return suggestion(name);
+      const low=level==='low';
       return button('jar',jar(name),'shelf-jar'+(low?' low':''),name,label(name+(low?', 조금 남음':''))+' aria-haspopup="dialog"');
     }).join('');
-    const extra=items.length<3?button('add',icon('plus'),'pot-space','',label('빈자리에 양념 추가')):'';
+    const extra=items.length<3?button('add',jar('새 양념')+icon('plus'),'shelf-jar quick-jar','',label('직접 양념 추가')+' aria-haspopup="dialog"'):'';
     return `<div class="pot-row${rail?' inner-rail':''}" style="--slots:${Math.min(3,items.length+1)}" ${rail?'role="group" aria-label="안쪽 양념" tabindex="0"':''}>${row+extra}</div>`;
+  }
+  function undoRow(p){
+    if(undo?.after!==p)undo=null;
+    return undo?`<div class="moon-undo" role="status">${esc(undo.message)}${button('undo','되돌리기','moon-text')}</div>`:'';
   }
   function buyButton(name,compact=false){
     const exists=S.has(get().shopping,name),css=compact?'moon-text':'moon-cta';
@@ -60,30 +74,33 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
     return button('buy',icon('plus')+(compact?'장보기':'장보기에 추가'),css,name,compact?label(name+' 장보기에 추가'):'');
   }
   function page(p){
-    if(undo?.after!==p)undo=null;
-    const front=p.staples.slice(0,6),inside=p.staples.slice(6);
+    const count=p.staples.length;
+    const visible=shelfNames(p,9);
+    const front=visible.slice(0,6),inside=visible.slice(6);
+    const stored=inside.filter(name=>P.spiceLevel(p,name)).length;
+    const insideCount=stored?`<span>안쪽 ${stored}개</span>`:'';
     const low=(p.spiceStock||[]).map(({name,level})=>
       `<div class="shortage">${button('jar',`<i></i><strong>${esc(name)}</strong><span>${levels[level]}</span>`,'low-jar',name)}${buyButton(name,true)}</div>`).join('');
-    const owned=names(P.names(p));
-    const starter=front.length||low?[]:catalogue.filter(n=>!owned.has(P.key(n))).slice(0,3);
-    const empty=`<div class="pot-row suggestions" role="group" aria-label="자주 쓰는 양념 추가">${starter.map(n=>button('suggest',jar(n)+icon('plus'),'shelf-jar',n,label(n+' 추가'))).join('')}</div>`;
+    const action=count?button('recipes','이 양념으로 요리 찾기','moon-cta below')
+      :front.length?button('basics',`기본 양념 ${front.length}개 담기`,'moon-cta below')
+      :button('add','양념 추가','moon-cta below');
     return `<section class="cabinet moon-cupboard" data-day="${P.today()}">
-      <h1 class="sr-only">양념 찬장</h1>${tabs(p,true)}
+      <h2 class="sr-only">양념 찬장</h2>${tabs(p,true)}
       <div class="cabinet-top">
-        ${button('door',doorIcon+'<b>문 열기</b><span>안쪽 '+inside.length+'개</span>','door-link','','aria-expanded="false" aria-controls="moon-inside"')}
-        ${button('arrange','진열 순서','moon-text','',front.length?'':'disabled')}
+        ${button('door',doorIcon+'<b>문 열기</b>'+insideCount,'door-link','','aria-expanded="false" aria-controls="moon-inside"')}
+        ${count>1?button('arrange','진열 순서','moon-text'):''}
       </div>
       <section class="furniture" aria-label="자개 찬장">
         <div class="inside">
           <div class="hidden-shelf" id="moon-inside" inert>${shelf(inside,p,true)}</div>
           ${button('door','<i class="leaf left-door"></i><i class="leaf right-door"></i>','peony-doors','',label('모란 자개문 열기')+' aria-controls="moon-inside" aria-expanded="false"')}
         </div>
-        <div class="open-shelves">${front.length||low||!starter.length?shelf(front.slice(0,3),p):empty}
+        <div class="open-shelves">${shelf(front.slice(0,3),p)}
           ${front.length>3?shelf(front.slice(3),p):''}</div>
       </section>
-      ${undo?`<div class="moon-undo" role="status">${esc(undo.message)}${button('undo','되돌리기','moon-text')}</div>`:''}
+      ${undoRow(p)}
       ${low?`<section class="restock" aria-label="채울 양념">${low}</section>`:''}
-      ${front.length?button('recipes','이 양념으로 요리 찾기','moon-cta below'):button('add','양념 담기','moon-cta below')}
+      ${action}
     </section>`;
   }
   function setDoors(open,byHand=false){
@@ -123,6 +140,7 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
   }
 
   function recipeRows(query=''){
+    const source=document.querySelector('.moon-cupboard')?'spice':'cabinet';
     const p=get().pantry,available=names(p.staples),known=names([...catalogue,...p.staples,...(p.spiceStock||[]).map(i=>i.name)]);
     const rows=[],seen=new Set(),shownPhotos=new Set(),clean=text=>String(text||'').replace(/\s/g,'').toLowerCase();
     for(const r of recipes()){
@@ -229,7 +247,7 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
     }
     return true;
   }
-  function add(batch){
+  function add(batch,keepSlots=0){
     if(!batch.length)return;
     const before=get().pantry,blocked=names(P.names(before));
     if(batch.some(n=>blocked.has(P.key(n))))return message('이미 냉장고에 있는 항목이 있어요.');
@@ -237,10 +255,11 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
     let next=before;
     for(const name of batch)next=P.setSpice(next,name,'full');
     if(!save(next))return;
-    undo={before,after:get().pantry,message:batch.length+'개 담음'};
+    quickLayout=keepSlots?{pantry:get().pantry,size:keepSlots,names:shelfNames(before,keepSlots)}:null;
+    undo={before,after:get().pantry,message:(batch.length===1?batch[0]:batch.length+'개')+' 담음'};
     close(false);repaint();
     const n=next.staples.length;
-    if(n>6){
+    if(n>6&&!keepSlots){
       setDoors(true);
       const rail=document.querySelector('.moon-cupboard .inner-rail');
       if(rail)rail.scrollLeft=rail.scrollWidth;
@@ -271,9 +290,11 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
         if(!open)door.dataset.dismissed='1';
         setDoors(open,true);return;
       }
-      case 'jar':case 'arrange':case 'recipes':case 'add':case 'suggest':case 'search': {
-        sheet=action==='suggest'?'add':action;
-        current=value;custom=[];picked=action==='suggest'?[value]:[];limit=sheet==='jar'?4:8;
+      case 'suggest':add([value],el.closest('.inlay.jars')?4:9);return;
+      case 'basics':add(starters(before,6));return;
+      case 'jar':case 'arrange':case 'recipes':case 'add':case 'search': {
+        sheet=action;
+        current=value;custom=[];picked=[];limit=sheet==='jar'?4:8;
         returnTo=`[data-moon="${action}"][data-value="${CSS.escape(value)}"]`;
         draw(action==='search'?'.moon-search':'header button');return;
       }
@@ -303,7 +324,8 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
       case 'undo': {
         // Never replace a newer remote or local pantry with an old snapshot.
         if(undo&&undo.after===before&&save(undo.before)){
-          undo=null;repaint();document.querySelector('.moon-add')?.focus({preventScroll:true});
+          if(quickLayout?.pantry===before)quickLayout.pantry=get().pantry;
+          undo=null;repaint();document.querySelector('.moon-add, .spice-closed')?.focus({preventScroll:true});
         }
         return;
       }
@@ -345,7 +367,7 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
     const {left,top,bottom,right}=dialog.getBoundingClientRect();
     if(e.clientY<top||e.clientY>bottom||e.clientX<left||e.clientX>right)close();
   });
-  window.addEventListener('hashchange',()=>{close(false);undo=null;});
+  window.addEventListener('hashchange',()=>{close(false);undo=null;quickLayout=null;});
   window.addEventListener('pageshow',e=>{if(e.persisted){close(false);setDoors(false);}});
-  return {header,tabs,doorIcon,jar,snapshot,mount,page};
+  return {tabs,doorIcon,jar,shelfNames,suggestion,undoRow,snapshot,mount,page};
 };

@@ -70,7 +70,7 @@ assert.equal(S.plan('recipes',{version:2,hash:h([]),base:{}},[],2,undefined),nul
     await expect.poll(async()=>(await read('pantry')).spiceStock?.[0]?.level).toBe('low');
     await expect.poll(async()=>(await read('shopping'))?.[0]?.name).toBe('간장');
     await refresh(b);await b.locator('.spice-closed').click();
-    await expect(b.locator('.open-shelves .jar-name')).toHaveText(['간장','소금','설탕']);
+    await expect(b.locator('.open-shelves [data-moon="jar"] .jar-name')).toHaveText(['간장','소금','설탕']);
     await expect(b.locator('.low-jar')).toContainText('조금 남음');
     await b.locator('.low-jar').click();await modal(b,'[data-value="out"]').click();
     await expect.poll(async()=>(await read('pantry')).staples).toEqual(['소금','설탕']);
@@ -79,8 +79,17 @@ assert.equal(S.plan('recipes',{version:2,hash:h([]),base:{}},[],2,undefined),nul
     await a.locator('.shopping-select').click();await a.locator('[data-action="shopping-bought"]').click();
     await expect.poll(async()=>(await read('shopping')).length).toBe(0);
     await refresh(c);await c.locator('.spice-closed').click();
-    await expect(c.locator('.open-shelves .jar-name')).toHaveText(['간장','소금','설탕']);
+    await expect(c.locator('.open-shelves [data-moon="jar"] .jar-name')).toHaveText(['간장','소금','설탕']);
     await expect(c.locator('.low-jar')).toHaveCount(0);
+    // A suggested jar reaches the family inventory only after a tap.
+    await expect(c.locator('.open-shelves .quick-jar')).toHaveCount(3);
+    assert.deepEqual((await read('pantry')).staples,['간장','소금','설탕']);
+    await c.locator('[data-moon="suggest"][data-value="고추장"]').click();
+    await expect.poll(async()=>(await read('pantry')).staples).toEqual(['간장','소금','설탕','고추장']);
+    await refresh(a);
+    await a.locator('#header a[aria-label="이전 화면"]').click();
+    await expect(a.locator('.open-shelves [data-moon="jar"] .jar-name')).toHaveText(['간장','소금','설탕','고추장']);
+    await expect(a.locator('.open-shelves .quick-jar')).toHaveCount(2);
     assert.equal((await read('pantry')).ingredients.length,3);
     console.log('verify-sync OK');
   }finally{await browser.close();server.kill();fs.rmSync(data,{recursive:true,force:true});}
