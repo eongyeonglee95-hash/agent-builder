@@ -2,6 +2,14 @@
 
 상태(2026-12-09): **Fly.io에 올렸다.** 주소 https://our-table.fly.dev , 앱 이름 `our-table`, 도쿄(nrt), shared-cpu-1x 256MB 1대, 볼륨 `hankki_data` 1GB(`/data`). 올린 직후 확인한 것: 첫 화면, `/healthz`, 암호 없이는 401, 틀린 암호 401, 맞는 암호 로그인과 Secure 쿠키, 저장 버전 조회. 실제 휴대폰 두 대 공유와 사진 읽기는 아직 확인하지 않았다.
 
+## 2026년 12월 14일 · Fly v42 · B-26과 B-27
+
+[오늘 한끼](https://our-table.fly.dev/#home)에서 한 메뉴를 추천하고 재료 기한과 장보기 상태 등 이유를 두 개까지 보여 준다. 나머지는 상세에서 확인한다. [홈 동선 검수](reviews/B-26.json) · [추천 라벨 검수](reviews/B-27.json)
+
+- 개발 버전은 [daecafc](https://github.com/eongyeonglee95-hash/agent-builder/commit/daecafce791dcfb863dfe2ab368ebc5cef1c6d26)다. 운영은 v41의 b1262ba 위에 홈과 연결된 다섯 파일만 반영한 [a4dc549](https://github.com/eongyeonglee95-hash/agent-builder/commit/a4dc5499b478ea714e14311bd6f17c97129df67c)다. 서버, 가족 로그인, DB, 탭별 기록 화면은 이전 운영 버전을 유지했다. v40과 v41의 배포 이력은 v42에 포함된다.
+- 운영 커밋에서 Dockerfile, fly.toml, package.json, server.mjs, lib, mobile, scripts/dish-photo.mjs만 추출해 `fly deploy --app our-table --ha=false --remote-only`로 배포했다. 도쿄의 기존 머신 한 대가 실행 중이며 상태 검사와 DNS가 정상이다. 홈페이지와 공개 파일 88개의 내용이 배포용 커밋과 일치한다.
+- Chromium과 WebKit에서 320~1440px의 홈, 21시와 자정 전환, 메뉴 선택, 저장, 재료별 검색, 다시 하기와 사진 실패 시 대체 표시를 검사했다. 운영 주소에서 가족 API를 차단하고 독립된 브라우저 저장소에만 가상 가족·재료·레시피를 넣었다. 기본 목록만 사용한 추천도 확인했다. 실제 가족 데이터와 휴대폰은 검수에 사용하지 않았다.
+
 ## 2026년 12월 14일 · Fly v41 · B-24와 B-25
 
 [홈](https://our-table.fly.dev/#home)과 다른 탭에 같은 로고와 검색·장보기 버튼을 적용했다. 홈은 요일과 끼니, 먼저 쓸 재료를 표시한다. [양념 찬장](https://our-table.fly.dev/#spice)에는 아직 담지 않은 양념도 노란 +가 붙은 흰 단지로 보인다. 보유 수량은 직접 담은 양념만 센다. [상단 바 검수](reviews/B-24.json) · [양념 찬장 검수](reviews/B-25.json)
