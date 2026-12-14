@@ -118,7 +118,15 @@ body:has(.brand-header) .desktop-brand {display:none}
 /* Keep the 720×450 chicken photo intact across the whole recommendation rail. */
 .featured:has(.lead-dish img[src$="/soy-chicken-thumb.jpg"]) {
   container-type:inline-size;
-  --picture-height:62.5cqw
+  --picture-height:62.5cqw;
+  position:relative;
+  & .lead-dish .menu-card {display:block}
+  & .lead-dish .menu-visual {position:relative;margin-bottom:10px}
+  & .lead-dish .recipe-thumb {height:var(--picture-height);aspect-ratio:auto}
+  & .lead-dish .menu-info {padding:0 42px 0 0}
+  & .lead-dish .icon-button {top:var(--picture-height)}
+  & .dish-pages {position:absolute;top:var(--picture-height);left:50%;transform:translate(-50%,-100%);margin:0}
+  & .dish-pages button:not([aria-pressed=true])::before {background:#ffffffbc}
 }
 .home-feed .lead-dish .recipe-thumb img[src$="/soy-chicken-thumb.jpg"] {object-fit:contain}
 

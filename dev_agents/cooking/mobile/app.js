@@ -64,7 +64,7 @@
   const localPublicPhotos = new Set(['fsk-37','fsk-137','fsk-873','fsk-216','fsk-329']);
   function thumbnail(r) {
     if (r.public && localPublicPhotos.has(r.id)) return 'assets/market/'+r.id+'.jpg';
-    return r.sample ? 'assets/soy-chicken-thumb.jpg' : photo(r);
+    return r.sample || r.photo==='assets/soy-chicken.png' ? 'assets/soy-chicken-thumb.jpg' : photo(r);
   }
   const route = () => {
     const [page, query = ''] = (location.hash.slice(1) || 'home').split('?');
@@ -171,7 +171,7 @@
       const key = window.FoodPhotos.key(name);
       owner = all().find(other => window.FoodPhotos.key(other.dish || other.title) === key && thumbnail(other)) || r;
     }
-    return foodPhoto('dish', name, {source:thumbnail(owner), credit:owner.sample||owner.external?'AI 예시':'', large});
+    return foodPhoto('dish', name, {source:thumbnail(owner), credit:owner.sample||owner.external||owner.photo==='assets/soy-chicken.png'?'AI 예시':'', large});
   }
   function ingredientImage(name, generate=true) {
     return foodPhoto('ingredient', name, {generate});
@@ -603,7 +603,7 @@
     const have=featured&&!due?item.have.slice(0,3).map(k=>state.pantry.ingredients.find(i=>P.key(i.name)===k)?.name||k):[];
     const target=(r.public||r.house)&&item.count===1?`${href('recipe',r.id)}&from=home`:`#results?q=${encodeURIComponent(item.dish)}`;
     return `<a class="menu-card" href="${target}" aria-label="${esc(item.dish)} 레시피 보기" aria-describedby="menu-course-${index}">
-      <span class="menu-visual" data-vessel="${vessel}" data-surface="${window.FoodPhotos.tableSurface(item.dish)}">${recipeImage(r,{menu:true})}<span id="menu-course-${index}" class="menu-category">${icon(vessel)}${esc(course)}</span></span>
+      <span class="menu-visual" data-vessel="${vessel}" data-surface="${window.FoodPhotos.tableSurface(item.dish)}">${recipeImage(r,{menu:true})}<span id="menu-course-${index}" class="menu-category sr-only">${icon(vessel)}${esc(course)}</span></span>
       <div class="menu-info"><h2>${esc(item.dish).replace(/(조림|미역국|볶음밥)$/,'<wbr>$1')}</h2>
       <p class="menu-time">${icon('clock')}${esc(recipeTime(r))}${featured&&r.servings?' · '+esc(r.servings)+'인분':''}</p>
       ${due?`<p class="menu-why">${due}</p>`:have.length?`<p class="menu-why">${have.map(esc).join(' · ')}</p>`:''}

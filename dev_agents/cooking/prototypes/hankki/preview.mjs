@@ -48,6 +48,23 @@ function seedPreview(){
   }));
 }
 
+// The dish shown in the design reference enters the same ranking as every
+// other recipe. Keep it out of the family's records and the deployed catalog.
+const previewDish={
+  id:'preview-chicken',title:'간장 닭다리구이',dish:'간장 닭다리구이',course:'반찬',
+  minutes:25,servings:3,equipment:'팬',photo:'assets/soy-chicken.png',
+  description:'대파와 양파를 곁들인 간장 닭다리구이.',
+  ingredients:[
+    {name:'닭다리살',amount:600,unit:'g'},{name:'대파',amount:1,unit:'대'},
+    {name:'양파',amount:1,unit:'개'},{name:'간장',amount:3,unit:'큰술'}
+  ],
+  steps:[
+    {title:'재료 준비',text:'닭다리살은 물기를 닦고 대파와 양파는 큼직하게 썬다.'},
+    {title:'굽기',text:'팬에 닭다리살을 껍질부터 굽고 뒤집어 양파와 대파를 넣는다.'},
+    {title:'마무리',text:'닭고기를 속까지 익히고 간장 양념을 넣어 윤기가 나도록 졸인다.'}
+  ]
+};
+
 const port=Number(process.env.PORT||4185);
 createServer(async(req,res)=>{
   const send=(status,body='',type='text/plain')=>{
@@ -65,6 +82,10 @@ createServer(async(req,res)=>{
     if(path==='/index.html'){
       const html=await readFile(file,'utf8');
       return send(200,html.replace('<head>',`<head><script>(${seedPreview})();</script>`),type);
+    }
+    if(path==='/weekend-recipes.js'){
+      const recipes=await readFile(file,'utf8');
+      return send(200,`${recipes}\nwindow.TABLE_HOUSE_RECIPES.push(${JSON.stringify(previewDish)});`,type);
     }
     // No offline installation or API calls to a remote app on this preview origin.
     if(path==='/sw.js')return send(200,'// Local review',type);
