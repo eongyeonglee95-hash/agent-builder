@@ -35,11 +35,12 @@
   --focus: #292b2f;
   --base-font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   --sans: Wanted, var(--base-font);
-  --brand-font: NanumBrush;
+  --brand-font: EastSeaDokdo;
   --brand-weight: 400;
   --brand-size: 2.25rem;
-  --tracking: -.02em;
-  --recipe: var(--sans);
+  --tracking: -.005em;
+  --recipe: Jua;
+  --heading-weight: 400;
   --display: 760 1.625rem/1.28 var(--sans);
   --heading: 720 1.25rem/1.35 var(--sans);
   --label: 650 1.0625rem/1.4 var(--sans);

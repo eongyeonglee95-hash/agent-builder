@@ -3,19 +3,28 @@
   const {$,design,applyDesign,faces,bodyKeys,logoOnly,accents,icon}=UI;
   const params=new URLSearchParams(location.search);
   const preview=$('#example'),panel=$('.panel'),options=$('#options');
-  const storage='hankki.design-choices.v1';
-  let saved;
-  try{saved=JSON.parse(localStorage.getItem(storage))}catch{}
+  const storage='hankki.design-choices.v2';
   const defaults=design({});
   const pairs=[
-    defaults,
+    design({brand:'brush',titles:'paper'}),
     design({brand:'yeon',titles:'dohyeon'}),
-    design({brand:'east',titles:'jua'}),
+    defaults,
     design({mark:'bowl',brand:'bagel',titles:'wanted',accent:'yellow'})
   ];
+  const sameDesign=(a,b)=>Object.keys(defaults).every(key=>a[key]===b[key]);
+  let saved;
+  try{
+    saved=JSON.parse(localStorage.getItem(storage));
+    // The previous guide saved its first preset automatically, even without a selection.
+    if(!saved){
+      const previous=JSON.parse(localStorage.getItem('hankki.design-choices.v1'));
+      if(previous&&!sameDesign(design(previous),pairs[0]))saved=previous;
+    }
+  }catch{}
   let choice=design([...params].length?Object.fromEntries(params):saved||{});
   let role='pair';
-  let page=['home','pantry','notes','shelf','family'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  const screens=['home','pantry','notes','shelf','family'];
+  let page=screens.includes(location.hash.slice(1))?location.hash.slice(1):'home';
   const narrow=matchMedia('(max-width: 780px)');
   const colorValues={yellow:'#F5C518',light:'#F5D64E',mono:'#E4E6E8',teal:'#07695A'};
   const face=key=>faces.find(f=>f.key===key);
@@ -66,7 +75,7 @@
   function highlight(){
     options.querySelectorAll('button').forEach(b=>{
       const {pair,mark,key}=b.dataset;
-      const pressed=pair!=null?Object.entries(pairs[pair]).every(([k,v])=>choice[k]===v)
+      const pressed=pair!=null?sameDesign(choice,pairs[pair])
         :mark?mark===choice.mark:key===choice[role];
       b.setAttribute('aria-pressed',pressed);
     });
@@ -75,7 +84,7 @@
   function syncLink(){
     const qs=new URLSearchParams(choice);
     const suffix='?'+qs.toString()+'#'+page;
-    $('#direct').href=$('#open').href='./'+suffix;
+    $('#direct').href=$('#open').href=(location.protocol==='file:'?'./index.html':'./')+suffix;
     clearTimeout(addressTimer);
     if(location.protocol==='file:'||location.search+location.hash===suffix)return;
     // WebKit limits rapid history writes. The copy and open links are always current.
@@ -97,9 +106,8 @@
     try { localStorage.setItem(storage,JSON.stringify(choice)) } catch {}
     syncLink();
   }
-  function locationChange(){
-    if(location.protocol==='file:')return;
-    page=preview.contentWindow.location.hash.slice(1)||'home';
+  function locationChange(view){
+    page=screens.includes(view)?view:'home';
     syncLink();
   }
   function movePanel(){
@@ -121,8 +129,17 @@
       if(narrow.matches)$('#chooser').close();
     }
   });
-  $('#choose').onclick=()=>{$('#chooser').showModal();$('#roles [aria-pressed=true]').focus({preventScroll:true})};
-  $('#defaults').onclick=()=>{choice={...defaults};paint();options.scrollTop=0};
+  $('#choose').onclick=()=>{
+    $('#chooser').showModal();
+    $('#roles [aria-pressed=true]').focus({preventScroll:true});
+    options.querySelector('.option[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+  };
+  $('#defaults').onclick=()=>{
+    choice={...defaults};
+    paint();
+    if(narrow.matches)$('#chooser').close();
+    else options.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+  };
   $('#rules').onclick=()=>$('#spec').showModal();
   $('#dismiss').onclick=()=>$('#spec').close();
   for(const el of document.querySelectorAll('dialog'))el.addEventListener('click',e=>{
@@ -138,8 +155,12 @@
   };
   narrow.addEventListener('change',movePanel);
   renderOptions();movePanel();paint();
+  // File previews cannot read the child frame's location directly.
+  if(location.protocol==='file:')window.addEventListener('message',e=>{
+    if(e.source===preview.contentWindow&&e.data?.type==='hankki-page')locationChange(e.data.view);
+  });
   preview.onload=()=>{
-    if(location.protocol!=='file:')preview.contentWindow.addEventListener('hashchange',locationChange);
+    if(location.protocol!=='file:')preview.contentWindow.addEventListener('hashchange',()=>locationChange(preview.contentWindow.location.hash.slice(1)));
     paint();
   };
   preview.src=$('#open').href;

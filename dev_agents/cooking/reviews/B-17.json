@@ -1,84 +1,67 @@
 {
-  "revision": "2026-12-13-moon",
-  "reviewedAt": "2026-12-13T01:11:22+09:00",
+  "revision": "2026-12-14-east-jua",
+  "reviewedAt": "2026-12-14T00:00:00+09:00",
   "reviewer": "Codex",
-  "url": "http://127.0.0.1:4176/prototypes/hankki/system.html?mark=moon&brand=brush&titles=paper&font=wanted&accent=light#home",
-  "environment": "로컬 HTML · Playwright Chromium과 WebKit · 휴대폰 너비 320·375·390·430px, 데스크톱 1100·1200px · 실제 아이폰 미확인",
-  "summary": "백자 달항아리와 연노랑을 쓴 세 시안을 기존 밥그릇 시안과 비교할 수 있습니다. 재료에는 남은 일수를 표시하고, 수정할 때 실제 날짜를 보여 줍니다.",
+  "url": "http://127.0.0.1:4176/prototypes/hankki/",
+  "environment": "로컬 HTML · 2026-12-14 캡처 확인 · 실제 휴대폰 미확인",
+  "summary": "사용자가 고른 3안(동해독도 · 주아)을 기본 조합으로 반영했습니다. 390px 홈에서 로고와 메뉴가 한 줄로 보이고, 냉장고 화면은 남은 날짜와 선반별 재료를 구분합니다.",
   "blocked": false,
   "findings": [
-    "390px에서 로고에는 나눔손글씨 붓, 제목에는 페이퍼로지 700을 썼습니다. 로고와 요리 이름이 각각 한 줄에 들어갑니다. 배민 연성과 도현, 동해독도와 주아도 같은 사진에 맞춰 비교했습니다.",
-    "급한 순서대로 네 개씩 놓았습니다. 320px에서도 흰 테두리가 서로 닿지 않고 사진과 남은 일수 사이에 선반이 보입니다. 3일 이내는 갈색 점, 4~7일은 초록 점입니다. 전체 14개 중 3일 이내는 4개, 7일 이내는 9개입니다.",
-    "두 브라우저에서 12월 31일 자정을 넘겨 D-3이 D-2로 바뀌고 기한이 지난 재료가 필터에서 빠지는지 확인했습니다. 열린 입력 창의 수량이 유지됐고, WebKit에서 기한을 지운 뒤 저장이 막히던 문제도 고쳤습니다.",
-    "글꼴 14종을 로고에, 11종을 제목에, 3종을 본문에 적용해 확인했습니다. 네 조합의 다섯 메뉴, 강조색 전환, 현재 메뉴가 담긴 링크와 저장, 식사 기록과 재료 수정도 확인했습니다.",
-    "운영 앱과 ChatGPT Site는 그대로입니다. 사진 등록은 예시 재료로 동작합니다. 실제 기기에서 보는 크기와 색감은 확인이 필요합니다."
+    "390px 홈 캡처에서 동해독도 로고와 주아 메뉴 제목이 한 줄에 표시되고, 연노랑 강조색이 탭과 강조 표시에 쓰입니다.",
+    "390px 냉장고 캡처에서 상부칸·하부칸·찬장으로 재료가 나뉘며 재료 사진 아래 남은 날짜가 표시됩니다. 3일 이내와 7일 이내 필터 수가 보입니다.",
+    "320px 캡처에서 재료 사진과 남은 날짜가 좁은 폭에서도 구분되고 하단 탭이 유지됩니다.",
+    "실제 휴대폰에서 글자 가독성과 색감은 아직 사용자가 확인해야 합니다."
   ],
   "screenshots": [
     {
-      "file": "B-17/2026-12-13-moon/three.png",
-      "caption": "달항아리 세 조합 · 각 390px"
+      "file": "B-17/2026-12-14-east-jua/home.png",
+      "caption": "오늘 한끼 · 390px"
     },
     {
-      "file": "B-17/2026-12-13-moon/studio.png",
-      "caption": "글꼴과 색상 · 기존 시안과 비교"
-    },
-    {
-      "file": "B-17/2026-12-13-moon/brush-paper.png",
-      "caption": "1안 · 나눔손글씨 붓과 페이퍼로지"
-    },
-    {
-      "file": "B-17/2026-12-13-moon/yeon-dohyeon.png",
-      "caption": "2안 · 배민 연성과 도현"
-    },
-    {
-      "file": "B-17/2026-12-13-moon/east-jua.png",
-      "caption": "3안 · 동해독도와 주아"
-    },
-    {
-      "file": "B-17/2026-12-13-moon/pantry.png",
+      "file": "B-17/2026-12-14-east-jua/pantry.png",
       "caption": "우리집 냉장고 · 390px"
     },
     {
-      "file": "B-17/2026-12-13-moon/small.png",
-      "caption": "3일 이내 · 320px"
+      "file": "B-17/2026-12-14-east-jua/small.png",
+      "caption": "3일 이내 재료 · 320px"
     },
     {
-      "file": "B-17/2026-12-13-moon/week.png",
-      "caption": "7일 이내 · WebKit 430px"
+      "file": "B-17/2026-12-14-east-jua/studio.png",
+      "caption": "디자인 조합 비교"
     },
     {
-      "file": "B-17/2026-12-13-moon/detail.png",
-      "caption": "두부 D-3 · 관련 요리"
+      "file": "B-17/2026-12-14-east-jua/chooser.png",
+      "caption": "휴대폰 조합 선택 · 375px"
     },
     {
-      "file": "B-17/2026-12-13-moon/mobile-chooser.png",
-      "caption": "휴대폰 조합 선택 · WebKit 375px"
+      "file": "B-17/2026-12-14-east-jua/detail.png",
+      "caption": "요리 상세"
     },
     {
-      "file": "B-17/2026-12-13-moon/notes.png",
+      "file": "B-17/2026-12-14-east-jua/notes.png",
       "caption": "먹은 기록"
     },
     {
-      "file": "B-17/2026-12-13-moon/shelf.png",
+      "file": "B-17/2026-12-14-east-jua/shelf.png",
       "caption": "우리집 손맛"
     },
     {
-      "file": "B-17/2026-12-13-moon/family.png",
+      "file": "B-17/2026-12-14-east-jua/family.png",
       "caption": "우리 가족"
     }
   ],
   "checks": [
     {
-      "id": "moon-brand",
-      "label": "달항아리와 붓글씨가 우리집 한끼에 어울려요."
+      "id": "east-jua-brand",
+      "label": "동해독도 로고와 주아 제목 조합이 우리집 한끼에 어울려요."
     },
     {
-      "id": "moon-heading",
-      "label": "휴대폰에서 페이퍼로지로 쓴 요리 이름이 잘 읽혀요."
+      "id": "east-jua-heading",
+      "label": "휴대폰에서 주아로 쓴 요리 이름이 잘 읽혀요."
     },
     {
-      "id": "moon-days",
-      "label": "냉장고에서 재료 사진과 남은 일수를 한눈에 구별할 수 있어요."
+      "id": "east-jua-days",
+      "label": "냉장고에서 재료 사진과 남은 날짜를 한눈에 구별할 수 있어요."
     }
   ]
 }

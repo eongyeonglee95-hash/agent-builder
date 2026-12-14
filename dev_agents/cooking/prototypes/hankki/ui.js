@@ -62,8 +62,8 @@ const UI = (() => {
   function design(input){
     return {
       mark:input.mark==='bowl'?'bowl':'moon',
-      brand:faces.some(f=>f.key===input.brand)?input.brand:'brush',
-      titles:faces.some(f=>f.key===input.titles&&!logoOnly.includes(f.key))?input.titles:'paper',
+      brand:faces.some(f=>f.key===input.brand)?input.brand:'east',
+      titles:faces.some(f=>f.key===input.titles&&!logoOnly.includes(f.key))?input.titles:'jua',
       font:bodyKeys.includes(input.font)?input.font:'wanted',
       accent:Object.hasOwn(accents,input.accent)?input.accent:'light'
     };
@@ -88,7 +88,8 @@ const UI = (() => {
   const q=new URLSearchParams(location.search);
   applyDesign(Object.fromEntries(q));
   window.addEventListener('message', e=>{
-    if(e.source === parent && e.origin===location.origin && e.data?.type==='hankki-design') {
+    const localFile=location.protocol==='file:' && e.origin==='null';
+    if(e.source===parent && (e.origin===location.origin||localFile) && e.data?.type==='hankki-design') {
       applyDesign(e.data);
     }
   });

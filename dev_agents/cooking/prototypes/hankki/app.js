@@ -129,6 +129,7 @@
   function route(){
     if(drawer.open) drawer.close();
     state.view=tabs.find(t=>location.hash==='#'+t[0])?.[0]||'home';
+    if(location.protocol==='file:'&&parent!==window)parent.postMessage({type:'hankki-page',view:state.view},'*');
     render();
   }
 
