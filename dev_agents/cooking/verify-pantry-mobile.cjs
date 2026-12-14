@@ -22,10 +22,10 @@ async function capture(page,name){await page.addStyleTag({content:'*,*::before,*
  await addOpen(page);await page.locator('[data-action="pantry-quick"][data-value="쌀"]').click();
  await page.getByRole('button',{name:/^양념/}).click();const soy=page.locator('.spice-card[data-value="간장"]');await soy.click();await expect(soy).toBeFocused();await page.keyboard.press('Enter');await expect(soy).toHaveAttribute('aria-pressed','false');await page.keyboard.press('Enter');await expect(soy).toHaveAttribute('aria-pressed','true');
  await page.locator('#staple-name').fill('올리브유');await page.getByRole('button',{name:'양념 추가',exact:true}).click();await expect(page.locator('.spice-card[data-value="올리브유"]')).toHaveAttribute('aria-pressed','true');
- await page.reload();await expect(soy).toHaveAttribute('aria-pressed','true');
+ await page.reload();await expect(soy).toHaveCount(0);await page.locator('.spice-closed').click();await expect(soy).toHaveAttribute('aria-pressed','true');
  await page.getByRole('button',{name:/냉장고로/}).click();await expect(page.locator('.fridge-chip')).toHaveCount(2);
- await expect(page.locator('.spice-shelf-item')).toHaveCount(2);await capture(page,'v3-pantry-filled');
- await page.getByRole('button',{name:'간장 관리'}).click();await expect(soy).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('.spice-closed')).toContainText('2가지');await expect(page.locator('.spice-shelf-item')).toHaveCount(0);await capture(page,'v3-pantry-filled');
+ await page.locator('.spice-closed').click();await expect(soy).toHaveAttribute('aria-pressed','true');
  await page.getByRole('button',{name:/냉장고로/}).click();await page.getByRole('button',{name:'이 재료로 뭐 해 먹지'}).click();await expect(page.getByRole('heading',{name:'냉털 메뉴'})).toBeVisible();
  await page.locator('#search').fill('콩나물밥');await page.locator('#search-form button').click();await expect(page.locator('.candidate')).toHaveCount(5);await expect(page.locator('.candidate .recipe-thumb img')).toHaveCount(5);await expect(page.locator('.candidate-ingredients')).toHaveCount(5);await expect(page.locator('.candidate-time')).toHaveCount(5);
  const first=page.locator('.candidate').first();await expect(first.locator('.pantry-have')).toContainText('콩나물');await expect(first.locator('.pantry-have')).toContainText('쌀');await expect(page.locator('.pantry-sort')).toBeVisible();await page.locator('.pantry-sort').click();await expect(page.locator('.pantry-sort')).toBeFocused();

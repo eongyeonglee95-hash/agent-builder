@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>우리집 한끼 · 달항아리 시안 네 가지</title>
+  <link rel="icon" href="../hankki/moon.svg">
+  <link rel="stylesheet" href="table.css">
+</head>
+<body>
+  <header class="studio">
+    <h1>달항아리 <span>/</span> 우리집 한끼</h1>
+    <nav aria-label="시안 보기">
+      <a href="#all">나란히 보기</a>
+      <a href="#use">이어서 써보기</a>
+      <button id="ideas" aria-haspopup="dialog">기획 노트</button>
+    </nav>
+  </header>
+  <nav class="switcher" aria-label="시안 고르기">
+    <a href="#a">A 두 끼</a><a href="#b">B 재료</a><a href="#c">C 손맛</a>
+    <a href="#d">D 찬장</a><a href="#use">이어 쓰기</a><button id="read">기획</button>
+  </nav>
+  <main id="gallery"></main>
+  <footer class="colophon">화면을 눌러 보세요. 재료와 식사 기록은 예시입니다. <button id="restart">처음부터 보기 ↺</button></footer>
+  <dialog id="notes" aria-labelledby="note-title">
+    <form method="dialog"><button aria-label="닫기">×</button></form>
+    <h2 id="note-title">두부 반 모가 남은 다음 날</h2>
+    <p>어제 두부 한 모를 사서 반만 썼다. 오늘 저녁에 앱을 여니 남은 반 모로 끓일 국이 먼저 보인다. 어제 한 선택 덕에 오늘 할 일이 하나 줄었다.</p>
+    <h3>처음엔 B에서 재료 하나만</h3>
+    <p>냉장고를 다 적기 전에 두부를 눌러 본다. 지금 할 요리와 더 필요한 재료를 먼저 보여준다. 가입이나 가족 초대는 함께 쓸 때로 미룬다.</p>
+    <h3>홈은 A처럼 두 끼를 잇기</h3>
+    <p>두부가 한 모 있다면 오늘 조림과 내일 국을 짝지어 본다. 먹고 남은 양을 확인해야 다음 날로 넘긴다. 전부 먹었다면 내일 국도 뺀다.</p>
+    <h3>두 번째부터 C로 간 맞추기</h3>
+    <p>“두 숟갈은 짰다”는 지난 메모를 간장 분량 옆에 놓는다. 바꿀지는 요리하는 사람이 정한다. 처음 만드는 날엔 레시피를 먼저 보여주고 다 먹은 뒤에만 묻는다.</p>
+    <h3>재료가 늘면 D의 자개 찬장</h3><p>학과 보름달은 식재료, 모란과 나비는 양념이다. 문을 열면 재료 이름 아래에 기한이 보인다. 급한 재료는 닫힌 문 밖에서도 바로 고른다. 재료와 양은 기억하고 찬장 문은 들어올 때마다 닫아 둔다.</p><p class="test">먼저 볼 것</p>
+    <p>첫날엔 설명 없이 저녁을 고르는 데 얼마나 걸리는지, 다음 날엔 남은 두부 때문에 다시 여는지 본다. 장보기나 가족 공유는 그 뒤에 시험한다.</p>
+    <p class="faintnote">예시 재료와 기록만 씁니다. 실제 가족 계정에는 연결되지 않습니다.</p>
+    <a href="#use" class="go">두부로 이어서 써보기 →</a>
+  </dialog>
+  <script src="../../mobile/seasoning.js"></script>
+  <script src="porcelain.js"></script>
+  <script src="table.js"></script>
+</body>
+</html>

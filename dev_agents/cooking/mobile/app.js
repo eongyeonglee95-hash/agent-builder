@@ -9,7 +9,7 @@
   let servings = 2, selectedCompare = 'soy-light', photoBusy = false;
   let compareIds = [], resultFilter = '전체', lastQuery = '', eaters = [], familyDraft = null, pantrySort=false, resultLimit=5;
   let pantryInput={name:'',quantity:''},stapleInput='',stapleUndo=null,stapleNew=null;
-  let openJar='';
+  let openingSpices=false;
   let shoppingInput='',shoppingNotice='',shoppingNoticeRecipe='';
   const shoppingSelected=new Set();
   let familyOpen=null, familyUndo=null;
@@ -233,19 +233,19 @@
     const known=SE.ITEMS.filter(i=>SE.owned(p.staples,i.name));
     const custom=p.staples.filter(name=>!SE.find(name)).map(name=>({name})).reverse();
     const jars=[...custom,...known];
-    const open='data-action="pantry-tab" data-value="staples"';
-    const door=`<strong>${editing?'담은 양념':'양념 찬장'}</strong><span>${jars.length}가지${editing?'':icon('chevron')}</span>`;
+    if(!editing)return `<button type="button" class="spice-closed" data-action="pantry-tab" data-value="staples" aria-label="양념 찬장 열기 · ${jars.length}가지">
+      <span class="lacquer" aria-hidden="true"></span>
+      <span class="door-caption"><strong>양념 찬장</strong><span>${jars.length}가지</span><small>AI 예시</small>열기 ${icon('chevron')}</span>
+    </button>`;
     const items=jars.map(i=>{
       const name=esc(i.name);
-      const action=editing?`data-action="staple" data-value="${name}" data-place="shelf" aria-label="${name} 빼기"`
-        :`${open} data-jar="${name}" aria-label="${name} 관리"`;
-      return `<button type="button" class="spice-shelf-item${editing&&stapleNew&&P.key(stapleNew)===P.key(i.name)?' spice-new':''}" ${action}>
+      return `<button type="button" class="spice-shelf-item${stapleNew&&P.key(stapleNew)===P.key(i.name)?' spice-new':''}"
+        data-action="staple" data-value="${name}" data-place="shelf" aria-label="${name} 빼기">
         ${SE.portrait(i)}<span>${name}</span></button>`;
     }).join('');
-    const empty=editing?'<p class="spice-empty">담은 양념 없음</p>':`<button type="button" class="spice-empty" ${open}>${icon('plus')}담기</button>`;
-    return `<div class="spice-shelf${editing?' editing':''}">
-      ${editing?`<div class="spice-shelf-head">${door}</div>`:`<button type="button" class="spice-shelf-head" ${open}>${door}</button>`}
-      <div class="spice-shelf-row swipe-row">${items||empty}</div></div>`;
+    return `<div class="spice-shelf editing${openingSpices?' opening':''}">
+      <div class="spice-shelf-head"><strong>담은 양념</strong><span>${jars.length}가지</span></div>
+      <div class="spice-shelf-row swipe-row">${items||'<p class="spice-empty">담은 양념 없음</p>'}</div></div>`;
   }
   function orderDialog(){
     const shops=['마켓컬리','SSG.COM'];
@@ -852,13 +852,9 @@
     const rail=main.querySelector('.spice-shelf-row');
     if(rail){
       mouseSwipe(rail,null,true);
-      const jar=openJar||stapleNew;
-      const target=jar&&rail.querySelector(`[data-value="${CSS.escape(jar)}"],[data-jar="${CSS.escape(jar)}"]`);
-      if(target){
-        rail.scrollLeft=target.offsetLeft-rail.offsetLeft-(rail.clientWidth-target.offsetWidth)/2;
-        if(openJar)target.classList.add('spice-new');
-      }else if(shelfLeft)rail.scrollLeft=shelfLeft;
-      openJar='';
+      const target=stapleNew&&rail.querySelector(`[data-value="${CSS.escape(stapleNew)}"]`);
+      if(target)rail.scrollLeft=target.offsetLeft-rail.offsetLeft-(rail.clientWidth-target.offsetWidth)/2;
+      else if(shelfLeft)rail.scrollLeft=shelfLeft;
     }
     window.FoodPhotos.observe(main);
     const active=['notes','entry','feedback'].includes(page)?'notes':['shelf','create'].includes(page)?'shelf':page==='shopping'?'pantry':['family','pantry'].includes(page)?page:'home';
@@ -956,7 +952,7 @@
     }
     if(action==='pantry-search'){pantrySort=true;go('results?from=pantry');}
     if(action==='pantry-tab'){
-      openJar=button.dataset.jar||'';
+      openingSpices=value==='staples';
       stapleNew=null;
       pantryAdding=false;
       go(value==='staples'?'pantry?tab=staples':'pantry');
@@ -1270,7 +1266,24 @@
   atMidnight();
   document.addEventListener('visibilitychange',refreshShelfDate);
   window.addEventListener('pageshow',refreshShelfDate);
-  window.addEventListener('hashchange',()=>{const {page,params}=route();if(page==='recipe')servings=recipe(params.get('id'))?.servings||2;else{shoppingNotice='';shoppingNoticeRecipe='';}render();});
+  // An old address, reload or history restore must never open the cupboard.
+  // Only an explicit tap on the closed doors enters the seasoning editor.
+  function closeRestoredCabinet(){
+    const {page,params}=route();
+    if(page!=='pantry'||params.get('tab')!=='staples')return false;
+    history.replaceState(history.state,'','#pantry');
+    return true;
+  }
+  closeRestoredCabinet();
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted&&closeRestoredCabinet())render({focus:false});
+  });
+  window.addEventListener('hashchange',()=>{
+    if(!openingSpices)closeRestoredCabinet();
+    const {page,params}=route();if(page==='recipe')servings=recipe(params.get('id'))?.servings||2;else{shoppingNotice='';shoppingNoticeRecipe='';}
+    render();
+    openingSpices=false;
+  });
   window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if(route().page==='about')render({focus:false,scroll:false});});
   window.addEventListener('storage',event=>{if(event.key===KEY&&event.newValue){try{const data=JSON.parse(event.newValue);if(validState(data)){state={...blank(),...data,family:F.normalize(data.family),pantry:P.normalize(data.pantry),shopping:S.normalize(data.shopping),selections:selectionHistory(data.selections)};if(!['create','feedback','cook','family','pantry'].includes(route().page))render({focus:false,scroll:false});}}catch{/* Leave current data intact. */}}});
 
