@@ -2,6 +2,12 @@
 
 상태(2026-12-09): **Fly.io에 올렸다.** 주소 https://our-table.fly.dev , 앱 이름 `our-table`, 도쿄(nrt), shared-cpu-1x 256MB 1대, 볼륨 `hankki_data` 1GB(`/data`). 올린 직후 확인한 것: 첫 화면, `/healthz`, 암호 없이는 401, 틀린 암호 401, 맞는 암호 로그인과 Secure 쿠키, 저장 버전 조회. 실제 휴대폰 두 대 공유와 사진 읽기는 아직 확인하지 않았다.
 
+## 2026년 12월 14일 · Fly v37 · B-19
+
+[식재료장](https://our-table.fly.dev/#cabinet)과 [양념 찬장](https://our-table.fly.dev/#cabinet?tab=spices)을 배포했다. v36의 운영 코드와 일치하는 `922a4b4`에서 `release/our-table-najeon-20261214` 브랜치를 분리했다. 그 위에 자개 변경을 적용한 `5fdcc3d`의 앱 파일만 묶어 Fly에 올렸다. 홈 개편과 도자기 재료 담기는 포함하지 않았다. main에는 `c3ea05a`와 `7c09d3d`로 반영했다. 이번 작업에서 GitHub 푸시는 실행하지 않았다.
+
+기존 서버 한 대와 `hankki_data` 볼륨 연결, 상태 검사, 공개 파일 9개의 배포본 일치를 확인했다. [검수 결과](reviews/B-19.json)는 가족 API를 차단하고 예시 자료로 확인한 기록이다. 요리 폴더에서 `node verify-cabinet.cjs https://our-table.fly.dev/`로 다시 검사한다. 캡처를 남길 때는 주소 다음에 새 폴더 경로를 지정한다.
+
 ## 구성
 
 - 서버 하나(`server.mjs`, 추가 패키지 없음)가 앱 화면, 사진 읽기, 가족 공유 저장을 모두 맡는다.
