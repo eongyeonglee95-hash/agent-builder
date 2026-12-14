@@ -16,7 +16,11 @@
 
 ‘한끼.’에 쓰는 세 글자는 [Google Fonts에서 받은 WOFF2](https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=%ED%95%9C%EB%81%BC.&display=swap)를 앱에 저장했다. 첫 로드 이후 서비스 워커의 오프라인 캐시에서도 읽을 수 있다. [글꼴 사용 조건](../mobile/assets/webfonts/BlackHanSans-OFL.txt)
 
-## 홈 한 줄
+## 오늘 한끼 v2 미리보기 · B-26과 B-27
+
+[개발 중인 홈](http://127.0.0.1:4185/#home)은 같은 로고를 쓴다. 장바구니의 노란 점에는 장볼 것 개수를 표시하고, 목록이 비면 배지를 숨긴다. 로고 아래에는 13px 회갈색으로 ‘오늘 저녁’ 또는 ‘내일 아침’을 적는다. [오늘 한끼의 추천 이유](home-reasons.md)는 메뉴 사진 아래와 레시피 상세에서 볼 수 있다.
+
+## 운영 v41의 홈 한 줄 · B-24
 
 월요일 저녁 · **닭다리살** 먼저 써요
 
