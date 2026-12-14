@@ -44,7 +44,10 @@ function seedPreview(){
   const entries=[['콩나물밥','sprout-cooker',-1,'양념장은 따로'],['간장 닭조림','soy-light',-4,'간장은 한 숟갈만'],['달걀볶음밥','egg-rice-wtable',-7,'대파를 넉넉하게']]
     .map(([title,recipeId,days,next],i)=>({id:'preview-'+i,title,recipeId,next,date:day(days)+'T10:00:00Z',tags:[],rating:'good',servings:3}));
   localStorage.setItem(storageKey,JSON.stringify({
-    version:1,recipes:[],saved:entries.map(e=>e.recipeId),entries,pantry:{ingredients,staples:['참기름','소금','간장']}
+    version:1,recipes:[],saved:entries.map(e=>e.recipeId),entries,pantry:{
+      ingredients,staples:['소금','설탕','간장','참기름','고추장','된장','후추','식초','맛술'],
+      spiceStock:[{name:'간장',level:'low'}]
+    }
   }));
 }
 

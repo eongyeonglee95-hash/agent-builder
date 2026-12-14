@@ -76,10 +76,43 @@
     if(!input||typeof input!=='object')return p;
     for(const name of Array.isArray(input.staples)?input.staples:[]){const n=clean(name),k=key(n);if(k&&!seen.has(k)){p.staples.push(n);seen.add(k);}if(p.staples.length>=40)break;}
     for(const item of Array.isArray(input.ingredients)?input.ingredients:[]){if(!item||typeof item!=='object')continue;const name=clean(item.name),k=key(name);if(k&&!seen.has(k)){const added=dayOf(item.addedAt),useBy=dayOf(item.useBy),entry={name,quantity:clean(item.quantity)};if(added)entry.addedAt=added;if(useBy)entry.useBy=useBy;if(PLACES.includes(item.place))entry.place=item.place;if(item.shelf==='upper'||item.shelf==='lower')entry.shelf=item.shelf;p.ingredients.push(entry);seen.add(k);}if(p.ingredients.length>=100)break;}
+    // Keep the legacy staples array as the list a recipe can actually use.
+    // A depleted jar is only a reminder, never a second fridge ingredient.
+    const active=new Set(p.staples.map(key)),tracked=new Set(),stock=[];
+    for(const item of Array.isArray(input.spiceStock)?input.spiceStock:[]){
+      const name=clean(item?.name),k=key(name);
+      if(!k||tracked.has(k))continue;
+      if((item.level==='low'&&active.has(k))||(item.level==='out'&&!seen.has(k))){
+        const entry={name,level:item.level};
+        if(item.level==='out'&&Number.isInteger(item.slot)&&item.slot>=0&&item.slot<40)entry.slot=item.slot;
+        stock.push(entry);tracked.add(k);
+      }
+      if(stock.length>=80)break;
+    }
+    if(stock.length)p.spiceStock=stock;
     p.updatedAt=typeof input.updatedAt==='string'&&!Number.isNaN(Date.parse(input.updatedAt))?input.updatedAt:null;
     return p;
   }
   function names(input){const p=normalize(input);return [...p.staples,...p.ingredients.map(i=>i.name)];}
+  function spiceLevel(p,name){
+    const k=key(name);
+    return p.spiceStock?.find(i=>key(i.name)===k)?.level||(p.staples.some(n=>key(n)===k)?'full':null);
+  }
+  function setSpice(input,name,level){
+    const p=normalize(input),k=key(name);
+    if(!k||p.ingredients.some(i=>key(i.name)===k))return null;
+    const position=p.staples.findIndex(n=>key(n)===k);
+    const old=p.spiceStock?.find(i=>key(i.name)===k);
+    const slot=position<0?old?.slot:position;
+    p.spiceStock=(p.spiceStock||[]).filter(i=>key(i.name)!==k);
+    if(level==='out'||level===null)p.staples=p.staples.filter(n=>key(n)!==k);
+    else if(position<0){
+      if(p.staples.length>=40)return null;
+      p.staples.splice(slot??p.staples.length,0,clean(name));
+    }
+    if(level==='low'||level==='out')p.spiceStock.push({name:clean(name),level,slot});
+    return normalize(p);
+  }
   function match(recipe,input){
     const owned=new Set(names(input).map(key)),seen=new Set(),have=[],missing=[];
     for(const i of recipe.ingredients||[]){const name=clean(i?.name),k=key(name);if(!k||['물','생수'].includes(k)||seen.has(k))continue;seen.add(k);(owned.has(k)?have:missing).push(name);}
@@ -88,7 +121,9 @@
   function merge(current,incoming){
     const a=normalize(current),b=normalize(incoming);
     const existing=new Set(names(a).map(key));
-    return normalize({staples:[...a.staples,...b.staples.filter(n=>!existing.has(key(n)))],ingredients:[...a.ingredients,...b.ingredients.filter(i=>!existing.has(key(i.name)))],updatedAt:a.updatedAt||b.updatedAt});
+    for(const item of a.spiceStock||[])existing.add(key(item.name));
+    const spiceStock=[...(a.spiceStock||[]),...(b.spiceStock||[]).filter(i=>!existing.has(key(i.name)))];
+    return normalize({spiceStock,staples:[...a.staples,...b.staples.filter(n=>!existing.has(key(n)))],ingredients:[...a.ingredients,...b.ingredients.filter(i=>!existing.has(key(i.name)))],updatedAt:a.updatedAt||b.updatedAt});
   }
   function addMany(input,text){
     const p=normalize(input),seen=new Set(names(p).map(key));let added=0,skipped=0;
@@ -97,7 +132,7 @@
       if(seen.has(k)||p.ingredients.length>=100){skipped++;continue;}
       p.ingredients.push({name,quantity:'',addedAt:today()});seen.add(k);added++;
     }
-    return {pantry:p,added,skipped};
+    return {pantry:normalize(p),added,skipped};
   }
   function usingIngredients(recipes,input){
     const p=normalize(input);if(!p.ingredients.length)return [];
@@ -115,7 +150,7 @@
     out.ready.sort(by);out.buy.sort(by);out.rest.sort(by);
     return out;
   }
-  const api={KINDS,foodType,STAPLES,QUICK,SHELF,PLACES,SNACK,isSnack,placeOf,fridgeShelf,shelfRows,remainingLabel,empty,key,normalize,names,match,merge,addMany,usingIngredients,sortOut,today,shelfDays,freshness};
+  const api={KINDS,foodType,STAPLES,QUICK,SHELF,PLACES,SNACK,isSnack,placeOf,fridgeShelf,shelfRows,remainingLabel,empty,key,normalize,names,spiceLevel,setSpice,match,merge,addMany,usingIngredients,sortOut,today,shelfDays,freshness};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.TablePantry=api;
 })(typeof window==='undefined'?null:window);

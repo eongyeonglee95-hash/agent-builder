@@ -34,8 +34,19 @@
   function bought(list,pantry,names){
     const keys=new Set((Array.isArray(names)?names:[names]).map(P.key));
     const items=normalize(list),moved=items.filter(i=>keys.has(P.key(i.name)));
-    const result=P.addMany(pantry,moved.map(i=>i.name).join('\n'));
-    return {list:items.filter(i=>!keys.has(P.key(i.name))),pantry:result.pantry,moved:moved.map(i=>i.name)};
+    let next=P.normalize(pantry);
+    const done=[],food=[];
+    for(const item of moved){
+      if(!P.spiceLevel(next,item.name)){food.push(item.name);continue;}
+      const refill=P.setSpice(next,item.name,'full');
+      // If the shelf filled up while shopping, leave this entry on the list.
+      if(refill){next=refill;done.push(item.name);}
+    }
+    const result=P.addMany(next,food.join('\n'));
+    const stocked=new Set(P.names(result.pantry).map(P.key));
+    done.push(...food.filter(n=>stocked.has(P.key(n))));
+    const boughtKeys=new Set(done.map(P.key));
+    return {list:items.filter(i=>!boughtKeys.has(P.key(i.name))),pantry:result.pantry,moved:done};
   }
   const has=(list,name)=>normalize(list).some(i=>P.key(i.name)===P.key(name));
 
