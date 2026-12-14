@@ -48,6 +48,7 @@ async function verifyHomeControls(p){
  await p.reload();
  const ingredients=p.locator('.priority-items'),track=p.locator('.dish-track');
  await expect(ingredients.locator('a')).toHaveCount(10);
+ await expect(p.locator('.priority h2')).toHaveCSS('font-size','17px');
  assert.equal(await ingredients.evaluate(el=>new Set([...el.children].map(a=>a.offsetTop)).size),1);
  await expect(ingredients.locator('a').first()).toContainText('두부');
  await expect(ingredients.locator('a').last()).toHaveAttribute('href','#pantry');
@@ -67,7 +68,7 @@ async function verifyHomeControls(p){
  await save.click();await expect(save).toHaveAttribute('aria-pressed','true');
  assert.deepEqual(await p.evaluate(key=>JSON.parse(localStorage.getItem(key)).saved,KEY),[await save.getAttribute('data-id')]);
  await p.locator('#dish-1 a').click();await p.getByRole('link',{name:'이전 화면',exact:true}).click();await at(1);
- for(const route of ['home','pantry','notes','shelf','family']){
+ for(const route of ['home','cabinet','notes','shelf','family']){
   if(route!=='home')await p.locator('#navigation [href="#'+route+'"]').click();
   await expect(p.locator('body')).toHaveAttribute('data-page',route);
   const brand=p.locator('#header .brand');
@@ -76,7 +77,7 @@ async function verifyHomeControls(p){
   const {y}=await brand.boundingBox();assert.ok(y>=0&&y<12,route+' keeps the logo visible');
   await brand.click();await at(1);assert.equal(await p.evaluate(()=>scrollY),0);
  }
- await p.locator('#navigation [href="#pantry"]').click();
+ await p.evaluate(()=>{location.hash='pantry'});
  await p.locator('#header [href="#home?search"]').click();await expect(p.locator('#search')).toBeFocused();
 }
 async function shot(p,name,selector){
@@ -88,21 +89,42 @@ async function shot(p,name,selector){
 }
 (async()=>{
  const b=await chromium.launch({channel:'chromium-headless-shell'}),context=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+ // Keep the photos and time groups stable even though the daily ranking rotates.
+ await p.clock.setFixedTime(new Date('2026-12-14T12:00:00+09:00'));
  await p.goto(BASE);await expect(p.locator('.brand')).toContainText('우리집 한끼');await expect(p.locator('.menu-card')).toHaveCount(7);await expect(p.locator('.course-label')).toHaveCount(0);await expect(p.locator('.menu-visual .menu-category')).toHaveCount(7);
  const tableware={soupPot:'국',sidePlate:'반찬',riceBowl:'한끼'};
  for(const tile of await p.locator('.menu-visual').all()){
   assert.equal(await tile.locator('.menu-category').innerText(),tableware[await tile.getAttribute('data-vessel')]);
   const box=await tile.boundingBox();
-  assert.ok(Math.abs(box.height-box.width)<1,'Square, uncropped dish photos');
+  assert.ok(box.width>box.height,'Use a landscape frame without stretching the photo');
  }
  await expect(p.locator('.dish-track .lead-dish')).toHaveCount(3);
  await expect(p.locator('.dish-pages button')).toHaveCount(3);
- await expect(p.locator('.home-feed > .menu-card')).toHaveCount(4);
- const [left,right]=await Promise.all([0,1].map(i=>p.locator('.home-feed > .menu-card .menu-visual').nth(i).boundingBox()));
+ await expect(p.locator('.home-feed > .mini-dish > .menu-card')).toHaveCount(4);
+ const [left,right]=await Promise.all([0,1].map(i=>p.locator('.home-feed > .mini-dish > .menu-card .menu-visual').nth(i).boundingBox()));
  assert.ok(Math.abs(left.y-right.y)<1 && Math.abs(left.width-right.width)<1,'Compare two dishes side by side below the lead card');
 
  const lead=await p.locator('.menu-visual').first().boundingBox();
- assert.ok(lead.width>left.width && lead.height<190 && lead.y<100,'The first dish is compact and slightly larger than the secondary photos');
+ const title=p.locator('.lead-dish h2').first(),titleBox=await title.boundingBox();
+ assert.ok(lead.width>=345 && lead.width>left.width*2 && lead.height>=180 && lead.height<=200 && lead.y<100,'Wide, low first photo at 390px');
+ assert.ok(titleBox.y>=lead.y+lead.height && Math.abs(titleBox.x-lead.x)<1,'Title below the picture');
+ await expect(title).toHaveCSS('font-size','20px');
+ await expect(p.locator('.more-head h2').first()).toHaveCSS('font-size','17px');
+ await expect(p.locator('.mini-dish h2').first()).toHaveCSS('font-size','15px');
+ const mini=p.locator('.mini-dish [data-action="bookmark"]').first();
+ await expect(mini).toHaveAccessibleDescription(await p.locator('.mini-dish h2').first().textContent());
+ await mini.click();await expect(mini).toHaveAttribute('aria-pressed','true');
+ await mini.click();await expect(mini).toHaveAttribute('aria-pressed','false');
+ assert.deepEqual(await p.evaluate(key=>JSON.parse(localStorage.getItem(key)).saved,KEY),[]);
+ await expect(p.locator('.more-head h2').first()).toHaveText('30분 이내');
+ const quick=p.getByRole('link',{name:'30분 이내 전체 보기'});
+ await quick.click();await expect(p.locator('.results-heading h1')).toHaveText('30분 이내');
+ await expect(p.locator('.candidate').first()).toBeVisible();
+ assert.ok((await p.locator('.candidate-time strong').allTextContents()).every(t=>parseInt(t)>0&&parseInt(t)<=30&&!t.includes('쯤')));
+ await p.locator('.candidate-main').first().click();await expect(p.locator('.detail-title')).toBeVisible();
+ const back=p.getByRole('link',{name:'이전 화면',exact:true});
+ await back.click();await expect(p.locator('.results-heading h1')).toHaveText('30분 이내');
+ await back.click();await expect(quick).toBeVisible();
  const search=p.getByRole('button',{name:'요리 검색'});
  await search.click();await expect(p.locator('#search')).toBeFocused();await p.keyboard.press('Escape');await expect(search).toBeFocused();
  const links=await p.locator('.menu-card').evaluateAll(els=>els.map(x=>x.getAttribute('href')));
@@ -110,9 +132,11 @@ async function shot(p,name,selector){
  for(const [width,height]of [[320,740],[375,812],[390,844],[430,932],[844,390],[1440,1000]]){
   await p.setViewportSize({width,height});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   for(const card of await p.locator('.menu-card').all()){const box=await card.boundingBox();assert.ok(box.width>=44&&box.height>=44);}
+  await expect(title).toHaveCSS('font-size',width<=355?'19px':'20px');
+  assert.ok(await p.locator('.menu-info h2').evaluateAll(els=>els.every(el=>el.scrollWidth<=el.clientWidth+1 && el.scrollHeight<=el.clientHeight+1)));
   await shot(p,`v8-home-${width}`);
  }
- await p.setViewportSize({width:390,height:844});await shot(p,'v8-home-lower','.home-feed .menu-card:last-child');
+ await p.setViewportSize({width:390,height:844});await shot(p,'v8-home-lower','.home-feed > .mini-dish:last-child .menu-card');
  await expect(p.getByText('추천 기준',{exact:true})).toHaveCount(0);
  await expect(p.getByRole('link',{name:'이용 안내',exact:true})).toHaveCount(0);
  await p.goto(BASE+'#pantry');await (await addOpen(p)).locator('#pantry-name').fill('두부');await p.locator('#pantry-form [type="submit"]').click();await (await addOpen(p)).locator('#pantry-name').fill('대파');await p.locator('#pantry-form [type="submit"]').click();await p.goto(BASE+'#home');await expect(p.locator('.menu-card').first()).toContainText('간장두부조림');await expect(p.locator('.lead-dish').first().locator('.menu-why')).toHaveText('두부 · 대파');await p.reload();await expect(p.locator('.menu-card').first()).toContainText('간장두부조림');await shot(p,'v8-personalized');

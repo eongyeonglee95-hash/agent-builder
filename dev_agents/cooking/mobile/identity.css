@@ -24,7 +24,7 @@ h3 {font-size:17px}
   letter-spacing:-.005em;font-synthesis:none;color:var(--ink);white-space:nowrap
 }
 .brand::before,.desktop-brand::before,.gate-brand::before {
-  display:inline-block;content:'';flex:none;width:36px;height:36px;background:url("assets/moon.svg") center/contain no-repeat;
+  display:inline-block;content:'';flex:none;width:1em;height:1em;background:url("assets/moon.svg") center/contain no-repeat;
   margin:0 0 0 -1px;border-radius:0
 }
 .gate form {padding-top:calc(40px + env(safe-area-inset-top))}
@@ -63,58 +63,81 @@ h3 {font-size:17px}
   height:calc(60px + env(safe-area-inset-top));
   padding:calc(6px + env(safe-area-inset-top)) calc(var(--gutter) - 9px) 6px var(--gutter)
 }
-.brand-header .brand {margin-right:auto}
+.brand-header .brand {margin-right:auto;font-size:32px}
 .brand-header + #main {padding-top:6px}
 body:has(.brand-header) .desktop-brand {display:none}
 @media(max-height:500px) {
   .brand-header {height:calc(46px + env(safe-area-inset-top));padding-block:calc(1px + env(safe-area-inset-top)) 1px}
   .brand-header .brand {font-size:30px}
-  .brand-header .brand::before {width:30px;height:30px}
 }
 .bag-link {position:relative}
 .bag-link span {position:absolute;right:7px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:1px solid var(--ink)}
-/* TD-01 · the full square keeps the existing tableware photos intact. */
+/* TD-01 · one landscape photo with the title and bookmark underneath. */
 #TD-01 :is(.search-form,.resume-row) {margin:0 0 12px}
 #TD-01 .menu-section {margin:0}
-.home-feed {gap:24px 12px}
+.home-feed {gap:16px 12px}
+#TD-01 .section-heading h2 {font-size:1.0625rem}
+#TD-01 .section-heading .text-button {font-size:.875rem}
+#TD-01 .section-heading .icon {width:16px;height:16px}
+.more-head {grid-column:1/-1;margin:0 0 -12px}
 .featured,.priority {grid-column:1/-1;min-width:0}
 .swipe-row {overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;user-select:none;-webkit-user-select:none}
 .swipe-row::-webkit-scrollbar {display:none}
 .swipe-row.dragging {scroll-snap-type:none;cursor:grabbing}
 .swipe-row.dragging * {cursor:grabbing}
 .dish-track {display:flex;scroll-snap-type:x mandatory}
+.featured {
+  --picture-height:clamp(154px,49vw,220px);
+  position:relative
+}
 .lead-dish {
-  --cover:51%;--gap:clamp(12px,4vw,20px);
   flex:0 0 100%;min-width:0;position:relative;scroll-snap-align:start;scroll-snap-stop:always
 }
-.home-feed .lead-dish .menu-card {display:grid;grid-template-columns:var(--cover) minmax(0,1fr);gap:var(--gap);align-items:center;min-height:100%}
-.home-feed .lead-dish .menu-visual {margin:0;position:static}
-.lead-dish .menu-visual .menu-category {
-  left:calc(var(--cover) + var(--gap));top:10px;padding:0;color:var(--muted);background:none;font-size:13px;font-weight:570
+.home-feed .menu-visual {margin-bottom:8px}
+.home-feed .lead-dish .menu-visual {margin-bottom:10px}
+.home-feed .menu-card .recipe-thumb,.home-feed .menu-card:first-child .recipe-thumb {border-radius:14px;aspect-ratio:var(--photo-ratio)}
+.home-feed .lead-dish .menu-card .recipe-thumb {
+  height:var(--picture-height);aspect-ratio:auto;border-radius:16px
 }
-.lead-dish .menu-info {padding-top:30px}
-.lead-dish .icon-button {position:absolute;top:0;right:0;justify-content:flex-end;padding-right:2px}
-.lead-dish .icon-button[aria-pressed=true] svg {fill:var(--accent)}
-.home-feed .lead-dish :focus-visible {outline-offset:-2px}
-.dish-pages {display:flex;justify-content:center;margin:0 auto -24px}
-.dish-pages button {width:44px;height:44px;display:grid;place-items:center;padding:0}
-.dish-pages button::before {content:'';width:36px;height:4px;background:var(--line);border-radius:4px}
-.dish-pages button[aria-pressed=true]::before {background:var(--accent)}
-.home-feed .menu-visual {margin-bottom:10px}
-.home-feed .menu-card .recipe-thumb,.home-feed .menu-card:first-child .recipe-thumb {border-radius:16px}
+.home-feed .menu-visual .recipe-thumb img {object-fit:cover}
+/* Keep the bottom edge with the source mark in view on public food photos. */
+.home-feed .menu-visual .recipe-thumb img:is([src^="https://www.foodsafetykorea.go.kr/"],[src^="assets/market/fsk-"]) {object-position:center bottom}
+.home-feed .menu-visual .recipe-thumb:not(.photo-ready) {background-size:300% auto}
 .menu-visual .thumb-credit {left:8px;right:auto;bottom:8px;color:#fff;background:#191c1ec4}
-.menu-visual .menu-category {top:9px;left:9px;background:#fffffff0}
-.home-feed .menu-info h2 {margin:0 0 5px;font:400 17px/1.3 var(--title);letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:pretty}
-.home-feed .lead-dish h2 {font-size:clamp(20px,5.65vw,25px);line-height:1.25;margin-bottom:7px;text-wrap:balance}
-.home-feed .menu-card :is(.menu-time,.menu-why) {font-size:13px;color:var(--muted);font-weight:550;line-height:1.45}
+.home-feed .menu-info {display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;min-width:0}
+.home-feed .menu-info h2 {flex:0 0 100%;margin:0;font:400 .9375rem/1.35 var(--title);letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:pretty}
+.home-feed .lead-dish h2 {font-size:1.25rem;line-height:1.3;text-wrap:balance}
+.home-feed .menu-card :is(.menu-time,.menu-why) {font-size:.8125rem;color:var(--muted);font-weight:550;line-height:1.45;margin:0}
 .home-feed .menu-card .menu-time {display:inline-flex;gap:5px}
-.home-feed .lead-dish .menu-time {font-size:14px}
-.home-feed .menu-time .icon {width:14px;height:14px}
-.home-feed .menu-card .menu-why {color:var(--ink)}
-.home-feed .lead-dish .menu-why {margin-top:6px;font-size:14px;word-break:keep-all;overflow-wrap:anywhere}
-.home-feed .menu-card .menu-check {display:block}
-.priority {border-top:1px solid var(--line);padding-top:7px}
-.priority .section-heading {margin-bottom:5px}
+.home-feed .lead-dish .menu-time {font-size:.875rem}
+.home-feed .menu-time .icon {width:15px;height:15px}
+.home-feed .menu-card .menu-why {color:var(--ink);overflow-wrap:anywhere}
+.home-feed .menu-card .menu-check {display:block;flex-basis:100%;margin:0}
+.lead-dish .menu-info {padding-right:42px}
+.lead-dish .icon-button {position:absolute;top:var(--picture-height);right:0;justify-content:flex-end;padding-right:2px}
+.home-feed .icon-button[aria-pressed=true] svg {fill:var(--accent)}
+.mini-dish {--photo-ratio:1.23;position:relative;min-width:0}
+.mini-dish .menu-info {padding-right:30px}
+.mini-dish .icon-button {position:absolute;top:0;right:-6px;margin-top:calc(100% / var(--photo-ratio));padding:8px 4px 0 0;justify-content:flex-end;align-items:flex-start}
+.mini-dish .icon-button .icon {width:21px;height:21px}
+.mini-dish .menu-time {min-width:0;overflow-wrap:anywhere}
+@media(max-width:355px) {
+  .home-feed .mini-dish .menu-time {font-size:.75rem}
+  .mini-dish .menu-time .icon {display:none}
+}
+.home-feed .lead-dish :focus-visible {outline-offset:-2px}
+.dish-pages {display:flex;position:absolute;top:var(--picture-height);left:50%;transform:translate(-50%,-100%)}
+.dish-pages button {width:44px;height:44px;display:grid;place-items:center;padding:0}
+.dish-pages button::before {content:'';width:35px;height:4px;background:#ffffffbc;border-radius:4px;box-shadow:0 1px 3px #181c2033}
+.dish-pages button[aria-pressed=true]::before {background:var(--accent)}
+.dish-pages button:focus-visible {outline-color:var(--ink);outline-offset:-3px;background:#fffc;border-radius:8px}
+.priority {border-top:1px solid var(--line);padding-top:6px}
+.priority .section-heading {margin-bottom:4px}
+@media(max-width:355px) {
+  .home-feed .lead-dish h2 {font-size:1.1875rem}
+  .lead-dish .menu-info {gap:3px 7px}
+}
+@media(max-height:500px) {.featured {--picture-height:clamp(130px,39dvh,170px)}}
 /* Keep the 720×450 chicken photo intact across the whole recommendation rail. */
 .featured:has(.lead-dish img[src$="/soy-chicken-thumb.jpg"]) {
   container-type:inline-size;

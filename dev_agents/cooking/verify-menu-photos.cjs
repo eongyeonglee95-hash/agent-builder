@@ -38,7 +38,8 @@ const filenames = {'fsk-579':'sprout-chives','fsk-722':'shiitake-beef'};
         const style = getComputedStyle(el);
         return [el.naturalWidth>0,style.maskImage,style.transform,style.objectFit,getComputedStyle(el.parentNode).backgroundImage];
       });
-      assert.deepEqual(result,[true,'none','none','contain','none'],recipe.dish);
+      assert.deepEqual(result,[true,'none','none','cover','none'],recipe.dish);
+      if (!sample) await expect(img).toHaveCSS('object-position','50% 100%');
     }
     for (const recipe of records.filter(r => filenames[r.id])) {
       await page.goto(base+'#results?q='+encodeURIComponent(recipe.dish));
