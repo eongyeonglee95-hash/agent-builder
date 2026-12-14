@@ -1,0 +1,107 @@
+// Run the private Sites prototype locally from sites/hankki-moon-pantry/dist on port 4191.
+const assert = require('node:assert/strict');
+const {chromium,webkit,expect}=require(process.env.PLAYWRIGHT_MODULE||'../retire-together/web/node_modules/@playwright/test');
+const origin=process.env.MOON_URL||'http://127.0.0.1:4191/';
+const isWebKit=process.env.BROWSER==='webkit';
+const engine=isWebKit?webkit:chromium;
+(async()=>{
+  const browser=await engine.launch();
+  try{
+    const ctx=await browser.newContext({viewport:{width:1440,height:960},locale:'ko-KR',timezoneId:'Asia/Seoul',hasTouch:true});
+    const p=await ctx.newPage(),errors=[];
+    p.on('pageerror',e=>errors.push(e.message));
+    p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
+    p.setDefaultTimeout(4000);
+    const $=s=>p.locator(s),d=$('dialog');
+    const act=(name,root=p)=>root.locator(`[data-act="${name}"]:visible`).first();
+    const tap=(name,root)=>act(name,root).tap();
+    const close=()=>tap('close',d);
+    const at=page=>$('.phone[data-page="'+page+'"]').first();
+    const home=at('home'),pantry=at('pantry'),cup=at('spice');
+    const ready=async()=>{await p.locator('.phone').first().waitFor();await p.evaluate(()=>document.fonts.ready)};
+    const size=async(width,height)=>{await p.setViewportSize({width,height});await ready()};
+    const bounds=async()=>{
+      await ready();
+      const overflow=await p.evaluate(()=>[...document.querySelectorAll('html,body,.phone,.scroll-view,dialog[open],.sheet-body,.jar-name,.filter,.nav-item,.board-name')].filter(e=>e.offsetWidth>0&&e.scrollWidth>e.clientWidth+1).map(e=>[e.className,e.scrollWidth,e.clientWidth]));
+      assert.deepEqual(overflow,[]);
+    };
+    const reset=async()=>{await tap('reset');await tap('confirmReset',d);await expect(d).toBeHidden()};
+    await p.goto(origin);
+    await expect($('.phone')).toHaveCount(3);await bounds();
+    await expect(home.locator('.slide')).toHaveCount(3);
+    await expect(cup.locator('.peony-doors')).toBeVisible();
+    await expect(cup.locator('.open-shelves .shelf-jar')).toHaveCount(6);
+    assert.deepEqual(await cup.locator('.open-shelves .jar-name').allTextContents(),['소금','설탕','간장','참기름','고추장','된장']);
+    await expect(pantry.locator('.moon-door')).toBeVisible();
+    await expect(pantry.locator('.front-item')).toHaveCount(4);
+    await pantry.locator('.moon-door button').tap();
+    await expect(pantry.locator('.fridge-row .ingredient')).toHaveCount(14);
+    await tap('fridgeDoor',pantry);await expect(pantry.locator('.moon-door button')).toBeVisible();
+    await tap('filter|3',pantry);await expect(pantry.locator('.ingredient')).toHaveCount(4);
+    await tap('filter|7',pantry);await expect(pantry.locator('.ingredient')).toHaveCount(9);
+    await tap('filter|all',pantry);await tap('fold|0',pantry);await expect(pantry.locator('.ingredient')).toHaveCount(10);
+    await tap('fold|0',pantry);await tap('food|f1',pantry);await tap('date|0',d);
+    await d.locator('[name="place"]').selectOption('1');await d.locator('form [type=submit]').tap();
+    await expect(pantry.locator('.compartment').nth(1)).toContainText('두부');
+    await expect(home.locator('.food-rail .ingredient').first()).toContainText('두부오늘');
+    await tap('addFood',pantry);await d.locator('input[name=name]').fill('방울토마토');
+    await d.locator('[name=amount]').fill('한 팩');await tap('date|7',d);
+    await d.locator('form [type=submit]').tap();await expect(pantry.locator('.ingredient')).toHaveCount(15);
+    await pantry.locator('.ingredient').filter({hasText:'방울토마토'}).tap();
+    await expect(d.locator('[name=amount]')).toHaveValue('한 팩');await d.getByText('다 씀',{exact:true}).tap();
+    await expect(pantry.locator('.ingredient')).toHaveCount(14);
+    await cup.locator('.peony-doors').tap();await expect(cup.locator('.door-link')).toHaveAttribute('aria-expanded','true');
+    await expect(cup.locator('.hidden-shelf [data-act="jar|s6"]')).toBeVisible();
+    await tap('jar|s6',cup);await expect(d.locator('h2')).toHaveText('후추');await close();
+    await tap('door',cup);await expect(cup.locator('.hidden-shelf')).toHaveAttribute('inert','');
+    await tap('jar|s2',cup);await tap('level|s2|2',d);await close();
+    await expect(home.locator('.season-line').first()).toContainText('부족한 양념 · 간장');
+    await expect(cup.locator('.tab').last()).toContainText('8');
+    await tap('recipeJars|chicken',home);await tap('need|chicken',d);
+    await expect(d.locator('.pack')).toHaveText('간장');await d.locator('.pack').tap();await tap('unpack',d);
+    await expect(home.locator('.season-line').first()).toContainText('있음');await expect(cup.locator('.tab').last()).toContainText('9');
+    await tap('addJar',cup);await tap('selectJar|'+encodeURIComponent('올리고당'),d);
+    await tap('selectJar|'+encodeURIComponent('고춧가루'),d);await expect(act('insertJars',d)).toHaveText('2개 담기');
+    await d.locator('input[name=name]').fill('들깨소금');await d.locator('form button').tap();
+    await expect(act('insertJars',d)).toHaveText('3개 담기');await tap('insertJars',d);
+    await expect(cup.locator('.tab').last()).toContainText('12');
+    await expect(cup.locator('.inner-rail .shelf-jar').last()).toBeInViewport({ratio:.95});
+    await tap('arrange',cup);await d.getByRole('button',{name:'들깨소금 맨 앞으로'}).tap();await close();
+    await expect(cup.locator('.open-shelves .jar-name').first()).toHaveText('들깨소금');
+    await p.reload();await ready();await expect(cup.locator('.tab').last()).toContainText('12');
+    await expect(cup.locator('.door-link')).toHaveAttribute('aria-expanded','false');
+    await tap('search',cup);await d.locator('input[type=search]').fill('들깨소금');await d.getByRole('button',{name:'들깨소금'}).tap();
+    await expect(d.locator('h2')).toHaveText('들깨소금');await tap('back',d);await close();
+    await tap('fonts');
+    for(const key of ['yeon','sans','brush']){
+      await tap('choose|ink|'+key,d);await expect($('html')).toHaveAttribute('data-ink',key);await bounds();
+    }
+    await tap('choose|font|jua',d);await close();
+    await expect(home.locator('.title-link').first()).toHaveCSS('font-family',/Jua/);
+    await reset();await expect($('html')).toHaveAttribute('data-title','paper');
+    await tap('single');await expect($('.phone')).toHaveCount(1);await expect(cup).toBeVisible();
+    await tap('go|home',$('.jump'));await expect(home).toBeVisible();await tap('multi');await expect($('.phone')).toHaveCount(3);
+    for(const [w,h] of [[1280,720],[1152,864],[1024,768],[820,820],[430,932],[390,844],[360,800],[320,684]]){
+      await size(w,h);await expect($('.phone')).toHaveCount(w>=1130?3:w>=780?2:1);await bounds();
+    }
+    await tap('go|pantry',cup);await expect(pantry).toBeVisible();
+    await tap('go|spice',pantry);await expect(cup).toBeVisible();
+    await tap('addJar',cup);await bounds();await d.locator('input[name=name]').fill('소금');await d.locator('form button').tap();
+    await expect(d.locator('[role=alert]')).toContainText('이미');await close();
+    await tap('go|home',cup);await expect(home).toBeVisible();
+    await tap('slide|1',home);await expect(act('slide|1',home)).toHaveAttribute('aria-pressed','true');
+    await tap('save|tofu',home);await expect(act('save|tofu',home)).toHaveAttribute('aria-pressed','true');
+    await tap('slide|2',home);await expect(act('slide|2',home)).toHaveAttribute('aria-pressed','true');
+    await tap('dish|rice',home);await expect(d.locator('h2')).toHaveText('콩나물밥');await bounds();
+    await tap('record|rice',d);await tap('go|history',home);
+    await expect(at('history').locator('.recipe-row').first()).toContainText('콩나물밥');
+    await tap('go|family',at('history'));await tap('people|1',at('family'));
+    await expect(at('family').locator('.counter')).toContainText('4인분');
+    await tap('go|saved',at('family'));await expect(at('saved')).toContainText('간장 두부조림');
+    await tap('go|home',at('saved'));await expect(home.locator('.time').first()).toContainText('4인분');
+    await tap('fonts',home);await tap('choose|ink|yeon',d);await bounds();await close();await p.reload();
+    await expect($('html')).toHaveAttribute('data-ink','yeon');
+    assert.deepEqual(errors,[]);
+    console.log('PASS',engine.name(),'320–1440px, expiry & shelf, jar labels, doors, storage, add/reorder, depleted soy sauce & shopping, fonts, search, recipe & history.');
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

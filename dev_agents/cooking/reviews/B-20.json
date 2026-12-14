@@ -1,0 +1,76 @@
+{
+  "revision": "2026-12-14-moon-jars",
+  "reviewedAt": "2026-12-14T14:56:42+09:00",
+  "reviewer": "Codex",
+  "url": "https://hankki-moon-pantry.eongyeonglee95.chatgpt.site",
+  "environment": "비공개 ChatGPT Sites · 같은 정적 파일을 로컬에서 검수 · Chromium 390px·1440px, WebKit 320px · 실제 휴대폰 미확인",
+  "summary": "식재료에는 달밤의 학, 양념에는 모란과 나비가 있는 자개문을 두었습니다. 앞쪽 백자 여섯 개에 양념 이름을 직접 썼습니다. 새 시안만 비공개로 올렸습니다.",
+  "blocked": false,
+  "findings": [
+    "달밤의 학은 정사각형, 모란은 가로로 긴 원본 비율입니다. 320px에서도 손잡이와 항아리 글씨가 보입니다. 3일 이내를 누르면 두 칸에 각 두 개씩 네 재료가 보입니다.",
+    "‘소금’과 ‘설탕’은 백자 가운데 한 번씩만 보입니다. ‘고춧가루’는 한 줄, ‘다진 마늘’은 띄어쓰기에서 줄을 나눴습니다. 로고와 항아리에는 동해독도, 제목에는 페이퍼로지, 본문에는 원티드 산스를 적용했습니다.",
+    "간장을 다 쓰면 홈에 부족한 양념으로 뜹니다. 장보기에서 산 간장을 넣으면 다시 보유 상태가 됩니다. 글씨와 진열 순서를 바꾼 뒤 새로고침해도 선택이 남습니다.",
+    "두 브라우저에서 320~1440px로 검사했습니다. Chromium 터치 입력으로 추천 3개, 재료 한 줄과 양념 24개가 든 선반을 각각 넘겼습니다.",
+    "배포 성공과 비로그인 접근 시 로그인 화면을 확인했습니다. 캡처는 배포한 묶음과 일치하는 파일 48개를 로컬에서 열어 찍었습니다. 로그인 후 화면과 실제 아이폰은 확인하지 않았습니다."
+  ],
+  "screenshots": [
+    {
+      "file": "B-20/2026-12-14-moon-jars/together.png",
+      "caption": "오늘 한끼 · 식재료 · 양념"
+    },
+    {
+      "file": "B-20/2026-12-14-moon-jars/spice.png",
+      "caption": "모란 자개문과 백자 여섯 개"
+    },
+    {
+      "file": "B-20/2026-12-14-moon-jars/open.png",
+      "caption": "문을 열면 보이는 안쪽 양념"
+    },
+    {
+      "file": "B-20/2026-12-14-moon-jars/letters.png",
+      "caption": "항아리와 제목의 글씨 비교"
+    },
+    {
+      "file": "B-20/2026-12-14-moon-jars/home.png",
+      "caption": "오늘 한끼의 사진과 양념 한 줄"
+    },
+    {
+      "file": "B-20/2026-12-14-moon-jars/recipe-jars.png",
+      "caption": "간장 닭다리구이에 쓰는 양념"
+    },
+    {
+      "file": "B-20/2026-12-14-moon-jars/pantry.png",
+      "caption": "식재료의 달밤의 학 자개문"
+    },
+    {
+      "file": "B-20/2026-12-14-moon-jars/soon.png",
+      "caption": "3일 안에 먼저 쓸 재료 네 개"
+    },
+    {
+      "file": "B-20/2026-12-14-moon-jars/soy.png",
+      "caption": "간장의 남은 양과 장보기"
+    },
+    {
+      "file": "B-20/2026-12-14-moon-jars/add.png",
+      "caption": "고춧가루와 올리고당 함께 추가"
+    },
+    {
+      "file": "B-20/2026-12-14-moon-jars/small.png",
+      "caption": "320px · 양념"
+    },
+    {
+      "file": "B-20/2026-12-14-moon-jars/pantry-small.png",
+      "caption": "320px · 식재료"
+    }
+  ],
+  "checks": [
+    {
+      "id": "read-jar",
+      "label": "휴대폰에서 항아리의 소금과 설탕 글씨를 한눈에 읽을 수 있어요."
+    },
+    {
+      "id": "choose-look",
+      "label": "자개문, 백자 항아리와 홈의 제목이 한 앱처럼 잘 어울려요."
+    }
+  ]
+}
