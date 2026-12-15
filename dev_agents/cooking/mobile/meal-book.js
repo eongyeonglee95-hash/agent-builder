@@ -74,5 +74,25 @@
     const d=day===today(now)?now:new Date(day+'T12:00:00');
     return Number.isFinite(+d)&&today(d)===day&&d<=now?d.toISOString():null;
   }
-  window.TableMeals={suggestion,notes,storageLabel,mealTime};
+  // Count local meal dates once per family, even when several meals share a date.
+  function homeCooking(records,month,now){
+    const days=new Set();
+    for(const {entry,day} of records){
+      if(entry.homeCooked===true&&day<=now)days.add(day);
+    }
+    const count=[...days].filter(day=>day.startsWith(month)).length;
+    const throughYesterday=!days.has(now);
+    let streak=0;
+    if(month===now.slice(0,7)){
+      // Walk calendar dates, including across months and daylight saving changes.
+      const cursor=new Date(now+'T12:00:00');
+      if(throughYesterday)cursor.setDate(cursor.getDate()-1);
+      while(days.has(today(cursor))){
+        streak++;
+        cursor.setDate(cursor.getDate()-1);
+      }
+    }
+    return {days,count,streak,throughYesterday};
+  }
+  window.TableMeals={suggestion,notes,storageLabel,mealTime,homeCooking};
 })();

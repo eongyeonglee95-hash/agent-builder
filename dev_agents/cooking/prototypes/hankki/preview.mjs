@@ -53,7 +53,16 @@ function seedPreview(){
   ].map(([name,d])=>({name,...(d?{useBy:day(d)}:{})}));
   const entries=[['콩나물밥','sprout-cooker',-1,'양념장은 따로'],['간장 닭조림','soy-light',-4,'간장은 한 숟갈만'],['달걀볶음밥','egg-rice-wtable',-7,'대파를 넉넉하게'],
     ['소고기미역국','seaweed-wtable',-5,'미역을 조금 더'],['찜닭','house-jjimdak',-7,'당면은 마지막에']]
-    .map(([title,recipeId,days,next],i)=>({id:'preview-'+i,title,recipeId,next,date:day(days)+'T10:00:00Z',tags:[],rating:i===3?'okay':'good',servings:4}));
+    .map(([title,recipeId,days,next],i)=>({id:'preview-'+i,title,recipeId,next,date:day(days)+'T10:00:00Z',tags:[],rating:i===3?'okay':'good',servings:4,homeCooked:true}));
+  // A fresh calendar demo includes two additional home meals and one takeaway.
+  // Never add sample meals to an existing calendar.
+  if(!old&&location.hash==='#notes?example=streak'){
+    for(const [days,title,next,homeCooked] of [
+      [-2,'들깨수제비','들깻가루 한 숟갈 더',true],
+      [-3,'감자전','가장자리가 바삭했어요',true],
+      [-6,'포장 초밥','',false]
+    ])entries.push({id:'preview-meal'+days,title,next,homeCooked,date:day(days)+'T10:00:00Z',tags:[],rating:'good',servings:4});
+  }
   const family={example:true,members:['나','배우자','첫째','둘째'].map((name,i)=>({name,kind:i<2?'adult':'child'}))};
   localStorage.setItem(storageKey,JSON.stringify({
     version:1,recipes:[],saved:entries.slice(0,3).map(e=>e.recipeId),pantry:{

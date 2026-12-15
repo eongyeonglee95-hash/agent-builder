@@ -900,6 +900,7 @@
       <datalist id="meal-names">${options.map(title=>`<option value="${esc(title)}"></option>`).join('')}</datalist>
       <div class="record-fields"><label class="field">먹은 날<input class="input" name="day" type="date" value="${esc(day)}" max="${P.today()}" required></label>
       <label class="field">인분<input class="input" name="portions" type="number" inputmode="numeric" min="1" max="99" value="${esc(amount)}" required></label></div>
+      <label class="home-cooked"><input type="checkbox" name="homeCooked" ${e?.homeCooked===true?'checked':''}>집에서 만들었어요</label>
       <fieldset><legend class="field-label">또 먹고 싶나요?</legend>
         <div class="ratings">${['good','okay','poor'].map((rating,i)=>`<label class="rating">
           <input type="radio" name="rating" value="${rating}" ${e?.rating===rating?'checked':''} required>
@@ -921,7 +922,7 @@
     const from=old?.recipeSnapshot||recipe(old?.recipeId||params.get('recipe'));
     const matches=all().filter(r=>r.title===name);
     const r=name===(old?.title||from?.title)?from:matches.length===1?matches[0]:null;
-    const e={...old,id:old?.id||id(),date:when,title:name,servings:Number(data.get('portions')),
+    const e={...old,id:old?.id||id(),date:when,title:name,servings:Number(data.get('portions')),homeCooked:data.has('homeCooked'),
       recipeId:r?.id||'',recipeSnapshot:r?(r===from&&data.has('apply')?withChoice(r,mealTip(r)):structuredClone(r)):null,
       rating:data.get('rating'),tags:old?.tags||[],next:data.get('next').trim()};
     const entries=[e,...state.entries.filter(x=>x.id!==e.id)].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
@@ -936,20 +937,24 @@
     const [year,m]=month.split('-').map(Number);
     const atMonth=offset=>P.today(new Date(year,m-1+offset,1)).slice(0,7);
     const records=state.entries.map(entry=>({entry,day:P.today(new Date(entry.date))}));
-    const current=records.filter(r=>r.day.startsWith(month));
+    const home=Meals.homeCooking(records,month,today);
+    const monthName=month===today.slice(0,7)?'이번 달':m+'월';
+    const current=records.filter(r=>r.day<=today&&r.day.startsWith(month));
     const days=new Set(current.map(r=>r.day));
     const selected=notesDay.startsWith(month)&&notesDay<=today?notesDay:'';
     const list=selected?current.filter(r=>r.day===selected):current;
     const first=new Date(year,m-1,1).getDay();
     const cells=Array.from({length:new Date(year,m,0).getDate()},(_,i)=>{
-      const day=`${month}-${String(i+1).padStart(2,'0')}`,has=days.has(day);
-      return `<button type="button" data-action="record-day" data-value="${day}" aria-label="${m}월 ${i+1}일${has?', 식사 기록 있음':''}"
+      const day=`${month}-${String(i+1).padStart(2,'0')}`,has=days.has(day),cooked=home.days.has(day);
+      const weekday=(first+i)%7;
+      return `<button type="button" data-action="record-day" data-value="${day}" aria-label="${m}월 ${i+1}일${cooked?', 집밥 기록 있음':has?', 식사 기록 있음':''}"
+        ${cooked?'data-home-cooked':''} ${weekday===0?'data-week-start':weekday===6?'data-week-end':''}
         ${day<=today?`aria-pressed="${selected===day}"`:'disabled'} ${has?'data-meal':''} ${day===today?'aria-current="date"':''} ${day>today?'class="future"':''}
         ${i===0?`style="grid-column-start:${first+1}"`:''}><span>${i+1}</span></button>`;
     }).join('');
     const row=({entry:e})=>`<div class="meal-entry"><a class="entry" href="${href('entry',e.id)}">
       ${e.recipeSnapshot||recipe(e.recipeId)?recipeImage(e.recipeSnapshot||recipe(e.recipeId)):`<span class="meal-symbol">${icon('riceBowl')}</span>`}
-      <div><small>${date(e.date)} · ${ratingText(e.rating)}${e.servings?` · ${esc(e.servings)}인분`:''}</small>
+      <div><small>${date(e.date)}${e.homeCooked===true?' · 집밥':''} · ${ratingText(e.rating)}${e.servings?` · ${esc(e.servings)}인분`:''}</small>
       <h3>${esc(e.title)}</h3>${e.next||e.note?`<p>${esc(e.next||e.note)}</p>`:''}</div></a>
       <a class="icon-button" href="${href('record',e.id)}&calendar=1" aria-label="${esc(e.title)} 식사 기록 수정">${icon('note')}</a></div>`;
     const addLink='#record?day='+(selected||(month===today.slice(0,7)?today:month+'-01'));
@@ -960,6 +965,10 @@
       <div class="month-heading"><button class="icon-button" data-action="record-month" data-value="${atMonth(-1)}" aria-label="이전 달">${icon('back')}</button>
       <h2 aria-live="polite">${year}년 ${m}월</h2>
       <button class="icon-button" data-action="record-month" data-value="${atMonth(1)}" aria-label="다음 달" ${month>=today.slice(0,7)?'disabled':''}>${icon('chevron')}</button></div>
+      <div class="home-days" aria-live="polite">
+        ${icon('bowl')}<strong>${monthName} 집밥 ${home.count}일</strong>
+        ${home.streak>1?`<span>${home.throughYesterday?'어제까지 ':''}${home.streak}일 연속</span>`:''}
+      </div>
       <div class="meal-calendar">${[...'일월화수목금토'].map(d=>`<span>${d}</span>`).join('')}${cells}</div>
       <div class="section-heading"><h2 aria-live="polite">${selected?`${m}월 ${Number(selected.slice(-2))}일 · ${list.length}끼`:days.size?`${m}월의 식탁 · ${list.length}끼`:'아직 기록이 없어요'}</h2>
         ${selected?'<button class="text-button" data-action="record-all">이달 전체</button>':''}</div>
@@ -1477,7 +1486,8 @@
     if(event.target.id==='feedback-form') {
       event.preventDefault();if(!state.active)return;
       if(!state.feedback.rating){document.querySelector('#rating-error').textContent='전체적으로 어땠는지 하나 골라주세요.';document.querySelector('[data-action="rate"]').focus();return;}
-      const form=new FormData(event.target),a=state.active,e={id:id(),recipeId:a.recipeId,title:a.title,recipeSnapshot:a.recipeSnapshot,servings:a.servings,date:new Date().toISOString(),rating:state.feedback.rating,tags:state.feedback.tags||[],actual:String(form.get('actual')||''),note:String(form.get('note')||''),next:String(form.get('next')||''),familyNotes:state.family.members.filter(m=>!(a.eaters||[]).length||a.eaters.includes(m.id)).map(m=>({name:m.name,note:state.feedback.familyNotes?.[m.id]||''}))};
+      const form=new FormData(event.target),a=state.active,e={id:id(),recipeId:a.recipeId,title:a.title,recipeSnapshot:a.recipeSnapshot,servings:a.servings,date:new Date().toISOString(),homeCooked:true,
+        rating:state.feedback.rating,tags:state.feedback.tags||[],actual:String(form.get('actual')||''),note:String(form.get('note')||''),next:String(form.get('next')||''),familyNotes:state.family.members.filter(m=>!(a.eaters||[]).length||a.eaters.includes(m.id)).map(m=>({name:m.name,note:state.feedback.familyNotes?.[m.id]||''}))};
       const use=state.feedback.pantryUse||{},left=state.feedback.pantryLeft||{},usedKeys=new Set(usedItems().map(i=>P.key(i.name)));let removed=0;
       const ingredients=state.pantry.ingredients.flatMap(i=>{const k=P.key(i.name);if(!usedKeys.has(k)||!use[k])return [i];if(use[k]==='left')return [{...i,quantity:String(left[k]??i.quantity??'').trim().slice(0,60)}];removed++;return [];});
       const patch={entries:[e,...state.entries],active:null,feedback:{}};

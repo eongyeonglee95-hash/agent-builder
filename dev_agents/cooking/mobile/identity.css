@@ -299,8 +299,12 @@ body:has(#order-dialog[open]) {overflow:hidden}
 .ing-count {margin-left:6px;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted)}
 
 /* NT-01 · one dot per day. */
-.month-heading {display:flex;justify-content:space-between;align-items:center;margin:12px -10px}
+.month-heading {display:flex;justify-content:space-between;align-items:center;margin:10px -10px 0}
 .month-heading h2 {font:660 17px/1.4 var(--font)}
+.home-days {display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 17px;min-height:26px;color:var(--green);font-size:15px;font-variant-numeric:tabular-nums}
+.home-days .icon {width:20px;height:20px}
+.home-days span {font-weight:620}
+.home-days span::before {content:"·";margin-right:6px}
 .meal-calendar {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0 -8px 16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .meal-calendar > span {color:var(--muted);text-align:center;font-size:13px;min-height:30px}
 .meal-calendar button {position:relative;display:grid;place-items:center;padding:0 0 6px;min-height:46px;line-height:1;font-variant-numeric:tabular-nums}
@@ -309,7 +313,14 @@ body:has(#order-dialog[open]) {overflow:hidden}
 .meal-calendar button span {display:grid;place-items:center;width:34px;height:34px;border-radius:50%}
 .meal-calendar [aria-current="date"] span {box-shadow:inset 0 0 0 1px #92979d;font-weight:680}
 .meal-calendar [data-meal] {font-weight:720}
-.meal-calendar [data-meal]::after {content:'';position:absolute;width:5px;height:5px;bottom:2px;background:var(--ink);border-radius:50%}
+.meal-calendar [data-meal]:not([data-home-cooked])::after {content:'';position:absolute;width:5px;height:5px;bottom:2px;background:var(--ink);border-radius:50%}
+.meal-calendar [data-home-cooked] {color:var(--green)}
+.meal-calendar [data-home-cooked]::before {content:'';position:absolute;inset:calc(50% - 20px) calc(50% - 17px) auto;height:34px;border-radius:17px;background:#e0eedf}
+.meal-calendar [data-home-cooked] + [data-home-cooked]:not([data-week-start])::before {left:0;border-top-left-radius:0;border-bottom-left-radius:0}
+.meal-calendar [data-home-cooked]:not([data-week-end]):has(+ [data-home-cooked])::before {right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+.meal-calendar [data-home-cooked] span {position:relative}
+.meal-calendar [data-home-cooked][aria-current="date"] span {box-shadow:inset 0 0 0 1.5px var(--green)}
+.meal-calendar [aria-pressed="true"] {color:var(--ink)}
 .meal-calendar [aria-pressed="true"] span {background:var(--accent);box-shadow:none}
 .meal-log .section-heading {min-height:44px;margin-bottom:2px}
 .meal-log .entry {display:flex;align-items:center;gap:12px;padding:15px 0}
@@ -580,6 +591,8 @@ img[src$="beef-pot-rice.webp"] {object-position:85% center}
 .record-fields {grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
 .record-fields .field {min-width:0}
 .record-fields .input {display:block;margin-top:8px;max-width:100%;min-width:0;min-height:48px;appearance:none}
+.home-cooked {display:flex;align-items:center;gap:9px;min-height:44px;margin-top:6px;font-size:15px;font-weight:600;cursor:pointer}
+.home-cooked input {margin:0;width:21px;height:21px;accent-color:var(--green)}
 #record-form .rating {position:relative;cursor:pointer}
 #record-form .rating input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 #record-form .rating:has(:checked),.quick-notes button[aria-pressed=true] {background:var(--accent-soft);border-color:#a68c2b;font-weight:740}
