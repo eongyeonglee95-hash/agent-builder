@@ -7,10 +7,12 @@
 - 사용자가 스토리 원안을 직접 다듬는다. AI는 요청받은 단계의 구성·검토·시안 제작을 돕는다.
 - 기본 영상 길이는 약 30초. 만화 컷과 내레이션 중심으로 구상하며 아이들의 실제 얼굴 사진은 기본적으로 쓰지 않는다.
 - 사실 주장에는 확인된 근거를 붙이고, 개인 경험은 개인의 경험으로 표현한다.
-- 제작 원본은 이 폴더에 두고, 브라우저에서 보기 쉬운 공유 현황판은 ChatGPT Space/Page와 Sites 중 적합한 쪽을 검토한다. 초기 작업 자료는 비공개로 다룬다.
+- 제작 원본은 이 폴더에 두고, 브라우저에서는 [비공개 제작 보드](https://chatgpt.com/space/page_33e5f89e7afc8191993f7fc8ce237aeb)에서 검토한다.
 
 ## 관련 문서
 
-- [제비 가족 캐릭터 세 가지와 1화 만화 시안](characters/round-01/README.md)
+- [1화 기다리는 건 우리 애들이었네 · 6장 24컷](episodes/01/v3/episode-01.pdf) · [대사와 제작 메모](episodes/01/v3/README.md) · [연보라 제비 가족 캐릭터북](characters/round-02/family-guide.pdf)
+- [이전 시안 · 연보라 제비 가족으로 처음 그린 다섯 장](characters/round-02/README.md)
+- [이전 시안 · 제비 가족 세 가지와 1화 만화](characters/round-01/README.md)
 - [작업 계획](PLAN.md)
 - [사실 확인 메모](research/FACT_CHECK.md)
