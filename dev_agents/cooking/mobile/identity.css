@@ -75,12 +75,12 @@ body:has(.brand-header) .desktop-brand {display:none}
   position:absolute;right:0;top:1px;min-width:18px;padding:0 4px;border-radius:12px;
   font:850 11px/18px var(--font);letter-spacing:normal;text-align:center;background:var(--accent);color:var(--ink)
 }
-.today-line {margin:0 0 6px;font:500 13px/20px var(--font);color:#6B6455}
+.today-line {margin:0 0 4px;font:560 14px/20px var(--font);color:#6B6455}
 #TD-01 :is(.search-form,.resume-row) {margin:0 0 12px}
 .home-feed {display:flex;flex-direction:column;gap:24px}
 .home-feed section {min-width:0}
 .home-feed h2 {font:850 18px/1.35 var(--font);letter-spacing:-.04em;text-wrap:pretty}
-.home-feed .lead-dish h2 {font-size:24px;font-weight:900;line-height:1.26;margin-bottom:13px;overflow-wrap:anywhere}
+.home-feed .lead-dish h2 {font-size:clamp(23px,6.7vw,27px);font-weight:780;line-height:1.26;margin:0;letter-spacing:-.035em;overflow-wrap:anywhere}
 .home-feed .menu-visual {margin:0}
 .home-feed .menu-visual .recipe-thumb {width:100%;height:auto;aspect-ratio:1;border-radius:10px}
 .home-feed .menu-visual img {object-fit:cover}
@@ -90,11 +90,11 @@ body:has(.brand-header) .desktop-brand {display:none}
 .lead-photo .menu-visual img[src$="/soy-chicken-thumb.jpg"] {object-fit:contain}
 .lead-photo .recipe-thumb:not(.photo-ready) {background-size:300% auto}
 .home-feed .thumb-credit {inset:auto auto 8px 8px;background:#191c1ec9;color:white;line-height:1.3}
-.home-feed .menu-time {display:flex;flex-wrap:wrap;gap:4px 16px;font:620 14px/1.5 var(--font);color:#41474b;margin:11px 0 9px}
+.home-feed .menu-time {display:flex;flex-wrap:wrap;gap:4px 12px;font:580 14px/1.5 var(--font);color:#41474b;margin:0}
 .menu-time span,.menu-why li {display:inline-flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}
 .menu-time .icon {width:17px;height:17px;color:#595f61}
 .menu-why {display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
-.menu-why li {font:650 13px/1.45 var(--font);padding:4px 9px;border-radius:7px;color:#40484b;background:var(--subtle);word-break:keep-all;font-variant-numeric:tabular-nums}
+.menu-why li {font:650 13px/19px var(--font);padding:4px 9px;border-radius:7px;color:#40484b;background:var(--subtle);word-break:keep-all;font-variant-numeric:tabular-nums}
 .menu-why .icon {width:15px;height:15px;stroke-width:1.9}
 .menu-why [data-kind="tomorrow"] {color:#78520c;background:var(--accent-soft)}
 .menu-why :is([data-kind="today"],[data-kind="over"]) {color:#813705;background:#ffe3cb}
@@ -115,7 +115,7 @@ body:has(.brand-header) .desktop-brand {display:none}
 .dish-row>.icon {width:18px;height:18px;justify-self:end;color:var(--muted)}
 .skipped {display:block;min-height:44px;padding:11px 0 8px;line-height:1.65;word-break:keep-all}
 .skipped strong {white-space:nowrap;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.home-feed>section+section,.fridge-picks+.seasonal {border-top:1px solid var(--line);padding-top:18px}
+.home-feed>section+section,.menu-deck+section {border-top:1px solid var(--line);padding-top:18px}
 .priority-items {display:flex;flex-wrap:wrap;gap:8px 6px;margin-top:13px}
 .priority-items a {
   display:inline-flex;align-items:center;max-width:100%;gap:5px;min-height:44px;padding:7px 10px;
@@ -427,24 +427,41 @@ body:has(#order-dialog[open]) {overflow:hidden}
   .food.is-open .cabinet-art {transition-duration:.7s}
 }
 
-/* Today — switch the original lead card in place. */
-.pick-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}
-.home-feed .pick-heading h2 {margin:0;min-width:0}
-.pick-toggle {display:flex;flex:none;align-items:center;justify-content:flex-end;gap:4px;min-height:44px;margin:-7px 0;padding:0 1px 0 10px;color:var(--muted);font:650 14px/1 var(--font);font-variant-numeric:tabular-nums;touch-action:manipulation}
-.pick-toggle .icon,.season-link>.icon {width:18px;height:18px}
-.fridge-picks:has(.pick-toggle) .lead-photo {touch-action:pan-y pinch-zoom}
-.season-body {--side:100px;position:relative;min-height:var(--side);margin-top:12px;padding-left:calc(var(--side) + 14px)}
-.season-link {display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:54px}
-.season-link>.icon {flex:none;color:var(--muted)}
-.season-link .menu-visual {position:absolute;left:0;top:0;width:var(--side)}
-.season-link .dish-copy {gap:3px}
-.season-link .dish-copy strong {font-size:18px;line-height:1.27}
-.season-bag {display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0;font:680 14px/1.3 var(--font);color:var(--green)}
-.season-bag .icon {width:17px;height:17px}
-.seasonal+.skipped {margin:-16px 0 -12px}
-.seasonal.seasonal-first {padding-top:0;border:0}
-.seasonal-first .season-body {padding:0}
-.seasonal-first .season-link {display:grid;grid-template-columns:1fr auto;gap:10px}
-.seasonal-first .menu-visual {grid-column:1/-1;position:relative;width:100%}
-.seasonal-first .menu-visual .recipe-thumb {aspect-ratio:8/5}
-@media(max-width:359px){.season-body {--side:88px;padding-left:calc(var(--side) + 10px)}}
+/* Today — one photo, one set of controls for the whole selection. */
+.lead-dish[hidden] {display:none}
+.pick-heading,.pick-meta,.season-line {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pick-heading {margin:3px 0 13px}
+.pick-title {min-width:0}
+.today-line span {margin-inline:6px}
+.today-line b {font-weight:720;color:#426549}
+[data-pick=season] .today-line b {color:#985121}
+.pick-pager,.pick-actions {display:flex;align-items:center;flex:none}
+.pick-pager button,.pick-actions button,.season-bag,.season-line>span {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:0;min-height:44px;min-width:44px;font:620 14px/1.4 var(--font);color:#514d48;touch-action:manipulation
+}
+.pick-pager {margin-right:-3px}
+.pick-pager .pick-toggle {gap:10px;font-variant-numeric:tabular-nums}
+.pick-pager .icon,.pick-actions .icon,.season-line .icon {width:18px;height:18px;flex:none}
+.pick-pager .icon {color:var(--ink)}
+.lead-photo {touch-action:pan-y pinch-zoom}
+.home-feed .lead-photo .menu-visual img {object-position:center}
+.home-feed .lead-photo [data-vessel=sidePlate] img[src^="https://www.foodsafetykorea.go.kr/"] {object-position:center 74%}
+/* The original FSK oyster soup photo has a narrow white frame on both sides. */
+.lead-photo img[src$="/20141117053512_1416213312256.jpg"] {transform:scale(1.08);object-position:center 48%}
+.pick-meta {margin:3px 0 8px;flex-wrap:wrap}
+.pick-actions {gap:16px;margin-left:auto}
+.pick-actions [data-action=pick-pass] .icon {transform:rotate(180deg)}
+.pick-actions [aria-pressed=true] {font-weight:730;color:#ab3922}
+.pick-actions [aria-pressed=true] .icon {fill:#fbd9c8}
+.season-line {margin:-8px 0 -9px;flex-wrap:wrap}
+.season-line>span {color:#875022;min-height:30px;font-weight:660}
+.season-bag {margin-left:auto;font-weight:690;color:#365d40}
+.menu-deck+.skipped {margin:-16px 0 -12px}
+#toast.visible:has(.undo-pick) {display:flex;align-items:center;gap:12px;padding:1px 10px 1px 16px;pointer-events:auto;overflow-wrap:anywhere}
+.undo-pick {flex:none;min-width:44px;min-height:44px;font:700 14px var(--font);color:#ffdfa4}
+@media(max-width:365px) {
+  .pick-actions {gap:12px}
+  .pick-meta .menu-time span:nth-child(2) {display:none}
+  .pick-actions button,.season-bag,.season-line>span {font-size:13px}
+}
