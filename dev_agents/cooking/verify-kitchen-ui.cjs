@@ -41,6 +41,9 @@ const test=async()=>{
       await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
       await expect(open).toHaveText('문 열기');
       await shot(33,'closed');
+      await expect(p.locator('.food .cabinet-caption')).toHaveCount(0);
+      assert.match(await get('.food .lacquer').evaluate(x=>getComputedStyle(x,'::before').backgroundImage),/moon-tide\.png/);
+      await shot(34,'art');
       await click('.cabinet-enter b');
       assert.equal(await open.getAttribute('aria-expanded'),'true');
       await click('.cabinet-enter');
@@ -54,8 +57,14 @@ const test=async()=>{
       await expect(get('.shopping-dishes')).toContainText('장보면 가능');
       await expect(p.locator('.lead-dish,.alternatives').filter({hasText:/해물김치찌개|돼지고기 숙주덮밥/})).toHaveCount(0);
       await shot(31,'home');
+      await expect(p.locator('.home-feed .thumb-credit:visible')).toHaveCount(0);
+      await expect(get('.lead-photo')).toBeHidden();
+      await shot(34,'menu');
       await get('.shopping-dishes').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
       await shot(31,'shop');
+      await click('.alternatives .dish-row');
+      await expect(get('.recipe-thumb-large .thumb-credit')).toContainText('AI 예시');
+      await p.goBack();
       await click('.decision a');
       await expect(get('.fridge-panel')).toContainText('소고기');
       const center=async sel=>get(sel).evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));

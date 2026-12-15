@@ -79,7 +79,7 @@ nav.moon-tabs button.moon-add{display:flex;align-items:center;gap:3px;margin-lef
 :is(.moon-cupboard,.moon-sheet,.inlay.jars) .inside{aspect-ratio:3/1;position:relative;perspective:750px;overflow:hidden;background:#191918;isolation:isolate}
 :is(.moon-cupboard,.moon-sheet,.inlay.jars) .peony-doors{position:absolute;inset:0;display:flex;perspective:800px;width:100%;height:100%;isolation:isolate}
 :is(.moon-cupboard,.moon-sheet,.inlay.jars) .peony-doors:focus-visible{outline-color:#fff;outline-offset:-3px}
-:is(.moon-cupboard,.moon-sheet,.inlay.jars) .leaf{flex:1 0 50%;background:#030303 url(assets/peony.png) left center / 200% 100% no-repeat;box-shadow:inset 0 0 0 1px #ae986689;transform-origin:left;transition:transform .53s cubic-bezier(.2,.69,.35,1),filter .4s;backface-visibility:hidden}
+:is(.moon-cupboard,.moon-sheet,.inlay.jars) .leaf{flex:1 0 50%;background:#030303 var(--cabinet-spices) left center / 200% 100% no-repeat;box-shadow:inset 0 0 0 1px #ae986689;transform-origin:left;transition:transform .53s cubic-bezier(.2,.69,.35,1),filter .4s;backface-visibility:hidden}
 :is(.moon-cupboard,.moon-sheet,.inlay.jars) .right-door{background-position:right center;transform-origin:right}
 :is(.moon-cupboard,.moon-sheet,.inlay.jars) .is-open .left-door{transform:rotateY(-94deg);filter:brightness(.56)}
 :is(.moon-cupboard,.moon-sheet,.inlay.jars) .is-open .right-door{transform:rotateY(94deg);filter:brightness(.56)}

@@ -89,7 +89,11 @@ body:has(.brand-header) .desktop-brand {display:none}
 .lead-photo .menu-visual .recipe-thumb {aspect-ratio:8/5;border-radius:14px}
 .lead-photo .menu-visual img[src$="/soy-chicken-thumb.jpg"] {object-fit:contain}
 .lead-photo .recipe-thumb:not(.photo-ready) {background-size:300% auto}
-.home-feed .thumb-credit {inset:auto auto 8px 8px;background:#191c1ec9;color:white;line-height:1.3}
+/* Keep the source in recipe details and the alt text. No empty plate before a photo loads. */
+.home-feed .menu-visual .thumb-credit {display:none}
+.home-feed .menu-visual:has(img[src$="/basket.jpg"]) {position:absolute;width:1px;height:1px;overflow:hidden;visibility:hidden}
+.lead-photo:has(img[src$="/basket.jpg"]) {visibility:hidden}
+.dish-row:has(img[src$="/basket.jpg"]) {grid-template-columns:minmax(0,1fr) 20px}
 .home-feed .menu-time {display:flex;flex-wrap:wrap;gap:4px 16px;font:620 14px/1.5 var(--font);color:#41474b;margin:11px 0 9px}
 .menu-time span,.menu-why li {display:inline-flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}
 .menu-time .icon {width:17px;height:17px;color:#595f61}
@@ -108,7 +112,6 @@ body:has(.brand-header) .desktop-brand {display:none}
 .alternatives h2 {margin-bottom:4px}
 .dish-row {display:grid;grid-template-columns:56px minmax(0,1fr) 20px;align-items:center;gap:13px;padding:10px 0}
 .dish-row+.dish-row,.table-row+.table-row {border-top:1px solid var(--line)}
-.dish-row .thumb-credit {inset:auto auto 2px 2px;padding:1px 3px;font-size:10px;border-radius:4px}
 .dish-copy {display:grid;gap:1px;line-height:1.36;overflow-wrap:anywhere}
 .dish-copy small {font-size:13px;font-weight:700;color:#806020}
 .dish-copy strong,.table-row strong {font-size:16px;font-weight:800;letter-spacing:-.025em}
@@ -260,7 +263,7 @@ body:has(#order-dialog[open]) {overflow:hidden}
 .cabinet-art {position:relative;display:block;width:100%;padding:0;border:0;background:none;cursor:pointer}
 .cabinet-art::after {content:"";position:absolute;inset:100% 5% -5px;background:linear-gradient(to right,#211c17 6%,transparent 6% 94%,#211c17 94%);pointer-events:none}
 .lacquer.moon-tide {aspect-ratio:1}
-.lacquer.moon-tide::before,.lacquer.moon-tide::after {background-image:url('assets/moon-tide.png')}
+.lacquer.moon-tide::before,.lacquer.moon-tide::after {background-image:var(--cabinet-fridge)}
 .cabinet-caption {display:block;text-align:right;color:#565d57;font-size:11px;margin:12px 1px 14px}
 @media(max-width:370px){
   .cabinet-tabs a {font-size:19px}
@@ -273,7 +276,7 @@ body:has(#order-dialog[open]) {overflow:hidden}
 .lacquer {position:relative;display:grid;overflow:hidden;border:4px solid #191817;border-radius:5px;box-shadow:0 1px 0 #050504,0 3px 5px #231d161b}
 .lacquer {aspect-ratio:3/1;box-sizing:content-box;background-color:#0a0a0a;grid-template-columns:1fr 1fr}
 .lacquer::before,.lacquer::after {
-  content:"";background:url('assets/peony.png') left center / 200% 100% no-repeat;
+  content:"";background:var(--cabinet-spices) left center / 200% 100% no-repeat;
   box-shadow:inset 0 0 0 1px #c9b69973;transform-origin:left center;pointer-events:none
 }
 .lacquer::after {background-position:right center;transform-origin:right center}
@@ -375,8 +378,6 @@ body:has(#order-dialog[open]) {overflow:hidden}
   background:#f6f6f1;box-shadow:inset 0 3px 10px #43352824
 }
 .food.is-open .cabinet-art {grid-template-rows:1fr}
-.food.is-open .cabinet-caption {display:none}
-.food .cabinet-caption {margin:13px 0 0}
 .food-cabinet .food-search {background:#171c1d;color:#fff;margin:16px 0 0;font:680 15px/1.35 var(--type);min-height:48px;border-radius:12px}
 .food .fridge-unit {margin:0;display:grid;min-height:100cqw}
 .food .fridge-shelf:has([data-action=fold-shelf][aria-expanded=true]) {display:grid;grid-template-rows:max-content 1fr}

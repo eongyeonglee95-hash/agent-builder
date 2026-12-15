@@ -472,7 +472,6 @@
           <div id="cabinet-contents" class="cabinet-contents" role="region" aria-label="식재료 찬장 안쪽" inert></div>
           <button type="button" class="lacquer moon-tide" data-action="peek" aria-label="냉장고 문 열기 · ${summary}" aria-expanded="false" aria-controls="cabinet-contents"><span class="door-summary">${summary}</span></button>
         </div>
-        <small class="cabinet-caption">달밤의 학 · AI 예시</small>
       </div>
       ${has?`<button type="button" class="button food-search" data-action="pantry-search">${pantryLimit?'전체':'이'} 재료로 요리 찾기</button>`:''}
     </section>`;
@@ -900,7 +899,7 @@
   function about() {
     return `<h1>설치·백업</h1><section class="section"><h2>앱처럼 열기</h2><ol class="install-steps"><li>이 주소를 <strong>Safari</strong>에서 열어요.</li><li>공유 버튼을 누르고 <strong>홈 화면에 추가</strong>를 선택해요.</li><li><strong>웹 앱으로 열기</strong>가 보이면 켜고, 추가를 눌러요.</li></ol><p class="help">Safari와 홈 화면에 추가한 앱은 가족 암호를 따로 물어볼 수 있어요.</p><a class="text-button source-link" target="_blank" rel="noopener" href="https://support.apple.com/en-az/guide/iphone/iphea86e5236/26/ios/26">Apple 설치 안내</a>${installPrompt?'<button class="button yellow" data-action="install">이 기기에 설치하기</button>':''}</section>
       <section class="section"><h2>기록 백업</h2><p class="lead">가족 암호로 들어온 휴대폰끼리는 냉장고와 레시피, 먹은 기록을 같이 봐요.</p><p class="lead">혹시 모르니 아끼는 레시피는 파일로도 받아 두세요.</p><button class="button secondary section" data-action="export">${icon('download')}내 기록 백업하기</button><label class="button outline" for="backup-file" style="margin-top:10px;cursor:pointer">백업 파일 가져오기</label><input id="backup-file" class="sr-only" type="file" accept="application/json,.json"></section>
-      <section class="section notice"><strong>알아 두세요</strong><p>가족 입맛 설정은 알레르기 안전 판정이나 질환별 식단 처방이 아니에요. 예시 사진은 AI로 만들었어요.</p></section><a class="button secondary section" href="#tour">가족에게 주소 보내기</a>`;
+      <section class="section notice"><strong>알아 두세요</strong><p>가족 입맛 설정은 알레르기 안전 판정이나 질환별 식단 처방이 아니에요. 예시 음식 사진과 냉장고의 자개 그림은 AI로 만들었어요.</p></section><a class="button secondary section" href="#tour">가족에게 주소 보내기</a>`;
   }
   function notFound() { return empty('이 기록을 찾을 수 없어요','삭제됐거나 다른 기기에 있는 기록일 수 있어요.'); }
   const brandMark=document.querySelector('#brand-mark');
