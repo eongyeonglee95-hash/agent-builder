@@ -115,6 +115,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;back
 .steps li.ok{text-decoration:line-through}
 .steps li.ok::before{background:var(--blue);border-color:var(--blue)}
 .steps li.cur{color:var(--ink);font-weight:600}
+.steps li.cur a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .steps li.cur::before{border-color:var(--blue)}
 .steps .tag-now{font-size:12px;background:var(--blue);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;text-decoration:none;display:inline-block}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;z-index:11}
@@ -133,6 +134,11 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;back
 .agg-task .tt{font-size:14px}
 .agg-task .task-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px;font-size:12px;color:var(--muted)}
 .task-attachment{color:var(--blue);font-weight:600}
+.archive{margin:0 0 14px}
+.archive summary{cursor:pointer;min-height:44px;padding:12px 4px;color:var(--sub);font-size:15px;font-weight:600}
+.archive .row{width:100%;text-align:left;border:0;cursor:pointer;min-height:44px;font-size:15px;background:var(--card);margin-bottom:3px;overflow-wrap:anywhere}
+.archive .row:hover{background:var(--hover)}
+.archive .row span{flex:none;color:var(--muted);font-size:13px}
 .project-preview{display:inline-flex;align-items:center;gap:8px}
 @media(max-width:899px){.page.wide{width:100%;min-width:0}.kanban{grid-template-columns:minmax(0,1fr);min-width:0;width:100%;overflow-x:visible}.col,.list,.task,.agg-task{min-width:0;max-width:100%;width:100%}.agg-task .tt{display:block;overflow-wrap:anywhere}.board-summary{margin-inline:-4px}.review-shots{grid-template-columns:repeat(2,minmax(0,1fr))}.review-shots img{height:150px}}
 @media(max-width:520px){.board-tools{display:grid;grid-template-columns:1fr;gap:8px}.board-tools label{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;min-width:0}.board-tools select{width:100%;min-width:0}.board-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.board-summary span{white-space:nowrap}.agg-task .tt span{min-width:0;overflow-wrap:anywhere}}
@@ -149,7 +155,7 @@ const whoCls=w=>/claude/i.test(w||'')?'claude':/codex|gpt/i.test(w||'')?'codex':
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const plain=s=>esc(s).replace(/`([^`]+)`/g,'$1');
 function stepLinks(value){
-  const pattern=/\[([^\]\n]+)\]\((https:\/\/[^\s()<>"]+)\)/g;
+  const pattern=/\[([^\]\n]+)\]\(((?:https:\/\/|http:\/\/127\.0\.0\.1:\d+\/)[^\s()<>"]+)\)/g;
   let html='',end=0;
   for(const m of value.matchAll(pattern)){
     html+=plain(value.slice(end,m.index))+`<a href="${esc(m[2])}" target="_blank" rel="noopener noreferrer">${esc(m[1])}</a>`;
@@ -165,7 +171,7 @@ const STAGES=[['todo','할 일','위에서부터 차례로'],['plan','기획','�
 const today=new Date().toISOString().slice(0,10);
 const when=d=>!d?'':d===today?'오늘 수정':`${Number(d.slice(5,7))}월 ${Number(d.slice(8,10))}일 수정`;
 const short=t=>{let a=t||'',b='';const m=a.match(/^(.*?)\s*\(([^()]*)\)\s*$/);if(m){a=m[1];b=m[2]}const k=a.indexOf('. ');if(k>0){b=(a.slice(k+2)+' '+b).trim();a=a.slice(0,k)}const c=a.indexOf(': ');if(c>0&&c<14){b=(a.slice(c+2)+' '+b).trim();a=a.slice(0,c)}return[a,b]};
-const progress=t=>{const s=t.steps||[],ok=s.filter(x=>x.startsWith('✓')).length,cur=s.find(x=>!x.startsWith('✓'));return{n:s.length,ok,cur:cur?cur.replace(/^\[결정\]\s*/,'').replace(/\s*\([^)]*\)\s*$/,''):''}};
+const progress=t=>{const s=t.steps||[],ok=s.filter(x=>x.startsWith('✓')).length,cur=s.find(x=>!x.startsWith('✓'));return{n:s.length,ok,cur:cur?cur.replace(/\[([^\]\n]+)\]\(https?:\/\/[^\s()<>"]+\)/g,'$1').replace(/^\[결정\]\s*/,'').replace(/\s*\([^)]*\)\s*$/,''):''}};
 const avatar=a=>{const [bg,fg]=COLORS[a.dir]||['#f2f4f6','#4e5968'];return `<span class="avatar" style="background:${bg};color:${fg}">${esc(a.name[0])}</span>`};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)}
 const route=()=>{const h=location.hash.slice(1);if(h.startsWith('/board')){const q=new URLSearchParams(h.split('?')[1]||'');return{page:'board',assignee:q.get('assignee')||'all',project:q.get('project')||'all'}}const m=h.match(/^\/agent\/([^?]+)(?:\?(.+))?/);if(!m)return{page:'home'};const q=new URLSearchParams(m[2]||'');return{page:'agent',dir:m[1],tab:q.get('tab')||'tasks',open:q.get('open')||''}};
@@ -202,6 +208,8 @@ function tasksTab(a){
   const cols=Object.fromEntries(STAGES.map(([k])=>[k,t.tasks.filter(x=>x.stage===k)]));cols.todo.sort((x,y)=>rank(x.id)-rank(y.id));
   const mine=t.mine[0];
   return `${mine?`<div class="now" data-open="${esc(mine.id)}"><div class="k">지금 해 주실 일</div><div class="v">${plain(short(mine.title)[0])}</div>${t.mine.length>1?`<div class="n">그다음: ${t.mine.slice(1,4).map(x=>plain(short(x.title)[0])).join(' · ')}</div>`:''}</div>`:''}
+    ${t.archive?.length?`<details class="archive"><summary>이전 시안 · ${t.archive.length}개</summary>
+      ${t.archive.map(x=>`<button type="button" class="row" data-open="${esc(x.id)}"><span>${esc(x.id)}</span>${plain(short(x.title)[0])}</button>`).join('')}</details>`:''}
     ${t.editable?'':`<div class="info">${esc(t.source)}를 그대로 읽어서 보여 줘요. 여기서는 카드를 옮길 수 없고, 그 파일을 고치면 바로 바뀌어요. 결정이 필요한 항목은 "확인해 주세요"에 있어요.</div>`}
     <div class="kanban">${STAGES.map(([k,name,desc])=>{let items=cols[k];const total=items.length;if(k==='done'&&!showAllDone)items=items.slice(0,8);
       return `<section class="col ${k}"><div class="col-h"><h2>${name}</h2><span class="c">${total}</span></div><div class="col-d">${desc}</div>
@@ -245,19 +253,19 @@ function aggregatePage(data,assignee,project){
 }
 
 // ---------- 카드 자세히 ----------
-function reviewHTML(a,t){const r=a.reviews?.[t.id];if(!r)return '';const shots=(r.screenshots||[]).map(x=>{const url='/review-assets/'+encodeURIComponent(a.dir)+'/'+x.file.split('/').map(encodeURIComponent).join('/');return `<figure><a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="${esc(x.caption)}" loading="lazy"></a><figcaption>${esc(x.caption)}</figcaption></figure>`}).join('');const complete=!r.blocked&&r.checks?.length&&r.checks.every(c=>r.checked?.[c.id]);return `<section class="review-section"><h4>검수 사항</h4><p class="review-meta">${esc(r.reviewer)} · ${esc(r.reviewedAt)}<br>${esc(r.environment)}</p><p class="review-summary ${r.blocked?'review-blocked':''}">${esc(r.summary)}</p><div class="review-shots">${shots}</div><ul class="review-findings">${(r.findings||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><h4>직접 확인해 주세요</h4>${(r.checks||[]).map(c=>`<label class="review-check"><input type="checkbox" data-review-check="${esc(c.id)}" ${r.checked?.[c.id]?'checked':''} ${t.stage==='done'?'disabled':''}><span>${esc(c.label)}</span></label>`).join('')}<button class="btn primary review-complete" data-review-complete ${!complete||t.stage==='done'?'disabled':''}>${t.stage==='done'?'확인 완료됨':'확인 완료 · 완료로 옮기기'}</button></section>`}
+function reviewHTML(a,t){const r=a.reviews?.[t.id];if(!r)return '';const shots=(r.screenshots||[]).map(x=>{const url='/review-assets/'+encodeURIComponent(a.dir)+'/'+x.file.split('/').map(encodeURIComponent).join('/');return `<figure><a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="${esc(x.caption)}" loading="lazy"></a><figcaption>${esc(x.caption)}</figcaption></figure>`}).join('');if(t.stage==='archive')return `<section class="review-section"><h4>당시 검수 기록</h4><p class="review-meta">${esc(r.reviewedAt)} · ${esc(r.environment)}</p><p class="review-summary">${esc(r.summary)}</p><div class="review-shots">${shots}</div></section>`;const complete=!r.blocked&&r.checks?.length&&r.checks.every(c=>r.checked?.[c.id]);return `<section class="review-section"><h4>검수 사항</h4><p class="review-meta">${esc(r.reviewer)} · ${esc(r.reviewedAt)}<br>${esc(r.environment)}</p><p class="review-summary ${r.blocked?'review-blocked':''}">${esc(r.summary)}</p><div class="review-shots">${shots}</div><ul class="review-findings">${(r.findings||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><h4>직접 확인해 주세요</h4>${(r.checks||[]).map(c=>`<label class="review-check"><input type="checkbox" data-review-check="${esc(c.id)}" ${r.checked?.[c.id]?'checked':''} ${t.stage==='done'?'disabled':''}><span>${esc(c.label)}</span></label>`).join('')}<button class="btn primary review-complete" data-review-complete ${!complete||t.stage==='done'?'disabled':''}>${t.stage==='done'?'확인 완료됨':'확인 완료 · 완료로 옮기기'}</button></section>`}
 let reviewBusy=false;
 async function saveReview(input){if(reviewBusy)return;reviewBusy=true;const r=cache.cur.reviews?.[openTask];try{const res=await fetch(`/api/agents/${encodeURIComponent(cache.cur.dir)}/reviews/${encodeURIComponent(openTask)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({revision:r.revision,...input})});if(!res.ok)throw Error();toast(input.action==='complete'?'확인 완료로 옮겼어요':'확인 내용을 저장했어요');await load(true);}catch{toast('저장하지 못했어요. 최신 검수 내용을 다시 확인해 주세요.');await load(true)}finally{reviewBusy=false}}
 document.addEventListener('change',e=>{if(e.target.matches('[data-review-check]'))saveReview({checkId:e.target.dataset.reviewCheck,checked:e.target.checked})});
 function openDrawer(id){
-  const a=cache.cur,t=[...(a.tasks?.tasks||[]),...(a.tasks?.mine||[])].find(x=>x.id===id);if(!t)return closeDrawer();openTask=id;
+  const a=cache.cur,t=[...(a.tasks?.tasks||[]),...(a.tasks?.mine||[]),...(a.tasks?.archive||[])].find(x=>x.id===id);if(!t)return closeDrawer();openTask=id;
   const [title,extra]=short(t.title),p=progress(t),si=STAGES.findIndex(s=>s[0]===t.stage),ci=(t.steps||[]).findIndex(x=>!x.startsWith('✓'));
   $('#drawer').innerHTML=`<button class="back x" data-close aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <div class="cap">${esc(a.name)} · ${t.group?esc(t.group):TAG[t.cat]||''}${t.id?` · ${esc(t.id)}`:''}${t.who&&!/추천/.test(t.who)?` · 담당 ${esc(t.who)}`:''}</div>
     <h3>${plain(title)}</h3>${extra?`<p class="desc">${plain(extra)}</p>`:''}
-    ${t.stage!=='mine'?`<h4>지금 어느 단계</h4><div class="track">${STAGES.map(([k,n],i)=>`<div class="${i<si?'past':i===si?'cur':''}">${n}</div>`).join('')}</div>`:''}
-    ${p.n?`<h4>세부 단계 · ${p.n}개 중 ${p.ok}개 끝남</h4><ol class="steps">${t.steps.map((x,i)=>`<li class="${x.startsWith('✓')?'ok':i===ci?'cur':''}">${stepLinks(x.replace(/^✓\s*/,''))}${i===ci?'<span class="tag-now">지금</span>':''}</li>`).join('')}</ol>`:t.stage==='todo'?'<h4>세부 단계</h4><p class="desc">아직 시작 전이에요. 시작하면 여기에 단계가 생겨요.</p>':''}
-    ${t.note&&!t.group?`<h4>메모</h4><p class="desc">${plain(t.note)}</p>`:''}${t.files?`<h4>고치는 곳</h4><p class="desc">${plain(t.files)}</p>`:''}${reviewHTML(a,t)}`;
+    ${t.stage==='archive'?'<h4>이전 시안</h4>':t.stage!=='mine'?`<h4>지금 어느 단계</h4><div class="track">${STAGES.map(([k,n],i)=>`<div class="${i<si?'past':i===si?'cur':''}">${n}</div>`).join('')}</div>`:''}
+    ${p.n&&t.stage!=='archive'?`<h4>세부 단계 · ${p.n}개 중 ${p.ok}개 끝남</h4><ol class="steps">${t.steps.map((x,i)=>`<li class="${x.startsWith('✓')?'ok':i===ci?'cur':''}">${stepLinks(x.replace(/^✓\s*/,''))}${i===ci?'<span class="tag-now">지금</span>':''}</li>`).join('')}</ol>`:t.stage==='todo'?'<h4>세부 단계</h4><p class="desc">아직 시작 전이에요. 시작하면 여기에 단계가 생겨요.</p>':''}
+    ${t.note&&!t.group?`${t.stage==='archive'?'':'<h4>메모</h4>'}<p class="desc">${plain(t.note)}</p>`:''}${t.files&&t.stage!=='archive'?`<h4>고치는 곳</h4><p class="desc">${plain(t.files)}</p>`:''}${reviewHTML(a,t)}`;
   $('#drawer').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');$('#shade').classList.add('on');
 }
 function closeDrawer(){openTask=null;$('#drawer').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true');$('#shade').classList.remove('on')}

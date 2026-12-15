@@ -18,7 +18,7 @@ const REPO_URL = 'https://github.com/eongyeonglee95-hash/agent-builder';
 
 // 폴더마다 사람이 읽는 이름·한 줄 설명·실행 방법. 없는 폴더는 README 첫 줄로 채운다.
 const META = {
-  cooking: { name: '우리집 한끼', desc: '가족 요리·냉장고 앱', run: 'cd dev_agents/cooking && node server.mjs', local: 'http://127.0.0.1:4175/', preview: 'http://127.0.0.1:4176/prototypes/our-table-polish.html' },
+  cooking: { name: '우리집 한끼', desc: '가족 요리·냉장고 앱', run: 'cd dev_agents/cooking && node server.mjs', local: 'http://127.0.0.1:4175/', preview: 'http://127.0.0.1:4189/?view=four#home' },
   'retire-together': { name: '둘이서은퇴', desc: '부부 연금·현금 리밸런싱 가계 노트', run: 'cd dev_agents/retire-together && sh scripts/dev-web.sh --restart', local: 'http://127.0.0.1:5180/' },
   'english-daily': { name: '하루 한 장', desc: '영어 작문 노트·코치', run: 'cd dev_agents/english-daily && npm run dev', owner: 'Codex' },
   saju: { name: '사주', desc: '2027 신년운세 (다섯 렌즈)', run: '아직 실행할 앱이 없어요 (조사 단계)' },
@@ -45,6 +45,7 @@ export function parseTasks(md) {
       const t = { id: r['#'], title: r['할 일'], who: r['담당'] || '', note: r['메모'] || '', files: r['건드리는 파일'] || '',
         steps: (r['단계'] || '').split('→').map(x => x.trim()).filter(Boolean), cat: (r['#'] || 'D')[0] };
       if (h2 === '진행 중') { t.stage = KEY[r['상태']] || 'build'; d.tasks.push(t); }
+      else if (h2 === '이전 시안') { t.stage = 'archive'; (d.archive ??= []).push(t); }
       else if (h3.startsWith('C.')) { t.stage = 'mine'; d.mine.push(t); }
       else if (h2 === '할 일') { t.stage = t.who && !/추천/.test(t.who) ? 'build' : 'todo'; d.tasks.push(t); }
       continue;
@@ -206,11 +207,15 @@ createServer(async (req, res) => {
       if(!/^(127\.0\.0\.1|localhost):/.test(req.headers.host||'')||(req.headers.origin&&req.headers.origin!==`http://${req.headers.host}`))return send(res,403,{});
       const d=await safeDir(rv[1]);if(!d)return send(res,404,{});const input=JSON.parse(await body(req));const base=path.join(agentsDir,d);
       const work=reviewQueue.then(async()=>{
+        const src=await taskSource(d);
+        const md=src?.kind==='tasks'?await readFile(src.file,'utf8'):'';
+        const board=parseTasks(md);
+        if(board.archive?.some(t=>t.id===rv[2]))return {status:409,error:'archived'};
         if(input.action==='complete'){
           const review=await readReview(base,rv[2]);if(!review||review.revision!==input.revision)return {status:409,error:'review_changed'};
           if(!await ready(base,rv[2]))return {status:409,error:'checks_required'};
-          const src=await taskSource(d);if(!src||src.kind!=='tasks'||(d==='cooking'&&rv[2]==='D-5'))return {status:400,error:'not_completable'};
-          const md=await readFile(src.file,'utf8');const task=parseTasks(md).tasks.find(t=>t.id===rv[2]);if(!task)return {status:404,error:'task_missing'};
+          if(!src||src.kind!=='tasks'||(d==='cooking'&&rv[2]==='D-5'))return {status:400,error:'not_completable'};
+          const task=board.tasks.find(t=>t.id===rv[2]);if(!task)return {status:404,error:'task_missing'};
           if(task.stage!=='done')await writeFile(src.file,move(md,rv[2],'done'));
           return {status:200,value:{done:true}};
         }
@@ -226,8 +231,10 @@ createServer(async (req, res) => {
       if (!src || src.kind !== 'tasks') return send(res, 400, { error: 'read_only' });
       const { id, to, order } = JSON.parse(await body(req));
       if (!/^[A-D]-\d+$/.test(id) || !['todo', 'plan', 'build', 'test', 'review', 'done'].includes(to)) return send(res, 400, {});
+      const md=await readFile(src.file,'utf8');
+      if(parseTasks(md).archive?.some(t=>t.id===id))return send(res,409,{error:'archived'});
       if(to==='done'&&!await ready(path.join(agentsDir,d),id))return send(res,409,{error:'checks_required'});
-      await writeFile(src.file, move(await readFile(src.file, 'utf8'), id, to, order));
+      await writeFile(src.file, move(md, id, to, order));
       return send(res, 204, '');
     }
     send(res, 404, {});

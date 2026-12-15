@@ -1,0 +1,46 @@
+{
+  "revision": "2026-12-15-season",
+  "reviewedAt": "2026-12-15T10:52:07+09:00",
+  "reviewer": "Codex",
+  "url": "http://127.0.0.1:4189/?view=season#home",
+  "environment": "v42 로컬 예시 재고 · 12월 15일 18시 · Chromium 및 WebKit 320·390·430·1280px · 로컬 및 원본 음식 사진 읽기만 허용",
+  "summary": "냉장고 메뉴 두 개를 한 자리에서 넘기고 제철 메뉴의 부족 재료를 장보기에 담는다.",
+  "blocked": false,
+  "findings": [
+    "320·390px에서 간장두부조림과 달걀볶음밥 사진 크기와 위치가 같다. 제목 옆 1 / 2와 사진이 겹치지 않는다.",
+    "Chromium의 터치 스와이프와 양쪽 브라우저의 버튼 이동, 상세에서 돌아온 뒤 선택 유지, 재고가 줄었을 때의 단일 추천을 확인했다.",
+    "굴 두부 국에서 재고와 중복되는 재료를 빼고 6개가 담겼다. 새로고침해도 그대로다. 12개월 선택과 가족 제외 조건을 검사했다."
+  ],
+  "screenshots": [
+    {
+      "file": "B-37/2026-12-15-season/first-390.png",
+      "caption": "첫 번째 추천과 제철 메뉴 · 390px"
+    },
+    {
+      "file": "B-37/2026-12-15-season/second-390.png",
+      "caption": "두 번째 추천 · 390px"
+    },
+    {
+      "file": "B-37/2026-12-15-season/cart-390.png",
+      "caption": "제철 메뉴 장볼 것 · 390px"
+    },
+    {
+      "file": "B-37/2026-12-15-season/first-320.png",
+      "caption": "첫 번째 추천과 제철 메뉴 · 320px"
+    },
+    {
+      "file": "B-37/2026-12-15-season/second-320.png",
+      "caption": "두 번째 추천 · 320px"
+    },
+    {
+      "file": "B-37/2026-12-15-season/cart-320.png",
+      "caption": "제철 메뉴 장볼 것 · 320px"
+    }
+  ],
+  "checks": [
+    {
+      "id": "season-photo-swipe",
+      "label": "실제 휴대폰에서 사진 넘김과 제철 메뉴 크기 확인"
+    }
+  ]
+}
