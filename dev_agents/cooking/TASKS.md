@@ -9,6 +9,7 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 
 | # | 할 일 | 담당 | 상태 | 건드리는 파일 | 단계 |
 |---|---|---|---|---|---|
+| B-44 | Stitch · 오늘 한끼 첫 화면 세 가지 방향 | Codex | 확인해 주세요 | docs/stitch/DESIGN.md · docs/stitch/additional-instructions.txt · docs/stitch/references.md | ✓ 사진·한국 공예·가족 기록을 중심으로 세 가지 구성 작성 → ✓ [Stitch](https://stitch.google.com/)의 두 입력칸에 초안 대조 → ✓ 앱 2장과 브랜드 5장 첨부 및 파일명 7개 확인 → Continue 누르기 전 · 시안 생성 대기 |
 | B-38 | 오늘 한끼 · 냉장고 2끼와 제철 2끼 | Codex | 확인해 주세요 | v42 mobile/app.js · recommendations.js · identity.css · sw.js · verify-seasonal-home.cjs · verify-recommendations.cjs | ✓ 사진 복원과 제철 장보기 통합 · B-36, B-37 → ✓ 추천과 취향 저장, 상세 복귀 검수 · d16c14a → [네 장 넘겨 보기](http://127.0.0.1:4189/?view=four#home) · 휴대폰 확인 전, 미배포 |
 | B-4 | 예시 레시피 세 개를 계속 보여 줄지 결정 | Codex | 확인해 주세요 | mobile/data.js · mobile/app.js · verify-mobile.cjs · soy-light, soy-glossy, soy-garlic | ✓ 신규 가족의 예시 정보는 기본으로 만들지 않음 → ✓ 간장닭조림 세 버전의 검색·비교·조리 단계 확인 → 지난 기록은 유지하고 목록에서 숨길지, 예시 표시와 함께 둘지 선택 |
 | B-28 | 4185 비교안 · 레시피북과 식사 기록, 가족 메모 연결 | Codex | 확인해 주세요 | mobile/{app.js,index.html,meal-book.js,recommendations.js,identity.css,sw.js,assets/}, verify-{meal-book,recommendations}.cjs, docs/{meal-book,hankki-design}.md, reviews/B-28* | ✓ [달항아리 v1](https://hankki-dalhangari.eongyeonglee95.chatgpt.site) 및 12종 비교 자료와 B-26·B-27 비교 → ✓ [앱 미리보기](http://127.0.0.1:4185/#home)에 추천 넘기기, 레시피북 네 탭, 달력에서 기록·수정과 [솥밥 조리법 선택](docs/meal-book.md) 연결 → ✓ 두 브라우저에서 저장과 기록 구분, 메모 변경·삭제, 조리와 다시 하기, 320~1440px 확인 · [검수 13장](reviews/B-28.json) → 휴대폰 사용감 확인. B-28 운영 배포와 Sites 변경은 하지 않음 |
