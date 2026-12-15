@@ -6,14 +6,14 @@
   const dishKey=r=>String(r.dish||r.title||'').replace(/\s/g,'').replace(/계란/g,'달걀').replace(/쇠고기/g,'소고기').toLowerCase();
   const localDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   function hash(text){let h=2166136261;for(const char of text){h^=char.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;}
-  function rank({recipes=[],family=F.empty(),pantry=P.empty(),entries=[],now=new Date(),limit=4}={}){
+  function rank({recipes=[],family=F.empty(),pantry=P.empty(),entries=[],now=new Date(),limit=4,fridge=false}={}){
     const f=F.normalize(family),p=P.normalize(pantry),day=localDay(now),byId=new Map(recipes.map(r=>[r.id,r]));
     const staples=new Set([...P.STAPLES,...p.staples,'물','생수','마늘','국간장','양조간장','맛간장','굴소스','올리고당','액젓','멸치 액젓','후춧가루'].map(P.key));
     const owned=new Set(p.ingredients.map(i=>P.key(i.name)).filter(k=>!staples.has(k)));
     const soon=new Map();
     for(const i of p.ingredients){
       const f=P.freshness(i,now);
-      if(f?.state==='soon'||f?.state==='over')soon.set(P.key(i.name),{name:i.name,left:f.left,estimated:!!f.guess});
+      if(Number.isFinite(f?.left)&&f.left>=0&&f.left<=(fridge?3:1))soon.set(P.key(i.name),{name:i.name,left:f.left,estimated:!!f.guess});
     }
     const history=new Map();
     for(const e of [...entries].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))){
@@ -28,7 +28,9 @@
       const key=dishKey(r);if(!key)continue;
       const core=[...new Set((r.mainIngredients||r.ingredients.map(i=>i.name)).map(P.key).filter(k=>k&&!staples.has(k)))];
       const have=core.filter(k=>owned.has(k)),coverage=core.length?have.length/core.length:0;
-      const rescue=have.map(k=>soon.get(k)).filter(Boolean).sort((a,b)=>a.left-b.left);
+      const stock=fridge?fridgeMatch(r,p,owned,staples):null;
+      if(fridge&&!stock)continue;
+      const rescue=(stock?.keys||have).map(k=>soon.get(k)).filter(Boolean).sort((a,b)=>a.left-b.left);
       const knownTime=Number.isFinite(r.minutes)&&r.minutes>0;
       const timeFit=f.members.length>0&&knownTime&&(f.maxMinutes===120||r.minutes<=f.maxMinutes);
       const toolFit=f.members.length>0&&f.equipment!=='전체'&&r.equipment===f.equipment;
@@ -36,9 +38,10 @@
       const taste=previous?.rating==='good'?15:previous?.rating==='poor'?-20:0;
       const recency=age<3?35:age<7?15:0;
       // Day rotation is deliberately small: it cannot undo an allergen exclusion.
-      const score=45*coverage+Math.min(have.length,3)*2+(timeFit?18:0)+(toolFit?6:0)+taste-recency+(knownTime?2:0)+Math.min(rescue.length,2)*25+hash(`${day}:${key}`)%7;
+      const preference=45*coverage+Math.min(have.length,3)*2+(timeFit?18:0)+(toolFit?6:0)+taste-recency+(knownTime?2:0)+Math.min(rescue.length,2)*25+hash(`${day}:${key}`)%7;
+      const score=fridge?fridgeScore(rescue,stock.missing.length)+preference/1000:preference;
       const reasons=rescue.length?[deadlineReason(rescue[0])]:[];
-      const item={key,dish:r.dish||r.title,recipe:r,score,have,rescue:rescue.map(i=>i.name),review,reasons,liked:previous?.rating==='good',count:1};
+      const item={key,dish:r.dish||r.title,recipe:r,score,have,stock,rescue:rescue.map(i=>i.name),review,reasons,liked:previous?.rating==='good',count:1};
       const existing=groups.get(key);
       if(!existing)groups.set(key,item);
       else if(item.score>existing.score){item.count=existing.count+1;groups.set(key,item);}
@@ -46,6 +49,21 @@
     }
     const ranked=[...groups.values()].sort((a,b)=>b.score-a.score||a.key.localeCompare(b.key,'ko'));
     return {items:ranked.slice(0,Math.max(0,limit)),total:ranked.length,blockedCount,day};
+  }
+  function fridgeScore(urgent,missing){
+    return urgent.reduce((score,i)=>score+(Number.isInteger(i.left)&&i.left>=0&&i.left<=3?10*(4-i.left):0),-25*missing);
+  }
+  function fridgeMatch(recipe,pantry,owned,staples){
+    const {have,missing}=P.match(recipe,pantry);
+    const keys=have.map(P.key).filter(k=>owned.has(k));
+    if(!keys.length||missing.length>2)return null;
+    // A matching garnish must not turn a dish missing its main ingredient into a fridge pick.
+    const food=[...new Set(recipe.ingredients.map(i=>P.key(i.name)).filter(k=>k&&!staples.has(k)))];
+    const declared=(recipe.mainIngredients||[]).map(P.key).filter(k=>k&&!staples.has(k));
+    const named=food.filter(k=>dishKey(recipe).includes(k));
+    const main=declared.length?declared:named.length?named:food.slice(0,1);
+    if(!main.length||main.some(k=>!owned.has(k)))return null;
+    return {keys,missing,partial:recipe.ingredientCoverage==='partial'};
   }
   // Use calendar dates, even when a meal was logged late at night or across a DST change.
   const dayNumber=d=>Date.parse(localDay(d))/86400000;
@@ -75,7 +93,7 @@
     return {
       kind:left===0?'today':'tomorrow',
       label:`${name} ${prefix}D-${left}`,
-      description:`${name} ${estimated?'예상 기한은 ':''}${left===0?'오늘':'내일'}까지예요`
+      description:`${name} ${estimated?'예상 기한은 ':''}${left===0?'오늘':left===1?'내일':left+'일 후'}까지예요`
     };
   }
   function shoppingReason(recipe,pantry){
@@ -89,9 +107,17 @@
     return {kind:'several',label:`재료 ${missing.length}개 부족`,description:`재료 ${missing.length}개 더 필요해요`};
   }
   function why(item,history,now,pantry){
-    const reasons=[...item.reasons]; // Urgent ingredient first, then shopping, taste and variety.
+    const reasons=[];
+    if(item.rescue.length){
+      const label=item.rescue.slice(0,2).join('·')+' 소진';
+      reasons.push({kind:item.reasons[0].kind,label,description:label});
+    }
     const shopping=shoppingReason(item.recipe,pantry);
     if(shopping)reasons.push(shopping);
+    else if(item.stock?.partial&&!reasons.length){
+      const label=item.stock.keys.slice(0,2).join('·')+' 활용';
+      reasons.push({kind:'ready',label,description:label+' · 전체 재료는 원문 확인'});
+    }
     if(item.liked)reasons.push({kind:'liked',label:'지난번 만족',description:'지난번 맛있었어요'});
     const group=foodGroup(item.recipe),sinceMonday=(now.getDay()+6)%7;
     if(group&&!history.some(h=>h.days<=sinceMonday&&foodGroup(h.recipe||h.entry)===group)){
@@ -103,44 +129,59 @@
   function mealPantry(pantry,mealDate){
     return {...pantry,ingredients:pantry.ingredients.filter(i=>!(P.freshness(i,mealDate)?.left<0))};
   }
-  function homePlan({recipes,eligible,family,pantry,entries,active,now=new Date(),mealDate=now}){
+  // Monthly highlights from the school nutrition calendar, p.32 (see docs/seasonal-home.md).
+  const seasons=[
+    ['연근','우엉','굴','시금치','대구'],['꼬막','홍합','달래','시금치','봄동'],
+    ['달래','쑥','미나리','냉이','봄동'],['두릅','전복','미나리','시금치','쑥'],
+    ['고등어','미나리','오징어','시금치','도라지'],['감자','단호박','오이','양배추','전복'],
+    ['가지','오징어','감자','오이','깻잎'],['깻잎','표고버섯','가지','오이','전복'],
+    ['새우','갈치','고구마','양송이','전복'],['고구마','고등어','굴','새우','양송이'],
+    ['배추','대구','갈치','감자','굴'],['굴','시금치','대구','배추','가자미']
+  ];
+  function seasonalPick(recipes,options,excluded,mealDate){
+    const month=mealDate.getMonth()+1;
+    const owned=new Set(P.names(options.pantry).map(P.key));
+    const choices=new Map();
+    for(const r of recipes){
+      const key=dishKey(r);
+      if(r.sample||excluded.has(key)||r.ingredientCoverage==='partial')continue;
+      const ingredients=new Set(r.ingredients.map(i=>P.key(i.name)));
+      const featured=seasons[month-1].find(n=>!owned.has(n)&&ingredients.has(n)&&key.includes(n));
+      if(featured)choices.set(r,featured);
+    }
+    // Include special dishes, even when they are outside the everyday catalogue.
+    const ranked=rank({...options,recipes:[...choices.keys()]}).items;
+    const priority=item=>seasons[month-1].indexOf(choices.get(item.recipe));
+    ranked.sort((a,b)=>priority(a)-priority(b));
+    const item=ranked[0];
+    if(!item)return null;
+    return {item,month,ingredient:choices.get(item.recipe),missing:P.match(item.recipe,options.pantry).missing};
+  }
+  function homePlan({recipes,eligible=recipes,seasonalRecipes=recipes,family,pantry=P.empty(),entries=[],active,now=new Date(),mealDate=now}){
     const history=mealHistory(entries,recipes,now);
     const usable=mealPantry(pantry,mealDate);
     const options={family,pantry:usable,entries,now,limit:Infinity};
-    const ranked=rank({...options,recipes:eligible}).items;
     const seen=new Set(active?[dishKey(active.recipeSnapshot||recipes.find(r=>r.id===active.recipeId)||active)]:[]);
     const recent=history.filter(h=>h.days<=2);
+    const avoid=new Set(recent.map(h=>h.key));
+    const ranked=rank({...options,recipes:eligible,fridge:true}).items;
     const skipped=recent.find(h=>!seen.has(h.key)&&ranked.some(item=>item.key===h.key));
     const omitted=skipped&&{...skipped,item:ranked.find(item=>item.key===skipped.key)};
-    const avoid=new Set(recent.map(h=>h.key));
     const choices=ranked.filter(item=>!seen.has(item.key)&&!avoid.has(item.key));
-    const lead=choices.find(item=>item.rescue.length)||choices.find(item=>item.have.length>=2)||choices[0];
-    const alternatives=[];
-    if(lead){
-      seen.add(lead.key);
-      const take=(item,label)=>{
-        if(item&&!seen.has(item.key)&&alternatives.length<2){
-          alternatives.push({item,label});
-          seen.add(item.key);
-        }
-      };
-      const soup=item=>item.recipe.course==='국'||/(국|찌개|탕|전골)$/.test(item.dish);
-      if(!soup(lead)){
-        const soups=choices.filter(soup);
-        const urgent=P.shelfRows(usable.ingredients,now).filter(({f})=>Number.isFinite(f?.left)&&f.left<=3)
-          .sort((a,b)=>a.f.left-b.f.left);
-        const stockedSoup=soups.filter(i=>!P.match(i.recipe,usable).missing.length);
-        const firstDue=urgent.find(({i})=>stockedSoup.some(item=>item.have.includes(P.key(i.name))));
-        take((firstDue&&stockedSoup.find(item=>item.have.includes(P.key(firstDue.i.name))))||stockedSoup[0]||soups[0],'국물이 당기면');
-      }
-      const timed=choices.filter(i=>i!==lead&&Number.isFinite(i.recipe.minutes)&&i.recipe.minutes>0);
-      take(timed.sort((a,b)=>a.recipe.minutes-b.recipe.minutes)[0],'가장 빨리');
-      take(choices.find(i=>!seen.has(i.key)&&i.liked),'지난번에 맛있었던 것');
-      for(const item of choices){
-        if(alternatives.length===2)break;
-        take(item,item.recipe.course==='반찬'?'반찬으로는':item.recipe.course==='한끼'?'한 그릇으로':'다른 메뉴로');
-      }
-    }
+    const lead=choices.find(i=>i.rescue.length)||choices[0];
+    if(lead)seen.add(lead.key);
+    // Check every source again. A different recipe for a dish may need no shopping.
+    const stockedChoices=rank({...options,fridge:true,recipes:seasonalRecipes.filter(r=>
+      !r.sample&&!seen.has(dishKey(r))&&!avoid.has(dishKey(r))&&!P.match(r,usable).missing.length
+    )}).items;
+    const second=stockedChoices.find(item=>!item.stock.partial)||stockedChoices[0];
+    if(second)seen.add(second.key);
+    const picks=[lead,second].filter(Boolean).map(item=>{
+      const reasons=why(item,history,now,usable);
+      return {item,reasons:reasons.slice(0,2),detailReasons:reasons.slice(2).map(reason=>reason.description)};
+    });
+    const seasonal=seasonalPick(seasonalRecipes,options,new Set([...avoid,...seen]),mealDate);
+    if(seasonal)seen.add(seasonal.item.key);
     // Check every variant before grouping. A different source for the same dish may need shopping.
     const stocked=new Set(usable.ingredients.map(i=>P.key(i.name)));
     const readyRecipes=stocked.size?recipes.filter(r=>{
@@ -159,10 +200,9 @@
       records.push(h);
       if(records.length===3)break;
     }
-    const reasons=lead?why(lead,history,now,usable):[];
-    return {lead,reasons:reasons.slice(0,2),detailReasons:reasons.slice(2).map(reason=>reason.description),alternatives,omitted,ready,records};
+    return {picks,seasonal,omitted,ready,records};
   }
-  const api={rank,dishKey,localDay,homePlan,mealPantry};
+  const api={rank,fridgeScore,dishKey,localDay,homePlan,mealPantry};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.TableRecommendations=api;
 })(typeof window==='undefined'?null:window);

@@ -9,6 +9,7 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 
 | # | 할 일 | 담당 | 상태 | 건드리는 파일 | 단계 |
 |---|---|---|---|---|---|
+| B-37 | 냉장고 추천 두 가지와 이달의 제철 한끼 | Codex | 확인해 주세요 | v42 mobile/app.js · recommendations.js · family.js · identity.css · sw.js | ✓ [추천과 장보기](docs/seasonal-home.md) 연결 → ✓ [사진과 동작 검수](reviews/B-37.json) → [미리보기](http://127.0.0.1:4189/?view=season#home)에서 실제 휴대폰 확인 |
 | B-36 | 오늘 한끼 사진과 수정 전 화면 복원 | Codex | 확인해 주세요 | mobile/ · docs/v42-kitchen.md | ✓ B-31~35 변경 보류 → ✓ [v42 사진 검수](reviews/B-36.json) → [미리보기](http://127.0.0.1:4189/#home) 확인 |
 | B-17 | 우리집 한끼 디자인 시스템과 휴대폰 목업 | Codex | 확인해 주세요 | prototypes/hankki/, docs/hankki-design.md, reviews/B-17.json, reviews/B-17/ | ✓ [세 가지 조합](reviews/B-17/2026-12-13-moon/three.png) 비교 → ✓ 12/14 사용자 선택 [03 동해독도 · 주아](docs/hankki-design.md)를 다섯 메뉴와 기본 조합에 적용 → ✓ Chromium·WebKit에서 글꼴, 조합 복원, 기한 필터, HTML 파일 직접 열기 확인 → [휴대폰 시안](http://127.0.0.1:4176/prototypes/hankki/) 실제 기기 가독성 확인 |
 | B-16 | 오늘 한끼·냉장고 색상 비교 | Codex | 확인해 주세요 | prototypes/palette/, docs/color-guide.md, reviews/B-16.json, reviews/B-16/ | ✓ 기존 디자인 기록·해외 서비스 4곳과 현재 색상 확인 → ✓ [색상표와 명암비](docs/color-guide.md) 작성 → ✓ 같은 사진과 배치로 기존·청록·파랑·자주 비교 → ✓ Chromium 320·390·1260px 검수 → [로컬 목업](http://127.0.0.1:4176/prototypes/palette/?view=fridge&tone=teal)에서 배경과 강조색 선택 |

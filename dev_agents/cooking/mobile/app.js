@@ -184,7 +184,8 @@
       <label class="scan-amount"><span>수량</span><input class="input scan-quantity" data-scan-index="${n}" data-scan-key="quantity" maxlength="60" value="${esc(i.quantity)}" placeholder="양" aria-label="${esc(i.name)} 양" autocomplete="off"></label></div></li>`;
   }
   function recipePantry(){
-    return route().params.get('from')==='home'?R.mealPantry(state.pantry,nextMeal(new Date()).target):state.pantry;
+    const {page,params}=route();
+    return page==='home'||params.get('from')==='home'?R.mealPantry(state.pantry,nextMeal(new Date()).target):state.pantry;
   }
   function pantryMatch(r,full=false){
     const m=P.match(r,full?recipePantry():state.pantry);
@@ -579,7 +580,37 @@
       <p class="help section">주소를 보내고 가족 암호를 알려 주세요.</p>
       <div class="form-footer"><button class="button yellow" data-action="share-preview">${icon('people')}주소 보내기</button><button class="button secondary" data-action="copy-preview">링크 복사하기</button></div><p id="share-status" class="help" role="status"></p>`;
   }
+  let selectedPick=null;
   function connectHome(){
+    const deck=document.querySelector('.fridge-picks');
+    if(deck){
+      const cards=[...deck.querySelectorAll('.lead-dish')];
+      const turn=focus=>{
+        if(cards.length!==2)return;
+        cards.forEach(card=>card.hidden=!card.hidden);
+        const current=cards.find(card=>!card.hidden);
+        selectedPick=current.dataset.key;
+        if(focus)current.querySelector('.pick-toggle').focus({preventScroll:true});
+      };
+      deck.addEventListener('click',event=>{
+        if(event.target.closest('.pick-toggle'))turn(true);
+      });
+      deck.addEventListener('keydown',event=>{
+        if(['ArrowLeft','ArrowRight'].includes(event.key)){
+          event.preventDefault();turn(true);
+        }
+      });
+      let touch;
+      deck.addEventListener('touchstart',event=>{
+        touch=event.touches.length===1&&event.target.closest('.lead-photo')?event.touches[0]:null;
+      },{passive:true});
+      deck.addEventListener('touchend',event=>{
+        if(!touch||event.touches.length)return;
+        const end=event.changedTouches[0],dx=Math.abs(end.clientX-touch.clientX),dy=Math.abs(end.clientY-touch.clientY);
+        touch=null;
+        if(cards.length===2&&dx>42&&dx>1.5*dy){event.preventDefault();turn(false);}
+      },{passive:false});
+    }
     // A link to the current hash alone doesn't return to the top in Safari.
     document.querySelector('#header .brand').addEventListener('click',event=>{
       if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -591,13 +622,20 @@
   const HOLIDAYS=new Set(['2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-02','2026-05-05','2026-05-25','2026-06-03','2026-08-17','2026-09-24','2026-09-25','2026-09-28','2026-10-05','2026-10-09','2026-12-25','2027-01-01','2027-02-08','2027-02-09','2027-03-01','2027-05-05','2027-05-13','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-04','2027-10-11','2027-12-27']);
   const weekend=d=>[0,6].includes(d.getDay())||HOLIDAYS.has(P.today(d));
   const under30=r=>Number.isFinite(r.minutes)&&r.minutes>0&&r.minutes<=30;
+  // Use the same ingredient wording in the recipe, pantry comparison and shopping list.
+  for(const r of publicRecipes){
+    if(r.ingredients.some(i=>i.name==='마늘다진것')){
+      r.ingredients=r.ingredients.map(i=>i.name==='마늘다진것'?{...i,name:'다진 마늘'}:i);
+    }
+  }
   // fsk-3174 lists just cucumber, sugar and vinegar, but its instructions also require paprika.
   const cucumberSalad=publicRecipes.find(r=>r.id==='fsk-3174');
   if(cucumberSalad&&!cucumberSalad.ingredients.some(i=>i.name==='파프리카'))cucumberSalad.ingredientCoverage='partial';
   function homePlan(now){
     const recipes=all(),mealDate=nextMeal(now).target,dayOff=weekend(mealDate);
-    const eligible=recipes.filter(r=>(!r.public||r.everyday)&&(dayOff||estMinutes(r)<=45));
-    return R.homePlan({recipes,eligible,now,mealDate,family:state.family,pantry:state.pantry,entries:state.entries,active:state.active});
+    const seasonalRecipes=recipes.filter(r=>dayOff||estMinutes(r)<=45);
+    const eligible=seasonalRecipes.filter(r=>!r.public||r.everyday);
+    return R.homePlan({recipes,eligible,seasonalRecipes,now,mealDate,family:state.family,pantry:state.pantry,entries:state.entries,active:state.active});
   }
   const homeRecipe=r=>href('recipe',r.id)+'&from=home';
   const homeServings=r=>state.family.members.length||r?.servings||2;
@@ -621,15 +659,35 @@
   function homeCheck(item){
     return item.review.members.some(m=>m.allergens.length)?'<small class="menu-check">원문·제품 표시 확인</small>':'';
   }
-  function leadDish(item,reasons){
+  function leadDish({item,reasons},index,selected,count){
     const r=item.recipe;
-    return `<section class="lead-dish" data-key="${esc(item.key)}" aria-labelledby="menu-title-0">
-      <h2 id="menu-title-0">${esc(item.dish)}</h2>
+    return `<section class="lead-dish" data-key="${esc(item.key)}" aria-labelledby="menu-title-${index}" ${selected===index?'':'hidden'}>
+      <div class="pick-heading"><h2 id="menu-title-${index}">${esc(item.dish)}</h2>
+      ${count>1?`<button type="button" class="pick-toggle" aria-label="냉장고 추천 ${index+1}/${count} · 다른 메뉴 보기">${index+1} / ${count} ${icon('chevron')}</button>`:''}</div>
       <a class="lead-photo" href="${homeRecipe(r)}" aria-label="${esc(item.dish)} 레시피 보기">${homePhoto(item)}</a>
       <p class="menu-time">${homeInfo(r,true)}</p>
       ${reasons.length?`<ul class="menu-why" aria-label="추천 이유">${reasons.map(reasonLabel).join('')}</ul>`:''}${homeCheck(item)}
       <div class="decision"><a class="button primary" href="${homeRecipe(r)}">이걸로 할게요</a>${bookmark(r)}</div>
     </section>`;
+  }
+  function fridgePicks(picks){
+    if(!picks.length){selectedPick=null;return '<a class="resume-row" href="#cabinet">'+icon('fridge')+'<span>냉장고 재료 확인</span>'+icon('chevron')+'</a>';}
+    const selected=Math.max(0,picks.findIndex(p=>p.item.key===selectedPick));
+    selectedPick=picks[selected].item.key;
+    return `<div class="fridge-picks" aria-live="polite">${picks.map((pick,i)=>leadDish(pick,i,selected,picks.length)).join('')}</div>`;
+  }
+  function seasonalDish({item,ingredient,month,missing},large){
+    const r=item.recipe,needed=missing.filter(name=>!S.has(state.shopping,name));
+    const title=month+'월 제철 · '+ingredient;
+    return `<section class="seasonal${large?' seasonal-first':''}" aria-labelledby="season-title">
+      <h2 id="season-title">이달의 제철 한끼</h2>
+      <div class="season-body">
+        <a class="season-link" data-key="${esc(item.key)}" href="${homeRecipe(r)}">
+          ${homePhoto(item)}<span class="dish-copy"><small>${esc(title)}</small>
+          <strong>${esc(item.dish)}</strong>${homeCheck(item)}</span>${icon('chevron')}</a>
+        ${needed.length?`<button class="season-bag" data-action="shopping-add-all" data-id="${esc(r.id)}" data-title="${esc(r.title)}" aria-label="장볼 것 ${needed.length}개 담기 · ${esc(needed.join(', '))}">${icon('bag')}장볼 것 ${needed.length}개 담기</button>`:
+        `<a class="season-bag" href="#shopping?from=home">${icon('check')}장볼 것 보기</a>`}
+      </div></section>`;
   }
   function dishRow(item,label){
     return `<a class="dish-row" data-key="${esc(item.key)}" href="${homeRecipe(item.recipe)}">
@@ -664,15 +722,15 @@
   }
   function home() {
     const now=new Date(),{meal}=nextMeal(now);
-    const {lead,reasons,alternatives,omitted,ready,records}=homePlan(now);
+    const {picks,seasonal,omitted,ready,records}=homePlan(now);
     return `<div id="TD-01" data-day="${P.today(now)}" data-meal="${meal}"><h2 class="sr-only">오늘의 추천</h2>
       <p class="today-line">${meal}</p>
       <form class="search-form" id="search-form" hidden><label class="sr-only" for="search">만들고 싶은 요리나 재료</label><input id="search" name="query" type="search" maxlength="80" placeholder="요리나 재료 검색" required enterkeyhint="search" autocomplete="off"><button aria-label="레시피 찾기" type="submit">${icon('search')}</button></form>
       ${state.active?`<a class="resume-row" href="#cook">${icon('pan')}<span><strong>${esc(state.active.title)}</strong><small>${(state.active.step||0)+1}단계부터 계속</small></span>${icon('chevron')}</a>`:''}
       <div class="home-feed">
-      ${lead?leadDish(lead,reasons):`<div class="notice"><p>새로 추천할 메뉴가 아직 없어요.</p><a class="text-button" href="#family">가족 입맛 보기</a> · <a class="text-button" href="#create">내 레시피 등록 ${icon('plus')}</a></div>`}
-      ${alternatives.length||omitted?`<section class="alternatives">${alternatives.length?'<h2>아니면 이건 어때요</h2>':''}
-        ${alternatives.map(({item,label})=>dishRow(item,label)).join('')}${omitted?excludedDish(omitted):''}</section>`:''}
+      ${fridgePicks(picks)}
+      ${seasonal?seasonalDish(seasonal,!picks.length):''}
+      ${omitted?excludedDish(omitted):''}
       ${priorityShelf(now)}
       ${ready.length?`<section class="ready-dishes"><div class="section-heading"><h2>장 안 보고 바로</h2>
         <a href="#results?from=ready">전체 ${ready.length}개 ${icon('chevron')}</a></div>${ready.slice(0,2).map(item=>dishRow(item)).join('')}</section>`:''}
@@ -741,8 +799,8 @@
       <div class="cta-dock"><a class="button primary" href="${href('recipe',chosen.id)}">고른 레시피 자세히 보기</a></div>`;
   }
   function moreReasons(r){
-    const {lead,detailReasons}=homePlan(new Date());
-    if(lead?.recipe.id!==r.id||!detailReasons.length)return '';
+    const detailReasons=homePlan(new Date()).picks.find(p=>p.item.recipe.id===r.id)?.detailReasons;
+    if(!detailReasons?.length)return '';
     return `<ul class="more-reasons" aria-label="다른 추천 이유">${detailReasons.map(text=>`<li>${esc(text)}</li>`).join('')}</ul>`;
   }
   function detail(params) {
@@ -894,6 +952,7 @@
     const back={results:params.get('from')==='pantry'?'#pantry':'#home',compare:`#${lastResults}`,recipe:params.get('from')==='home'?'#home':`#${lastResults}`,cook:'#home',feedback:'#cook',entry:'#notes',create:'#shelf',about:'#home',shopping:'#pantry',tour:'#home'};
     if(params.get('from')==='spice')back.recipe=back.shopping='#cabinet?tab=spices';
     if(params.get('from')==='cabinet')back.results=back.recipe=back.shopping='#cabinet';
+    if(params.get('from')==='home')back.shopping='#home';
     const previousSearch=page==='home' && document.querySelector('#TD-01 #search-form:not([hidden])');
     document.body.classList.toggle('today-home',page==='home');
     const header=document.querySelector('#header');
@@ -1059,7 +1118,7 @@
     }
     if(action==='shopping-add'||action==='shopping-add-all'){
       const title=button.dataset.title||'';
-      const r=action==='shopping-add-all'?recipe(route().params.get('id')):null;
+      const r=action==='shopping-add-all'?recipe(rid||route().params.get('id')):null;
       const pantry=recipePantry();
       const names=action==='shopping-add'?[button.dataset.name]:r?P.match(r,pantry).missing.filter(n=>!S.has(state.shopping,n)):[];
       const result=S.add(state.shopping,names,{for:title,pantry});
@@ -1067,8 +1126,10 @@
         shoppingNotice=`${result.added}개 장보기 목록에 담았어요.`;
         shoppingNoticeRecipe=route().params.get('id')||'';
         render({focus:false,scroll:false});
+        if(rid&&route().page==='home')document.querySelector('.season-bag')?.focus({preventScroll:true});
         toast(shoppingNotice);
       }else if(names.length&&names.every(n=>S.has(state.shopping,n)))go('shopping');
+      else if(state.shopping.length>=S.MAX)toast('장보기 목록이 가득 찼어요.');
       else toast('이미 냉장고에 있거나 장보기에 담긴 재료예요.');
       return;
     }
