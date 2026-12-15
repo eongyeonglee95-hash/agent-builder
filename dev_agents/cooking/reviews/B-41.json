@@ -1,0 +1,100 @@
+{
+  "revision": "2026-12-15-styles-5d61a7c",
+  "reviewedAt": "2026-12-15T14:40:47+09:00",
+  "reviewer": "Codex",
+  "url": "https://hankki-tonight.eongyeonglee95.chatgpt.site/looks.html#looks",
+  "environment": "비공개 Sites 5d61a7c · 동일한 정적 파일 49개로 로컬 검사 · Chromium, WebKit · 예시 가족과 주문만 사용",
+  "summary": "네 가지 화면과 네 가지 글씨 비교를 배포했다. 사진 중심 구성에 본명조 제목과 프리텐다드 본문을 추천한다. 로그인 전 요청은 401이므로 캡처는 배포 파일과 대조한 로컬 화면이다. 아이폰에서의 선택과 글씨 판단은 남겨 뒀다.",
+  "blocked": false,
+  "findings": [
+    "토마토 식탁과 저녁 한 면에서 같은 음식 사진이 가로세로 비율을 유지한다. 세로 사진과 정사각 사진의 최대 높이를 줄여 아래쪽 버튼이 가려지던 문제를 고쳤다. 320×568과 390×844에서 첫 요리 선택 버튼이 하단 탭 위에 보인다.",
+    "네 화면 바탕이 흰색인지 검사했다. 상단 줄무늬, 로고, 탭과 메모에서 파랑과 노랑을 덜어냈다. 사진 파일은 그대로다. 글씨 비교에서 제목 네 종류와 본문을 따로 확인했다.",
+    "동네 장터에서 첫 재료를 누르면 닭다리살 수정 화면이 열린다. 냉장고 원터치 추가, 등록 전 주문 편집, 알레르기와 선호 조건 반영을 확인했다. 저장 후에도 저녁은 미정이며 식사 반응을 남기면 다음 날 두부조림을 추천한다.",
+    "기본 덱과 네 시안을 Chromium·WebKit 두 엔진으로 확인했다. 320·375·390·430px에서 다섯 탭을 오가며 검사하고 사진이 없을 때도 요리 선택을 확인했다. 비교 탭은 예시 상태를 저장하지 않는다. 단독 시안은 구성별로 같은 브라우저에만 저장한다.",
+    "배포 성공 후 로그인하지 않은 브라우저에서 비교·글씨·단독 화면 주소의 인증 요구를 확인했다. 서비스 운영 서버와 4189 원본은 건드리지 않았다."
+  ],
+  "screenshots": [
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/gallery-looks.png",
+      "caption": "큰 화면 · 같은 저녁 메뉴를 네 가지 구성으로 비교"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/gallery-pick.png",
+      "caption": "추천 조합 · 토마토 식탁에 본명조 제목과 프리텐다드 본문"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/gallery-fonts.png",
+      "caption": "사진과 배치를 고정한 글씨 비교"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/gallery-fonts-390.png",
+      "caption": "390px · 글씨체 선택과 단독 화면 열기"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/table-home-390.png",
+      "caption": "토마토 식탁 · 사진과 메뉴 결정"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/press-home-390.png",
+      "caption": "저녁 한 면 · 제목과 조리 시간"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/market-home-390.png",
+      "caption": "동네 장터 · 오늘 쓸 재료"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/diary-home-390.png",
+      "caption": "한끼 일기 · 지난 메모와 저녁 사진"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/table-home-short.png",
+      "caption": "320×568 · 좁은 화면의 선택 버튼과 하단 메뉴"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/table-home-430.png",
+      "caption": "430px · 넓은 사진과 제철 메뉴"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/market-fridge-390.png",
+      "caption": "자주 쓰는 재료와 기한 순서"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/diary-history-390.png",
+      "caption": "날짜별로 모은 가족 반응"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/table-book-390.png",
+      "caption": "우리집 손맛에 저장한 요리가 없을 때"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/table-family-390.png",
+      "caption": "가족이 피할 재료와 선호 재료"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/table-recipe.png",
+      "caption": "레시피와 대파 두 배 넣기"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/table-feedback.png",
+      "caption": "한 줄 기록과 가족 반응"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/table-tomorrow.png",
+      "caption": "다음 날 · 정사각형 사진과 추천 이유"
+    },
+    {
+      "file": "B-41/2026-12-15-styles-5d61a7c/table-missing.png",
+      "caption": "사진을 불러오지 못했을 때"
+    }
+  ],
+  "checks": [
+    {
+      "id": "pick-layout",
+      "label": "휴대폰에서 저녁을 가장 빨리 고를 수 있는 구성을 골랐어요."
+    },
+    {
+      "id": "pick-type",
+      "label": "제목과 가족 메모를 함께 읽어 보고 마음에 드는 글씨체를 골랐어요."
+    }
+  ]
+}

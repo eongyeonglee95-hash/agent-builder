@@ -1,0 +1,75 @@
+{
+  "revision": "2026-12-15-supper-e2929da",
+  "reviewedAt": "2026-12-15T14:46:10+09:00",
+  "reviewer": "Codex",
+  "url": "https://hankki-tonight.eongyeonglee95.chatgpt.site/?style=supper#home",
+  "environment": "비공개 Sites e2929da · 배포 파일 50개와 일치하는 로컬 시안 · 예시 가족 · Chromium과 WebKit 320·375·390·430px",
+  "summary": "사진과 가족 메모가 먼저 보이도록 정리했다. 대파를 두 배로 바꾸면 레시피에서도 바뀐다. 배포를 완료했다. 로그인 전에는 401이어서 같은 파일로 로컬 화면을 검수했다. 아이폰 확인은 남아 있다.",
+  "blocked": false,
+  "findings": [
+    "흰 바탕에 메뉴명은 본명조, 조리 시간과 가족 메모는 프리텐다드로 표시한다. 줄무늬, 그림, 점선, 보기 전환을 첫 화면에서 뺐다. 사진의 가로세로 비율과 출처 표시는 유지했다.",
+    "320×568에서도 메뉴 결정 버튼과 하단 탭이 겹치지 않는다. 390·430px에서 제철 메뉴까지 한 화면에 보인다. 사진이 없어도 빈 사진 틀 없이 레시피를 연다.",
+    "예시 가족 메모 옆 대파 두 배를 켜면 4인분 재료가 1대에서 2대로 바뀐다. 끈 뒤 레시피에서 다시 켜는 동작도 확인했다. 자유롭게 쓴 모든 메모를 자동 반영하는 기능은 없다.",
+    "저장·메뉴 확정·식사 기록을 따로 시험했다. 더보기로 두 메뉴를 비교하고 냉장고 재료 추가, 식사 메모, 다음 날 추천, 닭고기 제외, 시금치 선호를 검사했다. 다른 시안과 데이터가 섞이지 않는다."
+  ],
+  "screenshots": [
+    {
+      "file": "B-42/2026-12-15-supper-e2929da/home-390.png",
+      "caption": "390px · 사진과 가족 메모를 보고 오늘 저녁 고르기"
+    },
+    {
+      "file": "B-42/2026-12-15-supper-e2929da/double.png",
+      "caption": "대파 두 배를 켠 상태"
+    },
+    {
+      "file": "B-42/2026-12-15-supper-e2929da/recipe.png",
+      "caption": "4인분 레시피 · 대파 2대와 첫 조리 단계"
+    },
+    {
+      "file": "B-42/2026-12-15-supper-e2929da/feedback.png",
+      "caption": "다음에 볼 메모 한 줄"
+    },
+    {
+      "file": "B-42/2026-12-15-supper-e2929da/tomorrow.png",
+      "caption": "다음 날 · 지난 반응을 반영한 두부조림"
+    },
+    {
+      "file": "B-42/2026-12-15-supper-e2929da/home-short.png",
+      "caption": "320×568 · 작은 화면의 결정 버튼"
+    },
+    {
+      "file": "B-42/2026-12-15-supper-e2929da/home-430.png",
+      "caption": "430px · 대표 사진과 제철 메뉴"
+    },
+    {
+      "file": "B-42/2026-12-15-supper-e2929da/fridge-390.png",
+      "caption": "냉장고 · 재료와 소비기한"
+    },
+    {
+      "file": "B-42/2026-12-15-supper-e2929da/history-390.png",
+      "caption": "먹은 기록 · 가족 메모"
+    },
+    {
+      "file": "B-42/2026-12-15-supper-e2929da/book-390.png",
+      "caption": "우리집 손맛 · 저장 전"
+    },
+    {
+      "file": "B-42/2026-12-15-supper-e2929da/family-390.png",
+      "caption": "우리 가족 · 선호와 제외 재료"
+    },
+    {
+      "file": "B-42/2026-12-15-supper-e2929da/missing.png",
+      "caption": "사진을 불러오지 못한 경우"
+    }
+  ],
+  "checks": [
+    {
+      "id": "phone-tomato",
+      "label": "실제 휴대폰에서 사진과 제목, 가족 메모가 편하게 읽혀요."
+    },
+    {
+      "id": "main-action",
+      "label": "오늘 저녁을 정하는 버튼과 책갈피의 역할을 구분할 수 있어요."
+    }
+  ]
+}

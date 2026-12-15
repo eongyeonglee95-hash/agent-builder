@@ -7,7 +7,15 @@ PLUS US 요리 Agent 실습 폴더. 집·회사 어디서든 이어서 작업할
 
 [오늘 한끼 사진 규약](PHOTO_GUIDE.md)에서 Codex와 Claude가 함께 쓰는 기준 사진, 메뉴별 생성 문구와 검수 방법을 확인한다.
 
-[Sites 시안 3종 보관본](sites-source/README.md)에서 원본 커밋과 로컬 실행 방법을 확인한다.
+[오늘 한끼 앱 전용 덱](https://hankki-tonight.eongyeonglee95.chatgpt.site/#home)에서 한 장씩 보거나 [두 요리를 나란히](https://hankki-tonight.eongyeonglee95.chatgpt.site/#compare) 볼 수 있다. [냉장고, 추천, 가족 기록과 사진 교체](docs/tonight.md)는 예시 가족으로 시험한다.
+
+[분홍색 두 시안](https://hankki-tonight.eongyeonglee95.chatgpt.site/looks.html#pastel)에서 ‘오늘 한끼’와 [우리집 식탁](https://hankki-tonight.eongyeonglee95.chatgpt.site/?style=album#home)을 비교한다. 식탁의 날짜 사진을 누르면 지난 메모를 보고 같은 요리를 저녁으로 정할 수 있다. [Stitch용 파스텔 다꾸 자료](docs/stitch-pastel/README.md)는 식탁·한 줄 쓰기·달력을 같은 화면 흐름으로 연결한다.
+
+[가벼운 글씨와 영문 로고](https://hankki-tonight.eongyeonglee95.chatgpt.site/?style=light#home)를 적용한 토마토 식탁에서 [네 가지 색](https://hankki-tonight.eongyeonglee95.chatgpt.site/looks.html#colors)을 비교할 수 있다.
+
+오늘 한끼는 [토마토 식탁](https://hankki-tonight.eongyeonglee95.chatgpt.site/?style=table#home)을 기준으로 다듬는다. [네 가지 화면](https://hankki-tonight.eongyeonglee95.chatgpt.site/looks.html#looks)과 [글씨체 비교](https://hankki-tonight.eongyeonglee95.chatgpt.site/looks.html#fonts), [가족 메모를 활용한 비교안](docs/table-styles.md)을 따로 볼 수 있다.
+
+[Sites 시안 4종 보관본](sites-source/README.md)에서 원본 커밋과 로컬 실행 방법을 확인한다.
 
 ## 모바일 시안 (2026-12-07)
 

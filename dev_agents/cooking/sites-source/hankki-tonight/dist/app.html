@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>오늘 한끼 · 우리집 한끼</title>
+  <meta name="theme-color" content="#fffefa">
+  <meta name="description" content="냉장고에 남은 재료와 지난번 요리 메모를 보며 오늘 저녁을 골라요.">
+  <link rel="icon" href="assets/moon.svg">
+  <link rel="preload" href="assets/soy-chicken.jpg" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="menu.js"></script>
+  <script defer src="photos.js"></script>
+  <script defer src="kitchen.js"></script>
+  <link rel="stylesheet" href="deck.css">
+  <script>
+    const requestedStyle = new URLSearchParams(location.search).get('style')
+    const edition=['table','press','market','diary','supper','light','album'].includes(requestedStyle)?requestedStyle:''
+    if(edition){
+      document.documentElement.className=edition==='album'?'light album':edition
+      const sheet=document.createElement('link')
+      sheet.rel='stylesheet'
+      sheet.href=['table','light','album'].includes(edition)?'table.css':'editions.css'
+      const chosenFace = new URLSearchParams(location.search).get('type')
+      const styles = {album:'sans',light:'sans',supper:'serif',table:'sans',press:'serif',market:'dot',diary:'paper'}
+      document.documentElement.dataset.type=Object.values(styles).includes(chosenFace)?chosenFace:styles[edition]
+      const typeSheet=document.createElement('link')
+      typeSheet.rel='stylesheet'
+      typeSheet.href='lettering.css'
+      document.head.append(sheet,typeSheet)
+      if(edition==='light'||edition==='album'){
+        const tone=new URLSearchParams(location.search).get('tone')
+        document.documentElement.dataset.tone=edition==='album'?'pink':['berry','basil','ink','pink'].includes(tone)?tone:'tomato'
+        document.documentElement.dataset.type='sans'
+        const lightSheet=document.createElement('link')
+        lightSheet.rel='stylesheet'
+        lightSheet.href='light.css'
+        document.head.append(lightSheet)
+        if(edition==='album'){
+          const albumSheet=document.createElement('link')
+          albumSheet.rel='stylesheet'
+          albumSheet.href='album.css'
+          document.head.append(albumSheet)
+          document.title='우리집 식탁 · 우리집 한끼'
+        }
+      }
+      if(edition==='supper'){
+        const dinnerSheet=document.createElement('link')
+        dinnerSheet.rel='stylesheet'
+        dinnerSheet.href='supper.css'
+        document.head.append(dinnerSheet)
+      }
+      document.querySelector('meta[name="theme-color"]').content='#ffffff'
+    }
+  </script>
+  <script defer src="deck.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header><div class="wrap toolbar">
+    <h1><button class="logo" aria-label="우리집 한끼" data-act="home"><img src="assets/moon.svg" width="38" height="38" alt=""><span>우리집</span><b>한끼<i aria-hidden="true">.</i></b></button></h1>
+    <nav aria-label="주 메뉴"></nav>
+    <div class="tools"></div>
+  </div></header>
+  <main id="stage" class="wrap"></main>
+  <section class="tab-screen wrap" hidden></section>
+  <dialog aria-labelledby="dialogTitle"></dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <noscript>메뉴를 고르려면 자바스크립트를 켜 주세요.</noscript>
+</body>
+</html>

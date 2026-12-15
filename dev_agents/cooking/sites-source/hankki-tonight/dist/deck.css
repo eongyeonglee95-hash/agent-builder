@@ -1,0 +1,121 @@
+:root{--paper:#fffefa;--rule:#e6e5de}
+body{scroll-padding:64px 0 86px}
+header{position:sticky;top:0;z-index:2;background:#fbf8f3;border:0}
+nav button{font-size:clamp(.73rem,3.3vw,.84rem)}
+body,.sheet{scrollbar-width:none}
+body::-webkit-scrollbar,.sheet::-webkit-scrollbar{display:none}
+.lead .day{margin:1px 0 0;gap:7px}
+.day span{font-size:.875rem}
+.day .dots{margin-left:0}
+.daylight{width:26px;height:24px}
+.layout{display:inline-flex;gap:5px;align-items:center;min-height:44px;font-size:.85rem;color:#545c55;font-weight:620;margin-left:auto}
+.lead{margin-top:5px}
+.dishTitle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-3px 0 12px}
+.dishTitle h2{margin:0;font-size:clamp(1.76rem,7.6vw,2.05rem)}
+.progress{display:flex;align-items:center;gap:4px;font-size:.875rem;color:#454c44;min-height:44px;letter-spacing:.01em;font-weight:620}
+.progress i{width:5px;height:5px;border-radius:8px;background:#d6d9d0}
+.progress i.on{width:14px;background:var(--pine)}
+.progress i+i{margin-right:4px}
+.meta{margin-top:16px;gap:19px}
+.why{margin-top:11px}
+.memo{margin-top:12px}
+.actions{margin-top:16px}
+.below{margin-top:20px;padding-top:15px}
+.sideChoice .photo{flex-basis:37%;aspect-ratio:1.4}
+.sideChoice .otitle{font-size:1.12rem}
+.sideChoice .origin{font-size:.82rem}
+.sideChoice .sub{font-size:.875rem}
+.below .use-first{margin-top:16px}
+.compare .day{margin:8px 0 12px}
+.compareGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.compareGrid article{min-width:0;display:flex;flex-direction:column}
+.compareGrid .origin{font-size:.9rem;margin-bottom:10px}
+.peek{display:block;text-align:left;width:100%}
+.peek .photo{aspect-ratio:1/1.08}
+.peek .photo small{font-size:.75rem;left:6px;bottom:5px}
+.peek strong{display:block;font:700 clamp(1.12rem,4.7vw,1.45rem)/1.4 var(--serif);margin-top:10px;letter-spacing:-.06em}
+.peek .hint,.peek .sub{display:block;font-size:.875rem;line-height:1.48}
+.peek .sub{margin-top:7px;color:#525850}
+.peek .hint{margin:4px 0 15px;color:#546e57;font-weight:600}
+.compareGrid .primary{margin-top:auto;font-size:.96rem;min-height:46px}
+.compare+.below{padding:0}
+.compare+.below .use-first{margin-top:0;border:0}
+.tab-screen{padding-bottom:15px}
+.tab-screen .sheet{padding:0;overflow:visible}
+.pageTitle{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:19px 0 16px}
+.pageTitle h2{font-size:1.76rem;margin:0 0 6px;line-height:1.3;font-family:Wanted,sans-serif;letter-spacing:-.05em;font-weight:820}
+.pageTitle p{font-size:.9rem;color:var(--muted);font-weight:520}
+.drawing{display:block;flex:0 0 128px;aspect-ratio:2;background:url(assets/kitchen.png) no-repeat;background-size:200% 200%;margin-right:-6px}
+.drawing.book{background-position:100% 0}
+.drawing.history{background-position:0 100%}
+.drawing.family{background-position:100% 100%}
+.pageFoot{margin-top:15px}
+.demo{margin:20px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--muted)}
+.demo button{font-size:.82rem}
+.tab-screen .pair{margin-top:17px}
+.tab-screen .pair .secondary{border:1px solid #cbd1c7;background:transparent;font-size:.905rem;font-weight:670}
+.stockTabs{display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--rule)}
+.stockTabs button{font-size:1rem;color:var(--muted);font-weight:690;min-height:46px}
+.stockTabs button[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--yellow);color:var(--ink);font-weight:800}
+.stockTabs .door{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:.84rem}
+.door img{height:28px;width:28px;object-fit:cover;border-radius:3px}
+.cabinetArt img{display:block;width:100%;height:auto;border-radius:5px}
+.fast{margin:19px 0 11px}
+.fast span{color:var(--muted);font-size:.81rem}
+.tab-screen h4{font-size:1.075rem}
+.produce{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 9px}
+.produce button{font-size:.875rem;font-weight:640}
+.produce span{display:block;position:relative;margin-bottom:4px}
+.produce img{width:100%;aspect-ratio:1.32;object-fit:cover;border-radius:8px}
+.produce .icon{position:absolute;bottom:3px;right:3px;color:white;background:var(--pine);padding:3px;border-radius:50%;width:21px;height:21px;stroke-width:2.1}
+.line small{font-size:.92rem;color:#62655e}
+.tab-screen .line span+span{font-size:.91rem}
+.tab-screen .text{font-weight:620}
+.tab-screen[data-tab=history] .journal{padding:18px 0}
+.tab-screen .journal .entry{display:flex;gap:14px;align-items:center;margin-top:9px}
+.tab-screen .entry .photo{flex:0 0 28%;aspect-ratio:1.15}
+.journal .photo small{left:3px;bottom:3px;font-size:.75rem;line-height:1.35;padding:1px 4px}
+.journal em{font-size:1.15rem}
+.journal .score{float:right}
+.journal[disabled]{opacity:1}
+.tab-screen[data-tab=history] .sheet>.primary{margin-bottom:6px}
+.tab-screen[data-tab=book] .sheet h4{padding:10px 0 5px;border-bottom:1px solid var(--rule)}
+.tab-screen[data-tab=book] .sheet>h4:not(:first-child){margin-top:11px}
+.tab-screen[data-tab=book] .recipeRow .photo{flex-basis:29%;border-radius:8px;aspect-ratio:1.42}
+.tab-screen[data-tab=book] .recipeRow .row{gap:16px}
+.tab-screen[data-tab=family] .sheet>.flex{border-block:1px solid var(--rule);padding:6px 0}
+.tab-screen[data-tab=family] .sheet h4:not(:first-child){margin-top:23px}
+.chip{min-height:44px}
+@media(max-width:360px){
+ .day .layout{font-size:.8rem}
+ .day .layout svg{display:none}
+ .lead .day{gap:5px}
+ .lead .day span{font-size:.83rem}
+ .dishTitle{margin-bottom:6px}
+ .dishTitle h2{font-size:1.64rem}
+ .layout{font-size:.81rem}
+ .day .dots{width:36px}
+ .progress{font-size:.8rem}
+ .meta{margin-top:12px}
+ .memo,.why{margin-top:8px}
+ .actions{margin-top:12px}
+ .below{margin-top:14px;padding-top:11px}
+ .sideChoice .photo{flex-basis:36%}
+ .sideChoice .sub{font-size:.81rem}
+ .sideChoice .otitle{font-size:1rem}
+ .drawing{flex-basis:105px}
+ .pageTitle p{font-size:.825rem}
+ .tab-screen .pair .secondary{font-size:.83rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  .tab-screen .drawing{animation:appear .17s ease-in}
+  @keyframes appear{from{opacity:.78}to{opacity:1}}
+}
+
+
+.tab-screen .journal .sub{display:inline-block}
+.tab-screen .journal .entry{clear:both}
+.pageTitle+.sheet .pills{gap:6px}
+.sheet .line small{margin-left:4px}
+.tab-screen .journal .score{line-height:1.55}
+.tab-screen .produce img{object-position:center}

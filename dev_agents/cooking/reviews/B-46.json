@@ -1,0 +1,61 @@
+{
+  "revision": "2026-12-15-stitch-comparison",
+  "reviewedAt": "2026-12-15T16:51:56+09:00",
+  "reviewer": "Codex",
+  "url": "https://stitch.google.com/projects/6567907053550134137",
+  "environment": "Stitch 캔버스에서 파스텔 52%, 별도 iOS 시안 51%로 개별 캡처 · 영문 이름 비교는 B-45 로컬 Chromium 예시",
+  "summary": "파스텔 시안의 식탁·한 줄 쓰기·달력과 별도로 공유받은 iOS 시안의 오늘·레시피·냉장고를 비교했다. 두 프로젝트 모두 화면 구성을 검토했다. 운영 앱과 이름은 유지했다.",
+  "blocked": false,
+  "findings": [
+    "세 화면의 위치와 순서를 확인했다. 음식 사진과 분홍색 결정 버튼, 책갈피 한 개가 보인다. Stitch는 한글 폰트를 Pretendard에서 Noto Sans KR로 대체했다.",
+    "한 줄 쓰기에서 또 해요에 표시된 대파와 메모가 15일과 달력 아래에 반복된다. 12일~14일의 사진은 날짜를 가리지 않는다. 집밥 7일과 6일 연속이 예시 날짜에 맞다.",
+    "다듬을 부분이 있다. 달력 마지막 주와 선택한 식사 사이에 빈 공간이 크다. 기록 창 뒤의 밥그릇 자리는 빈 사각형으로 보인다. 생성된 홈은 예시와 다른 닭다리 사진을 사용한다.",
+    "이름 비교는 같은 화면을 사용했다. 320·390·430px에서 세 영문 이름이 검색 및 장보기 버튼과 겹치지 않는다. 앱의 반응 저장이나 화면 전환, 실제 휴대폰은 검증하지 않았다.",
+    "iOS 시안은 사진 아래 어두운 영역에 메뉴명과 조리 시간, 레시피 보기를 모았다. 레시피의 대파 1대 → 2대 스위치와 재료 목록 2대가 일치한다.",
+    "냉장고는 닭다리살·대파·두부 순으로 기한을 보여 주며 양념 선반을 별도로 구분한다. 이 시안에서 요리 시작 다음의 조리 단계와 실제 조작은 확인하지 않았다."
+  ],
+  "screenshots": [
+    {
+      "file": "B-46/2026-12-15-stitch-pastel/names.png",
+      "caption": "B-45 로컬 비교 · 왼쪽부터 hankki, pokipoki, kkini"
+    },
+    {
+      "file": "B-46/2026-12-15-stitch-pastel/table.png",
+      "caption": "Stitch 01 · 우리집 식탁과 파스텔 영문 로고"
+    },
+    {
+      "file": "B-46/2026-12-15-stitch-pastel/reaction.png",
+      "caption": "Stitch 02 · 또 해요 스티커와 한 줄 쓰기"
+    },
+    {
+      "file": "B-46/2026-12-15-stitch-pastel/calendar.png",
+      "caption": "Stitch 03 · 15일에 붙은 대파와 가족 메모"
+    },
+    {
+      "file": "B-46/2026-12-15-stitch-comparison/tonight.png",
+      "caption": "공유받은 iOS 시안 · 오늘 · 닭다리구이와 조리 시간, 가족 메모"
+    },
+    {
+      "file": "B-46/2026-12-15-stitch-comparison/recipe.png",
+      "caption": "공유받은 iOS 시안 · 레시피 · 지난 기록을 반영한 대파 양"
+    },
+    {
+      "file": "B-46/2026-12-15-stitch-comparison/fridge.png",
+      "caption": "공유받은 iOS 시안 · 냉장고 · 먼저 쓸 세 재료와 양념 선반"
+    }
+  ],
+  "checks": [
+    {
+      "id": "brand-name",
+      "label": "세 영문 이름 중 식탁과 다이어리에 어울리는 이름을 골랐어요."
+    },
+    {
+      "id": "diary",
+      "label": "기록에서 고른 대파가 달력에 남는 방식이 마음에 들어요."
+    },
+    {
+      "id": "ios-choice",
+      "label": "오늘과 레시피에서 어떤 사진 크기와 메모 배치가 편한지 두 시안을 비교했어요."
+    }
+  ]
+}

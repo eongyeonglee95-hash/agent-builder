@@ -1,0 +1,167 @@
+/* Shared behavior for the three alternative editions */
+header{background:var(--paper)}
+.logo b,.logo span,.pageTitle h2,.origin,.day span,.compareGrid .hint,.memo,.journal em,.reminder em,.text{color:var(--pine)}
+.lead .day,.day .progress,.day>span{display:flex;align-items:center;gap:5px}
+.day .progress,.day>span{color:var(--pine);font-size:.9rem;font-weight:740}
+.day .progress i{width:5px;height:5px;margin:0;background:var(--line);border-radius:50%}
+.day .progress i:first-of-type{margin-left:5px}
+.progress:not(.season) i:first-of-type,.progress.season i:last-of-type{background:var(--pine)}
+.day .layout,.meta,.day .dots,.demo .text{color:var(--muted)}
+.why b,.urgent,.line .urgent{color:var(--red)}
+.lead .actions .secondary{flex:0 0 32%;background:transparent;color:var(--pine);border:1px solid var(--line)}
+.lead .actions .primary{flex:1}
+:focus-visible{outline-color:var(--pine)}
+.spread{position:relative}
+.spread .cover{width:100%}
+.spread .photo{aspect-ratio:auto;background:transparent}
+.spread .photo img{position:static;width:auto;height:auto;max-width:100%;max-height:33dvh;margin:auto}
+.spread small{background:#241d17bd}
+.bookmark[aria-pressed=true]{border-color:var(--pine);background:var(--light)}
+.tab-screen .pair .secondary{border-color:var(--line)}
+.altChoose:hover{background:var(--light)}
+.primary:hover{background:var(--pine);filter:brightness(.94)}
+.stockTabs button[aria-pressed=true]{box-shadow:inset 0 -3px var(--pine);color:var(--pine)}
+.sideChoice .photo{flex-basis:32%}
+.tab-screen .sheet>.primary{margin-bottom:12px}
+.dishTitle{margin:0}
+nav button[aria-current]::after{background:var(--yellow)}
+/* 저녁 한 면 */
+.press{--paper:#fffdf8;--pine:#982935;--ink:#241511;--muted:#705d52;--rule:#d9cfc4;--red:#ac3021;--line:#c9ad9e;--light:#f8eee7;--yellow:#f9cab3}
+.press header{border-bottom:3px double var(--ink)}
+.press .toolbar{height:55px}
+.press .logo b{font:700 1.52rem/1 var(--serif);letter-spacing:-.09em}
+.press .logo span{font:700 1.24rem/1 var(--serif);letter-spacing:-.09em}
+.press .logo i{display:none}
+.press .logo{gap:5px}
+.press .logo img{width:28px;height:28px;margin-right:1px}
+.press .lead{margin:0}
+.press .lead .day{margin:0;border-bottom:1px solid var(--rule);justify-content:space-between}
+.press .day time{font-weight:580;font-size:.88rem;letter-spacing:-.02em;margin-right:auto}
+.press .day .progress{font-size:.865rem}
+.press .day .progress i,.press .day .layout svg{display:none}
+.press .day .layout{margin-left:auto;font-size:.86rem}
+.press .lead .day .dots{width:35px}
+.press .dishTitle{justify-content:center;margin:16px auto 10px}
+.press .dishTitle h2{font-size:clamp(1.98rem,9.35vw,2.62rem);text-align:center;letter-spacing:-.065em}
+.press .lead .meta{justify-content:center;margin:0 0 14px;font-size:.91rem}
+.press .spread{width:fit-content;max-width:100%;margin-inline:auto}
+.press .spread .photo,.press .spread .cover{width:fit-content;border-radius:0}
+.press .spread .photo img{max-height:30dvh}
+.press .spread .bookmark{position:absolute;right:12px;top:0;min-height:48px;width:44px;border-radius:0;clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);background:var(--paper);color:var(--pine);font-size:0;gap:0;padding-bottom:7px;border:0}
+.press .spread .bookmark[aria-pressed=true]{background:var(--pine);color:white}
+.press .spread .bookmark[aria-pressed=true] svg{fill:white}
+.press .no-photo .spread .bookmark{position:static;background:var(--light);margin:auto}
+.press .story .why{font-size:1.02rem;margin:14px 0 0;font-weight:550;text-align:center}
+.press .story .memo{display:block;margin:9px auto 0;text-align:center;min-height:0}
+.press .story .memo span{display:none}
+.press .story .memo em{font:normal 1.14rem/1.5 Note,Wanted,sans-serif;background:none}
+.press .story .memo em:before{content:'“ ';font-family:Georgia,serif}
+.press .story .memo em:after{content:' ”';font-family:Georgia,serif}
+.press :is(.primary,.secondary,.bookmark,.chip,.altChoose,.produce img,.row .photo,.sideChoice .photo){border-radius:2px}
+.press .below{margin-top:18px;border-top:1px solid var(--ink)}
+.press .sideChoice .otitle,.press .tab-screen h2,.press .sheetbar h3{font-family:var(--serif);letter-spacing:-.055em}
+.press nav button[aria-current]::after{background:var(--pine);transform:none;inset:-7px 10% auto;width:80%;height:3px;border-radius:0}
+/* 동네 장터 */
+.market{--paper:#fcfdf7;--pine:#16553a;--ink:#152e21;--muted:#526856;--red:#ad351a;--light:#ecf6d6;--yellow:#d3f06e;--line:#b0c7a6;--rule:#dce5d4}
+.market header{background:#fff}
+.market .toolbar{height:53px}
+.market .logo i{color:#e94a23}
+.produceToday{background:#fff;margin-inline:calc(-1 * var(--inset));padding:0 var(--inset) 15px;border-bottom:1px solid #e5e5e5}
+.produceToday h3{font:840 1.21rem/1.3 Wanted,sans-serif;color:#222}
+.produceToday .flex{border-top:1px solid #dedede}
+.produceToday .text{gap:4px}
+.bins{display:flex;justify-content:space-around;gap:6px}
+.bins button{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0;gap:4px}
+.bins :is(img,.icon){width:clamp(55px,16vw,68px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;background:white;border:2px solid var(--paper)}
+.bins .icon{padding:11px;color:var(--pine)}
+.bins strong{font-size:.96rem;line-height:1.25;max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.bins span{font-size:.86rem;line-height:1.25;color:var(--muted);font-weight:590}
+.bins .urgent{color:var(--red);font-weight:800}
+.market .lead .day{margin:0 0 4px}
+.marketDish{display:grid;grid-template-columns:46% 1fr;gap:15px;align-items:center}
+.market .no-photo .marketDish{display:block}
+.market .spread .photo{border-radius:12px}
+.market .spread .photo img{max-height:22dvh}
+.market .spread .photo small{left:5px;bottom:5px;font-size:.75rem}
+.market .dishTitle h2{font:850 clamp(1.34rem,6.1vw,1.75rem)/1.22 Wanted,sans-serif;letter-spacing:-.066em}
+.market .lead .meta{font-size:.88rem;gap:10px;margin:8px 0 0}
+.market .lead .meta span{gap:3px}
+.market .lead .meta span:last-child{display:none}
+.market .marketDish .bookmark{display:flex;border:0;width:auto;min-height:39px;justify-content:start;color:var(--pine);gap:4px;font-size:.9rem;background:transparent}
+.market .story .why{font-weight:590;margin-top:7px}
+.market .memo{display:flex;flex-direction:column;justify-content:center;min-height:44px;margin:9px 0 0;border-left:3px solid #b4cfc0;padding-left:12px}
+.market .memo em{background:none;font-size:1.17rem;line-height:1.35}
+.market :is(.primary,.secondary,.chip,.altChoose){border-radius:26px}
+.market .lead .actions .primary{background:#205742;color:white}
+.market .sideChoice .photo{border-radius:10px}
+.market .below{margin-top:18px}
+.market .lastDinner{margin-top:14px}
+.market .pageTitle{border-bottom:1px solid var(--rule);margin-bottom:12px}
+.market .tab-screen .produce span img{aspect-ratio:1;width:80%;margin:auto;border-radius:50%}
+.market .tab-screen .produce .icon{right:6%}
+/* 한끼 일기 */
+.diary{--ink:#37281d;--pine:#963e47;--muted:#746351;--paper:#fffdf8;--red:#ab442b;--rule:#ebdfd2;--line:#d2bca5;--yellow:#f8d79f;--light:#fbf2e6}
+.diary .toolbar{height:52px}
+.diary header{background:#fff}
+.diary .logo b{font:400 1.7rem/1 Note,Wanted,sans-serif}
+.diary .logo span{font:400 1.33rem/1 Note,Wanted,sans-serif}
+.diary .logo i{color:#d55938}
+.diary .logo img{width:27px;height:27px}
+.diary .lead{margin-top:0}
+.diary .lead .day{margin:0 0 5px;border-bottom:1px solid var(--rule);min-height:53px}
+.entryHead{margin-right:auto}
+.entryHead time{font-size:.88rem;color:var(--muted);font-weight:620;white-space:nowrap}
+.entryHead b{font:italic bold 1.48rem Georgia,serif;color:var(--pine);padding-right:4px}
+.diary .day .layout svg,.diary .day .progress i{display:none}
+.diary .lead .day .layout{margin-left:auto}
+.diary .lead>.memo{display:block;position:relative;width:100%;margin:4px 0 14px;padding:0 6px 6px;border:0;background:repeating-linear-gradient(transparent 0 28px,#e8e8e8 28px 29px)}
+.diary .lead>.memo span{min-height:29px;margin:0 0 1px;font-weight:590;color:var(--muted)}
+.diary .lead>.memo em{font-size:clamp(1.18rem,5.85vw,1.61rem);line-height:29px;background:none;letter-spacing:-.035em;color:#373334}
+.diary .spread{position:relative;max-width:100%;align-self:center}
+.diary .spread:has(.cover:not([hidden])){box-shadow:0 2px 6px #4a322126,0 0 0 1px #57442a10;transform:rotate(-1.45deg);background:white;padding:7px}
+.diary .spread:has(.cover:not([hidden])):after{content:"";position:absolute;top:-6px;left:calc(50% - 29px);width:58px;height:16px;transform:rotate(4deg);background:#e9aaa4b5;pointer-events:none;clip-path:polygon(1% 0%,100% 0%,97% 25%,100% 49%,97% 70%,100% 100%,0% 100%,3% 66%,0 33%,3% 17%)}
+.diary .spread .cover,.diary .spread .photo{width:fit-content;border-radius:0}
+.diary .spread .photo img{max-height:27dvh;max-width:min(76vw,345px)}
+.diary .dishTitle{margin:14px 0 0}
+.diary .dishTitle h2{font:800 clamp(1.55rem,7vw,1.92rem)/1.35 Wanted,sans-serif}
+.diary .dishTitle .bookmark{width:80px;gap:4px;font-size:.925rem;border:0;color:var(--pine);min-height:44px}
+.diary .meta{margin-top:3px;font-size:.91rem}
+.diary .story .why{margin-top:9px}
+.diary .journal{border-bottom:1px dashed var(--line)}
+.diary .journal .entry .photo{border:4px solid white;border-radius:1px;box-shadow:0 1px 4px #4c2b1929}
+.diary .tab-screen .journal em{font-size:1.27rem}
+@media(max-width:365px),(max-height:740px){
+  .lead .actions{margin-top:10px}
+  .lead .actions button{min-height:46px}
+  .lead .meta{font-size:.865rem}
+  .lead .day{gap:3px}
+  .day .layout{font-size:.8rem}
+  .day .progress,.day>span{font-size:.81rem}
+  .entryHead b{font-size:1.18rem}
+  .entryHead time,.press .lead .day time{font-size:.79rem}
+  .diary .lead .day{min-height:44px}
+  .diary .lead>.memo{margin:0 0 8px}
+  .diary .dishTitle{margin-top:9px}
+  .press .dishTitle{margin:10px auto 7px}
+  .press .lead .meta{margin-bottom:10px}
+  .press .story .why,.diary .story .why,.market .story .why{font-size:.96rem;margin-top:7px}
+  .press .story .memo{margin-top:5px}
+  .marketDish{gap:11px}
+  .market .meta span svg{width:15px}
+  .market .lead .meta{font-size:.82rem}
+  .market .memo em{font-size:1.1rem}
+  .market .marketDish .bookmark{min-height:36px}
+  .market .memo{padding-left:8px;margin-top:6px}
+  .market .spread .photo small{letter-spacing:-.04em}
+}
+@media(max-height:620px){
+ .press .spread .photo img,.diary .spread .photo img{max-height:23dvh}
+ .market .toolbar,.diary .toolbar,.press .toolbar{height:46px}
+ .market .bins img,.bins .icon{width:42px}
+ .produceToday{padding-bottom:9px}
+ .market .lead{margin-top:0}
+ .market .lead .day{margin:0}
+ .market .lead .meta{margin-top:2px}
+ .market .story .memo span{display:none}
+ .market .story .memo{min-height:30px}
+}

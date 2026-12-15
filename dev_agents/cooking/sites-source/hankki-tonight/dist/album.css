@@ -1,0 +1,52 @@
+/* A small row of dated prints above the dinner for today. */
+.album .prints{display:flex;align-items:center;justify-content:space-between;gap:3vw;padding:4px 0 17px}
+.album .prints button{flex:1;display:grid;justify-items:center;min-width:0}
+.album .newMeal{align-content:center;gap:3px;font-size:.845rem;letter-spacing:-.03em}
+.album .newMeal svg{width:85%;max-width:66px}
+.album .printPaper{display:grid;width:96%;background:white;color:var(--ink);padding:4px 4px 1px;box-shadow:0 1px 5px #39112823,0 0 0 1px #1c061009;border-radius:4px;transform:rotate(-6deg)}
+.album .print:nth-child(3) .printPaper{transform:rotate(5deg)}
+.album .print:nth-child(4) .printPaper{transform:rotate(-3deg)}
+.album .printPaper>svg,.album .printPaper .photo{width:100%;aspect-ratio:1.21;border-radius:2px}
+.album .printPaper>svg{padding:15%;height:auto;background:#f4eaff}
+.album .printPaper .photo:not([hidden])+svg{display:none}
+.album .printPaper .photo img{transform:scale(1.12)}
+.album .printPaper time{font:italic 300 1.02rem/1 Newsreader,serif;margin-top:5px;font-variant-numeric:lining-nums;letter-spacing:.01em}
+.album .prints>button:active{transform:scale(.96)}
+.album .lead:not(.no-photo) .spread{margin:0}
+.album .spread .photo{border-radius:16px;background:white;width:fit-content;margin:auto;max-width:100%}
+.album .spread .photo img{border-radius:inherit}
+.album .spread .bookmark{top:10px;right:10px}
+.album .spread .bookmark svg{width:21px}
+.album .lead .day{margin-top:4px}
+html.album .lead .story .memo{position:relative;padding:10px 13px;border:0;background-color:#ffeff2;border-radius:4px 16px 16px 16px;margin-top:15px}
+html.album .lead .story .memo.scallion{padding-right:60px;background-position:right 12px center;background-size:42px auto}
+.album .memo span{color:#89394c}
+.album .memo em{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.album .lead .actions{margin-top:15px}
+.album .primary,.album .secondary{border-radius:16px}
+.album .memory .photo{border-radius:14px}
+.album .sheet .memory h4{font-size:1.52rem;margin:18px 0 8px}
+.album .memory .reaction{color:var(--pine);font-size:.925rem}
+.album .memory .words{white-space:pre-wrap;margin:8px 0 18px;font-size:1.1rem;color:var(--ink)}
+.album .memory p.sub{padding-top:13px;border-top:1px solid var(--rule)}
+@media(max-height:790px),(max-width:370px){
+ .album .prints{padding:3px 0 12px}
+ .album .prints button{max-width:70px}
+ .album .lead .day{margin-block:0}
+ html.album .lead .story .memo{margin-top:8px;padding:7px 10px}
+ html.album .lead .story .memo.scallion{background-image:none;padding-right:10px}
+ .album .lead .actions{margin-top:9px}
+}
+@media(max-height:734px){
+ .album .story{display:flex;flex-direction:column}
+ .album .story :is(.memo,.simple){order:1}
+ html.album .lead .story .memo{margin-top:14px}
+}
+@media(max-height:660px){
+ .album .prints{padding:2px 0 9px;justify-content:space-around}
+ .album .printPaper{max-width:52px;padding:2px}
+ .album .newMeal svg{width:40px}
+ .album .printPaper time{font-size:.9rem;margin-top:3px}
+ .album .lead .day,.album .day .progress{min-height:40px}
+ .album .lead:not(.no-photo) .spread{max-width:45dvh;margin:auto}
+}

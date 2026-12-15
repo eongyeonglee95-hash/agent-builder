@@ -1,0 +1,21 @@
+{
+  "revision": "2026-12-15-stitch-input",
+  "reviewedAt": "2026-12-15T15:20:40+09:00",
+  "reviewer": "Codex",
+  "url": "https://stitch.google.com/",
+  "environment": "Stitch 시작 화면 · 별도 Playwright 브라우저 · 예시 가족 자료만 사용",
+  "summary": "디자인 파일과 두 참고 이미지를 첨부하고 요청문을 입력했다. 생성 버튼에서 Google 로그인이 필요해 입력 단계만 확인했다. 생성된 화면은 아직 없다.",
+  "blocked": true,
+  "findings": [
+    "Stitch에서 DESIGN.md, home-390.png, chromium-calendar-390.png 세 파일의 이름을 대조했다. 입력창에서는 세 번째 이름이 줄임표로 보인다.",
+    "한 줄 쓰기에서 선택한 대파가 15일에 붙는 흐름을 요청했다. 2026년 12월 요일과 집밥 7일, 6일 연속을 대조했고 YAML의 색과 글꼴 참조를 확인했다.",
+    "화면 세 장의 배치, 스티커와 날짜 겹침, 버튼 동작 및 실제 기기 확인은 시안이 나온 뒤 따로 검수한다."
+  ],
+  "screenshots": [
+    {
+      "file": "B-46/2026-12-15-stitch-input/input.png",
+      "caption": "Stitch 입력 단계 · 디자인 문서와 예시 화면 두 장, 요청문 하단"
+    }
+  ],
+  "checks": []
+}

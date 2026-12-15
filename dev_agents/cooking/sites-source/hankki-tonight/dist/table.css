@@ -1,0 +1,96 @@
+/* 토마토 식탁 — keep the paper, lettering and actions consistent across the five tabs. */
+:root{--ink:#2d241f;--pine:#bd362b;--muted:#71675e;--red:#bc362e;--rule:#e9e0d7;--paper:#fffdf9;--line:#d9c9b9;--light:#f8eee4;--yellow:#ffcf55}
+:focus-visible{outline-color:var(--pine)}
+header{background:var(--paper);border-bottom:1px solid var(--rule)}
+header::before{content:"";display:block;height:5px;background:repeating-linear-gradient(90deg,#c53c34 0 10px,transparent 10px 20px);background-position:center}
+.toolbar{height:55px;justify-content:center;position:relative}
+.toolbar .tools{display:contents;color:var(--ink)}
+.tools .tool{position:absolute;top:50%;transform:translateY(-50%)}
+.tools .tool:first-child{left:-9px}
+.tools .tool:last-child{right:-9px}
+.logo{gap:4px}
+.logo img{width:29px;height:29px}
+.logo b,.logo span{color:var(--pine)}
+.logo span{font-size:1.04rem;letter-spacing:-.06em;font-weight:850;margin-top:16px}
+.logo b{font-size:1.68rem}
+.logo i{color:var(--red)}
+nav{background:var(--paper);z-index:4}
+nav button[aria-current]::after{background:var(--pine);height:3px;top:-7px;width:38px;transform:none;border-radius:0}
+nav button[aria-current] svg{stroke-width:2.1}
+nav button{font-size:clamp(.75rem,3.26vw,.855rem)}
+.lead{margin-top:0}
+.spread{position:relative;margin-inline:calc(-1 * var(--inset))}
+.spread .cover{width:100%}
+.spread .photo{border-radius:0;aspect-ratio:auto;background-color:#fff;
+  background-image:repeating-linear-gradient(0deg,#2222220a 0 12px,transparent 12px 24px),repeating-linear-gradient(90deg,#2222220a 0 12px,transparent 12px 24px)}
+
+.spread .photo img{position:static;height:auto;width:auto;max-width:100%;max-height:36dvh;margin:auto}
+.spread .photo small{background:#201d19c4;bottom:10px;left:14px}
+.spread .bookmark{position:absolute;right:14px;top:14px;width:44px;min-height:44px;border-radius:100%;border:0;background:var(--paper);color:var(--pine);font-size:0;gap:0;box-shadow:0 1px 5px #4e261722}
+.spread .bookmark svg{width:23px;height:23px}
+.spread .bookmark[aria-pressed=true]{background:var(--pine);color:white}
+.spread .bookmark[aria-pressed=true] svg{fill:#fff}
+.no-photo .spread{float:right;margin:0 0 0 10px}
+.no-photo .spread .bookmark{position:static;box-shadow:none;border:1px solid var(--line)}
+.lead .day{min-height:46px;margin:4px 0 0}
+.day .progress,.day>span{display:inline-flex;align-items:center;gap:5px;font-size:.91rem;font-weight:750;color:var(--pine)}
+.day .progress i{width:5px;height:5px;margin:0;background:#d7d7d7;border-radius:50%}
+.day .progress i:first-of-type{margin-left:6px}
+.progress:not(.season) i:first-of-type,.progress.season i:last-of-type{background:var(--pine)}
+.day .layout,.day .dots,.meta,.text,.filter,.tab-screen .line small{color:var(--muted)}
+.dishTitle{margin:0 0 9px}
+.dishTitle h2{font:870 clamp(1.8rem,8.5vw,2.35rem)/1.2 Wanted,sans-serif;letter-spacing:-.065em}
+.lead .meta{margin:0;gap:18px;font-size:.92rem}
+.meta svg{stroke-width:1.8}
+.why{margin-top:12px;font-size:1.035rem;font-weight:540;letter-spacing:-.04em}
+.why b,.urgent,.line .urgent{color:var(--red)}
+.story .memo{width:100%;margin-top:15px;margin-bottom:1px;border-block:1px dashed #d8d8d8;padding:11px 0 10px;color:var(--ink)}
+.story .memo.scallion{background:url(assets/scallions.svg) right 43%/clamp(40px,14vw,62px) auto no-repeat;padding-right:14%}
+.memo em{font-size:clamp(1.08rem,4.85vw,1.36rem);background:none;line-height:1.38}
+.memo span{color:var(--muted);font-size:.825rem;margin-bottom:3px}
+.simple{min-height:52px}
+.primary,.secondary,.altChoose,.bookmark{border-radius:6px}
+.primary{font-size:1.06rem;font-weight:760}
+.secondary{color:var(--pine)}
+.actions{gap:10px}
+.lead .actions .secondary{flex:0 0 31%;border:1px solid currentColor;background:none}
+.lead .actions .primary{flex:1}
+.altChoose{border:1px solid var(--line)}
+.below{margin-top:15px;padding-top:12px}
+.sideChoice+.use-first{margin-top:13px;padding-top:6px}
+.sideChoice .photo{aspect-ratio:1.55;flex-basis:34%;border-radius:4px}
+.sideChoice .otitle{font-size:1.11rem}
+.sideChoice .origin,.compareGrid .origin,.compare .day strong{color:var(--pine)}
+.sideChoice .sub{font-size:.87rem}
+.tab-screen .pageTitle h2{color:var(--pine);font-weight:845}
+.pageTitle{padding-block:19px}
+.chip,.produce img,.tab-screen[data-tab=book] .recipeRow .photo{border-radius:5px}
+.stockTabs button[aria-pressed=true]{color:var(--pine);box-shadow:inset 0 -3px var(--pine)}
+.tab-screen .produce span .icon{color:white}
+.tab-screen .pair .secondary{border-color:var(--line)}
+.tab-screen .journal em,.journal em,.reminder em{color:var(--pine)}
+.compareGrid article .photo{border-radius:4px}
+.compareGrid article .hint{color:var(--pine)}
+@media(hover:hover){.primary:hover{background:#a12d24}.altChoose:hover{background:var(--light)}}
+@media(max-width:365px),(max-height:740px){
+  .toolbar{height:48px}
+  .lead .day{margin-top:0;min-height:44px}
+  .lead .meta{gap:14px;font-size:.875rem}
+  .dishTitle{margin-bottom:6px}
+  .why{margin-top:7px;font-size:.965rem}
+  .story .memo{margin-top:10px;padding-block:7px}
+  .actions{margin-top:12px}
+  .below{margin-top:16px;padding-top:13px}
+  .sideChoice .photo{flex-basis:31%;aspect-ratio:1.2}
+  .sideChoice .otitle{font-size:1rem}
+  .sideChoice .sub{font-size:.82rem}
+}
+@media(max-height:625px){
+  .spread .photo img{max-height:29dvh}
+  .day .layout,.day .dots,.day .progress,.lead .day{min-height:40px}
+  .memo em{font-size:1.07rem}
+  .lead .actions button{min-height:46px}
+}
+@media(max-width:355px){
+  .story .memo.scallion{padding-right:0;background:none}
+}
