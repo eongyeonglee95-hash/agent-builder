@@ -71,6 +71,16 @@
     const name=clean(value).replace(/\s*\d.*$/,'').replace(/\s*\([^)]*\)\s*/g,'').replace(/\s/g,'').toLowerCase();
     return ({계란:'달걀',쇠고기:'소고기',백미:'쌀',통깨:'참깨',깨:'참깨'})[name]||name;
   }
+  // Comparison only. A cut of beef and an unspecified bulgogi product are not interchangeable.
+  function similarKey(name){
+    const k=key(name);
+    if(/^(소고기|쇠고기|한우|소불고기)/.test(k)||k==='불고기고기')return '소고기';
+    return k;
+  }
+  function similarNames(name,items){
+    const group=similarKey(name);
+    return items.filter(i=>key(i.name)!==key(name)&&similarKey(i.name)===group).map(i=>i.name);
+  }
   function normalize(input){
     const p=empty(),seen=new Set();
     if(!input||typeof input!=='object')return p;
@@ -150,7 +160,7 @@
     out.ready.sort(by);out.buy.sort(by);out.rest.sort(by);
     return out;
   }
-  const api={KINDS,foodType,STAPLES,QUICK,SHELF,PLACES,SNACK,isSnack,placeOf,fridgeShelf,shelfRows,remainingLabel,empty,key,normalize,names,spiceLevel,setSpice,match,merge,addMany,usingIngredients,sortOut,today,shelfDays,freshness};
+  const api={KINDS,foodType,STAPLES,QUICK,SHELF,PLACES,SNACK,isSnack,placeOf,fridgeShelf,shelfRows,remainingLabel,empty,key,similarNames,normalize,names,spiceLevel,setSpice,match,merge,addMany,usingIngredients,sortOut,today,shelfDays,freshness};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.TablePantry=api;
 })(typeof window==='undefined'?null:window);
