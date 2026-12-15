@@ -426,8 +426,7 @@ body:has(#order-dialog[open]) {overflow:hidden}
   .food .expiry-filters button:not([data-value="0"])::before {display:none}
 }
 @media (prefers-reduced-motion:no-preference){
-  .food .cabinet-art {transition:grid-template-rows .5s cubic-bezier(.35,.07,.23,1)}
-  .food.is-open .cabinet-art {transition-duration:.7s}
+  .food .cabinet-art {transition:grid-template-rows .22s cubic-bezier(.35,.07,.23,1)}
 }
 
 /* Stock corrections use the existing item panel, including on the short pantry route. */
@@ -441,3 +440,12 @@ body:has(#order-dialog[open]) {overflow:hidden}
 #eaten-fields select {max-width:100%;margin:5px 0 10px}
 #eaten-fields button {margin:0}
 .undo-row a {text-decoration:underline;text-underline-offset:3px}
+
+.food .cabinet-enter,.food .lacquer {touch-action:manipulation}
+.food .cabinet-enter:active {color:#856126}
+.food .door-summary {position:absolute;z-index:2;top:5%;left:50%;transform:translateX(-50%);white-space:nowrap;
+  padding:7px 13px;color:#fff8e5;background:#101411ed;border:1px solid #b8ae90;border-radius:9px;font:650 14px/1.35 var(--type);font-variant-numeric:tabular-nums}
+.food.is-open .door-summary {display:none}
+@media(prefers-reduced-motion:no-preference){
+  .inlay.food .lacquer::before,.inlay.food .lacquer::after {transition-duration:.22s;transition-delay:0s}
+}

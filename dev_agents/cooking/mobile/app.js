@@ -378,10 +378,17 @@
     rail.addEventListener('scroll',update,{passive:true});
     update();
   }
+  const doorKey='today-table-food-door';
+  let foodOpen=true;
+  try{foodOpen=localStorage.getItem(doorKey)!=='closed';}catch{/* Keep the in-memory choice. */}
   function setDoors(box,open,byHand=false){
     if(!box||box.classList.contains('is-open')===open)return;
     const door=box.querySelector('.lacquer'), rail=box.querySelector('.cabinet-contents');
     const toggle=box.querySelector('.cabinet-enter');
+    if(toggle&&byHand){
+      foodOpen=open;
+      try{localStorage.setItem(doorKey,open?'open':'closed');}catch{/* Still usable in this tab. */}
+    }
     if(open&&!rail.childElementCount){
       if(toggle){
         const p=state.pantry;
@@ -402,7 +409,7 @@
   }
   // Use genuine input, not initial layout, route scroll restoration or a stationary pointer.
   function approachCabinet(x,y,scrolling=false){
-    const box=document.querySelector('.inlay:not(.is-open)');
+    const box=document.querySelector('.inlay:not(.food):not(.is-open)');
     if(!box||document.querySelector('dialog[open]'))return;
     if(!scrolling&&document.elementFromPoint(x,y)?.closest('.cabinet-top button'))return;
     const rect=box.querySelector('.cabinet-art').getBoundingClientRect();
@@ -437,7 +444,7 @@
   window.addEventListener('scroll',()=>{
     if(scrollY>0&&performance.now()<scrollIntent)approachCabinet(-100,-100,true);
   },{passive:true});
-  window.addEventListener('pageshow',e=>{if(e.persisted)setDoors(document.querySelector('.inlay'),false);});
+  window.addEventListener('pageshow',e=>{if(e.persisted)setDoors(document.querySelector('.inlay:not(.food)'),false);});
   const moon=window.createMoonSpice({
     get:()=>state,commit,render,toast,esc,icon,recipeTime,
     recipes:()=>all().filter(r=>!F.assess(r,state.family,eaters).blocked),
@@ -447,7 +454,8 @@
     const p=state.pantry;
     if(route().params.get('tab')==='spices')return moon.page(p);
     if(scan.status==='busy'||scan.status==='review')return pantryPage();
-    const has=p.ingredients.length>0;
+    const rows=inventoryRows(p),has=rows.length>0;
+    const summary='기한 지남 '+rows.filter(x=>x.f?.left<0).length+' · 오늘 '+rows.filter(x=>x.f?.left===0).length;
     return `<section class="cabinet food-cabinet" data-day="${P.today()}">
       <h2 class="sr-only">우리집 냉장고</h2>
       ${moon.tabs(p,false,pantryAdding)}
@@ -458,11 +466,11 @@
       <div class="inlay food">
         <div class="cabinet-top">
           <button type="button" class="cabinet-enter" data-action="cabinet-open" aria-controls="cabinet-contents" aria-expanded="false">${moon.doorIcon}<b>문 열기</b></button>
-          ${has?expiryFilters(inventoryRows(p)):''}
+          ${has?expiryFilters(rows):''}
         </div>
         <div class="cabinet-art">
           <div id="cabinet-contents" class="cabinet-contents" role="region" aria-label="식재료 찬장 안쪽" inert></div>
-          <button type="button" class="lacquer moon-tide" data-action="peek" aria-label="식재료 찬장 열기" aria-expanded="false" aria-controls="cabinet-contents"></button>
+          <button type="button" class="lacquer moon-tide" data-action="peek" aria-label="냉장고 문 열기 · ${summary}" aria-expanded="false" aria-controls="cabinet-contents"><span class="door-summary">${summary}</span></button>
         </div>
         <small class="cabinet-caption">달밤의 학 · AI 예시</small>
       </div>
@@ -945,7 +953,8 @@
     }
     if(page==='home')connectHome();
     moon.mount(moonPosition);
-    if(keepDoorsOpen||check)setDoors(main.querySelector('.inlay'),true);
+    const cabinet=main.querySelector('.inlay');
+    if(keepDoorsOpen||check||(cabinet?.classList.contains('food')&&foodOpen))setDoors(cabinet,true);
     window.FoodPhotos.observe(main);
     const active=['notes','entry','feedback'].includes(page)?'notes':['shelf','create'].includes(page)?'shelf':['shopping','cabinet'].includes(page)?'pantry':['family','pantry'].includes(page)?page:'home';
     document.querySelector('#navigation').innerHTML=[['home','plate','오늘 한끼'],['pantry','fridge','냉장고'],['notes','book','먹은 기록'],['shelf','recipe','우리집 손맛'],['family','people','우리 가족']].map(([key,symbol,label])=>`<a href="#${key==='pantry'?'cabinet':key}" ${active===key?'aria-current="page"':''}><span class="nav-icon">${icon(symbol)}</span>${label}</a>`).join('');
@@ -1386,7 +1395,7 @@
   }
   document.addEventListener('visibilitychange',refreshShelfDate);
   window.addEventListener('pageshow',refreshShelfDate);
-  // A reload, restored tab or history entry must start at a closed door.
+  // Normalize old pantry deep links without resetting the fridge preference.
   function closeRestoredDoors(){
     const {page,params}=route();
     if(page!=='pantry'||!params.has('door'))return false;

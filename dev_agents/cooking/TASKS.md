@@ -9,6 +9,7 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 
 | # | 할 일 | 담당 | 상태 | 건드리는 파일 | 단계 |
 |---|---|---|---|---|---|
+| B-33 | 냉장고 문 상태 기억과 기한 요약 | Codex | 확인해 주세요 | v42 별도 브랜치 mobile/app.js · identity.css | ✓ 냉장고는 처음에 열리고 사용자가 닫으면 선택을 기억한다. → ✓ [로컬 검수](reviews/B-33.json) → [미리보기](http://127.0.0.1:4189/#cabinet)에서 실제 기기 확인 후 [설명서](docs/v42-kitchen.md) 참고 |
 | B-32 | 기한 지난 재료 정리와 수량 입력 | Codex | 확인해 주세요 | v42 별도 브랜치 mobile/pantry.js · app.js · identity.css | ✓ 기한 정리와 선택한 식사 기록 연결, 이름 경고, 남은 양 입력을 추가했다. → ✓ [로컬 검수](reviews/B-32.json) → [미리보기](http://127.0.0.1:4189/#cabinet)에서 실제 기기 확인 후 [설명서](docs/v42-kitchen.md) 참고 |
 | B-31 | 오늘 한끼 추천과 장보기 분리 | Codex | 확인해 주세요 | v42 별도 브랜치 mobile/recommendations.js · app.js | ✓ 추천에서 주재료와 부족 개수를 확인하고 장보기 후보를 분리했다. → ✓ [로컬 검수](reviews/B-31.json) → [미리보기](http://127.0.0.1:4189/#home)에서 실제 기기 확인 후 [설명서](docs/v42-kitchen.md) 참고 |
 | B-17 | 우리집 한끼 디자인 시스템과 휴대폰 목업 | Codex | 확인해 주세요 | prototypes/hankki/, docs/hankki-design.md, reviews/B-17.json, reviews/B-17/ | ✓ [세 가지 조합](reviews/B-17/2026-12-13-moon/three.png) 비교 → ✓ 12/14 사용자 선택 [03 동해독도 · 주아](docs/hankki-design.md)를 다섯 메뉴와 기본 조합에 적용 → ✓ Chromium·WebKit에서 글꼴, 조합 복원, 기한 필터, HTML 파일 직접 열기 확인 → [휴대폰 시안](http://127.0.0.1:4176/prototypes/hankki/) 실제 기기 가독성 확인 |
