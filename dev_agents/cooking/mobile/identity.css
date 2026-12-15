@@ -450,3 +450,8 @@ body:has(#order-dialog[open]) {overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
   .inlay.food .lacquer::before,.inlay.food .lacquer::after {transition-duration:.22s;transition-delay:0s}
 }
+
+.desktop-links a[aria-current=page] {font-weight:800;border-bottom-color:var(--ink)}
+.cabinet > .tab-title {margin:2px 0 8px}
+.food .cabinet-top {flex-wrap:wrap;row-gap:0}
+.food .expiry-filters button {min-width:44px}

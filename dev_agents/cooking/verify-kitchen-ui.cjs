@@ -22,7 +22,7 @@ const test=async()=>{
           await Promise.all([...document.images].filter(i=>i.src).map(i=>i.decode().catch(()=>{})));
         });
         assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' overflows '+width);
-        if(process.env.SHOTS===String(id)&&[320,390].includes(width))
+        if(process.env.SHOTS===String(id)&&([320,390].includes(width)||(id===35&&width===1280&&name==='filters')))
           await p.screenshot({path:'reviews/B-'+id+'/2026-12-15-local/'+name+'-'+width+'.png',animations:'disabled'});
       };
       await p.clock.setFixedTime(new Date('2026-12-15T18:00:00+09:00'));
@@ -30,6 +30,34 @@ const test=async()=>{
       const open=get('.cabinet-enter');
       await expect(open).toHaveAttribute('aria-expanded','true');
       await shot(33,'opened');
+      const nav=['오늘 한끼','냉장고','레시피북','식사 기록','우리 가족'];
+      for(const sel of ['.desktop-links','#navigation']){
+        assert.deepEqual(await p.locator(sel+' a').allTextContents(),nav);
+        assert.deepEqual(await p.locator(sel+' a').evaluateAll(links=>links.map(a=>a.hash)),['#home','#cabinet','#shelf','#notes','#family']);
+      }
+      const menu=mobile?'#navigation':'.desktop-links';
+      await expect(p).toHaveTitle('냉장고 · 우리집 한끼');
+      await expect(get('.tab-title')).toHaveText('냉장고');
+      await expect(get('.expiry-filters')).toContainText('오늘~3일 4');
+      await expect(get('.expiry-filters')).toContainText('오늘~7일 6');
+      await shot(35,'filters');
+      const byLimit=async n=>{
+        await click('[data-action="due-filter"][data-value="'+n+'"]');
+        return p.locator('.fridge-chip').evaluateAll(els=>els.map(e=>e.getAttribute('aria-label')));
+      };
+      const three=await byLimit(3),seven=await byLimit(7);
+      assert.equal(three.length,4);assert.equal(seven.length,6);
+      assert(three.includes('무')&&three.every(name=>seven.includes(name))&&!seven.includes('소고기'));
+      assert.equal((await byLimit(0)).length,15);
+      for(const [route,label] of [['shelf','레시피북'],['notes','식사 기록'],['family','우리 가족'],['cabinet','냉장고']]){
+        await click(menu+' a[href="#'+route+'"]');
+        await expect(p).toHaveTitle(label+' · 우리집 한끼');
+        await expect(get('.tab-title')).toHaveText(label);
+        await expect(get(menu+' [aria-current=page]')).toHaveText(label);
+        if(route==='shelf')await expect(get('#main a[href="#create"]')).toBeVisible();
+        await expect(get('#main')).not.toContainText('undefined');
+        if(route==='shelf'||route==='notes'||route==='family')await shot(35,route);
+      }
       await click('.cabinet-enter b');
       assert.equal(await open.getAttribute('aria-expanded'),'false');
       await p.reload();

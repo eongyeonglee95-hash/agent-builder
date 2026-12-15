@@ -172,7 +172,9 @@
       if(records.length===3)break;
     }
     const reasons=lead?why(lead,history,now):[];
-    return {lead,shopping,reasons:reasons.slice(0,2),detailReasons:reasons.slice(2).map(reason=>reason.description),alternatives,omitted,ready,records};
+    // A date check, an urgent ingredient and a shopping need must all stay visible.
+    const shown=lead?.check.length&&lead.rescue.length&&lead.missing.length?3:2;
+    return {lead,shopping,reasons:reasons.slice(0,shown),detailReasons:reasons.slice(shown).map(reason=>reason.description),alternatives,omitted,ready,records};
   }
   const api={scoreMenu,rank,dishKey,localDay,homePlan,mealPantry};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;

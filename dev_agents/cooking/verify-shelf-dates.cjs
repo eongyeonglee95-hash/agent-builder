@@ -47,7 +47,7 @@ async function run(browser,width) {
     await expect(fridge.getByRole('button',{name:'달걀',exact:true})).toHaveAccessibleDescription('2일 지남');
     await expect(page.locator('.fridge-chip')).toHaveCount(7);
     const filters=page.getByRole('group',{name:'남은 기한'}).getByRole('button');
-    await expect(filters).toHaveText(['전체 7','3일 이내 2','7일 이내 4']);
+    await expect(filters).toHaveText(['전체 7','오늘~3일 2','오늘~7일 4']);
     await filters.nth(1).click();
     await expect(fridge.locator('.fridge-name')).toHaveText(['우유','대파']);
     await filters.nth(2).click();

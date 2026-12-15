@@ -13,6 +13,8 @@ const checked=plan([simple,stew],[beef,tofu]);
 assert.equal(checked.lead.score,90);
 assert.deepEqual(checked.lead.check,['소고기']);
 assert.deepEqual(checked.lead.have,['두부']);
+const needsCheck=plan([recipe('소고기두부찌개',['소고기','두부','대파'])],[beef,tofu]);
+assert.deepEqual(needsCheck.reasons.map(r=>r.label),['소고기 기한 확인','대파 필요','두부 소진']);
 assert(!checked.reasons.some(r=>r.kind==='ready'));
 assert.deepEqual(mealPantry({ingredients:[beef,tofu]},now).ingredients,[tofu]);
 assert.equal(plan([stew],[{...beef,useBy:'2026-12-14'},tofu]).lead,undefined);

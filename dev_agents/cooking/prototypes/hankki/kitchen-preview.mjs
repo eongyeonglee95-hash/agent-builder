@@ -41,7 +41,7 @@ function seedPreview(){
   const names=['소고기','소고기 우설·알목심 모둠','무','대파','두부','달걀','김치','마늘','양파','팽이버섯','느타리버섯','파','미역','밥','스팸'];
   const ingredients=names.map((name,n)=>({name,...(n<2?{addedAt:day(-6),quantity:'300g'}:n<8?{useBy:day(n-2)}:{})}));
   const staples=['저염간장','국간장','맛간장','식용유','굴소스','간장','소금','후추','참깨','다진 마늘','설탕','참기름'];
-  const entries=[{id:'local-note',recipeId:'sprout-beef',title:'콩나물밥',date:day(-2)+'T18:00:00',tags:[],rating:'good',note:'양념장 따로'}];
+  const entries=[{id:'local-note',servings:4,recipeId:'sprout-beef',title:'콩나물밥',date:day(-2)+'T18:00:00',tags:[],rating:'good',note:'양념장 따로'}];
   localStorage.setItem(key,JSON.stringify({version:1,recipes:[],saved:[],entries,pantry:{ingredients,staples}}));
 }
 const port=Number(process.env.PORT||4189);
