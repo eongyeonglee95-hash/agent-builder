@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node server.mjs",
     "start": "node server.mjs",
-    "photo:dish": "node scripts/dish-photo.mjs"
+    "photo:dish": "node scripts/dish-photo.mjs",
+    "photo:home": "node scripts/home-photo.mjs"
   }
 }

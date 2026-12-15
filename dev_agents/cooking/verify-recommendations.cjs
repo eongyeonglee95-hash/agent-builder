@@ -89,9 +89,9 @@ async function testHome(b){
  await expect(lead.locator('h2')).toHaveText('간장 닭다리구이');
  await expect($('.menu-time span')).toHaveText(['25분','4인분','프라이팬']);
  await expect($('.menu-why li')).toHaveText(['닭다리살 D-1','장보기 없이']);
- await expect($('.alternatives strong').first()).toHaveText('배추 된장국');
- await expect($('.alternatives .dish-copy strong')).toHaveText(['배추 된장국','달걀볶음밥']);
- await expect($('.alternatives .dish-copy small')).toHaveText(['국물이 당기면','가장 빨리']);
+ await expect($('.alternatives strong').first()).toHaveText('소고기 버섯솥밥');
+ await expect($('.alternatives .dish-copy strong')).toHaveText(['소고기 버섯솥밥','배추 된장국','달걀볶음밥']);
+ await expect($('.alternatives .dish-copy small')).toHaveText(['콩나물밥 때처럼 양념장 따로','국물이 당기면','가장 빨리']);
  await expect($('.skipped')).toHaveText('콩나물밥은 어제 드셔서 이번엔 뺐어요 · 그래도 보기');
  await expect($('.priority h2')).toHaveText('3일 안에 끝나는 재료 4개');
  await expect($('.priority-items time')).toHaveText(['D-1','D-1','D-2','D-3']);

@@ -94,7 +94,7 @@ body:has(.brand-header) .desktop-brand {display:none}
 .home-feed .menu-visual img:is([src^="https://www.foodsafetykorea.go.kr/"],[src^="assets/market/fsk-"]) {object-position:center bottom}
 .lead-photo {display:block;border-radius:14px}
 .lead-photo .menu-visual .recipe-thumb {aspect-ratio:8/5;border-radius:14px}
-.lead-photo .menu-visual img[src$="/soy-chicken-thumb.jpg"] {object-fit:contain}
+.lead-photo .menu-visual img:is([src^="assets/home/"],[src$="/soy-chicken-thumb.jpg"]) {object-fit:contain}
 .lead-photo .recipe-thumb:not(.photo-ready) {background-size:300% auto}
 .home-feed .thumb-credit {inset:auto auto 8px 8px;background:#191c1ec9;color:white;line-height:1.3}
 .home-feed .menu-time {display:flex;flex-wrap:wrap;gap:4px 16px;font:620 14px/1.5 var(--font);color:#41474b;margin:11px 0 9px}
@@ -308,8 +308,8 @@ body:has(#order-dialog[open]) {overflow:hidden}
 .meal-calendar button.future {color:#91979b}
 .meal-calendar button span {display:grid;place-items:center;width:34px;height:34px;border-radius:50%}
 .meal-calendar [aria-current="date"] span {box-shadow:inset 0 0 0 1px #92979d;font-weight:680}
-.meal-calendar [aria-pressed] {font-weight:720}
-.meal-calendar [aria-pressed]::after {content:'';position:absolute;width:5px;height:5px;bottom:2px;background:var(--ink);border-radius:50%}
+.meal-calendar [data-meal] {font-weight:720}
+.meal-calendar [data-meal]::after {content:'';position:absolute;width:5px;height:5px;bottom:2px;background:var(--ink);border-radius:50%}
 .meal-calendar [aria-pressed="true"] span {background:var(--accent);box-shadow:none}
 .meal-log .section-heading {min-height:44px;margin-bottom:2px}
 .meal-log .entry {display:flex;align-items:center;gap:12px;padding:15px 0}
@@ -530,3 +530,88 @@ body:has(#order-dialog[open]) {overflow:hidden}
   .food .cabinet-art {transition:grid-template-rows .5s cubic-bezier(.35,.07,.23,1)}
   .food.is-open .cabinet-art {transition-duration:.7s}
 }
+
+/* TD-01, SH-01, NT-01 · use one set of recipe and meal actions on all three screens. */
+.meal-cover {position:relative}
+.meal-pager {position:absolute;right:8px;bottom:8px;display:flex;align-items:center;background:#171c1dd9;color:white;border-radius:26px;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+.meal-pager button {display:grid;place-items:center;width:44px;height:44px}
+.meal-pager .icon,.home-tip .icon,.meal-tip .icon,.meal-add .icon,.log-recipe .icon {width:18px;height:18px;flex:none}
+.home-tip,.log-recipe,.meal-tip a,.meal-tip>button {display:flex;align-items:center;gap:7px;min-height:44px;font-size:15px;color:#205346;text-align:left;overflow-wrap:anywhere}
+.home-tip,.meal-tip>button {font-weight:730}
+.home-tip .icon:last-child,.meal-tip a .icon:last-child {margin-left:auto}
+.home-feed .home-tip+.menu-time {margin-top:0}
+.meal-heading {display:flex;align-items:center;gap:6px;margin:4px 0 14px}
+.meal-heading h2 {margin:0}
+.meal-heading .icon-button {color:var(--muted)}
+.meal-add {display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;margin-left:auto;background:var(--ink);color:white;font:700 15px var(--font);border-radius:25px;padding:0 16px}
+[data-page="shelf"] .book-tabs {display:flex;justify-content:space-between;gap:4px;border:0;margin-top:12px;flex-wrap:wrap}
+.book-tabs button,.quick-notes button {min-height:44px;padding:6px clamp(8px,2.4vw,14px);font:620 14px var(--font);border:1px solid #d9dede;background:white;border-radius:24px;white-space:nowrap;letter-spacing:-.04em}
+.book-tabs button[aria-selected=true] {background:var(--ink);color:white;border:1px solid var(--ink)}
+.saved-grid .saved-item a>div {padding:0}
+.saved-grid .saved-item .icon-button {inset:6px 6px auto auto;background:#fffffff2;border-radius:50%;width:44px;height:44px}
+.saved-grid .saved-item h3 {font:770 17px/1.35 var(--font);letter-spacing:-.035em}
+.saved-grid .saved-item .recipe-thumb {aspect-ratio:1.1;border-radius:14px}
+.saved-grid .saved-item .book-vessel,.meal-symbol {display:grid;place-items:center;background:#f4f5ef}
+.book-vessel .icon,.meal-symbol .icon {width:44%;height:auto;stroke-width:1.15}
+.saved-grid .saved-item:last-child:nth-child(odd) .icon-button {top:calc(50% - 22px);right:0}
+.saved-grid .saved-item:last-child:nth-child(odd) a>div {padding-right:48px}
+img[src$="beef-pot-rice.webp"] {object-position:85% center}
+.book-refs {margin:12px 0}
+.book-refs a {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:16px;font-weight:720}
+.book-refs small {display:block;color:var(--muted);font-size:13px;font-weight:520;margin-bottom:4px}
+.book-refs .icon {width:18px;height:18px}
+.meal-tip {background:var(--green-soft);margin-top:16px;padding:4px 14px 14px;border-radius:14px}
+.meal-tip a {font-size:14px;font-weight:630}
+.meal-tip p {font-size:16px;color:var(--ink);margin:0;overflow-wrap:anywhere}
+.tip-choices,.record-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tip-choices button,#changed-step button {min-height:44px;border:1px solid #d2ded4;border-radius:10px;padding:8px;background:white;font-size:15px;font-weight:680}
+.tip-choices [aria-pressed=true],#changed-step button {background:#205346;color:white;border-color:#205346}
+#changed-step {scroll-margin:88px 0 150px}
+#changed-step summary {padding:11px 0;min-height:44px;color:#205346;font-size:15px;font-weight:690;cursor:pointer}
+#changed-step h3 span,.step-summary {font:740 14px var(--font);color:#205346}
+#changed-step button {margin-top:8px;width:100%}
+.log-recipe {justify-content:center;min-height:48px;margin-top:14px;font-weight:720}
+.meal-entry {display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.meal-entry .entry {min-width:0;flex:1;border:0}
+.meal-entry .icon-button {flex:none;margin-right:-6px}
+.meal-entry .icon-button .icon {width:19px;height:19px}
+.meal-symbol {border-radius:14px;width:68px;height:68px;flex:none}
+.meal-log .entry p {white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:14px}
+.record-fields {grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.record-fields .field {min-width:0}
+.record-fields .input {display:block;margin-top:8px;max-width:100%;min-width:0;min-height:48px;appearance:none}
+#record-form .rating {position:relative;cursor:pointer}
+#record-form .rating input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#record-form .rating:has(:checked),.quick-notes button[aria-pressed=true] {background:var(--accent-soft);border-color:#a68c2b;font-weight:740}
+#record-form .rating:focus-within {outline:2px solid var(--green);outline-offset:2px}
+#record-form fieldset {min-width:0}
+.quick-notes {display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.quick-notes button {font-size:14px}
+@media (max-width:374px) {
+  .book-tabs button,.quick-notes button {padding-inline:6px;font-size:13px}
+  .record-fields .input {padding-inline:6px}
+  .meal-add {padding-inline:12px}
+}
+.meal-actions {display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;align-items:stretch}
+.meal-actions .log-recipe {margin:0;padding:0 12px;background:var(--subtle);color:var(--ink);font-size:14px;border-radius:12px}
+.meal-actions .shopping-notice {grid-column:1/-1;grid-row:1;margin:0}
+.meal-actions .button {margin:0;min-width:0;padding-inline:6px;word-break:keep-all}
+@media(max-width:359px){
+  .meal-actions .log-recipe .icon {display:none}
+  .meal-actions .button {font-size:14px}
+}
+#record-form fieldset {margin:10px 0 0;padding:0;border:0}
+#record-form .field {margin-top:16px}
+#record-form .field:first-child {margin-top:4px}
+#record-form .record-fields .field {margin-top:16px}
+#record-form .field-label {margin:0;padding:0}
+#record-form .ratings {margin-top:8px}
+#record-form textarea.input {min-height:76px;padding-block:10px}
+#record-form .form-footer {margin-top:16px}
+#record-form .input {min-height:48px}
+#record-form .rating {min-height:66px;gap:3px}
+.book-tabs button {min-width:44px}
+#main:has(.meal-tip) .recipe-thumb-large {aspect-ratio:1.8}
+.meal-tip .icon {flex-shrink:0}
+.confirm-tip {display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:#205346}
+.confirm-tip input {width:20px;height:20px;accent-color:#205346}

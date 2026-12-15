@@ -86,3 +86,35 @@
 ## 달항아리 양념 찬장
 
 `moon-jar.png`는 2026년 12월 14일 우리집 한끼의 달항아리 찬장 시안에 사용한 1254×1254 투명 배경 원본이다. 직접 제작한 시안의 `assets/jar.png`를 사용한다. 양념 이름은 동해독도로 화면에 별도로 그린다. 자개문에는 기존 `peony.png`를 쓴다. 동해독도, 페이퍼로지, Wanted Sans의 라이선스는 `webfonts/`에 포함한다.
+
+## 소고기 버섯솥밥 · B-28
+
+`beef-pot-rice.webp`는 사용자가 지정한 [달항아리 시안](https://hankki-dalhangari.eongyeonglee95.chatgpt.site) v1의 `assets/sot.webp` 원본이다. 1983×793 이미지를 홈과 레시피북에서 그릇 중심으로 배치하고 ‘AI 예시’로 표시한다. 전문가 원문에 실린 사진으로 소개하지 않는다.
+
+## 오늘 한끼 대표 사진 · B-29
+
+2026년 12월 15일 [공용 사진 규약](../../PHOTO_GUIDE.md)에 맞춰 내장 ImageGen으로 세 장을 만들었다. 위 솥밥 원본을 매번 첨부했다. [생성 당시의 메뉴별 프롬프트와 원본 파일명](home/prompts-v1.json)은 이력을 확인할 때 쓴다. 다음 작업은 공용 규약에서 시작한다.
+
+| 요리 | 오늘 한끼 파일 | 레시피 ID |
+|---|---|---|
+| 간장 닭다리구이 | [soy-chicken.jpg](home/soy-chicken.jpg) | `preview-chicken` |
+| 소고기 버섯솥밥 | [beef-pot-rice.webp](beef-pot-rice.webp) · 기준 사진 유지 | `house-beef-pot-rice` |
+| 배추 된장국 | [cabbage-soup.jpg](home/cabbage-soup.jpg) | `preview-cabbage` |
+| 달걀볶음밥 | [egg-rice.jpg](home/egg-rice.jpg) | `egg-rice-wtable` |
+
+새 사진 세 장은 1586×992 PNG에서 1120×700 JPEG로 내보냈다. 오늘 한끼의 대표 사진과 추천 목록에 연결하고 ‘AI 예시’를 표시한다. 레시피북과 개인 사진은 유지한다. 이 네 레시피 외에는 기존 사진을 사용한다.
+
+## 오늘 한끼 대표 사진 비교
+
+아래는 **교체 전** B-29 진단 기록이다. 2026년 12월 15일 미리보기의 기본 예시 가족으로 확인했다. 추천 순서는 재료와 기록에 따라 달라진다. 화면 폭 390px에서 대표 사진은 모두 350×219px이고 색상 필터는 없다.
+
+| 순서와 캡처 | 실제로 불러온 사진 | 보이는 차이 |
+|---|---|---|
+| [1/4 간장 닭다리구이](../../reviews/B-29/2026-12-15-photo-sources/1.png) | `soy-chicken-thumb.jpg` 720×450 | 비스듬히 내려다본 접시와 회색 식탁이 가로 틀에 들어간다. |
+| [2/4 소고기 버섯솥밥](../../reviews/B-29/2026-12-15-photo-sources/2.png) | `beef-pot-rice.webp` 1983×793 | 오른쪽의 솥을 중심으로 왼쪽에 식탁이 보인다. |
+| [3/4 배추 된장국](../../reviews/B-29/2026-12-15-photo-sources/3.png) | `tableware/doenjang-soup.jpg` 418×418 | 연녹색 바닥에서 수직으로 찍은 냄비다. 위아래가 잘린다. |
+| [4/4 달걀볶음밥](../../reviews/B-29/2026-12-15-photo-sources/4.png) | `egg-rice.jpg` 720×720 | 흰 그릇의 위아래가 잘려 노란 밥이 화면을 거의 채운다. |
+
+달걀볶음밥에는 같은 이름의 사진이 두 장 있다. [레시피 목록](../catalogue.js)의 외부 레시피에는 [기존 프롬프트](menu-prompts.json)로 만든 [흰 그릇 사진](egg-rice.jpg)이 지정돼 있다. [홈 사진 선택 함수](../app.js)의 `recipeImage`가 이 사진을 먼저 쓰고 [가로 틀](../identity.css)에 맞춰 원본 높이의 62.5%만 보여 준다.
+
+요리 폴더에서 `npm run photo:dish -- "달걀볶음밥" --course 한끼 --brief`를 실행하면 [현재 생성 규칙](../../lib/dish-photo.mjs)이 고른 [파란 테두리 그릇](tableware/egg-rice.jpg)과 지시문을 확인할 수 있다. 이 명령은 이미지를 만들지 않는다. [서버](../../lib/thumbnails.mjs)도 같은 이름의 기본 사진이 있으면 그 경로부터 반환한다. 생성 문구만 바꿔도 홈에 지정된 사진은 그대로 남는다.

@@ -4,6 +4,10 @@
 
 [달항아리 네 시안과 자개문](moon-table.md) · [직접 눌러 보기](http://127.0.0.1:4176/prototypes/moon-table/)
 
+## 오늘 한끼 · 레시피북 · 식사 기록 · B-28
+
+2026년 12월 15일 [앱 미리보기](http://127.0.0.1:4185/#home)에 세 화면을 연결했다. 저장한 요리는 레시피북에, 실제로 먹었다고 남긴 끼니는 달력에 보인다. [콩나물밥 메모를 솥밥에 쓰는 과정](meal-book.md) · [검수 화면](../reviews/B-28.json). 아래 B-26과 B-27은 운영 v42 기준이다.
+
 ## 오늘 한끼 v2 · B-26과 B-27
 
 [운영 홈](https://our-table.fly.dev/#home) · [예시 미리보기](http://127.0.0.1:4185/#home) · [첫 화면](../reviews/B-26/2026-12-14-fly-v42/chromium-stocked.png) · [재료와 최근 식탁](../reviews/B-26/2026-12-14-fly-v42/webkit-lower-390.png) · [추천 이유](home-reasons.md) · [검수 결과](../reviews/B-26.json)

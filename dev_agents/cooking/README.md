@@ -3,6 +3,8 @@
 PLUS US 요리 Agent 실습 폴더. 집·회사 어디서든 이어서 작업할 수 있게 git에 올린다.
 둘이서은퇴(retire-together) 제품과는 관계없는 개인 실습이다.
 
+[오늘 한끼 사진 규약](PHOTO_GUIDE.md)에서 Codex와 Claude가 함께 쓰는 기준 사진, 메뉴별 생성 문구와 검수 방법을 확인한다.
+
 ## 모바일 시안 (2026-12-07)
 
 최신 요청은 **요리 검색 → 레시피 비교 → 조리 → 피드백 → 다음번에 다시 만들기**와 **내 레시피 직접 등록**이다. 이전 가족 일정형 목업과 별도로 [mobile/index.html](mobile/index.html)에 구현했다. 제품 범위는 [PRODUCT.md](PRODUCT.md), 화면 계약은 [.impeccable/surfaces/mobile.md](.impeccable/surfaces/mobile.md)에 있다.

@@ -15,6 +15,14 @@
     for (const name of names) ingredients.set(name, market + file + '.jpg');
   }
   const key = name => String(name || '').normalize('NFKC').replace(/\s+/g, '').toLowerCase();
+  // TD-01 · PHOTO_GUIDE.md. Match the recipe, even when another dish takes its place.
+  const homePhotos = new Map([
+    ['preview-chicken', 'assets/home/soy-chicken.jpg'],
+    ['house-beef-pot-rice', 'assets/beef-pot-rice.webp'],
+    ['preview-cabbage', 'assets/home/cabbage-soup.jpg'],
+    ['egg-rice-wtable', 'assets/home/egg-rice.jpg']
+  ]);
+  const homePhoto = recipeId => homePhotos.get(recipeId) || '';
   const surfaceNames=['apricot','sage','sky'];
   const tableDishes=new Map(Object.entries({
     간장두부조림:['soy-tofu','apricot'], 고등어구이:['grilled-mackerel','sage'], 김치양배추볶음:['kimchi-cabbage','sky'],
@@ -40,7 +48,7 @@
     if (kind === 'ingredient') return ingredients.get(k) || '';
     return tableSample(name) || (k === '간장닭조림' ? 'assets/soy-chicken-thumb.jpg' : '');
   }
-  const api = { key, preset, tableSample, tableSurface, basket: market + 'basket.jpg' };
+  const api = { key, preset, homePhoto, tableSample, tableSurface, basket: market + 'basket.jpg' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.FoodPhotos = api;
 })(typeof window !== 'undefined' ? window : null);

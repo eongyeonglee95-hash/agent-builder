@@ -103,7 +103,7 @@
   function mealPantry(pantry,mealDate){
     return {...pantry,ingredients:pantry.ingredients.filter(i=>!(P.freshness(i,mealDate)?.left<0))};
   }
-  function homePlan({recipes,eligible,family,pantry,entries,active,now=new Date(),mealDate=now}){
+  function homePlan({recipes,eligible,family,pantry,entries,active,now=new Date(),mealDate=now,suggestion,featuredKey}){
     const history=mealHistory(entries,recipes,now);
     const usable=mealPantry(pantry,mealDate);
     const options={family,pantry:usable,entries,now,limit:Infinity};
@@ -141,6 +141,14 @@
         take(item,item.recipe.course==='반찬'?'반찬으로는':item.recipe.course==='한끼'?'한 그릇으로':'다른 메뉴로');
       }
     }
+    // A relevant family tip may add one option. Turning the page never changes the shortlist.
+    const familiar=suggestion&&choices.find(item=>item.have.length&&suggestion(item.recipe));
+    const picks=[...new Set([lead,familiar,...alternatives.map(a=>a.item)].filter(Boolean))];
+    const featured=picks.find(item=>item.key===featuredKey)||lead;
+    const otherPicks=picks.filter(item=>item!==featured).map(item=>({
+      item,label:alternatives.find(a=>a.item===item)?.label||'오늘의 추천'
+    }));
+    if(familiar)seen.add(familiar.key);
     // Check every variant before grouping. A different source for the same dish may need shopping.
     const stocked=new Set(usable.ingredients.map(i=>P.key(i.name)));
     const readyRecipes=stocked.size?recipes.filter(r=>{
@@ -159,8 +167,8 @@
       records.push(h);
       if(records.length===3)break;
     }
-    const reasons=lead?why(lead,history,now,usable):[];
-    return {lead,reasons:reasons.slice(0,2),detailReasons:reasons.slice(2).map(reason=>reason.description),alternatives,omitted,ready,records};
+    const reasons=featured?why(featured,history,now,usable):[];
+    return {lead:featured,picks,reasons:reasons.slice(0,2),detailReasons:reasons.slice(2).map(reason=>reason.description),alternatives:otherPicks,omitted,ready,records};
   }
   const api={rank,dishKey,localDay,homePlan,mealPantry};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;

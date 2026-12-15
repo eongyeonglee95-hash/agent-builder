@@ -1,0 +1,30 @@
+// Keep the shared brief in PHOTO_GUIDE.md. This command has no network side effects.
+import { readFile, access } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
+const appearances = new Map([
+  ['달걀볶음밥', 'In a shallow off-white Korean ceramic bowl serve fluffy fried short-grain rice loosely mixed with tender scrambled egg curds, small cubes of pan-seared pink luncheon meat and fine scallion rings. Individual pearly rice grains, soft pale gold, no carrots or peas.'],
+  ['배추된장국', 'In a low dark earthenware Korean soup pot serve light tan, slightly cloudy doenjang broth with plenty of tender pale yellow and green napa cabbage leaves, translucent white cabbage stems, a few small tofu cubes and sliced scallion. The folded cabbage leaves are the focus. A light soup, no mushrooms, potatoes or chili.'],
+  ['간장닭다리구이', 'On a shallow ivory stoneware plate serve pan-grilled boneless chicken thighs, sliced across the grain, browned and lightly glazed with a thin amber soy sauce, with a few charred lengths of green onion and softened onion wedges. Realistic caramelized edges and moist cooked meat. No rice on the plate.']
+]);
+
+const {positionals, values} = parseArgs({options:{appearance:{type:'string'}},allowPositionals:true});
+const dish = positionals[0]?.trim();
+const appearance = values.appearance?.trim() || appearances.get(dish?.replace(/\s+/g, ''));
+if (positionals.length !== 1 || !dish || !appearance) {
+  console.error('메뉴명과 완성 모습을 입력해 주세요. 예) npm run photo:home -- "감자조림" --appearance "간장에 졸인 감자를 백자 접시에 담는다."');
+  process.exit(1);
+}
+const source = new URL('../PHOTO_GUIDE.md', import.meta.url);
+const guide = await readFile(source,'utf8');
+const template = guide.match(/^```home-photo\r?\n([\s\S]*?)^```\s*$/m)?.[1];
+if (!template?.includes('{{dish}}') || !template.includes('{{appearance}}')) {
+  throw Error('PHOTO_GUIDE.md의 home-photo 문단과 두 자리표시자를 확인하세요.');
+}
+const asset = guide.match(/^!\[[^\]]*\]\((mobile\/assets\/[^)]+)\)/m)?.[1];
+if (!asset) throw Error('PHOTO_GUIDE.md에서 기준 사진을 찾지 못했습니다.');
+const reference = fileURLToPath(new URL(asset, source));
+await access(reference);
+const prompt = template.trim().replace(/{{(dish|appearance)}}/g, (_,key) => key==='dish' ? dish : appearance);
+console.log(JSON.stringify({reference,prompt},null,2));
