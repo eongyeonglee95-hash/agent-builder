@@ -5,7 +5,7 @@ PLUS US 요리 Agent 실습 폴더. 집·회사 어디서든 이어서 작업할
 
 [우리집 한끼 서비스 고도화 가이드](SERVICE_GUIDE.md)에서 레시피 개인화 원칙과 가족 공유 범위, 개발 순서, 외부 베타 전 점검·복구 방법을 확인한다. 현재 한 가족용 서버는 [배포 가이드](DEPLOY.md)를 따른다.
 
-[오늘 한끼 사진 규약](PHOTO_GUIDE.md)에서 Codex와 Claude가 함께 쓰는 기준 사진, 메뉴별 생성 문구와 검수 방법을 확인한다.
+[오늘 한끼 사진 규약](PHOTO_GUIDE.md)에서 Codex와 Claude가 함께 쓰는 가족 사진 선택 순서와 검수 방법을 확인한다. [앱 미리보기](http://127.0.0.1:4185/#home)에서는 한 가지 추천과 지난 기록을 먼저 보여 준다.
 
 [오늘 한끼 앱 전용 덱](https://hankki-tonight.eongyeonglee95.chatgpt.site/#home)에서 한 장씩 보거나 [두 요리를 나란히](https://hankki-tonight.eongyeonglee95.chatgpt.site/#compare) 볼 수 있다. [냉장고, 추천, 가족 기록과 사진 교체](docs/tonight.md)는 예시 가족으로 시험한다.
 

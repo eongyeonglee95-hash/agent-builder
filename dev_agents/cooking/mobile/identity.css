@@ -87,70 +87,72 @@ body:has(.brand-header) .desktop-brand {display:none}
 .home-feed {display:flex;flex-direction:column;gap:24px}
 .home-feed section {min-width:0}
 .home-feed h2 {font:850 18px/1.35 var(--font);letter-spacing:-.04em;text-wrap:pretty}
-.home-feed .lead-dish h2 {font-size:24px;font-weight:900;line-height:1.26;margin-bottom:13px;overflow-wrap:anywhere}
-.home-feed .menu-visual {margin:0}
-.home-feed .menu-visual .recipe-thumb {width:100%;height:auto;aspect-ratio:1;border-radius:10px}
-.home-feed .menu-visual img {object-fit:cover}
-.home-feed .menu-visual img:is([src^="https://www.foodsafetykorea.go.kr/"],[src^="assets/market/fsk-"]) {object-position:center bottom}
-.lead-photo {display:block;border-radius:14px}
-.lead-photo .menu-visual .recipe-thumb {aspect-ratio:8/5;border-radius:14px}
-.lead-photo .menu-visual img:is([src^="assets/home/"],[src$="/soy-chicken-thumb.jpg"]) {object-fit:contain}
-.lead-photo .recipe-thumb:not(.photo-ready) {background-size:300% auto}
-.home-feed .thumb-credit {inset:auto auto 8px 8px;background:#191c1ec9;color:white;line-height:1.3}
-.home-feed .menu-time {display:flex;flex-wrap:wrap;gap:4px 16px;font:620 14px/1.5 var(--font);color:#41474b;margin:11px 0 9px}
-.menu-time span,.menu-why li {display:inline-flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}
-.menu-time .icon {width:17px;height:17px;color:#595f61}
-.menu-why {display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
-.menu-why li {font:650 13px/1.45 var(--font);padding:4px 9px;border-radius:7px;color:#40484b;background:var(--subtle);word-break:keep-all;font-variant-numeric:tabular-nums}
-.menu-why .icon {width:15px;height:15px;stroke-width:1.9}
-.menu-why [data-kind="tomorrow"] {color:#78520c;background:var(--accent-soft)}
-.menu-why :is([data-kind="today"],[data-kind="over"]) {color:#813705;background:#ffe3cb}
-.menu-why [data-kind="ready"] {color:#345a44;background:var(--green-soft)}
-.menu-why [data-kind="ready"] .icon {stroke-width:2.5}
+.home-feed .lead-dish h2 {
+  font:870 clamp(29px,8.8vw,36px)/1.22 var(--font);letter-spacing:-.053em;word-break:keep-all;overflow-wrap:anywhere
+}
+.lead-dish h2 a {display:flex;align-items:center;min-height:44px;min-width:44px}
+.lead-photo {display:block;margin:12px 0}
+.lead-photo img,.logged-photo {display:block;margin-inline:auto;max-width:100%;max-height:clamp(195px,60vw,310px);width:auto;height:auto;border-radius:12px}
+.logged-photo {margin-bottom:16px}
+.family-thumb {display:block;width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none}
+.meal-log .family-thumb {width:62px;height:62px}
+.home-feed .menu-time {display:flex;flex-wrap:wrap;gap:2px 0;font:560 14px/1.5 var(--font);color:#60646a;margin:5px 0 6px}
+.menu-time span+span::before {content:"·";margin:0 7px;color:#747774}
+.stock-ready,.home-feed .section-heading .ready-more {color:#28624d;font-weight:680}
+.home-reason {font:540 16px/1.5 var(--font);word-break:keep-all;overflow-wrap:anywhere}
+.due-reason {display:flex;align-items:center;min-height:44px;width:fit-content;color:#91461b;font-weight:720}
+.finish-time:not(:empty) {display:block;margin:8px 0 0}
+.due-reason+.finish-time:not(:empty) {margin-top:-7px}
+.home-memory {display:grid;align-content:center;gap:3px;margin:14px 0 0;border-left:3px solid #efc83c;padding:1px 0 1px 12px;min-height:44px;overflow-wrap:anywhere}
+.home-memory small {font-size:14px;font-weight:580;color:#63625b}
+.home-reason:has(.due-reason+.finish-time:empty)+.home-memory {margin-top:5px}
+.home-memory strong {font:730 19px/1.4 var(--font);letter-spacing:-.028em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .home-feed .menu-check {display:block;font:500 13px/1.4 var(--font);color:var(--muted);margin:4px 0 0}
-.decision {display:flex;gap:8px;margin-top:14px}
-.decision .button.primary {flex:1;margin:0;background:#191a1b;font:800 16px/1.3 var(--font)}
-.decision .icon-button {width:48px;border:1px solid #d5dadd;border-radius:12px}
+.decision {display:flex;gap:8px;margin-top:19px}
+.decision .button.primary {flex:1;margin:0;background:#191a1b;font:800 16px/1.3 var(--font);border-radius:10px}
+.decision .icon-button {width:48px;border:1px solid #d5dadd;border-radius:10px}
 .decision .icon-button[aria-pressed=true] svg {fill:var(--accent)}
-.alternatives h2 {margin-bottom:4px}
-.dish-row {display:grid;grid-template-columns:56px minmax(0,1fr) 20px;align-items:center;gap:13px;padding:10px 0}
-.dish-row+.dish-row,.table-row+.table-row {border-top:1px solid var(--line)}
-.dish-row .thumb-credit {inset:auto auto 2px 2px;padding:1px 3px;font-size:10px;border-radius:4px}
-.dish-copy {display:grid;gap:1px;line-height:1.36;overflow-wrap:anywhere}
-.dish-copy small {font-size:13px;font-weight:700;color:#806020}
-.dish-copy strong,.table-row strong {font-size:16px;font-weight:800;letter-spacing:-.025em}
-.dish-copy>span,.table-row small,.table-row time,.skipped {font-size:13px;color:var(--muted)}
-.dish-row>.icon {width:18px;height:18px;justify-self:end;color:var(--muted)}
-.skipped {display:block;min-height:44px;padding:11px 0 8px;line-height:1.65;word-break:keep-all}
-.skipped strong {white-space:nowrap;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.dish-row {display:flex;align-items:center;gap:10px;padding:11px 0;min-height:49px}
+.dish-row+.dish-row {border-top:1px solid var(--line)}
+.dish-copy {display:flex;align-items:center;gap:3px 9px;flex-wrap:wrap;min-width:0;flex:1;line-height:1.4;overflow-wrap:anywhere}
+.dish-copy small,.dish-copy .menu-check {flex-basis:100%}
+.dish-copy small {font-size:14px;font-weight:600;color:#695228}
+.dish-copy strong,.table-row strong {font-size:16px;font-weight:750;letter-spacing:-.025em}
+.dish-copy .stock-ready {font-size:13px}
+.alt-time,.table-row small,.table-row time,.skipped {font-size:14px;color:var(--muted)}
+.alt-time {font-variant-numeric:tabular-nums}
+.skipped {display:block;min-height:44px;padding:11px 0 6px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.skipped strong {white-space:nowrap;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .home-feed section+section:not(.alternatives) {border-top:1px solid var(--line);padding-top:18px}
 .home-feed .alternatives+.priority {margin-top:-10px}
-.priority-items {display:flex;flex-wrap:wrap;gap:8px 6px;margin-top:13px}
+.priority-items {display:flex;flex-wrap:wrap;gap:0 20px;margin-top:6px}
 .priority-items a {
-  display:inline-flex;align-items:center;max-width:100%;gap:5px;min-height:44px;padding:7px 10px;
-  border-radius:22px;background:var(--subtle);font-size:14px;font-weight:720;overflow-wrap:anywhere
+  display:inline-flex;align-items:center;max-width:100%;gap:6px;min-width:44px;min-height:44px;
+  font-size:15px;font-weight:660;overflow-wrap:anywhere
 }
-.priority-items time {font-size:13px;color:#555d62;white-space:nowrap;font-variant-numeric:tabular-nums}
-.priority-items .urgent {background:#ffe3cb;color:#813705}
-.priority-items .urgent time {color:#a13e00}
-.home-feed .section-heading {margin:-9px 0 0;gap:4px}
-.home-feed .section-heading a {display:flex;align-items:center;gap:2px;min-height:44px;font-size:14px;font-weight:650;color:var(--muted);white-space:nowrap}
+.priority-items time {font-size:13px;color:#60646a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.priority-items .urgent time {color:#91461b;font-weight:750}
+.home-feed .section-heading {margin:-9px 0 0;gap:4px;flex-wrap:wrap;min-height:44px}
+.home-feed .section-heading a {display:flex;align-items:center;gap:2px;min-height:44px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
 .home-feed .section-heading .icon {width:15px;height:15px}
 .home-feed .recent-cook {margin-top:-8px}
 .table-row {display:flex;align-items:center;gap:8px}
-.table-row a {display:grid;grid-template-columns:45px minmax(0,1fr);flex:1;min-width:0;gap:8px;align-items:center;padding:12px 0}
-.table-row time {font-weight:600}
+.table-row a {display:grid;grid-template-columns:52px minmax(0,1fr);flex:1;min-width:0;gap:8px;align-items:baseline;padding:10px 0}
+.table-row time {font-weight:550}
 .table-row small,.table-row strong {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-.table-row button {min-height:44px;padding:0 11px;font:730 13px var(--font);border-radius:11px;background:var(--subtle)}
+.table-row button {min-height:44px;padding:0 3px;font:650 14px var(--font);color:#28624d}
+.meal-attachment {display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.meal-attachment img {width:62px;height:62px;object-fit:cover;border-radius:9px}
+.meal-attachment label,.meal-attachment button {display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;font:650 15px var(--font);color:#285346}
+.meal-attachment label:focus-within {outline:2px solid var(--green);outline-offset:3px}
+.meal-attachment button {color:var(--muted)}
+.meal-attachment small {flex-basis:100%;font-size:13px;color:var(--muted)}
+.meal-attachment small:empty {display:none}
 @media(max-width:355px) {
-  .home-feed {gap:18px}
-  .alternatives .dish-row {padding-block:8px}
-  .table-row a {grid-template-columns:40px minmax(0,1fr);gap:4px}
-  .menu-why li {padding-inline:7px}
-  .table-row button {padding-inline:8px}
-  .priority-items a {padding-inline:13px}
-  .priority-items:has(a:nth-child(4)):not(:has(a:nth-child(5))) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .priority-items:has(a:nth-child(4)):not(:has(a:nth-child(5))) a {justify-content:space-between}
+  .home-feed {gap:19px}
+  .home-feed .section-heading a {font-size:13px}
+  .table-row a {grid-template-columns:45px minmax(0,1fr);gap:4px}
+  .priority-items {column-gap:15px}
 }
 
 .fridge-chip .market-item-photo {
@@ -543,14 +545,10 @@ body:has(#order-dialog[open]) {overflow:hidden}
 }
 
 /* TD-01, SH-01, NT-01 · use one set of recipe and meal actions on all three screens. */
-.meal-cover {position:relative}
-.meal-pager {position:absolute;right:8px;bottom:8px;display:flex;align-items:center;background:#171c1dd9;color:white;border-radius:26px;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
-.meal-pager button {display:grid;place-items:center;width:44px;height:44px}
-.meal-pager .icon,.home-tip .icon,.meal-tip .icon,.meal-add .icon,.log-recipe .icon {width:18px;height:18px;flex:none}
-.home-tip,.log-recipe,.meal-tip a,.meal-tip>button {display:flex;align-items:center;gap:7px;min-height:44px;font-size:15px;color:#205346;text-align:left;overflow-wrap:anywhere}
-.home-tip,.meal-tip>button {font-weight:730}
-.home-tip .icon:last-child,.meal-tip a .icon:last-child {margin-left:auto}
-.home-feed .home-tip+.menu-time {margin-top:0}
+.meal-tip .icon,.meal-add .icon,.log-recipe .icon {width:18px;height:18px;flex:none}
+.log-recipe,.meal-tip a,.meal-tip>button {display:flex;align-items:center;gap:7px;min-height:44px;font-size:15px;color:#205346;text-align:left;overflow-wrap:anywhere}
+.meal-tip>button {font-weight:730}
+.meal-tip a .icon:last-child {margin-left:auto}
 .meal-heading {display:flex;align-items:center;gap:6px;margin:4px 0 14px}
 .meal-heading h2 {margin:0}
 .meal-heading .icon-button {color:var(--muted)}

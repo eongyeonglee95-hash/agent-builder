@@ -4,7 +4,6 @@ const FILES = ['./', './index.html', './styles.css', './market.css', './identity
 FILES.push('./assets/moon.svg', './assets/webfonts/BlackHanSans-logo.woff2', './assets/peony.png', './assets/moon-tide.png', './assets/cabinet-inlay.svg', './assets/webfonts/EastSeaDokdo.woff2', './assets/webfonts/Jua.woff2', './assets/webfonts/WantedSansVariable.woff2');
 FILES.push('./assets/spices-a.webp','./assets/spices-b.webp','./assets/spices-c.webp','./assets/family.webp');
 FILES.push('./meal-book.js','./assets/beef-pot-rice.webp');
-FILES.push('./assets/home/soy-chicken.jpg','./assets/home/cabbage-soup.jpg','./assets/home/egg-rice.jpg');
 const DISH_PHOTOS = ['soy-tofu', 'grilled-mackerel', 'kimchi-cabbage', 'doenjang-soup', 'tofu-stew', 'seaweed-soup', 'egg-rice', 'chicken-rice', 'sprout-rice', 'shiitake-beef', 'sprout-chives', 'surfaces'];
 FILES.push(...DISH_PHOTOS.map(name => './assets/tableware/' + name + '.jpg'));
 FILES.push('./moon-spice.js','./moon-spice.css','./assets/moon-jar.png','./assets/webfonts/Paperlogy-7Bold.woff2');

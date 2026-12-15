@@ -103,7 +103,7 @@
   function mealPantry(pantry,mealDate){
     return {...pantry,ingredients:pantry.ingredients.filter(i=>!(P.freshness(i,mealDate)?.left<0))};
   }
-  function homePlan({recipes,eligible,family,pantry,entries,active,now=new Date(),mealDate=now,suggestion,featuredKey}){
+  function homePlan({recipes,eligible,family,pantry,entries,active,now=new Date(),mealDate=now,suggestion}){
     const history=mealHistory(entries,recipes,now);
     const usable=mealPantry(pantry,mealDate);
     const options={family,pantry:usable,entries,now,limit:Infinity};
@@ -118,9 +118,9 @@
     const alternatives=[];
     if(lead){
       seen.add(lead.key);
-      const take=(item,label)=>{
+      const take=item=>{
         if(item&&!seen.has(item.key)&&alternatives.length<2){
-          alternatives.push({item,label});
+          alternatives.push({item});
           seen.add(item.key);
         }
       };
@@ -131,24 +131,22 @@
           .sort((a,b)=>a.f.left-b.f.left);
         const stockedSoup=soups.filter(i=>!P.match(i.recipe,usable).missing.length);
         const firstDue=urgent.find(({i})=>stockedSoup.some(item=>item.have.includes(P.key(i.name))));
-        take((firstDue&&stockedSoup.find(item=>item.have.includes(P.key(firstDue.i.name))))||stockedSoup[0]||soups[0],'국물이 당기면');
+        take((firstDue&&stockedSoup.find(item=>item.have.includes(P.key(firstDue.i.name))))||stockedSoup[0]||soups[0]);
       }
       const timed=choices.filter(i=>i!==lead&&Number.isFinite(i.recipe.minutes)&&i.recipe.minutes>0);
-      take(timed.sort((a,b)=>a.recipe.minutes-b.recipe.minutes)[0],'가장 빨리');
-      take(choices.find(i=>!seen.has(i.key)&&i.liked),'지난번에 맛있었던 것');
+      take(timed.sort((a,b)=>a.recipe.minutes-b.recipe.minutes)[0]);
+      take(choices.find(i=>!seen.has(i.key)&&i.liked));
       for(const item of choices){
         if(alternatives.length===2)break;
-        take(item,item.recipe.course==='반찬'?'반찬으로는':item.recipe.course==='한끼'?'한 그릇으로':'다른 메뉴로');
+        take(item);
       }
     }
-    // A relevant family tip may add one option. Turning the page never changes the shortlist.
-    const familiar=suggestion&&choices.find(item=>item.have.length&&suggestion(item.recipe));
-    const picks=[...new Set([lead,familiar,...alternatives.map(a=>a.item)].filter(Boolean))];
-    const featured=picks.find(item=>item.key===featuredKey)||lead;
-    const otherPicks=picks.filter(item=>item!==featured).map(item=>({
-      item,label:alternatives.find(a=>a.item===item)?.label||'오늘의 추천'
-    }));
-    if(familiar)seen.add(familiar.key);
+    const familiar=suggestion&&choices.find(item=>item!==lead&&item.have.length&&suggestion(item.recipe));
+    if(familiar&&!seen.has(familiar.key)){
+      alternatives.unshift({item:familiar});
+      seen.add(familiar.key);
+    }
+    for(const alt of alternatives)alt.ready=shoppingReason(alt.item.recipe,usable)?.kind==='ready';
     // Check every variant before grouping. A different source for the same dish may need shopping.
     const stocked=new Set(usable.ingredients.map(i=>P.key(i.name)));
     const readyRecipes=stocked.size?recipes.filter(r=>{
@@ -158,7 +156,15 @@
       return !P.match(r,usable).missing.length;
     }):[];
     const ready=rank({...options,recipes:readyRecipes}).items;
-    ready.slice(0,2).forEach(item=>seen.add(item.key));
+    if(lead && ready.length && !alternatives.some(a=>a.ready)){
+      const option=ready.find(item=>eligible.includes(item.recipe));
+      if(option){
+        if(alternatives.length===3)seen.delete(alternatives.pop().item.key);
+        alternatives.push({item:option,ready:true});
+        seen.add(option.key);
+      }
+    }
+    const moreReady=ready.filter(item=>!seen.has(item.key));
     if(omitted)seen.add(omitted.key);
     const records=[];
     for(const h of history){
@@ -167,8 +173,8 @@
       records.push(h);
       if(records.length===3)break;
     }
-    const reasons=featured?why(featured,history,now,usable):[];
-    return {lead:featured,picks,reasons:reasons.slice(0,2),detailReasons:reasons.slice(2).map(reason=>reason.description),alternatives:otherPicks,omitted,ready,records};
+    const reasons=lead?why(lead,history,now,usable):[];
+    return {lead,reasons:reasons.slice(0,2),detailReasons:reasons.slice(2).map(reason=>reason.description),alternatives,omitted,ready:moreReady,records,history};
   }
   const api={rank,dishKey,localDay,homePlan,mealPantry};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;

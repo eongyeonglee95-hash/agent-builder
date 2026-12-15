@@ -94,5 +94,40 @@
     }
     return {days,count,streak,throughYesterday};
   }
-  window.TableMeals={suggestion,notes,storageLabel,mealTime,homeCooking};
+  // Logged photos are local raster data. A recipe illustration is never evidence of a meal.
+  function photo(value){
+    return typeof value==='string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)?value:'';
+  }
+  function familyPhoto(r,history){
+    const dish=dishKey(r);
+    const log=history.find(h=>h.key===dish&&photo(h.entry.photo));
+    if(log)return log.entry.photo;
+    if(!r.external&&!r.house&&!r.public&&!r.sample)return photo(r.photo);
+    return '';
+  }
+  function memory(r,history){
+    const dish=dishKey(r),main=key(r.mainIngredients?.[0]||r.ingredients[0]?.name||'');
+    const previous=history.find(h=>h.key===dish);
+    if(previous)return previous;
+    // Show the actual source dish. Only connect a related meal when the main
+    // ingredient matches and a second ingredient is shared.
+    if(!main||['물','생수','쌀','밥','소금','설탕','식용유'].includes(main))return null;
+    const rest=new Set(r.ingredients.map(i=>key(i.name)).filter(k=>k!==main&&k!=='물'));
+    const seen=new Set();
+    return history.find(({entry:e,key:k,recipe:prior})=>{
+      if(seen.has(k))return false;
+      seen.add(k);
+      if(e.rating!=='good'||!prior||!(prior.ingredients||[]).length)return false;
+      if(key(prior.mainIngredients?.[0]||prior.ingredients[0].name)!==main)return false;
+      return prior.ingredients.some(i=>rest.has(key(i.name)));
+    })||null;
+  }
+  function dinnerTime(now,minutes){
+    if(now.getHours()<16||now.getHours()>=21||!Number.isFinite(minutes)||minutes<=0)return '';
+    const end=new Date(+now+minutes*60000);
+    if(today(end)!==today(now))return '';
+    const m=end.getMinutes();
+    return '지금 시작하면 저녁 '+(end.getHours()%12||12)+'시'+(m===30?' 반':m?' '+m+'분':'')+'쯤 먹어요.';
+  }
+  window.TableMeals={suggestion,notes,storageLabel,mealTime,homeCooking,photo,familyPhoto,memory,dinnerTime};
 })();

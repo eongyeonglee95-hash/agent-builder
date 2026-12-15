@@ -44,11 +44,11 @@ async function run(engine){
     console.log(engine.name(),'layout OK');
     await start('home');
     await expect($('#navigation a')).toHaveText(['오늘 한끼','냉장고','레시피북','식사 기록','우리 가족']);
-    await click('[aria-label="다음 추천"]');
-    await expect($('.lead-dish h2')).toHaveText(dish);
-    await expect($('.home-tip')).toContainText('콩나물밥 때처럼 양념장 따로');
+    await expect($('.meal-pager')).toHaveCount(0);
+    const riceRow=$('.alternatives .dish-row').filter({hasText:dish});
+    await expect(riceRow).toContainText('콩나물밥 때처럼 양념장 따로');
     await shot('home-rice');
-    await click('.decision button');await tab('shelf');
+    await riceRow.click();await click('.detail-title [data-action=bookmark]');await tab('shelf');
     await expect($('.book-tabs [aria-selected=true]')).toHaveText('저장한 레시피');
     await expect($('.saved-item h3').first()).toHaveText(dish);
     if(out)await expect($('#toast.visible')).toHaveCount(0);

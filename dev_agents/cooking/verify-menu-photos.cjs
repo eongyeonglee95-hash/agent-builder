@@ -1,4 +1,4 @@
-// Bring the two reported dishes and one public source photo into the real recommendation feed.
+// TD-01 stays text-only without family photos. Catalogue imagery remains labeled on search results.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -14,6 +14,7 @@ const filenames = {'fsk-579':'sprout-chives','fsk-722':'shiitake-beef'};
   const browser = await chromium.launch({channel:'chromium-headless-shell'});
   try {
     const context = await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Seoul',serviceWorkers:'block'});
+    await context.route('https://**/*', route => route.abort());
     await context.route('**/api/**', route => route.fulfill({json:
       new URL(route.request().url()).pathname === '/api/config' ? {sharing:false,login:false,signedIn:true} : {}
     }));
@@ -26,33 +27,29 @@ const filenames = {'fsk-579':'sprout-chives','fsk-722':'shiitake-beef'};
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date('2026-12-12T12:00:00+09:00'));
     await page.goto(base+'#home');
+    await expect(page.locator('.lead-dish')).toHaveCount(1);
+    await expect(page.locator('.home-feed img,.home-feed .thumb-credit')).toHaveCount(0);
     for (const recipe of records) {
-      const card = page.getByRole('link',{name:recipe.dish+' 레시피 보기',exact:true});
-      const img = card.locator('.recipe-thumb img');
-      await img.scrollIntoViewIfNeeded();
-      const sample = filenames[recipe.id];
-      await expect(img).toHaveAttribute('src',sample ? 'assets/tableware/'+sample+'.jpg' : recipe.photo);
-      if (sample) await expect(card.locator('.thumb-credit')).toHaveText('AI 예시');
-      await expect(card.locator('.recipe-thumb')).toHaveClass(/photo-ready/);
-      const result = await img.evaluate(el => {
-        const style = getComputedStyle(el);
-        return [el.naturalWidth>0,style.maskImage,style.transform,style.objectFit,getComputedStyle(el.parentNode).backgroundImage];
-      });
-      assert.deepEqual(result,[true,'none','none','cover','none'],recipe.dish);
-      if (!sample) await expect(img).toHaveCSS('object-position','50% 100%');
-    }
-    for (const recipe of records.filter(r => filenames[r.id])) {
       await page.goto(base+'#results?q='+encodeURIComponent(recipe.dish));
-      const image=page.locator('a.candidate-main').filter({hasText:recipe.dish}).first().locator('img');
-      await expect(image).toHaveAttribute('src','assets/tableware/'+filenames[recipe.id]+'.jpg');
+      const card=page.locator('a.candidate-main[href*="id='+recipe.id+'"]').first();
+      const img=card.locator('img');
+      await img.scrollIntoViewIfNeeded();
+      const sample=filenames[recipe.id];
+      await expect(img).toHaveAttribute('src',sample?'assets/tableware/'+sample+'.jpg':recipe.photo);
+      if(sample)await expect(card.locator('.thumb-credit')).toHaveText('AI 예시');
+      else await expect(card.locator('.thumb-credit')).toHaveCount(0);
+      await img.evaluate(el=>el.decode());
+      assert.deepEqual(await img.evaluate(el=>[el.naturalWidth>0,getComputedStyle(el).maskImage,getComputedStyle(el).transform]),[true,'none','none']);
     }
-    await page.goto(base+'#home');
-    await page.route(source.photo,route => route.abort());
+    await page.route(source.photo,route=>route.abort());
+    await page.goto(base+'#results?q='+encodeURIComponent(source.dish));
     await page.reload();
-    const failed = page.getByRole('link',{name:source.dish+' 레시피 보기',exact:true}).locator('.recipe-thumb');
+    const failed=page.locator('a.candidate-main[href*="id='+source.id+'"] .recipe-thumb').first();
     await failed.scrollIntoViewIfNeeded();
     await expect(failed).toHaveClass(/image-failed/);
-    assert.match(await failed.evaluate(el => getComputedStyle(el).backgroundImage),/surfaces\.jpg/);
-    console.log('PASS: both new dish photos, intact public source without a mask or second dish, and empty-tableware fallback');
+    await expect(failed.locator('img')).toHaveAttribute('src','assets/market/basket.jpg');
+    await page.goto(base+'#home');
+    await expect(page.locator('.home-feed img')).toHaveCount(0);
+    console.log('PASS family-only home, labeled samples, source photo and failure in search');
   } finally { await browser.close(); }
 })().catch(error => {console.error(error);process.exitCode=1;});

@@ -73,8 +73,9 @@ async function verifySummary(p){
   await expect(line).toHaveText('오늘 저녁');
   await expect(line).toHaveCSS('font-size','13px');
   await expect(line).toHaveCSS('color','rgb(107, 100, 85)');
-  await expect(p.locator('.priority-items a')).toHaveCount(2);
-  await expect(p.locator('.urgent time')).toHaveText(['D-0','D-1']);
+  await expect(p.locator('.priority-items a,.due-reason')).toHaveCount(2);
+  await expect(p.locator('.due-reason')).toContainText(/오늘까지|내일까지/);
+  await expect(p.locator('.priority-items')).not.toContainText((await p.locator('.due-reason').innerText()).split(' ')[0]);
   const bar=await p.locator('#header').boundingBox();
   assert.equal((await line.boundingBox()).y,bar.y+bar.height);
   await p.locator('[data-action="toggle-search"]').dispatchEvent('click');
@@ -87,7 +88,8 @@ async function verifySummary(p){
   await expect(p.locator('#search')).toHaveValue('찌개');
   await p.locator('[data-action="toggle-search"]').dispatchEvent('click');
   await p.clock.fastForward(100);
-  await expect(p.locator('.urgent time')).toHaveText(['D-0']);
+  await expect(p.locator('.urgent time,.due-reason')).toHaveCount(1);
+  await expect(p.locator('.urgent time,.due-reason')).toContainText(/오늘까지|D-0/);
   const name='닭다리살 <i>한 팩</i> '+'길게 쓴 식재료 '.repeat(4);
   await p.evaluate(({name,key})=>{
     const data=JSON.parse(localStorage.getItem(key));
