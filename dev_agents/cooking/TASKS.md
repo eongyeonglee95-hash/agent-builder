@@ -9,6 +9,7 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 
 | # | 할 일 | 담당 | 상태 | 건드리는 파일 | 단계 |
 |---|---|---|---|---|---|
+| B-31 | 오늘 한끼 추천과 장보기 분리 | Codex | 확인해 주세요 | v42 별도 브랜치 mobile/recommendations.js · app.js | ✓ 추천에서 주재료와 부족 개수를 확인하고 장보기 후보를 분리했다. → ✓ [로컬 검수](reviews/B-31.json) → [미리보기](http://127.0.0.1:4189/#home)에서 실제 기기 확인 후 [설명서](docs/v42-kitchen.md) 참고 |
 | B-17 | 우리집 한끼 디자인 시스템과 휴대폰 목업 | Codex | 확인해 주세요 | prototypes/hankki/, docs/hankki-design.md, reviews/B-17.json, reviews/B-17/ | ✓ [세 가지 조합](reviews/B-17/2026-12-13-moon/three.png) 비교 → ✓ 12/14 사용자 선택 [03 동해독도 · 주아](docs/hankki-design.md)를 다섯 메뉴와 기본 조합에 적용 → ✓ Chromium·WebKit에서 글꼴, 조합 복원, 기한 필터, HTML 파일 직접 열기 확인 → [휴대폰 시안](http://127.0.0.1:4176/prototypes/hankki/) 실제 기기 가독성 확인 |
 | B-16 | 오늘 한끼·냉장고 색상 비교 | Codex | 확인해 주세요 | prototypes/palette/, docs/color-guide.md, reviews/B-16.json, reviews/B-16/ | ✓ 기존 디자인 기록·해외 서비스 4곳과 현재 색상 확인 → ✓ [색상표와 명암비](docs/color-guide.md) 작성 → ✓ 같은 사진과 배치로 기존·청록·파랑·자주 비교 → ✓ Chromium 320·390·1260px 검수 → [로컬 목업](http://127.0.0.1:4176/prototypes/palette/?view=fridge&tone=teal)에서 배경과 강조색 선택 |
 | B-15 | FR-01 · 사진과 기한으로 보는 냉장고 | Codex | 확인해 주세요 | prototypes/fridge-directions.html, prototypes/fridge.css, prototypes/fridge.js, reviews/B-15.json, reviews/B-15/ | ✓ 네 가지 시안 중 1번 선택 → ✓ 선반과 3번 일괄 등록 연결(예시 재료·직접 입력) → ✓ 운영 화면과 비교 후 사진 축소·빨간 배지 제거·선반 아래 날짜 표시 → ✓ 빈자리에 재료 추가 연결 → ✓ Chromium 320·375·390·430px에서 예시 14개·21개 화면 검수 → [로컬 목업](http://127.0.0.1:4176/prototypes/fridge-directions.html#FR-01)에서 사진 크기와 기한 구분 확인 |

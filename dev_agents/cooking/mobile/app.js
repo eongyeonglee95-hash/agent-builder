@@ -621,18 +621,25 @@
   function homeCheck(item){
     return item.review.members.some(m=>m.allergens.length)?'<small class="menu-check">원문·제품 표시 확인</small>':'';
   }
+  function itemLink(item){
+    return item.check.length?'#cabinet?check='+encodeURIComponent(item.check[0]):homeRecipe(item.recipe);
+  }
   function leadDish(item,reasons){
     const r=item.recipe;
     return `<section class="lead-dish" data-key="${esc(item.key)}" aria-labelledby="menu-title-0">
       <h2 id="menu-title-0">${esc(item.dish)}</h2>
-      <a class="lead-photo" href="${homeRecipe(r)}" aria-label="${esc(item.dish)} 레시피 보기">${homePhoto(item)}</a>
+      <a class="lead-photo" href="${itemLink(item)}" aria-label="${esc(item.dish)} ${item.check.length?'재료 확인':'레시피 보기'}">${homePhoto(item)}</a>
       <p class="menu-time">${homeInfo(r,true)}</p>
       ${reasons.length?`<ul class="menu-why" aria-label="추천 이유">${reasons.map(reasonLabel).join('')}</ul>`:''}${homeCheck(item)}
-      <div class="decision"><a class="button primary" href="${homeRecipe(r)}">이걸로 할게요</a>${bookmark(r)}</div>
+      ${item.check.length?'<p class="menu-check">예상 기한이 지났어요. 포장에 적힌 날짜를 먼저 확인해 주세요.</p>':''}
+      <div class="decision"><a class="button primary" href="${itemLink(item)}">${item.check.length?'냉장고에서 확인':'이걸로 할게요'}</a>${bookmark(r)}</div>
     </section>`;
   }
   function dishRow(item,label){
-    return `<a class="dish-row" data-key="${esc(item.key)}" href="${homeRecipe(item.recipe)}">
+    const urgent=item.reasons.map(reason=>reason.label).join(' · ');
+    const need=item.missing.length>0?(item.missing.length>2?'재료 '+item.missing.length+'개 부족':item.missing.join('·')+' 필요'):'';
+    label=[urgent,need].filter(Boolean).join(' · ')||label;
+    return `<a class="dish-row" data-key="${esc(item.key)}" href="${itemLink(item)}">
       ${homePhoto(item)}<span class="dish-copy">${label?`<small>${esc(label)}</small>`:''}
       <strong>${esc(item.dish)}</strong><span>${homeInfo(item.recipe)}</span>${homeCheck(item)}</span>${icon('chevron')}</a>`;
   }
@@ -664,18 +671,19 @@
   }
   function home() {
     const now=new Date(),{meal}=nextMeal(now);
-    const {lead,reasons,alternatives,omitted,ready,records}=homePlan(now);
+    const {lead,reasons,alternatives,omitted,ready,records,shopping}=homePlan(now);
     return `<div id="TD-01" data-day="${P.today(now)}" data-meal="${meal}"><h2 class="sr-only">오늘의 추천</h2>
       <p class="today-line">${meal}</p>
       <form class="search-form" id="search-form" hidden><label class="sr-only" for="search">만들고 싶은 요리나 재료</label><input id="search" name="query" type="search" maxlength="80" placeholder="요리나 재료 검색" required enterkeyhint="search" autocomplete="off"><button aria-label="레시피 찾기" type="submit">${icon('search')}</button></form>
       ${state.active?`<a class="resume-row" href="#cook">${icon('pan')}<span><strong>${esc(state.active.title)}</strong><small>${(state.active.step||0)+1}단계부터 계속</small></span>${icon('chevron')}</a>`:''}
       <div class="home-feed">
-      ${lead?leadDish(lead,reasons):`<div class="notice"><p>새로 추천할 메뉴가 아직 없어요.</p><a class="text-button" href="#family">가족 입맛 보기</a> · <a class="text-button" href="#create">내 레시피 등록 ${icon('plus')}</a></div>`}
+      ${lead?leadDish(lead,reasons):shopping.length?`<div class="notice"><p>냉장고에 주재료가 없거나 더 필요한 재료가 많아요.</p><a class="text-button" href="#cabinet">냉장고 확인</a></div>`:`<div class="notice"><p>새로 추천할 메뉴가 아직 없어요.</p><a class="text-button" href="#family">가족 입맛 보기</a> · <a class="text-button" href="#create">내 레시피 등록 ${icon('plus')}</a></div>`}
       ${alternatives.length||omitted?`<section class="alternatives">${alternatives.length?'<h2>아니면 이건 어때요</h2>':''}
         ${alternatives.map(({item,label})=>dishRow(item,label)).join('')}${omitted?excludedDish(omitted):''}</section>`:''}
       ${priorityShelf(now)}
       ${ready.length?`<section class="ready-dishes"><div class="section-heading"><h2>장 안 보고 바로</h2>
         <a href="#results?from=ready">전체 ${ready.length}개 ${icon('chevron')}</a></div>${ready.slice(0,2).map(item=>dishRow(item)).join('')}</section>`:''}
+      ${shopping.length?`<section class="shopping-dishes"><h2>장보면 가능</h2>${shopping.slice(0,3).map(item=>dishRow(item)).join('')}</section>`:''}
       ${recentTable(records,now)}
       </div></div>`;
   }
@@ -901,6 +909,11 @@
     document.body.classList.toggle('moon-screen',page==='cabinet');
     header.innerHTML=top?brandHeader(page,params,Boolean(previousSearch))
       :`<a class="icon-button" href="${back[page]||'#home'}" aria-label="이전 화면">${icon('back')}</a><div class="header-title">${titles[page]||'우리집 한끼'}</div><a class="icon-button" href="#home" aria-label="요리 찾기 홈">${icon('search')}</a>`;
+    const check=page==='cabinet'&&params.get('check');
+    if(check){
+      pantryOpen=P.key(check);
+      history.replaceState(history.state,'','#cabinet');
+    }
     const moonPosition=!scroll&&moon.snapshot();
     const keepDoorsOpen=!scroll&&(document.querySelector('.inlay.is-open')||
       (page==='cabinet'&&document.querySelector('.scan-review, .scan-progress')));
@@ -916,12 +929,13 @@
     }
     if(page==='home')connectHome();
     moon.mount(moonPosition);
-    if(keepDoorsOpen)setDoors(main.querySelector('.inlay'),true);
+    if(keepDoorsOpen||check)setDoors(main.querySelector('.inlay'),true);
     window.FoodPhotos.observe(main);
     const active=['notes','entry','feedback'].includes(page)?'notes':['shelf','create'].includes(page)?'shelf':['shopping','cabinet'].includes(page)?'pantry':['family','pantry'].includes(page)?page:'home';
     document.querySelector('#navigation').innerHTML=[['home','plate','오늘 한끼'],['pantry','fridge','냉장고'],['notes','book','먹은 기록'],['shelf','recipe','우리집 손맛'],['family','people','우리 가족']].map(([key,symbol,label])=>`<a href="#${key==='pantry'?'cabinet':key}" ${active===key?'aria-current="page"':''}><span class="nav-icon">${icon(symbol)}</span>${label}</a>`).join('');
     document.title=`${titles[page]||({notes:'내 요리 노트',shelf:'내 레시피'}[page])||'오늘 한끼'} · 우리집 한끼`;
     if (scroll) window.scrollTo({top:0,behavior:'instant'});
+    if(check)main.querySelector('.fridge-panel')?.scrollIntoView({block:'center'});
     if(page==='home'&&params.has('search')){
       history.replaceState(history.state,'','#home');
       header.querySelector('[data-action="toggle-search"]').click();
