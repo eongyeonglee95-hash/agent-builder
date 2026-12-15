@@ -1,0 +1,33 @@
+{
+  "revision": "2026-12-15-restore",
+  "reviewedAt": "2026-12-15T10:38:37+09:00",
+  "reviewer": "Codex",
+  "url": "http://127.0.0.1:4189/#home",
+  "environment": "로컬 예시 재고 · Chromium과 WebKit · 320·390·430·1280px",
+  "summary": "수정 전 v42로 복원했다. 운영 변경 없음.",
+  "blocked": false,
+  "findings": [
+    "세 휴대폰 화면에서 해물김치찌개 큰 사진과 달걀볶음밥·부대된장찌개 작은 사진이 모두 보인다. 메뉴명과 사진, 선택 버튼이 겹치지 않는다.",
+    "두 브라우저에서 사진 세 장의 원본 로드, 레시피 상세 이동, 냉장고 열기를 확인했다."
+  ],
+  "screenshots": [
+    {
+      "file": "B-36/2026-12-15-restore/home-390.png",
+      "caption": "복원한 오늘 한끼 · 390px"
+    },
+    {
+      "file": "B-36/2026-12-15-restore/home-320.png",
+      "caption": "복원한 오늘 한끼 · 320px"
+    },
+    {
+      "file": "B-36/2026-12-15-restore/home-430.png",
+      "caption": "복원한 오늘 한끼 · 430px"
+    }
+  ],
+  "checks": [
+    {
+      "id": "restored-home",
+      "label": "사진과 문구가 원하는 원래 모습인지 확인"
+    }
+  ]
+}

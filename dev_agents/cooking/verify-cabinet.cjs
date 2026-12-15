@@ -54,9 +54,6 @@ const widths=process.argv.slice(4).map(Number);
      await expect($('.cabinet-contents :is(.fridge-chip, .inlay-shelf li a)')).toHaveCount(n);
      await expect($('.cabinet-contents')).not.toHaveAttribute('inert','');
    };
-   await opened(5);
-   await $('.cabinet-enter b').tap();
-   await pg.reload();
    await closed();
    await expect($('.fridge-chip,.cabinet-row')).toHaveCount(0);
    await expect($('.cabinet-contents')).toHaveAttribute('inert','');
@@ -64,9 +61,7 @@ const widths=process.argv.slice(4).map(Number);
    const enter=await $('.cabinet-enter').boundingBox();
    if(width<=430)assert(enter.y+enter.height<=(await $('#navigation').boundingBox()).y,'covered button at '+width);
    const rect=await $('.cabinet-art').boundingBox();
-   await pg.mouse.move(rect.x+80,rect.y+10);
-   await closed();
-   await $('.cabinet-enter b').tap();
+   await pg.mouse.move(rect.x+80,rect.y-10);
    await opened(5);
    assert(pg.url().endsWith('#cabinet'));
    await expect($('.cabinet-contents')).toContainText('반 모');
@@ -100,11 +95,11 @@ const widths=process.argv.slice(4).map(Number);
    await $('.food-recipes').tap();
    await expect($('.results-heading')).toContainText('두부');
    await pg.getByRole('link',{name:'이전 화면'}).click();
-   await opened(5);
+   await closed();
    await $('.food-search').tap();
    await expect($('.results-heading')).toContainText('냉털 메뉴');
    await pg.getByRole('link',{name:'이전 화면'}).click();
-   await opened(5);
+   await closed();
    await pg.goto(base+'#pantry');
    await expect($('.spice-closed')).toBeVisible();
    await shot('pantry');
@@ -136,7 +131,7 @@ const widths=process.argv.slice(4).map(Number);
    await pg.reload();
    await moonClosed();
    await $('.cabinet-tabs a').first().click();
-
+   await $('.cabinet-enter').tap();
    await opened(5);
    await expect($('.fridge-comp-freezer .fridge-chip')).toContainText('한 모');
    await pg.goto(base+'#pantry');
@@ -161,15 +156,15 @@ const widths=process.argv.slice(4).map(Number);
    await opened(6);
    await pg.reload();
    await expect($('.cabinet-tabs')).toContainText('식재료 6');
-   await opened(6);
-
+   await closed();
+   await $('.cabinet-art').tap();
    await opened(6);
    await expect($('.cabinet-contents')).toContainText('양파');
    await shot('six');
    await $('.cabinet-tabs a').last().tap();
    await moonClosed();
    await pg.goBack();
-   await opened(6);
+   await closed();
    if(width!==430&&!safari){
      await pg.evaluate(()=>{
        const key='today-table-mobile-v1', data=JSON.parse(localStorage.getItem(key));
@@ -178,10 +173,7 @@ const widths=process.argv.slice(4).map(Number);
        localStorage.setItem(key,JSON.stringify(data));
      });
      await pg.reload();
-     await opened(13);
-     await $('.cabinet-enter').tap();
      await closed();
-     await shot('large-closed');
      const session=await ctx.newCDPSession(pg);
      const swipe=async (from,to)=>{
        for(let i=0;i<=6;i++){
@@ -191,8 +183,6 @@ const widths=process.argv.slice(4).map(Number);
        await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
      };
      await swipe([130,342],[130,275]);
-     await closed();
-     await $('.cabinet-enter').tap();
      await opened(13);
      await expect($('.food .fridge-shelf')).toHaveCount(4);
      await expect($('.food .shelf-pager')).toHaveCount(0);
@@ -200,7 +190,7 @@ const widths=process.argv.slice(4).map(Number);
        await pg.evaluate(()=>{
          const moves=document.querySelector('.lacquer').getAnimations({subtree:true}).filter(a=>a.transitionProperty==='transform');
          if(moves.length!==2)throw Error('both doors must swing');
-         for(const move of moves){move.pause();move.currentTime=110;}
+         for(const move of moves){move.pause();move.currentTime=475;}
        });
        // Pausing the animation advances its clock, not the network. Wait for the first shelf's images.
        if(out){
@@ -230,8 +220,8 @@ const widths=process.argv.slice(4).map(Number);
      await expect($('.hidden-shelf .inner-rail')).toBeVisible();
      await shot('many-jars');
      await $('.cabinet-tabs a').first().tap();
-     await opened(13);
-
+     await closed();
+     await $('.cabinet-enter').tap();
      await opened(13);
      await pg.goto(base+'#pantry');
      await expect($('.fridge-chip')).toHaveCount(13);
@@ -254,8 +244,6 @@ const widths=process.argv.slice(4).map(Number);
      await fresh.goto(base+'#cabinet');
      await expect(fresh.locator('.cabinet-tabs')).toContainText('식재료 0');
      await expect(fresh.locator('.cabinet-art .moon-tide')).toBeVisible();
-     await expect(fresh.locator('.cabinet-enter')).toHaveText('문 닫기');
-     await fresh.locator('.cabinet-enter').tap();
      if(out)await fresh.screenshot({path:out+'/empty-390.png',animations:'disabled'});
      await fresh.locator('.cabinet-art').tap();
      await expect(fresh.locator('.inlay-empty')).toContainText('담아 둔 재료가 없어요');

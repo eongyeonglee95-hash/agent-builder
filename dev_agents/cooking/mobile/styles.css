@@ -466,8 +466,7 @@ body:has(.registration-form) .toast { bottom:calc(var(--nav-height) + env(safe-a
 #recipe-options > summary { min-height:56px; padding-block:12px; }
 #recipe-options > summary small { display:inline; margin-left:8px; }
 
-body:has(.registration-form:not(#family-form)) .bottom-nav { display:none; }
-#family-form .registration-footer {position:static;transform:none;width:100%;padding:16px 0 0;margin-top:24px}
+body:has(.registration-form) .bottom-nav { display:none; }
 body:has(.registration-form) .toast { bottom:calc(116px + env(safe-area-inset-bottom)); }
 html:has(.registration-form) { scroll-padding-bottom:150px; }
 

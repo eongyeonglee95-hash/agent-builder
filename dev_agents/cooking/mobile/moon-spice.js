@@ -29,7 +29,7 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
       <img src="assets/moon-jar.png" alt="" draggable="false"><span class="jar-name">${text}</span></span>`;
   }
   function tabs(p,spicy,adding=false){
-    return `<nav class="cabinet-tabs moon-tabs" aria-label="냉장고 분류">
+    return `<nav class="cabinet-tabs moon-tabs" aria-label="찬장 선택">
       <a href="#cabinet" ${spicy?'':'aria-current="page"'}>식재료 <span>${p.ingredients.length}</span></a>
       <a href="#cabinet?tab=spices" ${spicy?'aria-current="page"':''}>양념 <span>${p.staples.length}</span></a>
       ${spicy?button('add',icon('plus')+'추가','moon-add','',label('양념 추가')+' aria-haspopup="dialog"'):
@@ -85,12 +85,12 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
       :front.length?button('basics',`기본 양념 ${front.length}개 담기`,'moon-cta below')
       :button('add','양념 추가','moon-cta below');
     return `<section class="cabinet moon-cupboard" data-day="${P.today()}">
-      <h2 class="tab-title">냉장고</h2>${tabs(p,true)}
+      <h2 class="sr-only">양념 찬장</h2>${tabs(p,true)}
       <div class="cabinet-top">
         ${button('door',doorIcon+'<b>문 열기</b>'+insideCount,'door-link','','aria-expanded="false" aria-controls="moon-inside"')}
         ${count>1?button('arrange','진열 순서','moon-text'):''}
       </div>
-      <section class="furniture" aria-label="냉장고 양념">
+      <section class="furniture" aria-label="자개 찬장">
         <div class="inside">
           <div class="hidden-shelf" id="moon-inside" inert>${shelf(inside,p,true)}</div>
           ${button('door','<i class="leaf left-door"></i><i class="leaf right-door"></i>','peony-doors','',label('모란 자개문 열기')+' aria-controls="moon-inside" aria-expanded="false"')}
