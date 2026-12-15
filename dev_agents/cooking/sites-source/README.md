@@ -1,0 +1,15 @@
+# 우리집 한끼 Sites 시안 보관본
+
+2026년 12월 15일 기준으로 각 Sites 저장소의 `dist/`에 있는 정적 파일을 보관한다. 배포 설정과 Git 이력은 포함하지 않는다.
+
+| 시안 | Sites 원본 커밋 | 파일 수 |
+|---|---|---:|
+| [hankki-moon-pantry](hankki-moon-pantry/dist/) | `bf9961007ed033da6513c1537976ce86bc69cae9` | 48 |
+| [our-table-feedback](our-table-feedback/dist/) | `191dad8de8d6eb0aa5c21fbc800270af1b691d08` | 40 |
+| [hankki-dalhangari](hankki-dalhangari/dist/) | `5cdcf5062a645e5711cadebd22f3704af590cd4d` | 46 |
+
+요리 폴더에서 아래 명령을 실행한 뒤 [로컬 미리보기](http://127.0.0.1:4191/)를 연다. 다른 시안은 명령의 폴더 이름을 바꿔서 확인한다.
+
+```sh
+python3 -m http.server 4191 --bind 127.0.0.1 --directory sites-source/hankki-moon-pantry/dist
+```

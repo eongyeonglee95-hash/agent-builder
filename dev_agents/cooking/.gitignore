@@ -13,3 +13,8 @@ mobile-site.tar.gz
 _workspace/
 # 별도 Git을 사용하는 Sites 작업 체크아웃. GitHub 보관본은 fridge-designs-source/
 prototypes/fridge-designs/
+
+# 각 Sites 작업 폴더는 자체 Git으로 관리하고 정적 파일은 sites-source/에 보관한다.
+/sites/hankki-moon-pantry/
+/sites/our-table-feedback/
+/sites/hankki-dalhangari/.sites-checkout/

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 76">
+<defs>
+ <linearGradient id="ink" x1="0" y1="0" x2=".9" y2=".75"><stop stop-color="#43746b"/><stop offset=".42" stop-color="#174d45"/><stop offset="1" stop-color="#103633"/></linearGradient>
+ <linearGradient id="ab" x1="0" y1=".2" x2="1" y2=".8"><stop stop-color="#62bbb0"/><stop offset=".27" stop-color="#d2f3d9"/><stop offset=".5" stop-color="#f8e4f1"/><stop offset=".73" stop-color="#c6b0eb"/><stop offset="1" stop-color="#8de1e7"/></linearGradient>
+ <path id="bloom" d="M0 -2C-8 -9 1 -14 2 -10Q5 -11 4 -6L1 -1Q9 -9 11 -4Q15 1 2 1Q12 1 10 6Q10 11 4 8L1 2Q4 11 0 11Q-5 12 -4 7L-1 2Q-8 11 -11 6Q-14 1 -2 0Q-13 -2 -9 -6Q-7 -10 0 -2" fill="url(#ab)"/>
+</defs>
+<path d="M23 3Q36 1 49 3L47 10Q48 12 53 15C78 31 71 55 53 67L51 72Q37 75 21 72L19 68C-6 52 -1 28 18 15Q26 11 25 9Z" fill="url(#ink)"/>
+<ellipse cx="36" cy="3.8" rx="12.7" ry="1.4" fill="#0b302b"/>
+<path fill="none" stroke="url(#ab)" stroke-width="1.6" d="M9 55Q24 51 36 38L46 29L57 27M27 46Q32 34 29 28M40 35Q46 37 52 35M18 53L33 54Q41 53 50 45"/>
+<path fill="url(#ab)" d="M23 48Q8 46 9 34Q21 37 23 48M25 49Q21 38 23 36Q29 40 25 49M31 38Q30 28 39 23Q41 31 31 38M33 53Q36 43 46 43Q40 52 33 53M31 55Q33 65 45 62Q42 56 31 55M18 55Q18 64 28 66Q29 59 18 55M48 29Q51 16 57 21Q56 28 48 29"/>
+<use href="#bloom" transform="translate(26 25) scale(.68)"/><use href="#bloom" transform="translate(54 36) scale(.89)"/><use href="#bloom" transform="translate(50 48) scale(.53)"/>
+<g fill="#ffe8af"><circle cx="26" cy="25" r="1.6"/><circle cx="54" cy="36" r="1.8"/><circle cx="50" cy="48" r="1.4"/></g><path fill="url(#ab)" d="M41 11Q41 17 46 17Q41 18 41 23Q40 18 36 17Q41 16 41 11"/>
+</svg>
