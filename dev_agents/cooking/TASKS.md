@@ -30,6 +30,7 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 | A-4 | 장보기 · 가족끼리 목록이 함께 바뀌는지 확인 | Codex | 테스트 | mobile/app.js, mobile/market.css, mobile/identity.css, mobile/shopping.js, mobile/sw.js, TASKS.md | ✓ 재고와 중복을 빼고 장보기 목록에 담기, 구매 후 냉장고로 옮기기 구현 · 84f1c9b → ✓ B-22 양념 찬장과 장보기 연결 · B-38 제철 재료 담기 검수 → 운영 버전에서 가족 간 목록 동기화 확인 → 두 휴대폰에서 구매한 재료가 냉장고에 보이는지 확인 |
 | B-12 | 양념 보관 위치와 남은 양, 장보기 연결 | Codex | 만드는 중 | mobile/seasoning.js, mobile/pantry.js(staples), mobile/app.js(양념 화면·냉장고), mobile/shopping.js, mobile/identity.css | ✓ 사용자 요청(12/11): "우리 조미료도" → 다듬기(B) 고름, "실물 느낌 나는 병이 좋으려나" → [디자인 노트 챌린지](https://claude.ai/artifact/N8wh4xCk2ieYPr75XbWFso#challenges) c005에 과정별로 적음 → ✓ 12/12 C안 선택 · FR-05 도자기 양념 24종과 빈 화면 적용 · 320/390px 로컬 캡처(reviews/B-12.json) → ✓ 12/13 직접 넣은 양념 도자기 12종 추가 · 이름별 연결과 선반 개수 확인 → ✓ 12/13 B안에 A안 색연필 질감 반영 · 양념 36종과 냉장고 양념 버튼 교체 · 로컬 320/390px 검수(pencil-v1) → ✓ 손짓과 효과선 제거 · 윤곽과 색 대비 강화 · 320/390px 검수(clear-v1) → ✓ 밥알 한 톨을 붙인 도자기 양념 36종 · 로컬 320/390px 검수(rice-v1) → ✓ 올리브유 병 변경 · 운영 배포(48d9ffb, Fly v36) · 320/390px 검수(fly-rice-v2) → ✓ 12/14 [초기 도자기](reviews/B-12/ceramic-v1/shelf.png)·[직접 추가](reviews/B-12/ceramic-v2/custom390.png)·[색연필](reviews/B-12/pencil-v1/shelf.png)·[그래픽](reviews/B-12/clear-v1/shelf.png) 비교 기록과 설명서 원본 갱신 → 디자인 노트 올려 주세요 · 휴대폰 확인 → 둘 곳 나누기 → 남은 양 세 단계 → 다 쓰면 장볼 것에(A-4와 같이) → 추천에 "간장만 사면 돼요" → 테스트·올리기 → 휴대폰 확인 |
 | D-5 | 사용설명서·개발 과정 PDF 계속 다듬기 (완료 처리 없음) | Codex | 계속 관리 | docs/team-guide.md(원본), docs/team-guide/(캡처), scripts/build-team-guide.py → docs/team-guide.html, docs/team-guide-날짜.pdf | ✓ 초판(12/11): 두부 한 모 장면으로 냉장고 → 메뉴 → 장볼 목록(시안) → 먹고 난 반응 → 다음 추천, 배포 앱 캡처, 단계마다 지금 사용 가능/시안/예정, 기획 고민 2개 → ✓ [HTML 아티팩트](https://claude.ai/artifact/SUCkPzB4hvCASnPDeJ1wnq) · A4 PDF 7쪽(docs/team-guide-2026-12-11.pdf), 사진과 설명이 같은 쪽인지 확인 → ✓ 12/15 [설명서 원본](docs/team-guide.md)에 B-40 집밥 달력 예시와 캡처 링크 추가. PDF는 12/11판 유지 → 팀원 피드백 반영 → 기능이 바뀔 때 캡처·설명 갱신 → 기획·디자인 결정과 Claude·Codex 개발·검증 과정 기록 → DB·RAG를 실제 사례로 설명 |
+| D-9 | 칸반에서 이번 개발과 이전 작업 구분하기 | Codex | 확인해 주세요 | ../../tools/taskboard/index.html · TASKS.md · docs/kanban.md · reviews/D-9* | ✓ B-48과 기존 카드 확인 → ✓ 현재 개발과 전체 작업 분리 → ✓ 기존 카드·검수 링크와 새 카드 표시 확인 → 첫 화면에 남긴 범위 확인 |
 
 > Claude 메모 (12/11): 사용자가 아이폰에서 A-10 확인함 — 사진 5장 중 5장 읽고 18개 넣기 성공(스크린샷). B-5로 냉장고 목록이 칩으로 바뀌어서 verify-multi-photo.cjs의 `.pantry-list li`는 `.fridge-chip`으로 바꿔야 해요. (갱신) Codex 커밋 01b78f8·배포로 B-5도 실제 주소에 올라갔어요. 고마워요.
 
@@ -89,6 +90,13 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 B-2 → A-13 → A-14 → A-15 → A-5 → B-3 → B-11 → D-6 → D-2 → D-3 → D-4 → D-7 → D-8
 
 ## 결정
+- 2026-12-16 [현재 개발](http://127.0.0.1:4176/#/agent/cooking?tab=tasks)에서 B-48과 B-47, 메뉴 선택·추천·장보기·기록을 먼저 본다. 아래 번호와 완료 카드는 [전체 작업](http://127.0.0.1:4176/#/agent/cooking?tab=all)에서 본다. [칸반 사용법](docs/kanban.md)
+- [칸반 접기] 이전 화면과 운영 버전 확인 · B-1 B-9 B-22 B-23 B-24 B-25 B-26 B-27 A-2 A-3 A-7
+- [칸반 접기] 냉장고와 레시피 후속 작업 · B-4 B-11 B-12 A-11 A-13
+- [칸반 접기] 쇼핑몰 연결과 영수증 · A-6 A-12 D-2 D-6
+- [칸반 접기] 검색과 외부 베타 · A-5 D-3 D-4 D-7 D-8
+- [칸반 접기] 설명서와 칸반 관리 · D-5 D-9
+- [칸반 접기] 기존 사용 점검과 깃허브 · C-1 C-2 C-3 C-4
 - 2026-12-16 개발 기준은 B-47 [우리집 한끼 · 백자와 식탁 기록](https://stitch.google.com/projects/747046202736251583)이다. [목업](http://127.0.0.1:4196/index.html#home)은 예시 데이터로 동작한다. 운영 앱과 실제 휴대폰 확인은 별도로 진행한다.
 - 2026-12-16 B-28·30·38·39와 B-41~46은 ‘이전 시안’에 보관했다. B-40은 집밥 연속 기록을 확인하는 기능 카드로 남겼다.
 - 2026-12-15 당시에는 B-41 [토마토 식탁](https://hankki-tonight.eongyeonglee95.chatgpt.site/?style=table#home)의 사진 구도를 선호했다. [추천 네 장](http://127.0.0.1:4189/?view=four#home)은 B-38, 4185는 레시피북·식사 기록 비교안, Fly v42는 운영 화면이었다.

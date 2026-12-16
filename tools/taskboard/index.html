@@ -48,12 +48,16 @@ h1{font-size:26px;font-weight:700;margin:8px 4px 4px;letter-spacing:-.02em}
 @media (prefers-color-scheme:dark){.seg{background:#2c2c33}}
 .seg button{border:0;background:none;padding:8px 22px;border-radius:9px;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer}
 .seg button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.seg.scoped button{padding:10px clamp(9px,3vw,22px);white-space:nowrap}
+.seg.scoped button[aria-selected=false],.current .col-d,.current .prog,.current .task .meta,.current .col-h .c{color:var(--sub)}
 .now{background:var(--blue-soft);border-radius:20px;padding:18px 22px;margin-bottom:16px;cursor:pointer}
 .now .k{font-size:14px;color:var(--blue);font-weight:600}
 .now .v{font-size:19px;font-weight:700;margin-top:4px;word-break:keep-all}
 .now .n{font-size:14px;color:var(--sub);margin-top:6px;word-break:keep-all}
 .info{background:var(--card);border-radius:14px;padding:12px 16px;font-size:14px;color:var(--sub);margin-bottom:14px;word-break:keep-all}
 .kanban{display:grid;grid-template-columns:repeat(6,minmax(220px,1fr));gap:12px;align-items:start;overflow-x:auto;padding-bottom:8px}
+@media (min-width:900px){.kanban.current{grid-template-columns:repeat(auto-fit,minmax(248px,1fr))}}
+@media (max-width:899px){.current .build{order:-3}.current .review{order:-2}.current .test{order:-1}}
 @media (max-width:899px){.kanban{grid-template-columns:1fr}}
 .col{background:#e9ecef;border-radius:18px;padding:14px 10px 10px;min-height:120px}
 @media (prefers-color-scheme:dark){.col{background:#17171b}}
@@ -200,18 +204,27 @@ function taskCard(t,{num,first}={}){
     <div class="tt">${num?`<span class="num">${num}</span>`:''}<span>${plain(title)}</span></div><div class="meta">${meta}</div>
     ${p.n&&t.stage!=='done'&&t.stage!=='todo'?`<div class="bar"><span style="width:${Math.round(p.ok/p.n*100)}%"></span></div><div class="prog">${p.ok}/${p.n}단계${p.cur?` · 지금: ${plain(p.cur)}`:''}</div>`:''}</div>`;
 }
-function tasksTab(a){
-  const t=a.tasks;
+// TASKS.md의 ‘결정’에서 접은 카드는 전체 작업과 기존 링크에 그대로 남긴다.
+function foldedIds(tasks){
+  const rules=(tasks?.decisions||[]).filter(line=>line.startsWith('[칸반 접기] '));
+  return new Set(rules.flatMap(line=>line.split(/\s+/).filter(token=>/^[A-Z]-\d+$/.test(token))));
+}
+function tasksTab(a,folded){
+  const current=folded.size>0;
+  const visible=x=>x.stage!=='done'&&!folded.has(x.id);
+  const t=current?{...a.tasks,tasks:a.tasks.tasks.filter(visible),mine:a.tasks.mine.filter(visible),archive:[]}:a.tasks;
   if(!t)return `<div class="card"><p class="empty-line" style="padding-top:18px">할 일 목록이 아직 없어요.${a.owner?` ${esc(a.owner)}가 맡은 에이전트라 Codex에게 부탁해 주세요.`:''}</p>
     <div class="kv"><span class="k">부탁할 말</span><span class="v" id="ask">dev_agents/${esc(a.dir)}/TASKS.md를 dev_agents/cooking/TASKS.md와 같은 형식으로 만들어 줘. PLAN.md에서 할 일을 옮기고 진행 중인 건 단계까지 적어 줘.</span><button class="copy" data-copy="#ask">복사</button></div></div>`;
   const order=t.order||[],rank=id=>{const i=order.indexOf(id);return i<0?999:i};
   const cols=Object.fromEntries(STAGES.map(([k])=>[k,t.tasks.filter(x=>x.stage===k)]));cols.todo.sort((x,y)=>rank(x.id)-rank(y.id));
+  const stages=current?STAGES.filter(([k])=>cols[k].length):STAGES;
   const mine=t.mine[0];
   return `${mine?`<div class="now" data-open="${esc(mine.id)}"><div class="k">지금 해 주실 일</div><div class="v">${plain(short(mine.title)[0])}</div>${t.mine.length>1?`<div class="n">그다음: ${t.mine.slice(1,4).map(x=>plain(short(x.title)[0])).join(' · ')}</div>`:''}</div>`:''}
     ${t.archive?.length?`<details class="archive"><summary>이전 시안 · ${t.archive.length}개</summary>
       ${t.archive.map(x=>`<button type="button" class="row" data-open="${esc(x.id)}"><span>${esc(x.id)}</span>${plain(short(x.title)[0])}</button>`).join('')}</details>`:''}
     ${t.editable?'':`<div class="info">${esc(t.source)}를 그대로 읽어서 보여 줘요. 여기서는 카드를 옮길 수 없고, 그 파일을 고치면 바로 바뀌어요. 결정이 필요한 항목은 "확인해 주세요"에 있어요.</div>`}
-    <div class="kanban">${STAGES.map(([k,name,desc])=>{let items=cols[k];const total=items.length;if(k==='done'&&!showAllDone)items=items.slice(0,8);
+    ${!stages.length&&!mine?'<p class="empty-line">현재 개발 중인 카드가 없어요.</p>':''}
+    <div class="kanban${current?' current':''}">${stages.map(([k,name,desc])=>{let items=cols[k];const total=items.length;if(k==='done'&&!showAllDone)items=items.slice(0,8);
       return `<section class="col ${k}"><div class="col-h"><h2>${name}</h2><span class="c">${total}</span></div><div class="col-d">${desc}</div>
       <div class="list" data-col="${k}">${items.length?items.map((x,i)=>taskCard(x,k==='todo'?{num:i+1,first:i===0}:{})).join(''):'<p class="none">비어 있어요</p>'}${k==='done'&&total>8&&!showAllDone?`<button class="more" data-more>${total-8}개 더 보기</button>`:''}</div></section>`}).join('')}</div>`;
 }
@@ -229,11 +242,15 @@ function infoTab(a){
     <section class="card"><div class="card-title">문서</div>${a.docs.map(f=>`<a class="kv" href="${esc(docUrl(f))}" target="_blank" rel="noopener"><span class="v">${esc(f)}</span>${chev}</a>`).join('')}</section>`;
 }
 function agentPage(a,tab){
-  return `<div class="page ${tab==='tasks'?'wide':''}"><div class="topbar"><a class="back" href="#/" aria-label="뒤로">${backIcon}</a><span class="t">${esc(a.name)}</span><span class="time" id="time"></span></div>
+  const folded=foldedIds(a.tasks);
+  const tabs=folded.size?[['tasks','현재 개발'],['all','전체 작업']]:[['tasks','할 일']];
+  tabs.push(['info','개발 정보']);
+  if(!tabs.some(([key])=>tab===key))tab='tasks';
+  return `<div class="page ${tab!=='info'?'wide':''}"><div class="topbar"><a class="back" href="#/" aria-label="뒤로">${backIcon}</a><span class="t">${esc(a.name)}</span><span class="time" id="time"></span></div>
     <div class="hero"><div style="display:flex;gap:14px;align-items:center">${avatar(a)}<div><h1>${esc(a.name)}${a.owner?`<span class="owner ${whoCls(a.owner)}">${esc(a.owner)} 담당</span>`:''}</h1><div class="lead" style="margin:0">${esc(a.desc)}</div></div></div>
       <div class="actions">${a.live?`<a class="btn primary" href="${esc(a.live)}" target="_blank" rel="noopener"><span class="st" data-ping="${esc(a.live)}"></span>우리 앱 열기</a>`:''}${a.local?`<a class="btn" href="${esc(a.local)}" target="_blank" rel="noopener"><span class="st" data-ping="${esc(a.local)}"></span>고치는 중인 앱</a>`:''}${a.preview?`<a class="btn project-preview" href="${esc(a.preview)}" target="_blank" rel="noopener">목업 보기</a>`:''}<a class="btn" href="${esc(a.repo)}" target="_blank" rel="noopener">깃허브</a></div></div>
-    <div class="seg" role="tablist"><button role="tab" aria-selected="${tab==='tasks'}" data-tab="tasks">할 일</button><button role="tab" aria-selected="${tab==='info'}" data-tab="info">개발 정보</button></div>
-    ${tab==='tasks'?tasksTab(a):infoTab(a)}</div>`;
+    <div class="seg${folded.size?' scoped':''}" role="tablist">${tabs.map(([key,label])=>`<button role="tab" aria-selected="${tab===key}" data-tab="${key}">${label}</button>`).join('')}</div>
+    ${tab==='info'?infoTab(a):tasksTab(a,tab==='all'?new Set():folded)}</div>`;
 }
 
 function aggregatePage(data,assignee,project){
@@ -314,7 +331,14 @@ document.addEventListener('dragover',e=>{const l=e.target.closest?.('.list');if(
   if(l.dataset.col==='todo'){const el=document.querySelector(`.task[data-id="${CSS.escape(dragging)}"]`);const after=[...l.querySelectorAll('.task:not(.dragging)')].find(c=>e.clientY<c.getBoundingClientRect().top+c.offsetHeight/2);after?l.insertBefore(el,after):l.appendChild(el)}});
 document.addEventListener('drop',async e=>{const l=e.target.closest?.('.list');if(!l||!dragging)return;e.preventDefault();
   const id=dragging,col=l.dataset.col,r=route();dragging=null;if(dragFrom===col&&col!=='todo')return load(true);
-  const order=col==='todo'?[...l.querySelectorAll('.task')].map(c=>c.dataset.id).filter(Boolean):null;
+  let order=col==='todo'?[...l.querySelectorAll('.task')].map(c=>c.dataset.id).filter(Boolean):null;
+  if(order&&l.closest('.current')){
+    // 보이는 카드만 옮겨도 접어 둔 카드의 우선순위는 그대로 둔다.
+    const original=cache.cur.tasks.order||[],visible=new Set(order);
+    let i=0;
+    const merged=original.map(key=>visible.has(key)?order[i++]:key);
+    order=merged.concat(order.slice(i));
+  }
   try{const res=await fetch(`/api/agents/${encodeURIComponent(r.dir)}/move`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,to:col,order})});if(!res.ok)throw 0;toast(`${STAGES.find(s=>s[0]===col)[1]} 칸으로 옮겼어요`)}catch{toast('옮기지 못했어요')}
   load(true)});
 load();setInterval(()=>load(),5000);
