@@ -6,5 +6,5 @@
 
 ## 우리집 한끼 배포
 
-- “개발배포해줘”는 [개발 배포](../../.agents/skills/hankki-deploy-dev/SKILL.md), “운영배포해줘”는 [운영 배포](../../.agents/skills/hankki-deploy-prod/SKILL.md)를 따른다. 커밋·푸시만 요청하면 배포하지 않는다.
-- 배포 명령은 [배포 가이드](DEPLOY.md#요청할-때만-배포하기)를 따른다. 기존 main 작업 폴더에서 다른 세션의 파일을 가져오거나 브랜치를 바꾸지 않는다.
+- 개발기나 미리보기 요청은 [로컬 실행](../../.agents/skills/hankki-deploy-dev/SKILL.md)으로 처리한다. 4197에서 로그인 없이 예시 가족으로 확인한다.
+- 운영 반영을 명시했을 때만 [운영 배포](../../.agents/skills/hankki-deploy-prod/SKILL.md)와 [배포 가이드](DEPLOY.md#요청할-때만-배포하기)에 따라 로컬 검수본을 our-table에 배포한다. 커밋과 푸시는 배포와 구분한다.

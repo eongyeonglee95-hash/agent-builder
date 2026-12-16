@@ -1,4 +1,4 @@
 interface:
-  display_name: "우리집 한끼 개발 배포"
-  short_description: "dev-qa에 반영한 우리집 한끼를 개발 서버에만 배포하고 확인해요"
-  default_prompt: "$hankki-deploy-dev 우리집 한끼 개발배포해줘."
+  display_name: "우리집 한끼 로컬 미리보기"
+  short_description: "로그인 없이 이 Mac에서 우리집 한끼의 최신 화면을 확인해요"
+  default_prompt: "$hankki-deploy-dev 우리집 한끼를 로컬에 띄워줘."

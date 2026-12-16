@@ -16,7 +16,7 @@ class DeployTest(unittest.TestCase):
         self.sha = deploy.git("rev-parse", "HEAD").decode().strip()
         self.calls = []
         self.real_run = subprocess.run
-        self.branch = "dev-qa"
+        self.branch = "main"
 
     def cli(self, argv, **kwargs):
         if argv[0] == "git" and argv[1] == "ls-remote":
@@ -24,7 +24,7 @@ class DeployTest(unittest.TestCase):
             self.assertEqual(argv[-1], ref)
             return subprocess.CompletedProcess(argv, 0, f"{self.sha}\t{ref}\n".encode())
         if argv[0] == "fake-fly":
-            app, volume = deploy.TARGETS[self.branch]
+            app, volume = deploy.APP, deploy.VOLUME
             self.assertEqual(argv[1:], ["deploy", "--app", app, "--config", "fly.toml",
                                         "--ha=false", "--remote-only"])
             folder = Path(kwargs["cwd"])
@@ -41,27 +41,30 @@ class DeployTest(unittest.TestCase):
             self.assertIn(argv[1], ["archive", "show", "ls-tree", "rev-parse", "diff"])
         return self.real_run(argv, **kwargs)
 
-    def live(self, branch, path):
+    def live(self, path):
         if path == deploy.MARKER:
-            return f"{branch} {self.sha}\n".encode()
+            return f"main {self.sha}\n".encode()
         if path == "healthz":
             return b'{"ok":true}'
         if path == "api/config":
             return json.dumps(dict(login=True, signedIn=False)).encode()
         return deploy.git("show", f"{self.sha}:dev_agents/cooking/mobile/{path}")
 
-    def test_separate_targets(self):
+    def test_only_production(self):
         with patch("deploy.shutil.which", return_value="fake-fly"), patch("deploy.read_live", self.live), \
                 patch("subprocess.run", self.cli):
-            deploy.run("plan", "dev-qa", self.sha)
+            deploy.run("plan", "main", self.sha, self.sha)
             self.assertFalse(self.calls)
-            deploy.run("deploy", "dev-qa", self.sha)
-            self.branch = "main"
             deploy.run("deploy", "main", self.sha, self.sha)
-        self.assertEqual(self.calls, ["dev-qa", "main"])
+        self.assertEqual(self.calls, ["main"])
 
-    def test_production_without_qa(self):
-        with self.assertRaisesRegex(ValueError, "개발 커밋"):
+    def test_no_remote_development(self):
+        for action in ("deploy", "plan", "verify"):
+            with self.assertRaisesRegex(ValueError, "운영 main만"):
+                deploy.run(action, "dev-qa", self.sha)
+
+    def test_production_without_local_review(self):
+        with self.assertRaisesRegex(ValueError, "로컬에서 검수한"):
             deploy.run("plan", "main", self.sha)
 
     def test_changed_payload(self):
@@ -70,20 +73,18 @@ class DeployTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "실행 파일"):
                 deploy.run("plan", "main", self.sha, self.sha)
 
-    def test_qa_version_mismatch(self):
-        with patch("deploy.shutil.which", return_value="fake-fly"), patch("deploy.read_live", return_value=b"dev-qa old\n"), \
-                patch("subprocess.run", self.cli), self.assertRaisesRegex(ValueError, "배포 버전"):
-            deploy.run("deploy", "main", self.sha, self.sha)
-        self.assertFalse(self.calls)
+    def test_production_version_mismatch(self):
+        with patch("deploy.read_live", return_value=b"main old\n"), self.assertRaisesRegex(ValueError, "실제 배포 버전"):
+            deploy.run("verify", "main", self.sha)
 
     def test_moved_branch(self):
         def moved(argv, **kwargs):
             if argv[:2] == ["git", "ls-remote"]:
-                return subprocess.CompletedProcess(argv, 0, b"other refs/heads/dev-qa")
+                return subprocess.CompletedProcess(argv, 0, b"other refs/heads/main")
             return self.cli(argv, **kwargs)
         with patch("deploy.shutil.which", return_value="fake-fly"), patch("subprocess.run", moved), \
                 self.assertRaisesRegex(ValueError, "원격 브랜치"):
-            deploy.run("deploy", "dev-qa", self.sha)
+            deploy.run("deploy", "main", self.sha, self.sha)
         self.assertFalse(self.calls)
 
     def test_failed_deploy_is_not_success(self):
@@ -93,7 +94,7 @@ class DeployTest(unittest.TestCase):
             return self.cli(argv, **kwargs)
         with patch("deploy.shutil.which", return_value="fake-fly"), patch("subprocess.run", fail), \
                 patch("deploy.read_live") as read, self.assertRaises(subprocess.CalledProcessError):
-            deploy.run("deploy", "dev-qa", self.sha)
+            deploy.run("deploy", "main", self.sha, self.sha)
         read.assert_not_called()
 
 
