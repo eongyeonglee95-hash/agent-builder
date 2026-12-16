@@ -50,9 +50,6 @@ async function verify(){
       await p.setViewportSize({width,height});
       await expect(title).toHaveText('간장 닭다리구이');
       await expect($('.lead-photo img')).toHaveAttribute('src',original.entries.find(e=>e.id==='stitch-meal').photo);
-      await expect($('.made-before')).toHaveText('만들어 본 요리');
-      await expect($('.menu-time .shopping-link')).toHaveText('양파 1개 필요');
-      await expect(next).toHaveText('다른 메뉴');
       const capture=[320,393,430].includes(width)||height===844;
       await shot(capture?'home-'+width:null);
       if(capture&&out){
@@ -97,28 +94,6 @@ async function verify(){
     await p.setViewportSize({width:393,height:884});
     const number=await $('.pick-position i').count();
     assert(number>1);
-    // One horizontal gesture on the menu, with vertical scrolling and screen edges left alone.
-    const swipe=(x,y,dx,dy)=>$('.lead-dish').evaluate((el,{x,y,dx,dy})=>{
-      const down={clientX:x,clientY:y},up={clientX:x+dx,clientY:y+dy};
-      for(const type of ['touchstart','touchend']){
-        const e=new Event(type,{bubbles:true,cancelable:true});
-        Object.defineProperties(e,{touches:{value:type==='touchstart'?[down]:[]},changedTouches:{value:[up]}});
-        el.dispatchEvent(e);
-      }
-    },{x,y,dx,dy});
-    await swipe(200,190,75,130);
-    await swipe(8,180,170,0);
-    await expect(title).toHaveText('간장 닭다리구이');
-    await swipe(302,180,-180,5);
-    await expect(title).not.toHaveText('간장 닭다리구이');
-    await expect($('.made-before')).toHaveCount(0);
-    await swipe(96,180,180,8);
-    await expect(title).toHaveText('간장 닭다리구이');
-    await $('.home-memory').click();
-    await expect($('.step-history[open]')).toBeVisible();
-    await expect(toggle).toHaveAttribute('aria-checked','false');
-    await shot('from-memo');
-    await close.click();
     const dishes=new Set();
     for(let i=0;i<number;i++){
       await next.click();
@@ -135,19 +110,12 @@ async function verify(){
     await $('#header [data-action=bookmark]').click();
     await p.reload();
     await expect($('#header [data-action=bookmark]')).toHaveAttribute('aria-pressed','true');
-    await $('.menu-time .shopping-link').click();
+    await open.click();
     await $('[data-action=shopping-add][data-name=양파]').click();
     await expect($('.shopping-added')).toHaveText('담았어요');
     await expect($('.purchase-header h3')).toHaveText('장보기 목록');
     await p.reload();
     await expect($('.shopping-added')).toHaveCount(1);
-    await close.click();
-    await expect($('.menu-time .shopping-link')).toHaveText('양파 담았어요');
-    await shot('added-home');
-    await $('.menu-time .shopping-link').click();
-    await expect($('.shopping-list')).toContainText('양파');
-    await p.goBack();
-    await open.click();
     assert.deepEqual((await data()).shopping.filter(i=>i.name==='양파').map(i=>i.for),['1개 · 간장 닭다리구이']);
     await $('.step-history summary').click();
     await expect(toggle).toHaveAttribute('aria-checked','false');
@@ -250,16 +218,8 @@ async function verify(){
     await expect(start).toBeDisabled();
     await expect($('.allergy-alert')).toBeVisible();
     await shot('excluded');
-    const fresh={version:1,recipes:[],entries:[],saved:[],shopping:[],pantry:{ingredients:[],staples:[]}};
-    await replace(fresh);
-    await p.goto(root+'index.html#home');
-    await expect($('.lead-photo,.made-before,.shopping-link')).toHaveCount(0);
-    await expect($('.home-add-food')).toBeVisible();
-    await shot('empty-home');
-    await $('.home-add-food').click();
-    await expect($('#pantry-name')).toBeVisible();
     assert.deepEqual(errors,[]);
-    console.log('PASS',engine.name(),'B-48/B-50 home, memo shortcut, swipe, rotate, return, sizes, shopping, quantities, sheet sections, home-cooked labels, step edits, cooking, reload and exclusion.');
+    console.log('PASS',engine.name(),'B-48 home, rotate, return, sizes, shopping, quantities, sheet sections, home-cooked labels, step edits, cooking, reload and exclusion.');
   }finally{await b.close()}
 }
 verify().catch(e=>{console.error(e);process.exitCode=1});

@@ -87,9 +87,9 @@
     if(!missing.length)return {kind:'ready',label:'장보기 없이',description:'장 안 봐도 돼요'};
     if(missing.length===1&&shortages[P.key(missing[0])]){
       const label=missing[0]+' '+shortages[P.key(missing[0])]+' 더';
-      return {kind:'one',ingredient:missing[0],short:true,label,description:label+' 필요해요'};
+      return {kind:'one',label,description:label+' 필요해요'};
     }
-    if(missing.length===1)return {kind:'one',ingredient:missing[0],label:`${missing[0]}만 구매`,description:`${missing[0]}만 사면 돼요`};
+    if(missing.length===1)return {kind:'one',label:`${missing[0]}만 구매`,description:`${missing[0]}만 사면 돼요`};
     return {kind:'several',label:`재료 ${missing.length}개 부족`,description:`재료 ${missing.length}개 더 필요해요`};
   }
   function why(item,history,now,pantry,servings){

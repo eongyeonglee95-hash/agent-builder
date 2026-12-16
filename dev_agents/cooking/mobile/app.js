@@ -516,14 +516,11 @@
       ${state.family.members.some(m=>m.kind==='child')?'<div class="notice section"><strong>키즈 한 끼로 함께 먹을 때</strong><p>이 원문은 어린이 식사로 검수되지 않았어요. 아이가 먹기 편한 재료·크기·양념인지 보호자가 확인해 주세요.</p></div>':''}
       <details class="review-guidance"><summary>알레르기 정보는 어떻게 보나요?</summary><p>레시피에 적힌 재료와 실제 사용하는 제품의 표시를 함께 확인해요. 조리도구나 다른 음식에서 알레르기 유발 성분이 옮겨오는 경우도 있어요.</p><a class="source-link" href="https://www.foodsafetykorea.go.kr/portal/board/boardDetail.do?bbs_no=bbs001&menu_grp=MENU_NEW01&menu_no=3120&ntctxt_no=1091412" target="_blank" rel="noopener">식품안전나라 · 표시 확인</a><br><a class="source-link" href="https://www.foodallergy.org/resources/avoiding-cross-contact" target="_blank" rel="noopener">FARE · 교차접촉 안내</a></details></section>`;
   }
-  function cookedBefore(r,history){
-    const dish=R.dishKey(r);
-    return dish&&history.some(h=>h.key===dish&&h.entry.homeCooked===true);
-  }
   function sheetHeading(r,blocked){
     const history=R.mealHistory(state.entries,all(),new Date());
     const cover=Meals.familyPhoto(r,history);
-    const cooked=cookedBefore(r,history);
+    const dish=R.dishKey(r);
+    const cooked=dish&&history.some(h=>h.key===dish&&h.entry.homeCooked===true);
     return `
       ${cover?`<a href="#home" class="sheet-backdrop" tabindex="-1" aria-label="레시피 닫기"><img class="sheet-photo" alt="" src="${cover}"></a>`:''}
       <article class="recipe-sheet">
@@ -617,31 +614,7 @@
       <p class="help section">주소를 보내고 가족 암호를 알려 주세요.</p>
       <div class="form-footer"><button class="button yellow" data-action="share-preview">${icon('people')}주소 보내기</button><button class="button secondary" data-action="copy-preview">링크 복사하기</button></div><p id="share-status" class="help" role="status"></p>`;
   }
-  function rotateDish(control,step){
-    const {picks,index,slot}=homePlan(new Date());
-    if(picks.length<2)return render();
-    todayPick={id:picks[(index+step+picks.length)%picks.length].recipe.id,slot};
-    if(control)refreshControl(control);
-    else render({focus:false,scroll:false});
-    window.scrollTo({top:0,behavior:'instant'});
-  }
   function connectHome(){
-    const lead=document.querySelector('.lead-dish:has([data-action="next-dish"])');
-    if(lead){
-      let origin;
-      lead.addEventListener('touchstart',event=>{
-        const first=event.touches[0];
-        origin=event.touches.length===1&&first.clientX>24&&first.clientX<innerWidth-24?first:null;
-      },{passive:true});
-      lead.addEventListener('touchend',event=>{
-        if(!origin||event.touches.length)return;
-        const point=event.changedTouches[0],dx=point.clientX-origin.clientX,dy=point.clientY-origin.clientY;
-        origin=null;
-        if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*2)return;
-        event.preventDefault();
-        rotateDish(null,dx<0?1:-1);
-      },{passive:false});
-    }
     // A link to the current hash alone doesn't return to the top in Safari.
     document.querySelector('#header .brand').addEventListener('click',event=>{
       if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -677,7 +650,7 @@
     return item.review.members.some(m=>m.allergens.length)?'<small class="menu-check">원문·제품 표시 확인</small>':'';
   }
   function homeMemory(r,tip,prior){
-    if(tip?.ingredient)return `<a class="home-memory" href="${homeRecipe(r)}&memo=1">${icon('history')}<small>지난번 메모</small><strong>${esc(tip.note)}</strong>${icon('chevron')}</a>`;
+    if(tip?.ingredient)return `<a class="home-memory" href="${homeRecipe(r)}">${icon('history')}<strong>지난번 메모 · ${esc(tip.note)}</strong></a>`;
     if(tip)return `<a class="home-memory" href="${homeRecipe(r)}"><small>${esc(tip.dish)} 때처럼</small><strong>${esc(tip.note)}</strong></a>`;
     if(!prior)return '';
     const {entry:e}=prior;
@@ -693,20 +666,7 @@
     const portions=r.public||r.external
       ?(state.family.members.length?homeServings(r)+'인분 예정':'')
       :homeServings(r)+'인분';
-    const info=[r.minutes>0?`<span>${icon('clock')}${esc(recipeTime(r))}</span>`:'',
-      portions?`<span>${icon('people')}${esc(portions)}</span>`:''];
-    const cooked=cookedBefore(r,history);
-    let shopping='';
-    if(stock){
-      const name=stock.ingredient;
-      const row=name&&!stock.short&&r.ingredients.find(i=>P.key(i.name)===P.key(name));
-      const amount=row?.amount?ingredientAmount(row,r,homeServings(r)):'';
-      const inList=name&&S.has(state.shopping,name);
-      const label=inList?name+' 담았어요':amount?name+' '+amount+' 필요':stock.label;
-      const description=inList||amount?label:stock.description;
-      shopping=`<span class="stock-${stock.kind}" aria-label="${esc(description)}">${icon(inList||stock.kind==='ready'?'check':'bag')}${esc(label)}</span>`;
-      if(name)shopping=`<a class="shopping-link" href="${inList?'#shopping':homeRecipe(r)}" aria-label="${esc(description)} · ${inList?'장보기 목록':'레시피 보기'}">${shopping}</a>`;
-    }
+    const info=[r.minutes>0?recipeTime(r):'',portions].filter(Boolean);
     const minutes=stock?.kind==='ready'?r.minutes:0;
     const time=Meals.dinnerTime(now,minutes);
     const variety=!tip&&!prior&&!due&&reasons.find(x=>x.kind==='variety');
@@ -714,14 +674,14 @@
     return `<section class="lead-dish" data-key="${esc(item.key)}" aria-labelledby="menu-title-0">
       ${src?`<a class="lead-photo" href="${homeRecipe(r)}" aria-label="${esc(item.dish)} 레시피 보기"><img src="${src}" alt="${esc(item.dish)} 우리 집 사진"></a>`:''}
       <div class="dish-info">
-        <div class="pick-heading"><p class="today-line">${meal}</p>${cooked?`<span class="made-before">${icon('check')}만들어 본 요리</span>`:''}${dots}</div>
+        <div class="pick-heading"><p class="today-line">${meal}</p>${dots}</div>
         <h2 id="menu-title-0" aria-live="polite"><a href="${homeRecipe(r)}">${esc(item.dish)}</a></h2>
-        <p class="menu-time">${info.join('')}${shopping}</p>
-        <div class="home-reason">${due?`<a class="due-reason" href="#results?from=ingredient&q=${encodeURIComponent(item.rescue[0])}">${icon('hourglass')}${esc(due.description)}.${icon('chevron')}</a>`:''}${variety?`<span>${esc(variety.label)}</span>`:''}
+        <p class="menu-time">${info.map(text=>`<span>${esc(text)}</span>`).join('')}${stock?`<span class="stock-${stock.kind}" aria-label="${esc(stock.description)}">${stock.kind==='ready'?'':icon('bag')}${esc(stock.label)}</span>`:''}</p>
+        <div class="home-reason">${due?`<a class="due-reason" href="#results?from=ingredient&q=${encodeURIComponent(item.rescue[0])}">${esc(due.description)}.</a>`:''}${variety?`<span>${esc(variety.label)}</span>`:''}
         <span class="finish-time" data-minutes="${Number(minutes)||0}">${time}</span></div>
         ${homeMemory(r,tip,prior)}${homeCheck(item)}
         <div class="decision"><a class="button primary" href="${homeRecipe(r)}">레시피 보기 ${icon('chevron')}</a>
-        ${picks.length>1?`<button class="icon-button" data-action="next-dish" aria-label="다른 메뉴 추천">${icon('shuffle')}다른 메뉴</button>`:''}</div>
+        ${picks.length>1?`<button class="icon-button" data-action="next-dish" aria-label="다른 메뉴 추천">${icon('shuffle')}</button>`:''}</div>
       </div>
     </section>`;
   }
@@ -772,9 +732,8 @@
       <div class="home-feed">
       ${lead?leadDish(plan,tip,prior,now,meal):`<div class="notice"><p>새로 추천할 메뉴가 아직 없어요.</p><a class="text-button" href="#family">가족 입맛 보기</a> · <a class="text-button" href="#create">내 레시피 등록 ${icon('plus')}</a></div>`}
       ${alternatives.length||omitted||ready.length?`<section class="alternatives">
-        <div class="section-heading"><h2>다른 추천 메뉴</h2>${ready.length?`<a class="ready-more" href="#results?from=ready">있는 재료로 ${ready.length}개 더</a>`:''}</div>
+        <div class="section-heading"><h2>아니면 이건 어때요</h2>${ready.length?`<a class="ready-more" href="#results?from=ready">있는 재료로 ${ready.length}개 더</a>`:''}</div>
         ${alternatives.map(alt=>dishRow(alt,history)).join('')}${omitted?excludedDish(omitted):''}</section>`:''}
-      ${!P.names(state.pantry).length?`<a class="home-add-food" href="#cabinet?add=1">${icon('fridge')}<span><strong>냉장고에 재료 추가</strong><small>집에 있는 재료로 만들 메뉴를 찾아요.</small></span>${icon('chevron')}</a>`:''}
       ${priorityShelf(now,lead?.rescue[0])}
       ${recentTable(records.filter(h=>h.entry!==prior?.entry&&h.entry!==tip?.entry),now)}
       </div></div>`;
@@ -880,8 +839,8 @@
     if(S.has(state.shopping,name))return `<a class="shopping-added" href="#shopping" aria-label="${esc(name)} 담았어요, 장보기 목록 보기">${icon('check')}담았어요</a>`;
     return `<button type="button" class="shopping-add-button" data-action="shopping-add" data-name="${esc(name)}" data-title="${esc(r.title)}" aria-label="${esc(name)} 장보기 담기">${compact?icon('plus')+'담기':icon('bag')+'장보기 담기'}</button>`;
   }
-  function ingredientAmount(i,r,count=servings){
-    return i.amount?Number((i.amount*count/(r.servings||2)).toFixed(2))+(i.unit||''):i.quantity||'';
+  function ingredientAmount(i,r){
+    return i.amount?Number((i.amount*servings/(r.servings||2)).toFixed(2))+(i.unit||''):i.quantity||'';
   }
   const seasoningKeys=new Set([
     ...P.STAPLES,...window.TableSeasoning.ITEMS.map(item=>item.name),
@@ -1274,10 +1233,6 @@
   }
   function render({focus=true, scroll=true}={}) {
     const {page,params}=route();
-    if(page==='cabinet'&&params.get('add')==='1'&&!params.has('tab')){
-      pantryAdding=true;
-      history.replaceState(history.state,'','#cabinet');
-    }
     const now=new Date(),plan=page==='home'?homePlan(now):null;
     const pages={home:()=>home(plan,now),results:()=>results(params),compare:()=>compare(params),recipe:()=>detail(params),cook,feedback,notes,record:()=>record(params),entry:()=>entry(params),shelf,create:()=>create(params),about,family:familyPage,cabinet:cabinetPage,pantry:pantryPage,shopping:shoppingPage,tour};
     const top=['cabinet','home','notes','shelf','pantry','family'].includes(page);
@@ -1332,21 +1287,11 @@
     document.querySelector('#navigation').innerHTML=[['home','bowl','오늘 한끼'],['pantry','pantry','냉장고'],['shelf','recipes','레시피북'],['notes','notes','식사 기록'],['family','family','우리 가족']].map(([key,symbol,label])=>`<a href="#${key==='pantry'?'cabinet':key}" ${active===key?'aria-current="page"':''}><span class="nav-icon">${icon(symbol)}</span>${label}</a>`).join('');
     document.title=`${titles[page]||({notes:'식사 기록',shelf:'레시피북'}[page])||'오늘 한끼'} · 우리집 한끼`;
     if (scroll) window.scrollTo({top:0,behavior:'instant'});
-    const memo=scroll&&page==='recipe'&&params.has('memo')&&main.querySelector('.step-history');
-    if(scroll&&!memo&&main.querySelector('.recipe-sheet')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(scroll&&main.querySelector('.recipe-sheet')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       main.querySelector('.recipe-sheet').animate([{transform:'translateY(48px)',opacity:.5},{transform:'translateY(0)',opacity:1}],
         {duration:280,easing:'cubic-bezier(.16,1,.3,1)'});
     }
-    if(memo){
-      memo.open=true;
-      const method=memo.closest('.recipe-method');
-      const heading=main.querySelector('.detail-title');
-      const dock=main.querySelector('.meal-actions');
-      const top=method.getBoundingClientRect().top-heading.offsetHeight-12;
-      const overflow=memo.getBoundingClientRect().bottom-dock.getBoundingClientRect().top+12;
-      window.scrollBy({top:Math.max(0,top,overflow),behavior:'instant'});
-      memo.querySelector('summary').focus({preventScroll:true});
-    }else if(page==='home'&&params.has('search')){
+    if(page==='home'&&params.has('search')){
       history.replaceState(history.state,'','#home');
       header.querySelector('[data-action="toggle-search"]').click();
     }else if(focus) main.focus({preventScroll:true});
@@ -1421,7 +1366,14 @@
   document.addEventListener('click', event => {
     const button=event.target.closest('[data-action]'); if(!button) return;
     const {action,id:rid,value,delta}=button.dataset;
-    if(action==='next-dish')return rotateDish(button,1);
+    if(action==='next-dish'){
+      const {picks,index,slot}=homePlan(new Date());
+      if(picks.length<2)return render();
+      todayPick={id:picks[(index+1)%picks.length].recipe.id,slot};
+      refreshControl(button);
+      window.scrollTo({top:0,behavior:'instant'});
+      return;
+    }
     if(action==='toggle-search'){
       const form=document.querySelector('#TD-01 #search-form');
       form.hidden=!form.hidden;
