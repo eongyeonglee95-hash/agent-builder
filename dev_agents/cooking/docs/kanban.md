@@ -1,5 +1,12 @@
 # 우리집 한끼 칸반
 
+[칸반](http://127.0.0.1:4176/#/agent/cooking?tab=tasks)의 세 탭 상단에서 이름이나 URL을 누르면 새 탭이 열린다. ‘복사’는 해당 URL만, ‘주소 전체 복사’는 이름과 URL 네 쌍을 한 줄씩 복사한다.
+
+- [운영 앱](https://our-table.fly.dev)은 실제 가족 기록을 보여 준다.
+- [개발기](http://127.0.0.1:4197/#home)는 이 맥에서 예시 가족으로 열린다. 꺼져 있으면 요리 폴더에서 `node prototypes/hankki/preview.mjs --stitch`로 켠다.
+- [목업](http://127.0.0.1:4196/index.html#home)은 이 맥에서 Stitch 시안을 보여 준다.
+- [깃허브](https://github.com/eongyeonglee95-hash/agent-builder/tree/main/dev_agents/cooking)는 main 브랜치의 요리 폴더를 연다.
+
 [현재 개발](http://127.0.0.1:4176/#/agent/cooking?tab=tasks)에서 이번에 만드는 화면과 연결된 일을 본다. 12월 16일 기준으로 B-48은 앱 개발, B-47은 디자인 원본과 미리보기다. 휴대폰에서는 만드는 중인 카드를 맨 먼저 보여 준다.
 
 [전체 작업](http://127.0.0.1:4176/#/agent/cooking?tab=all)에서 이전 버전의 확인 항목, 쇼핑몰 연결, 장기 과제, 완료 기록을 본다. ‘이전 시안’을 펼치면 당시 검수 사진과 메모가 열린다. 비어 있는 단계로 카드를 옮길 때도 전체 작업을 쓴다.
