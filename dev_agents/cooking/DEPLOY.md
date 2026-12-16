@@ -23,6 +23,15 @@
 
 상태(2026-12-09): **Fly.io에 올렸다.** 주소 https://our-table.fly.dev , 앱 이름 `our-table`, 도쿄(nrt), shared-cpu-1x 256MB 1대, 볼륨 `hankki_data` 1GB(`/data`). 올린 직후 확인한 것: 첫 화면, `/healthz`, 암호 없이는 401, 틀린 암호 401, 맞는 암호 로그인과 Secure 쿠키, 저장 버전 조회. 실제 휴대폰 두 대 공유와 사진 읽기는 아직 확인하지 않았다.
 
+## 2026년 12월 16일 · Fly v43 · B-48 운영 배포
+
+[운영 앱](https://our-table.fly.dev/#home) · [버전 확인](https://our-table.fly.dev/hankki-release.txt) · [칸반 검수](reviews/D-11.json)
+
+- [main 77b7d6f](https://github.com/eongyeonglee95-hash/agent-builder/commit/77b7d6f11691231a4a45e9aa3d68beae2820bb85)에서 배포했다. 실행 파일은 B-48 커밋 524a5b1과 일치한다. 구매할 재료와 부족한 분량, 가족 메모 반영, 조리 재개가 포함된다. 이후 작업 중인 앱 파일과 B-49 목업은 제외했다.
+- 첫 배포에 한해 사용자가 로컬 재검수 후 바로 운영 반영을 선택했다. 원격 개발 서버는 만들지 않았다. 격리한 폴더에서 B-48과 같은 파일을 확인하고 두 브라우저의 화면과 임시 가족 동기화를 검사했다. 개발 서버 검증 절차는 그대로 두었다.
+- 기존 도쿄 머신 한 대와 `hankki_data`를 유지했다. 앱 이미지 `deployment-01M9Y9HDT2SE5WK3QJAR58QZ2M`, 직전 v42 이미지 `deployment-01M9SWCS3T9MXYC4ZXVGQ9HGP7`. 상태와 DNS, 로그인 전 401 응답, 배포 파일 92개를 확인했다.
+- 320·393px에서 로그인 화면을 확인했다. 가족 API를 차단한 별도 브라우저에서 320~1440px로 예시 가족의 메뉴와 조리 흐름을 검수했다. 실제 계정과 휴대폰 확인은 남았다. Fly가 조직의 머신 3대 한도 도달을 알렸다. 첫 개발 서버 생성 전에 가용 대수를 확인한다.
+
 ## 2026년 12월 14일 · Fly v42 · B-26과 B-27
 
 [오늘 한끼](https://our-table.fly.dev/#home)에서 한 메뉴를 추천하고 재료 기한과 장보기 상태 등 이유를 두 개까지 보여 준다. 나머지는 상세에서 확인한다. [홈 동선 검수](reviews/B-26.json) · [추천 라벨 검수](reviews/B-27.json)
