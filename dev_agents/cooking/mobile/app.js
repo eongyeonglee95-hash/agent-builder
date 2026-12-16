@@ -828,27 +828,43 @@
       <button data-action="choose-tip" data-value="${selected?'base':'family'}">${selected?'기본 조리법으로 돌아가기':'이번엔 우리집 방식으로'}</button>
     </div>`;
   }
-  function shoppingControl(r,name){
-    if(S.has(state.shopping,name))return `<a class="shopping-added" href="#shopping">${icon('check')}담았어요</a>`;
-    return `<button type="button" class="shopping-add-button" data-action="shopping-add" data-name="${esc(name)}" data-title="${esc(r.title)}" aria-label="${esc(name)} 장보기 담기">${icon('bag')}장보기 담기</button>`;
+  function shoppingControl(r,name,compact=false){
+    if(S.has(state.shopping,name))return `<a class="shopping-added" href="#shopping" aria-label="${esc(name)} 담았어요, 장보기 목록 보기">${icon('check')}담았어요</a>`;
+    return `<button type="button" class="shopping-add-button" data-action="shopping-add" data-name="${esc(name)}" data-title="${esc(r.title)}" aria-label="${esc(name)} 장보기 담기">${compact?icon('plus')+'담기':icon('bag')+'장보기 담기'}</button>`;
+  }
+  function ingredientAmount(i,r){
+    return i.amount?Number((i.amount*servings/(r.servings||2)).toFixed(2))+(i.unit||''):i.quantity||'';
   }
   function ingredientList(r,owned,sheet){
-    const factor=servings/(r.servings||2);
     const have=new Set(owned.have.map(P.key));
     const rows=r.ingredients.map(i=>{
       const key=P.key(i.name),counted=key&&!['물','생수'].includes(key);
       const buy=counted&&!have.has(key);
       const mark=counted&&owned.configured?(buy?'no':'has'):'';
-      const amount=i.amount?Number((i.amount*factor).toFixed(2))+(i.unit||''):i.quantity||'';
-      const short=owned.shortages[key];
-      const label=short?short+' 더 필요':mark==='no'?'구매 필요':'';
-      const html=`<li class="${buy?'to-buy':'in-stock'}${mark?' ing-'+mark:''}"><span class="ingredient-name">${mark?`<span class="sr-only">${short?'부족해요':buy?'없어요':'있어요'} </span>`:''}${esc(i.name)}</span><span class="ingredient-amount">${esc(amount)}</span>${sheet&&label?`<small>${esc(label)}</small>`:''}${buy?shoppingControl(r,i.name):''}</li>`;
+      const amount=ingredientAmount(i,r);
+      if(sheet&&mark==='no'){
+        const short=owned.shortages[key];
+        const name=`<span class="ingredient-name">${esc(i.name)}</span>`;
+        const quantity=`<span class="ingredient-amount">${esc(amount)}</span>`;
+        const line=short?`${name} <strong>${esc(short)} 더 필요</strong><small>레시피 분량 ${quantity}</small>`:`${name} ${quantity}`;
+        return {purchase:true,html:`<li class="to-buy ing-no"><div>${line}</div>${shoppingControl(r,i.name,owned.missing.length>1)}</li>`};
+      }
+      const html=`<li class="${buy?'to-buy':'in-stock'}${mark?' ing-'+mark:''}"><span class="ingredient-name">${mark?`<span class="sr-only">${buy?'없어요':'있어요'} </span>`:''}${esc(i.name)}</span><span class="ingredient-amount">${esc(amount)}</span>${buy?shoppingControl(r,i.name):''}</li>`;
       return {html,seasoning:P.STAPLES.includes(i.name)||key==='물'};
     });
-    const list=items=>`<ul class="ingredients">${items.map(x=>x.html).join('')}</ul>`;
-    const seasoning=rows.filter(x=>x.seasoning);
-    if(!sheet||!seasoning.length||seasoning.length===rows.length)return list(rows);
-    return list(rows.filter(x=>!x.seasoning))+'<h3 class="seasoning-title">양념</h3>'+list(seasoning);
+    const list=items=>items.length?`<ul class="ingredients">${items.map(x=>x.html).join('')}</ul>`:'';
+    const need=owned.missing.filter(n=>!S.has(state.shopping,n));
+    const allLabel=sheet?need.length+'가지 모두 담기':'없는 재료 '+need.length+'개 모두 장보기에 담기';
+    const all=owned.configured&&need.length>(sheet?1:0)
+      ?`<button type="button" class="button secondary shopping-add-all" data-action="shopping-add-all" data-title="${esc(r.title)}">${allLabel}</button>`:'';
+
+    if(!sheet)return list(rows)+all;
+    const purchase=rows.filter(x=>x.purchase),other=rows.filter(x=>!x.purchase);
+    const heading=need.length?'구매 필요':'장보기 목록';
+    const group=purchase.length?`<div class="purchase-group${purchase.length>1?' multiple':''}"><div class="purchase-header"><h3>${heading}</h3>${all}</div>${list(purchase)}</div>`:'';
+    const seasoning=other.filter(x=>x.seasoning);
+    if(!seasoning.length||(!purchase.length&&seasoning.length===other.length))return group+list(other);
+    return group+list(other.filter(x=>!x.seasoning))+'<h3 class="seasoning-title">양념</h3>'+list(seasoning);
   }
   function recordedStep(step,tip,selected){
     const e=tip.entry;
@@ -870,7 +886,6 @@
     const tip=mealTip(r),selected=tip&&tip.entry.id===chosenTip;
     const previous=latest(r.id),blocked=F.assess(r,state.family,eaters).blocked;
     const adjusted=withChoice(r,tip),owned=P.match(adjusted,recipePantry(),servings);
-    const need=owned.missing.filter(n=>!S.has(state.shopping,n));
     const intro=sheet?sheetHeading(r,blocked):`${recipeImage(r,{large:true})}
       <div class="detail-title"><h1>${esc(r.title)}</h1>${bookmark(r)}</div>${tip?tipBox(tip,selected):''}${more}${r.public?(r.tip?`<p class="lead">${esc(r.tip)}</p>`:''):`<p class="lead">${esc(r.description||'내 손으로 적어둔 우리 집 레시피.')}</p>`}${r.public?'':r.house?`<div class="meta"><span>${icon('clock')}${esc(r.minutes?recipeTime(r):paceLabel(r))}</span><span>${icon('people')}${servings}인분</span></div>`:meta(r)}
       <div class="pills"><span class="pill">${r.public?`식품안전나라 레시피 · ${COURSES.find(c=>c[0]===courseOf(r))[1]}`:r.house?`우리집 한끼 레시피 · ${COURSES.find(c=>c[0]===courseOf(r))[1]}`:r.sample?'예시 레시피 · AI가 만든 사진':'우리 집 레시피'}</span></div>
@@ -880,7 +895,6 @@
       <section class="section recipe-supplies"><div class="section-heading"><h2>${sheet?'재료':'준비할 재료'}${owned.configured?` <span class="ing-count">${owned.total}개 중 ${owned.have.length}개 있어요</span>`:''}</h2>${r.public?'':`<div class="servings"><button data-action="servings" data-delta="-1" aria-label="인분 줄이기" ${servings<=1?'disabled':''}>${icon('minus')}</button><output aria-live="polite">${servings}인분</output><button data-action="servings" data-delta="1" aria-label="인분 늘리기" ${servings>=8?'disabled':''}>${icon('plus')}</button></div>`}</div>
       ${r.sample||r.house ? '' : r.public ? '<p class="help">분량은 원래 레시피에 적힌 그대로예요. 대개 1인분이에요.</p>' : '<p class="help">직접 적은 재료의 분량은 자동 환산하지 않아요. 필요한 만큼 조절해 주세요.</p>'}
       ${ingredientList(adjusted,owned,sheet)}
-      ${owned.configured&&need.length>(sheet?1:0)?`<button type="button" class="button secondary shopping-add-all" data-action="shopping-add-all" data-title="${esc(r.title)}">없는 재료 ${need.length}개 모두 장보기에 담기</button>`:''}
       ${!owned.configured?'<p class="help shopping-unknown">냉장고 재료를 아직 확인하지 않았어요. 필요한 재료만 골라 담아 주세요.</p>':''}</section>
       <section class="section recipe-method"><h2>${sheet?'만드는 법':'만드는 순서'}</h2><ol class="steps-list">${r.steps.map((s,i)=>`<li>${tip?.step===i?(sheet?recordedStep:stepChoice)(s,tip,selected):`<div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`}</li>`).join('')}</ol></section>
       ${sheet&&previous&&previous!==tip?.entry?`<a href="${href('entry',previous.id)}" class="note-teaser">${icon('history')}<div><strong>지난번 메모</strong><p>${esc(previous.next||advice(previous))}</p></div></a>`:''}
@@ -1415,9 +1429,11 @@
       const title=button.dataset.title||'';
       const r=recipe(route().params.get('id')),pantry=recipePantry();
       if(!r)return;
-      const {missing,shortages}=P.match(withChoice(r,mealTip(r)),pantry,servings);
+      const adjusted=withChoice(r,mealTip(r));
+      const {missing,shortages}=P.match(adjusted,pantry,servings);
+      const amounts=Object.fromEntries(adjusted.ingredients.map(i=>[P.key(i.name),ingredientAmount(i,adjusted)]));
       const names=action==='shopping-add'?[button.dataset.name]:missing.filter(n=>!S.has(state.shopping,n));
-      const result=S.add(state.shopping,names,{for:title,pantry,shortages});
+      const result=S.add(state.shopping,names,{for:title,pantry,shortages,amounts});
       if(result.added&&commit({shopping:result.list})){
         shoppingNotice=`${result.added}개 장보기 목록에 담았어요.`;
         shoppingNoticeRecipe=route().params.get('id')||'';

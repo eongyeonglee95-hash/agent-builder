@@ -17,7 +17,7 @@
     return out;
   }
   // Adds names not already on the list. With a fridge, skips what is already in it.
-  function add(list,names,{for:why='',pantry=null,shortages=null}={}){
+  function add(list,names,{for:why='',pantry=null,shortages=null,amounts=null}={}){
     const next=normalize(list),seen=new Set(next.map(i=>P.key(i.name)));
     const owned=new Set(pantry?P.names(pantry).map(P.key):[]);
     let added=0,skipped=0;
@@ -26,7 +26,8 @@
       const short=shortages?.[k];
       if(seen.has(k)||(owned.has(k)&&!short)||next.length>=MAX){skipped++;continue;}
       const entry={name,at:P.today()};
-      if(clean(why))entry.for=clean(short?short+' 더 · '+why:why);
+      const qty=short?short+' 더':clean(amounts?.[k]);
+      if(clean(why))entry.for=clean(qty?qty+' · '+why:why);
       next.push(entry);seen.add(k);added++;
     }
     return {list:next,added,skipped};
