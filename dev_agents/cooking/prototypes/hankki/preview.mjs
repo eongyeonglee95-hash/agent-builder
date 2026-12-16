@@ -35,6 +35,16 @@ function seedPreview(examplePhoto){
     '마켓컬리':[['소고기','300g'],['무','1개'],['마늘','1봉']],
     'SSG.COM':[['사과','4개'],['두부','1모'],['우유','1L']]
   };
+  // Give only the original demo photo a higher-resolution source. Keep existing
+  // browser records, user photos and the production app untouched.
+  if(examplePhoto){
+    const images=new MutationObserver(()=>{
+      for(const img of document.querySelectorAll('.lead-photo img:not([srcset]),.sheet-photo:not([srcset])')){
+        if(img.getAttribute('src')===examplePhoto)img.srcset='/chicken-portrait.jpg 768w';
+      }
+    });
+    images.observe(document.documentElement,{childList:true,subtree:true});
+  }
   const storageKey='today-table-mobile-v1';
   const saved=localStorage.getItem(storageKey);
   // Upgrade the original demo only. Never reset edits, the shopping list or a saved family.
@@ -110,6 +120,7 @@ createServer(async(req,res)=>{
     const path=new URL(req.url,'http://127.0.0.1').pathname;
     if(path==='/api/config')return send(200,'{"sharing":false}','application/json');
     if(!['GET','HEAD'].includes(req.method)||path.startsWith('/api/'))return send(404);
+    if(stitch&&path==='/chicken-portrait.jpg')return send(200,await readFile(new URL('./chicken-portrait.jpg',import.meta.url)),'image/jpeg');
     if(path==='/')return send(200,phone,mime['.html']);
     const file=resolve(mobile,'.'+decodeURIComponent(path));
     const type=mime[extname(file)];
