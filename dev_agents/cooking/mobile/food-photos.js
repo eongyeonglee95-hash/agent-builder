@@ -40,7 +40,45 @@
     if (kind === 'ingredient') return ingredients.get(k) || '';
     return tableSample(name) || (k === '간장닭조림' ? 'assets/soy-chicken-thumb.jpg' : '');
   }
-  const api = { key, preset, tableSample, tableSurface, basket: market + 'basket.jpg' };
+  const examples = new Map([
+    ['간장닭다리구이','assets/home/chicken.jpg'], ['소고기버섯솥밥','assets/beef-pot-rice.webp'],
+    ['배추된장국','assets/home/cabbage-soup.jpg'], ['달걀볶음밥','assets/home/egg-rice.jpg']
+  ]);
+  const localPublicPhotos = new Set(['fsk-37','fsk-137','fsk-873','fsk-216','fsk-329']);
+  const hasLocalPhoto = id => localPublicPhotos.has(id);
+  function thumbnail(r, photo) {
+    if (r.public && hasLocalPhoto(r.id)) return 'assets/market/'+r.id+'.jpg';
+    return r.sample || r.photo==='assets/soy-chicken.png' ? 'assets/soy-chicken-thumb.jpg' : photo;
+  }
+  // Bounds of the main serving in the original photograph, as percentages.
+  // Key by file, not dish name. A new family photo must not inherit someone else's crop.
+  const bounds = new Map([
+    ['assets/beef-pot-rice.webp', [45,6,90,96]],
+    ['assets/home/cabbage-soup.jpg', [12,7,89,96]],
+    ['assets/home/egg-rice.jpg', [14,9,87,96]],
+    ['https://www.foodsafetykorea.go.kr/uploadimg/20230309/20230309031030_1678342230794.jpg', [15,45,75,86]]
+  ]);
+  function homeSource(dishKey, dish, thumbnail) {
+    return examples.get(dishKey) || tableSample(dish) || thumbnail;
+  }
+  function framePhoto(img) {
+    const frame = img.parentElement;
+    if (!frame || !img.naturalWidth) return;
+    const src = img.getAttribute('src');
+    if (src === 'assets/home/chicken.jpg' || src === root?.TABLE_SAMPLE_COVER) {
+      frame.classList.add('original-portrait');
+      return;
+    }
+    const [left,top,right,bottom] = bounds.get(src) || [0,0,100,100];
+    const style = frame.style;
+    style.setProperty('--subject-x', (left + right) / 2 + '%');
+    style.setProperty('--subject-y', (top + bottom) / 2 + '%');
+    // The serving must fit both the available width and the space above the caption.
+    style.setProperty('--fit-width', 96 / ((right - left) / 100) + 'cqw');
+    style.setProperty('--fit-height', 68 / ((bottom - top) / 100) * img.naturalWidth / img.naturalHeight + 'cqh');
+    style.setProperty('--scene', 'url(' + JSON.stringify(src) + ')');
+  }
+  const api = { key, preset, tableSample, tableSurface, hasLocalPhoto, thumbnail, homeSource, framePhoto, basket: market + 'basket.jpg' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.FoodPhotos = api;
 })(typeof window !== 'undefined' ? window : null);

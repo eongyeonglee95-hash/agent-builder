@@ -96,6 +96,7 @@ h1,h2,h3,.header-title,.detail-title h1,.candidate-main h2,.recipe-row h3,.pantr
 .today-home:has(.lead-photo) #navigation a {color:#ffffffcb}
 .today-home:has(.lead-photo) #navigation [aria-current] {color:white;background:#ffffff2b}
 .lead-dish:has(.lead-photo) {
+  --photo-height:min(65svh,145vw,710px);
   margin-inline:calc(-1 * var(--gutter));color:white;background:#0d0c0c;
   min-height:100svh;--muted:#ffffffdb;--ink:#fff;--green:#fff
 }
@@ -104,24 +105,43 @@ h1,h2,h3,.header-title,.detail-title h1,.candidate-main h2,.recipe-row h3,.pantr
   mask-image:linear-gradient(black 0%,black 60%,transparent 96%)
 }
 /* TD-01: a single image frame and a fixed text baseline for every pick. */
-.lead-photo img {
-  display:block;width:100%;height:min(65svh,145vw,710px);max-height:none;object-fit:cover;
-  object-position:center;border-radius:0;mask-image:linear-gradient(black 74%,transparent)
+.photo-frame {
+  display:block;position:relative;overflow:hidden;container-type:size;
+  width:100%;height:var(--photo-height);
+  mask-image:linear-gradient(black 75%,transparent)
 }
-.lead-photo:not(.cover-photo) img,.lead-photo img[src$="/home/chicken.jpg"] {object-position:center top}
+.photo-frame::before {
+  content:'';position:absolute;inset:-32px;
+  background:var(--scene) center/100% 100% no-repeat;filter:blur(19px) brightness(.82)
+}
+.lead-photo .photo-frame img {
+  position:absolute;left:50%;top:46%;margin:0;border-radius:0;
+  width:min(var(--fit-width,100cqw),var(--fit-height,100cqw));height:auto;
+  max-width:none;max-height:none;transform:translate(calc(-1 * var(--subject-x,50%)),calc(-1 * var(--subject-y,50%)));
+  mask-image:linear-gradient(transparent,#000e 14%,#000 22%,#000 78%,#000e 86%,transparent),linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+  mask-composite:intersect
+}
+.photo-frame.original-portrait {mask-image:linear-gradient(black 74%,transparent)}
+.photo-frame.original-portrait::before {display:none}
+.lead-photo .original-portrait img {
+  inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;
+  transform:none;mask-image:none
+}
 .dish-details {display:flow-root;min-height:162px}
 .lead-photo::after {
   content:'';position:absolute;inset:0;
   background:linear-gradient(180deg,#000a,transparent 17%,transparent 49%,#000b 73%,#0006)
 }
-.lead-photo.cover-photo img:not([src$="/home/chicken.jpg"]) {mask-image:linear-gradient(#0008,black 21%,black 66%,transparent)}
-.lead-photo.cover-photo img[src$="beef-pot-rice.webp"] {object-position:73% center}
+.lead-photo:has(.photo-frame:not(.original-portrait))::after {
+  background:linear-gradient(#000c,transparent 19%,transparent 40%,#0003 48%,#000e 65%,#0008)
+}
 .cover-source {
   position:absolute;z-index:1;top:calc(76px + env(safe-area-inset-top));right:var(--gutter);
   font-size:11px;color:#fff;background:#0009;border-radius:5px;padding:3px 6px
 }
 .lead-photo:focus-visible {outline:3px solid white;outline-offset:-4px}
 .lead-photo+.dish-info {
+  margin-top:calc(clamp(210px, 100svh - 350px, var(--photo-height) * .8) - 85px);
   position:relative;padding:calc(85px + env(safe-area-inset-top)) var(--gutter) calc(84px + var(--bottom));
   background:linear-gradient(transparent 0%,#0009 23%,#000a 50%,#0004);
   text-shadow:0 1px 5px #0007;pointer-events:none
@@ -151,10 +171,13 @@ h1,h2,h3,.header-title,.detail-title h1,.candidate-main h2,.recipe-row h3,.pantr
 .pick-more .recent-cook {margin-top:4px}
 .empty-priority {display:flex;min-height:48px;align-items:center;gap:10px;font-size:16px;font-weight:550}
 .empty-priority .icon:last-child {margin-left:auto}
-@media(max-height:550px){
-  .lead-dish:has(.lead-photo) {min-height:0}
-  .lead-photo {max-height:490px}
-  .lead-dish .lead-photo img {position:absolute;inset:0;margin:auto}
+@media(max-height:724px){
+  .lead-photo .photo-frame:not(.original-portrait) img {
+    top:41%;width:min(var(--fit-width,100cqw),calc(var(--fit-height,100cqw) * .79))
+  }
+}
+@container (min-aspect-ratio: 85/100) {
+  .lead-photo .original-portrait img {object-position:center 29%}
 }
 
 /* The home recipe is a separate URL. Closing it returns to the same menu. */

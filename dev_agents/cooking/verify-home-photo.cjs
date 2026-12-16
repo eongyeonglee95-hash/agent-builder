@@ -50,9 +50,11 @@ async function checkHome(p,engine,width){
  await expect($('.home-memory')).toContainText('대파는 넉넉하게');
  await expect($('.home-feed .thumb-credit,.cover-source')).toHaveCount(0);
  const dim=await photo.evaluate(async i=>{
-   await i.decode();const r=i.getBoundingClientRect();return [getComputedStyle(i).objectFit,i.naturalWidth,i.naturalHeight,r.height,Math.min(innerHeight*.65,innerWidth*1.45,710)];
+   await i.decode();const r=i.parentElement.getBoundingClientRect(),image=i.getBoundingClientRect();
+   const visible=image.left>=r.left-1&&image.right<=r.right+1&&image.top>=r.top&&image.bottom<=r.bottom;
+   return [visible&&Math.abs(image.width/image.height-i.naturalWidth/i.naturalHeight)<.01,i.naturalWidth,i.naturalHeight,r.height,Math.min(innerHeight*.65,innerWidth*1.45,710)];
  });
- assert(dim[0]==='cover'&&dim[1]<=840&&dim[2]===560&&Math.abs(dim[3]-dim[4])<1);
+ assert(dim[0]&&dim[1]<=840&&dim[2]===560&&Math.abs(dim[3]-dim[4])<1);
  await shot('with-photo');
  await photo.click();await expect($('.detail-title h1')).toHaveText('간장 닭다리구이');
  await go('entry?id='+logged.id);await expect($('.logged-photo')).toHaveAttribute('src',logged.photo);
