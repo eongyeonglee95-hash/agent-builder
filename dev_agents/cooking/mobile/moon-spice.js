@@ -88,7 +88,6 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
       <h2 class="sr-only">양념 찬장</h2>${tabs(p,true)}
       <div class="cabinet-top">
         ${button('door',doorIcon+'<b>문 열기</b>'+insideCount,'door-link','','aria-expanded="false" aria-controls="moon-inside"')}
-        ${count>1?button('arrange','진열 순서','moon-text'):''}
       </div>
       <section class="furniture" aria-label="자개 찬장">
         <div class="inside">
@@ -97,6 +96,8 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
         </div>
         <div class="open-shelves">${shelf(front.slice(0,3),p)}
           ${front.length>3?shelf(front.slice(3),p):''}</div>
+        ${count>1?button('arrange','진열 순서'+icon('chevron'),'moon-drawer','','aria-haspopup="dialog"'):
+          button('add',icon('plus')+'양념 추가','moon-drawer','drawer','aria-haspopup="dialog"')}
       </section>
       ${undoRow(p)}
       ${low?`<section class="restock" aria-label="채울 양념">${low}</section>`:''}
@@ -114,11 +115,84 @@ window.createMoonSpice = function ({get,commit,render,toast,esc,icon,recipes,rec
     if(byHand||document.activeElement===door)toggle.focus({preventScroll:true});
     door.inert=open;
   }
+  // The food shelves are populated on first opening, after mount(). Keep each
+  // four-item row as a native scroll-snap page and the editor outside the rail.
+  function mountFood(cabinet,previous){
+    const contents=cabinet.querySelector('.cabinet-contents');
+    const filter=cabinet.querySelector('.expiry-filters [aria-pressed=true]')?.dataset.value;
+    const saved=previous?.filter===filter?previous:null;
+    const observer=new MutationObserver(()=>{
+      observer.disconnect();
+      if(!contents.isConnected)return;
+      for(const photo of contents.querySelectorAll('[data-name].market-item-photo')){
+        photo.dataset.initial=Array.from(photo.dataset.name)[0]||'';
+      }
+      for(const rows of contents.querySelectorAll('[id^="shelf-rows-"]')){
+        if(rows.hidden)continue;
+        const pages=[...rows.querySelectorAll('.fridge-chips')];
+        if(pages.length<2)continue;
+        const title=rows.previousElementSibling.querySelector('button');
+        const section=title.textContent.trim().split(' ')[0];
+        const rail=document.createElement('div');
+        rail.className='food-pages';
+        rail.id=rows.id+'-pages';
+        const stepper=(direction,text)=>
+          `<button type="button" class="food-step" data-value="${direction}" aria-label="${esc(section)} ${text}" aria-controls="${rail.id}">${icon('chevron')}</button>`;
+        const strip=document.createElement('div');
+        strip.className='food-strip';
+        strip.innerHTML=stepper(-1,'이전 재료')+stepper(1,'다음 재료');
+        const [back,next]=strip.children;
+        const status=document.createElement('span');
+        status.className='food-page-number';
+        status.setAttribute('aria-live','polite');
+        title.lastElementChild.before(status);
+        rows.prepend(strip);
+        back.after(rail);
+        rail.append(...pages);
+        const index=pages.findIndex(row=>row.querySelector('[aria-expanded=true]'));
+        const last=pages.length-1;
+        let active=-1;
+        const update=()=>{
+          const n=Math.min(last,Math.max(0,Math.round(rail.scrollLeft/rail.clientWidth)||0));
+          if(n===active)return;
+          active=n;
+          rail.dataset.page=n;
+          status.textContent=(n+1)+' / '+pages.length;
+          back.disabled=n===0;
+          next.disabled=n===last;
+          // A drawer belongs to the visible page, including after a touch swipe.
+          if(index>=0&&n!==index&&rail.isConnected&&rail.clientWidth)pages[index].querySelector('[aria-expanded=true]')?.click();
+        };
+        for(const control of [back,next])control.onclick=()=>{
+          rail.scrollBy({left:Number(control.dataset.value)*rail.clientWidth,
+            behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+        };
+        rail.addEventListener('scroll',update,{passive:true});
+        rail.scrollLeft=(index>=0?index:Math.min(saved?.pages?.[rail.id]||0,last))*rail.clientWidth;
+        update();
+      }
+      if(saved&&!contents.querySelector('.undo-row'))contents.scrollTop=saved.top;
+      const panel=contents.querySelector('.fridge-panel');
+      if(panel){
+        const bounds=contents.getBoundingClientRect(),box=panel.getBoundingClientRect();
+        if(box.bottom>bounds.bottom)contents.scrollTop+=box.bottom-bounds.bottom+6;
+        else if(box.top<bounds.top)contents.scrollTop+=box.top-bounds.top-6;
+      }
+    });
+    observer.observe(contents,{childList:true});
+  }
   function snapshot(){
+    const food=document.querySelector('.food.is-open .cabinet-contents');
+    if(food)return {
+      top:food.scrollTop,filter:document.querySelector('.food .expiry-filters [aria-pressed=true]')?.dataset.value,
+      pages:Object.fromEntries(Array.from(food.querySelectorAll('.food-pages'),el=>[el.id,Number(el.dataset.page)]))
+    };
     const open=document.querySelector('.moon-cupboard .inside.is-open');
     return open?{left:open.querySelector('.inner-rail')?.scrollLeft||0}:null;
   }
   function mount(previous){
+    const food=document.querySelector('.food-cabinet');
+    if(food)return mountFood(food,previous);
     const door=document.querySelector('.moon-cupboard .inside');
     if(!door)return;
     if(previous){
