@@ -180,3 +180,61 @@ dialog.moon-sheet::backdrop{background:#0a17184f}
   .moon-body{padding:0 16px 16px}
   .moon-sheet footer{bottom:-16px;padding-bottom:10px}
 }
+
+/* The app chrome stays white. The lacquer and inlay stop at the frame. */
+.moon-screen .cabinet {
+  --type:var(--font);--ink:#1c1c1e;
+  --lacquer-back:linear-gradient(#0b0e0f,#24292a 37%,#191c1e 89%,#101313);
+  --lacquer-shadow:inset 0 3px 8px #0009,inset 0 -1px 0 #ffffff2b
+}
+.moon-screen .moon-tabs {--type:var(--font)}
+.moon-screen .moon-tabs a[aria-current]::after {height:2px;background:currentColor}
+.moon-screen .moon-tabs a {height:48px;font:700 17px/1.25 var(--head)}
+.moon-screen nav.moon-tabs {min-height:48px}
+.moon-screen .cabinet :is(.moon-cta,.food-search) {min-height:48px;font:600 16px/1.35 var(--font);border-radius:26px;background:#000;color:white}
+.moon-screen #main:has(> .cabinet) {
+  padding-bottom:calc(var(--nav-height) + var(--bottom) + 16px)
+}
+.moon-cupboard .restock {
+  max-height:51px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;
+  scroll-padding-top:3px;scrollbar-width:thin
+}
+.moon-cupboard .shortage {scroll-snap-align:start}
+.moon-cupboard .furniture .pot-row {background:var(--lacquer-back);box-shadow:var(--lacquer-shadow)}
+.moon-cupboard .furniture .open-shelves,.moon-cupboard .furniture .pot-row+.pot-row {
+  border-top:6px solid #0b0b0c;box-shadow:0 -1px #998765,inset 0 1px #88785c
+}
+.moon-cupboard .furniture .pot-row+.pot-row::before {display:none}
+.moon-cupboard .furniture .porcelain::before {background:#000}
+.moon-cupboard .furniture .moon-drawer {
+  display:flex;align-items:center;justify-content:center;gap:5px;position:relative;isolation:isolate;
+  width:100%;min-height:48px;border-top:1px solid #998765;font:600 15px/1 var(--font);background:#030303;color:#fff
+}
+.moon-cupboard .moon-drawer .icon {width:16px;height:16px}
+.moon-cupboard .moon-drawer::before,.moon-cupboard .moon-drawer::after {
+  content:'';position:absolute;inset:0 auto 0 0;width:34%;z-index:-1;pointer-events:none;
+  background:url(assets/peony.png) left center / 270% auto no-repeat;
+  mask-image:linear-gradient(to right,black 63%,transparent)
+}
+.moon-cupboard .moon-drawer::after {
+  left:auto;right:0;background-position:right center;
+  mask-image:linear-gradient(to left,black 63%,transparent)
+}
+.moon-screen .moon-cupboard .cabinet-top {min-height:50px;margin:0}
+.moon-screen .moon-cupboard .door-link {font:600 15px/1.35 var(--font)}
+.moon-screen .cabinet :is(.fridge-chip,.shelf-jar,.moon-drawer,[data-action=fold-shelf]):focus-visible {outline:2px solid #b8e9e5;outline-offset:-2px}
+
+@media(max-height:800px) and (orientation:portrait){
+  .moon-screen .moon-cupboard nav.moon-tabs,.moon-screen .moon-cupboard .moon-tabs a,
+  .moon-screen .moon-cupboard .cabinet-top,.moon-screen .moon-cupboard .moon-cta,
+  .moon-cupboard .furniture .moon-drawer {min-height:44px;height:44px}
+  .moon-cupboard nav.cabinet-tabs {margin-bottom:0}
+  .moon-cupboard .furniture {margin-bottom:9px}
+  .moon-cupboard .below {margin-top:8px}
+  /* Leave the peony doors at 3:1. Size the two front rows to the remaining space. */
+  .moon-cupboard .furniture .open-shelves .pot-row {padding-block:3px}
+  .moon-cupboard .open-shelves .shelf-jar .porcelain {
+    width:clamp(58px,(100svh - var(--brand-height) - var(--bottom) - 30cqw - 356px) / 2,26.2cqw)
+  }
+  .moon-screen #main:has(> .moon-cupboard) {padding-bottom:calc(var(--nav-height) + var(--bottom) + 5px)}
+}

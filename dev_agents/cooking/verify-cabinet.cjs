@@ -201,10 +201,12 @@ const widths=process.argv.slice(4).map(Number);
      }
      await shot('first-shelf');
      const inside=await $('.cabinet-contents').evaluate(el=>{
+       // Each page must fit its own shelf. Only the interior can scroll vertically.
        const frame=el.getBoundingClientRect();
        return el.scrollWidth<=el.clientWidth&&[...el.querySelectorAll('.fridge-chip')].every(chip=>{
-         const r=chip.getBoundingClientRect();
-         return r.top>=frame.top&&r.bottom<=frame.bottom+1&&r.left>=frame.left&&r.right<=frame.right+1;
+         const r=chip.getBoundingClientRect(),row=chip.closest('.fridge-chips').getBoundingClientRect();
+         return r.top>=frame.top-1&&r.bottom<=frame.top+el.scrollHeight+1&&
+           r.left>=row.left-1&&r.right<=row.right+1&&row.width<=frame.width+1;
        });
      });
      assert(inside,'Every ingredient must fit inside a single cabinet.');
