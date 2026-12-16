@@ -31,6 +31,7 @@ screenEl.onload=()=>{
 </script></html>`;
 
 function seedPreview(examplePhoto){
+  window.TABLE_SAMPLE_COVER=examplePhoto;
   window.TABLE_SAMPLE_ORDERS={
     '마켓컬리':[['소고기','300g'],['무','1개'],['마늘','1봉']],
     'SSG.COM':[['사과','4개'],['두부','1모'],['우유','1L']]

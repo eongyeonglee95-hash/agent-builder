@@ -1,8 +1,8 @@
 # 우리집 한끼 · 오늘 한끼 사진 규약
 
-2026년 12월 16일 · TD-01 · [개발 앱](http://127.0.0.1:4197/#home) · [B-48 검수](reviews/B-48.json) · [이전 검수](reviews/B-30.json)
+2026년 12월 16일 · TD-01 · [개발 앱](http://127.0.0.1:4197/#home) · [덮밥 구도 비교](reviews/B-53/2026-12-16-framing/comparison.png) · [B-51 검수](reviews/B-51.json)
 
-Codex와 Claude가 함께 쓰는 원본이다. 오늘 한끼는 **가족이 먹은 음식과 남긴 말**을 우선한다. 스와이프로 추천을 바꿀 때도 검은 바탕과 큰 사진을 유지한다. 사진을 넣기 위해 사진을 만들지 않는다.
+오늘 한끼는 **가족이 먹은 음식과 남긴 말**을 우선한다. 스와이프로 추천을 바꿀 때도 검은 바탕과 큰 사진을 유지한다. 대표 사진은 메뉴별로 미리 검수해 재사용한다. 홈을 열거나 추천을 넘길 때 이미지를 생성하지 않는다.
 
 ## 오늘 한끼와 식사 기록
 
@@ -15,13 +15,32 @@ Codex와 Claude가 함께 쓰는 원본이다. 오늘 한끼는 **가족이 먹�
 <a id="home-photo-height"></a>
 ## 메인 화면 정책 · 추천 1~4번의 사진 높이
 
-같은 기기와 화면 방향에서는 **사진의 시작점과 높이를 네 장 모두 동일하게** 유지한다. 원본이 세로든 가로든 사진마다 높이를 다시 계산하지 않는다. 공통 높이는 [porcelain.css](mobile/porcelain.css)의 `.lead-photo img` 한 곳에서 정한다. 사진을 늘이거나 찌그러뜨리지 않고 중심에 맞춰 넘치는 부분만 가린다. 주재료가 잘리면 사진의 초점 위치를 조정한다.
+같은 기기와 화면 방향에서는 **사진 영역의 시작점과 높이를 네 장 모두 동일하게** 유지한다. [porcelain.css](mobile/porcelain.css)의 `--photo-height`로 높이를 정한다. **메인 요리는 온전히 보여야 한다.** 그릇이 여러 개면 대표 요리를 담은 그릇을 기준으로 맞춘다. 로고와 제목, 어두운 그라데이션이 주재료를 가리지 않는지 확인한다.
+
+[food-photos.js](mobile/food-photos.js)의 `bounds`에 사진 파일별로 주인공 그릇의 왼쪽·위·오른쪽·아래 좌표를 원본의 백분율로 기록한다. 돼지고기 숙주덮밥은 앞쪽 그릇이 기준이다. 사진을 교체할 때마다 좌표를 다시 검수한다. 기준을 정하지 않은 사진과 가족 사진은 원본 전체를 비율대로 맞춘다. 닭다리구이는 사용자가 선택한 기존 세로 구도를 보존한다.
 
 블랙 배경, 점 표시, 요리명과 레시피 버튼의 기준선은 메모 유무에 따라 움직이지 않는다. 내용이 길면 잘리지 않게 한다. 5번째 장은 기한이 가까운 재료와 다른 추천을 보여 주는 목록이다.
 
 요리 사진이 없거나 열리지 않으면 레시피에 실제로 들어가는 재료의 내장 사진을 찾아 ‘재료’와 이름을 표시한다. 그 사진도 없으면 검은 배경과 메뉴 정보를 유지한다.
 
 메인을 바꿀 때마다 [검사 코드](verify-porcelain.cjs)로 화면 너비별 사진의 상단·높이, 점 표시, 제목, 버튼의 좌표를 비교한다. 스와이프 전후 캡처를 열어 음식 구도와 하단 탭 간격도 확인한다.
+
+## 대표 사진 준비와 검수 · B-53
+
+1. **먼저 선별한다.** 메인 후보에서 완성 사진이 없는 요리, 주재료가 잘리거나 메뉴와 맞지 않는 사진, 자주 노출되는 저해상도 사진 순으로 검토한다. 사진이 없다는 이유로 가족에게 필요한 메뉴를 추천에서 빼지 않는다.
+2. **한 요리씩 준비한다.** [간장 닭다리구이](mobile/assets/home/chicken.jpg)의 옆에서 들어오는 빛, 따뜻한 색과 음식의 질감을 기준으로 삼는다. 실제 재료·조리법에서 완성 모습과 빠져야 할 재료를 추린다. 예를 들어 볶음밥은 밥알과 달걀, 맑은 국은 국물과 건더기, 구이는 노릇한 표면과 촉촉한 단면이 보이는지 확인한다.
+3. **사진이 필요한 경우에만 생성 문구를 준비한다.** `npm run photo:home -- --main "돼지고기 숙주덮밥" --appearance "익힌 돼지고기와 숙주를 밥 위에 올린 그릇 하나"`는 기준 파일과 문구만 출력한다. 실제 생성은 별도 작업이다. 정사각형 목록 사진용 `photo:dish`와 구분한다. 가족 자료는 전달하지 않는다.
+4. **검수한 사진만 쓴다.** 320·390·430px 및 높이 738px의 데스크톱 창에서 요리명, 원재료, 초점, 그릇 끝, 가려짐을 확인한다. 메뉴가 다르거나 음식 자체가 원본에서 잘렸다면 교체 대상으로 남긴다. 확정한 파일을 `examples`와 오프라인 목록에 등록하고 **AI 예시** 표시를 확인한다. [개발 계획](PLAN.md#frontend)에 따라 Stitch의 별도 시안에도 동기화한다.
+
+`node verify-photo-catalogue.cjs`는 기본 레시피 목록과 내장 사진을 검사한다. `node verify-photo-catalogue.cjs /tmp/hankki-photo-review --online`은 메인 후보의 공개 사진까지 브라우저로 열어 비교 화면과 `catalogue.json`을 만든다. 자동 검사는 파일이 열리는지와 크기를 판별한다. 음식 일치 여부와 먹음직스러운지는 비교 화면에서 직접 판단한다.
+
+12월 16일 기본 레시피 430건 중 메인 후보는 169건이었다. 완성 사진이 연결된 156건의 사진 146장을 중복 없이 열어 봤다. 이 중 117장은 짧은 변이 480px 미만이었다. 해상도는 재검토 표식으로만 쓴다. 대표 사진이 없는 13건은 소갈비찜·돼지갈비찜·수육·김치찜·닭볶음탕·찜닭·장조림·육개장·감자탕·닭백숙·갈비탕·닭한마리·보쌈이다.
+
+```home-photo-main
+Create a portrait food photograph of {{dish}} for a Korean family dinner app. {{appearance}}
+Use the reference for its warm side light, natural contrast and appetizing textures. Serve only the requested recipe in one appropriate vessel on a dark wooden table. Use the ingredients and cooking style specified for this dish. Keep a realistic portion with a crisp focal point and natural highlights. Leave the chicken, garnishes and sauce out unless the recipe calls for them.
+Frame the entire main dish and rim with space on every side. Use a 3:4 portrait composition, ideally 1200 by 1600 pixels or larger. Center the food slightly above the middle. Leave the top and bottom clear for interface elements. No text, logos, hands, decorations or extra dishes.
+```
 
 ## 시안과 대조하기 · B-48 당시 기준
 

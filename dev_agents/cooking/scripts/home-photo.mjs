@@ -9,7 +9,7 @@ const appearances = new Map([
   ['간장닭다리구이', 'On a shallow ivory stoneware plate serve pan-grilled boneless chicken thighs, sliced across the grain, browned and lightly glazed with a thin amber soy sauce, with a few charred lengths of green onion and softened onion wedges. Realistic caramelized edges and moist cooked meat. No rice on the plate.']
 ]);
 
-const {positionals, values} = parseArgs({options:{appearance:{type:'string'}},allowPositionals:true});
+const {positionals, values} = parseArgs({options:{appearance:{type:'string'},main:{type:'boolean'}},allowPositionals:true});
 const dish = positionals[0]?.trim();
 const appearance = values.appearance?.trim() || appearances.get(dish?.replace(/\s+/g, ''));
 if (positionals.length !== 1 || !dish || !appearance) {
@@ -18,11 +18,13 @@ if (positionals.length !== 1 || !dish || !appearance) {
 }
 const source = new URL('../PHOTO_GUIDE.md', import.meta.url);
 const guide = await readFile(source,'utf8');
-const template = guide.match(/^```home-photo\r?\n([\s\S]*?)^```\s*$/m)?.[1];
+const template = values.main
+  ? guide.match(/^```home-photo-main\r?\n([\s\S]*?)^```\s*$/m)?.[1]
+  : guide.match(/^```home-photo\r?\n([\s\S]*?)^```\s*$/m)?.[1];
 if (!template?.includes('{{dish}}') || !template.includes('{{appearance}}')) {
   throw Error('PHOTO_GUIDE.md의 home-photo 문단과 두 자리표시자를 확인하세요.');
 }
-const asset = guide.match(/^!\[[^\]]*\]\((mobile\/assets\/[^)]+)\)/m)?.[1];
+const asset = values.main ? 'mobile/assets/home/chicken.jpg' : guide.match(/^!\[[^\]]*\]\((mobile\/assets\/[^)]+)\)/m)?.[1];
 if (!asset) throw Error('PHOTO_GUIDE.md에서 기준 사진을 찾지 못했습니다.');
 const reference = fileURLToPath(new URL(asset, source));
 await access(reference);

@@ -68,11 +68,7 @@
   const COURSES=[['국','국'],['반찬','반찬'],['한끼','한끼 요리']];
   const recipe = rid => all().find(r => r.id === rid);
   const photo = r => (r.public&&/^https:\/\/www\.foodsafetykorea\.go\.kr\//.test(r.photo||'')?r.photo:'') || ['assets/beef-pot-rice.webp','assets/soy-chicken.png','assets/sprout-rice-thumb.jpg','assets/sprout-beef.jpg','assets/sprout-radish.jpg','assets/sprout-dallae.jpg','assets/egg-rice.jpg','assets/soy-tofu.jpg','assets/seaweed-soup.jpg'].includes(r.photo) || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo || '') ? r.photo : '';
-  const localPublicPhotos = new Set(['fsk-37','fsk-137','fsk-873','fsk-216','fsk-329']);
-  function thumbnail(r) {
-    if (r.public && localPublicPhotos.has(r.id)) return 'assets/market/'+r.id+'.jpg';
-    return r.sample || r.photo==='assets/soy-chicken.png' ? 'assets/soy-chicken-thumb.jpg' : photo(r);
-  }
+  const thumbnail = r => window.FoodPhotos.thumbnail(r,photo(r));
   const route = () => {
     const [page, query = ''] = (location.hash.slice(1) || 'home').split('?');
     if(page==='spice'||page==='staples'||page==='pantry'&&new URLSearchParams(query).get('tab')==='staples')
@@ -730,20 +726,16 @@
   function pickPosition({pageCount,pageIndex}){
     return `<span class="pick-position" role="img" aria-label="${pageCount}개 중 ${pageIndex+1}번째">${Array.from({length:pageCount},(_,i)=>`<i${i===pageIndex?' class="current"':''}></i>`).join('')}</span>`;
   }
-  const homeExamples=new Map([
-    ['간장닭다리구이','assets/home/chicken.jpg'],['소고기버섯솥밥','assets/beef-pot-rice.webp'],
-    ['배추된장국','assets/home/cabbage-soup.jpg'],['달걀볶음밥','assets/home/egg-rice.jpg']
-  ]);
   function homePhoto(item,history){
     const r=item.recipe,family=Meals.familyPhoto(r,history);
-    const src=family||homeExamples.get(item.key)||window.FoodPhotos.tableSample(item.dish)||thumbnail(r);
+    const src=family||window.FoodPhotos.homeSource(item.key,item.dish,thumbnail(r));
     const sample=!family&&src.startsWith('assets/')&&!src.startsWith('assets/market/');
     const caption=family?'우리 집 사진':sample?'AI 예시':'레시피 사진';
     const ingredient=r.ingredients.find(i=>window.FoodPhotos.preset('ingredient',i.name));
     const fallback=ingredient?window.FoodPhotos.preset('ingredient',ingredient.name):'';
     return `<a class="lead-photo${family?'':' cover-photo'}" href="${homeRecipe(r)}" aria-label="${esc(item.dish)} 레시피 보기">
-      ${src?`<img src="${esc(src)}" alt="${esc(item.dish)} ${caption}" referrerpolicy="no-referrer">${sample?'<span class="cover-source">AI 예시</span>':''}`:''}
-      ${fallback?`<template><img src="${fallback}" alt="${esc(ingredient.name)}"><span class="cover-source">재료 · ${esc(ingredient.name)}</span></template>`:''}</a>`;
+      ${src?`<span class="photo-frame"><img src="${esc(src)}" alt="${esc(item.dish)} ${caption}" referrerpolicy="no-referrer"></span>${sample?'<span class="cover-source">AI 예시</span>':''}`:''}
+      ${fallback?`<template><span class="photo-frame"><img src="${fallback}" alt="${esc(ingredient.name)}"></span><span class="cover-source">재료 · ${esc(ingredient.name)}</span></template>`:''}</a>`;
   }
   function leadDish(plan,tip,prior,now,meal){
     const {lead:item,reasons,history}=plan;
@@ -1253,7 +1245,7 @@
       const picks=[lead?.recipe,...alternatives.map(a=>a.item.recipe)].filter(Boolean);
       const rest=[...byId.values()].filter(r=>!picks.includes(r));
       const order=r=>F.assess(r,state.family).blocked?5:
-        r.sample?4:r.public&&!localPublicPhotos.has(r.id)?3:
+        r.sample?4:r.public&&!window.FoodPhotos.hasLocalPhoto(r.id)?3:
         thumbnail(r)||window.FoodPhotos.tableSample(r.dish||r.title)?0:2;
       const seen=new Set(picks.map(R.dishKey));
       const unique=[],variants=[];
@@ -1367,14 +1359,19 @@
       if(plan.lead&&!plan.more)header.insertAdjacentHTML('beforeend',bookmark(plan.lead.recipe,0));
       const cover=main.querySelector('.lead-photo');
       if(cover){
-        const image=cover.querySelector('img');
-        const fallback=()=>{
-          const template=cover.querySelector('template');
-          cover.replaceChildren(template?.content||'');
-          cover.querySelector('img')?.addEventListener('error',()=>cover.replaceChildren(),{once:true});
-        };
-        if(!image||image.complete&&!image.naturalWidth)fallback();
-        else image.addEventListener('error',fallback,{once:true});
+        function showPhoto(){
+          const image=cover.querySelector('img');
+          const fallback=()=>{
+            const template=cover.querySelector('template');
+            cover.replaceChildren(template?.content||'');
+            if(template)showPhoto();
+          };
+          if(!image||image.complete&&!image.naturalWidth)return fallback();
+          if(image.complete)return window.FoodPhotos.framePhoto(image);
+          image.addEventListener('load',()=>window.FoodPhotos.framePhoto(image),{once:true});
+          image.addEventListener('error',fallback,{once:true});
+        }
+        showPhoto();
       }
       connectHome();
     }
