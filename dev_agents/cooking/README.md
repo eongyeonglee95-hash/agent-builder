@@ -7,9 +7,9 @@ PLUS US 요리 Agent 실습 폴더. 집·회사 어디서든 이어서 작업할
 
 [오늘 한끼 사진 규약](PHOTO_GUIDE.md)에서 가족 사진을 고르는 순서와 검수 방법을 확인한다.
 
-**[오늘 한끼와 레시피 직접 써 보기](http://127.0.0.1:4197/#home)** · [B-48 검수](http://127.0.0.1:4176/#/agent/cooking?tab=tasks&open=B-48)
+**[개발기에서 오늘 한끼 열기](https://our-table-dev-qa.fly.dev/#home)** · [간장 닭다리구이](https://our-table-dev-qa.fly.dev/#recipe?id=house-grilled-chicken&from=home) · [개발기 접속과 검수 기록](DEPLOY.md#개발기-배포-기록)
 
-이 폴더에서 `node prototypes/hankki/preview.mjs --stitch`를 실행한다. 실제 앱 코드에 예시 가족과 시안 사진을 넣은 로컬 버전이다. 추천을 바꾸고 레시피에서 재료를 장보기에 담거나 [지난번 메모를 적용해 요리를 시작](docs/meal-book.md)할 수 있다. 운영 앱에는 배포하지 않았다.
+개발기는 전용 가족 암호를 사용하고 빈 기록으로 시작한다. 집밥 사진과 메모가 들어 있는 [로컬 예시](http://127.0.0.1:4197/#home)는 이 폴더에서 `node prototypes/hankki/preview.mjs --stitch`로 연다. [장보기와 지난번 메모 적용 방법](docs/meal-book.md)
 
 **12월 16일 최종 디자인**은 [우리집 한끼 · 백자와 식탁 기록](prototypes/stitch-final/README.md)이다. [Stitch 원본](https://stitch.google.com/projects/747046202736251583)과 [로컬 미리보기](http://127.0.0.1:4196/index.html#home)에서 다섯 탭을 확인한다. 아래 Sites 링크는 이전 시안을 비교할 때 쓴다.
 
