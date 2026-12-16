@@ -35,7 +35,7 @@ const check = async (page, name) => {
     fs.writeFileSync(path.join(ROOT,`mobile/assets/icon-${size}.png`),Buffer.from(png,'base64'));
   }
   await page.reload(); await page.evaluate(()=>document.fonts.ready);
-  await check(page,'home'); await expect(page.locator('.lead-dish')).toHaveCount(1); await expect(page.locator('.alternatives .dish-row')).toHaveCount(2); await capture(page,'mobile');
+  await check(page,'home'); await expect(page.locator('.lead-dish')).toHaveCount(1); await expect(page.locator('.pick-position i')).toHaveCount(5); await capture(page,'mobile');
   await page.getByRole('button',{name:'요리 검색'}).click();await page.locator('#search').fill('간장닭조림');await page.locator('#search-form [type=submit]').click();
   await expect(page.getByRole('link',{name:/3개 나란히 보기/})).toBeVisible();
   await page.getByRole('link',{name:/3개 나란히 보기/}).click();

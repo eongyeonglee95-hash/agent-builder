@@ -45,10 +45,19 @@ async function run(engine){
     await start('home');
     await expect($('#navigation a')).toHaveText(['오늘 한끼','냉장고','레시피북','식사 기록','우리 가족']);
     await expect($('.meal-pager')).toHaveCount(0);
-    const riceRow=$('.alternatives .dish-row').filter({hasText:dish});
-    await expect(riceRow).toContainText('콩나물밥 때처럼 양념장 따로');
+    const showRice=async()=>{
+      await expect($('.pick-position')).toBeVisible();
+      const n=await $('.pick-position i').count();
+      for(let i=0;i<n;i++){
+        if(await $('.lead-dish h2').filter({hasText:dish}).count())return;
+        await click('[data-action=next-dish]');
+      }
+      throw Error('Missing rice recommendation');
+    };
+    await showRice();
+    await expect($('.home-memory')).toContainText(/콩나물밥 때처럼\s*양념장 따로/);
     await shot('home-rice');
-    await riceRow.click();await click('.detail-title [data-action=bookmark]');await click('.sheet-close');await tab('shelf');
+    await click('.decision a');await click('.detail-title [data-action=bookmark]');await click('.sheet-close');await tab('shelf');
     await expect($('.book-tabs [aria-selected=true]')).toHaveText('저장한 레시피');
     await expect($('.saved-item h3').first()).toHaveText(dish);
     if(out)await expect($('#toast.visible')).toHaveCount(0);
@@ -103,7 +112,7 @@ async function run(engine){
     await click('#record-form button[type=submit]');
     await expect($('.entry h3')).toHaveText('콩나물밥');
     assert.equal((await data()).entries.length,initial.entries.length);
-    await tab('home');await expect($('.alternatives')).not.toContainText('양념장 따로');
+    await tab('home');await expect($('.home-feed')).not.toContainText('양념장 따로');
     await start('recipe?id='+rice);
     await expect($('.meal-tip')).toHaveCount(0);await expect($('.steps-list li').last()).toContainText('비벼요');
     await click('.meal-actions .log-recipe');
@@ -124,13 +133,13 @@ async function run(engine){
     const manual=await data();
     assert.equal(manual.entries.length,initial.entries.length+1);
     assert(!manual.active);assert.deepEqual(manual.pantry,active.pantry);
-    await tab('home');await expect($('.alternatives')).toContainText('버섯밥 때처럼 양념장 따로');
-    await p.reload();await expect($('.alternatives')).toContainText('버섯밥 때처럼 양념장 따로');
+    await tab('home');await showRice();await expect($('.home-memory')).toContainText(/버섯밥 때처럼\s*양념장 따로/);
+    await p.reload();await showRice();await expect($('.home-memory')).toContainText(/버섯밥 때처럼\s*양념장 따로/);
     await tab('notes');await $('.entry').filter({hasText:'버섯밥'}).click();
     await expect($('[data-action=recook]')).toHaveCount(0);
     p.once('dialog',d=>d.accept());await click('[data-action=delete-entry]');
     await expect($('.meal-log')).toBeVisible();await tab('home');
-    await expect($('.alternatives')).not.toContainText('버섯밥 때처럼');
+    await expect($('.home-feed')).not.toContainText('버섯밥 때처럼');
     await reset(initial);
     await start('recipe?id='+rice+'&from=home');
     await click('.step-history summary');
