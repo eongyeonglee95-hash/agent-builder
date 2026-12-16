@@ -14,7 +14,8 @@ async function checkHome(p,engine,width){
   if(out)await p.screenshot({path:out+'/'+engine.name()+'-'+label+'-'+width+'.png',animations:'disabled'});
  };
  await expect($('.lead-dish h2')).toHaveText('간장 닭다리구이');
- await expect($('.home-feed img,.meal-pager,.home-feed .thumb-credit')).toHaveCount(0);
+ await expect($('.lead-photo img')).toHaveAttribute('src','assets/home/chicken.jpg');
+ await expect($('.cover-source')).toHaveText('AI 예시');
  await shot('no-photo');
  if(width>500)return;
  const initial=await read();
@@ -47,17 +48,17 @@ async function checkHome(p,engine,width){
  const photo=$('.lead-photo img');
  await expect(photo).toHaveAttribute('src',logged.photo);
  await expect($('.home-memory')).toContainText('대파는 넉넉하게');
- await expect($('.home-feed .thumb-credit')).toHaveCount(0);
+ await expect($('.home-feed .thumb-credit,.cover-source')).toHaveCount(0);
  const dim=await photo.evaluate(async i=>{
-   await i.decode();const r=i.getBoundingClientRect();return [r.width/r.height,i.naturalWidth,i.naturalHeight];
+   await i.decode();const r=i.getBoundingClientRect();return [getComputedStyle(i).objectFit,i.naturalWidth,i.naturalHeight,r.height,Math.min(innerHeight*.65,innerWidth*1.45,710)];
  });
- assert(Math.abs(dim[0]-1.5)<.01&&dim[1]<=840&&dim[2]===560);
+ assert(dim[0]==='cover'&&dim[1]<=840&&dim[2]===560&&Math.abs(dim[3]-dim[4])<1);
  await shot('with-photo');
  await photo.click();await expect($('.detail-title h1')).toHaveText('간장 닭다리구이');
  await go('entry?id='+logged.id);await expect($('.logged-photo')).toHaveAttribute('src',logged.photo);
  await go('record?id='+logged.id);
  await $('[data-action=remove-meal-photo]').click();await save();await go('home');
- await expect($('.lead-photo')).toHaveCount(0);
+ await expect(photo).toHaveAttribute('src','assets/home/chicken.jpg');
  if(width===390){
   const variants=await p.evaluate(([src,other])=>{
    const M=window.TableMeals;
@@ -72,7 +73,7 @@ async function checkHome(p,engine,width){
   await $('#feedback-form button[type=submit]').click();
   await expect($('.logged-photo')).toBeVisible();assert.equal((await read()).entries.length,initial.entries.length+2);
  }
- console.log(engine.name(),width,'PASS missing, upload, save, restore, memory, edit, remove, native ratio');
+ console.log(engine.name(),width,'PASS missing, upload, save, restore, memory, edit, remove, original size and shared photo frame');
 }
 (async()=>{
 for(const engine of engines){

@@ -230,13 +230,18 @@
     if(morning)target.setDate(target.getDate()+1);
     return {meal:morning?'내일 아침':'오늘 저녁',target};
   }
-  function priorityShelf(now,excluded){
-    const items=P.shelfRows(state.pantry.ingredients,now).filter(({i,f})=>dueWithin(f,3)&&(!excluded||P.key(i.name)!==P.key(excluded))).sort((a,b)=>a.f.left-b.f.left);
+  function priorityShelf(now){
+    const items=P.shelfRows(state.pantry.ingredients,now).filter(({f})=>dueWithin(f,3))
+      .sort((a,b)=>a.f.left-b.f.left);
     if(!items.length)return '';
     return `<section class="priority" aria-labelledby="priority-title">
-      <h2 id="priority-title">3일 안에 끝나는 재료 ${items.length}개</h2>
-      <div class="priority-items">${items.map(({i,f})=>`<a href="#results?from=ingredient&q=${encodeURIComponent(i.name)}" class="${f.left<=1?'urgent':''}" aria-label="${esc(i.name)} · ${P.remainingLabel(f)} · 레시피">
-        <span>${esc(i.name)}</span><time datetime="${esc(f.useBy)}">${f.guess?'예상 ':''}D-${f.left}</time></a>`).join('')}</div></section>`;
+      <h2 id="priority-title">3일 안에 끝나는 재료 <span>${items.length}개</span></h2>
+      <div class="priority-items">${items.map(({i,f})=>{
+        const src=window.FoodPhotos.preset('ingredient',i.name);
+        return `<a href="#results?from=ingredient&q=${encodeURIComponent(i.name)}" class="${f.left<=1?'urgent':''}" aria-label="${esc(i.name)} · ${P.remainingLabel(f)} · 레시피">
+          ${src?`<img src="${src}" alt=""> `:icon('fridge')}<span>${esc(i.name)}</span>
+          <time datetime="${esc(f.useBy)}">${f.guess?'예상 ':''}${f.left?'D-'+f.left:'오늘'}</time></a>`;
+      }).join('')}</div></section>`;
   }
   const SHELF_LABELS={upper:'상부칸',lower:'하부칸',freezer:'냉동',room:'실온'};
   function spiceCabinet(p){
@@ -614,7 +619,70 @@
       <p class="help section">주소를 보내고 가족 암호를 알려 주세요.</p>
       <div class="form-footer"><button class="button yellow" data-action="share-preview">${icon('people')}주소 보내기</button><button class="button secondary" data-action="copy-preview">링크 복사하기</button></div><p id="share-status" class="help" role="status"></p>`;
   }
+  function rotateDish(step,button){
+    const {picks,pageIndex,pageCount,slot}=homePlan(new Date());
+    if(!picks.length)return;
+    const target=(pageIndex+step+pageCount)%pageCount;
+    todayPick={id:picks[target]?.recipe.id,more:target===picks.length,slot};
+    if(button)refreshControl(button);
+    else render({focus:false,scroll:false});
+    window.scrollTo({top:0,behavior:'instant'});
+    if(!button&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      document.querySelector('.lead-dish, .pick-more')?.animate([
+        {transform:`translateX(${step*16}px)`,opacity:.72},{transform:'none',opacity:1}
+      ],{duration:180,easing:'ease-out'});
+    }
+  }
+
+  // A trackpad's momentum continues after render replaces the feed.
+  let wheelTime=-Infinity,wheelDistance=0,wheelUsed=false;
+  function connectDishSwipe(feed){
+    let start,dragged=false;
+    const inPicks=target=>target.closest('.lead-dish,.pick-more');
+    feed.addEventListener('dragstart',event=>{
+      if(inPicks(event.target))event.preventDefault();
+    });
+    feed.addEventListener('pointerdown',event=>{
+      start=null;
+      dragged=false;
+      if(!event.isPrimary||event.button!==0||!inPicks(event.target))return;
+      const x=event.clientX;
+      if(event.pointerType==='touch'&&(x<24||x>innerWidth-24))return;
+      start={id:event.pointerId,x,y:event.clientY};
+      event.target.setPointerCapture(event.pointerId);
+    });
+    feed.addEventListener('pointercancel',()=>{start=null;});
+    feed.addEventListener('pointerup',event=>{
+      if(start?.id!==event.pointerId)return;
+      const dx=event.clientX-start.x,dy=event.clientY-start.y;
+      start=null;
+      dragged=Math.abs(dx)>10;
+      if(Math.abs(dx)>=48&&Math.abs(dx)>Math.abs(dy)*1.5)rotateDish(dx<0?1:-1);
+    });
+    // A short drag on the photo should not follow the recipe link.
+    feed.addEventListener('click',event=>{
+      if(dragged&&event.detail){
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    },true);
+    feed.addEventListener('wheel',event=>{
+      if(event.ctrlKey||!inPicks(event.target)||Math.abs(event.deltaX)<=Math.abs(event.deltaY)*1.5)return;
+      event.preventDefault();
+      const now=performance.now();
+      if(now-wheelTime>180){wheelDistance=0;wheelUsed=false;}
+      wheelTime=now;
+      if(wheelUsed)return;
+      wheelDistance+=event.deltaX*(event.deltaMode===1?16:1);
+      if(Math.abs(wheelDistance)>=48){
+        wheelUsed=true;
+        rotateDish(Math.sign(wheelDistance));
+      }
+    },{passive:false});
+  }
   function connectHome(){
+    const feed=document.querySelector('.home-feed');
+    if(feed?.querySelector('.pick-position'))connectDishSwipe(feed);
     // A link to the current hash alone doesn't return to the top in Safari.
     document.querySelector('#header .brand').addEventListener('click',event=>{
       if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -638,7 +706,8 @@
     const pickId=todayPick?.slot===slot?todayPick.id:null;
     const plan=R.homePlan({recipes,eligible,now,mealDate,family:state.family,pantry:state.pantry,
       entries:state.entries,active:state.active,suggestion:mealTip,pickId});
-    return {...plan,slot};
+    const more=todayPick?.slot===slot&&todayPick.more&&!!plan.lead;
+    return {...plan,slot,more,pageIndex:more?plan.picks.length:plan.index,pageCount:plan.picks.length+1};
   }
   const homeRecipe=r=>href('recipe',r.id)+'&from=home';
   const homeServings=r=>state.family.members.length||r?.servings||2;
@@ -658,9 +727,27 @@
     const source=date(e.date)+(prior.key===R.dishKey(r)?'':' '+e.title);
     return `<a class="home-memory" href="${href('entry',e.id)}"><small>${esc(source)} · ${ratingText(e.rating)}</small>${memo?`<strong>“${esc(memo)}”</strong>`:''}</a>`;
   }
+  function pickPosition({pageCount,pageIndex}){
+    return `<span class="pick-position" role="img" aria-label="${pageCount}개 중 ${pageIndex+1}번째">${Array.from({length:pageCount},(_,i)=>`<i${i===pageIndex?' class="current"':''}></i>`).join('')}</span>`;
+  }
+  const homeExamples=new Map([
+    ['간장닭다리구이','assets/home/chicken.jpg'],['소고기버섯솥밥','assets/beef-pot-rice.webp'],
+    ['배추된장국','assets/home/cabbage-soup.jpg'],['달걀볶음밥','assets/home/egg-rice.jpg']
+  ]);
+  function homePhoto(item,history){
+    const r=item.recipe,family=Meals.familyPhoto(r,history);
+    const src=family||homeExamples.get(item.key)||window.FoodPhotos.tableSample(item.dish)||thumbnail(r);
+    const sample=!family&&src.startsWith('assets/')&&!src.startsWith('assets/market/');
+    const caption=family?'우리 집 사진':sample?'AI 예시':'레시피 사진';
+    const ingredient=r.ingredients.find(i=>window.FoodPhotos.preset('ingredient',i.name));
+    const fallback=ingredient?window.FoodPhotos.preset('ingredient',ingredient.name):'';
+    return `<a class="lead-photo${family?'':' cover-photo'}" href="${homeRecipe(r)}" aria-label="${esc(item.dish)} 레시피 보기">
+      ${src?`<img src="${esc(src)}" alt="${esc(item.dish)} ${caption}" referrerpolicy="no-referrer">${sample?'<span class="cover-source">AI 예시</span>':''}`:''}
+      ${fallback?`<template><img src="${fallback}" alt="${esc(ingredient.name)}"><span class="cover-source">재료 · ${esc(ingredient.name)}</span></template>`:''}</a>`;
+  }
   function leadDish(plan,tip,prior,now,meal){
-    const {lead:item,reasons,history,picks,index}=plan;
-    const r=item.recipe,src=Meals.familyPhoto(r,history);
+    const {lead:item,reasons,history}=plan;
+    const r=item.recipe;
     const due=reasons.find(x=>x.kind==='today'||x.kind==='tomorrow');
     const stock=reasons.find(x=>['ready','one','several','partial'].includes(x.kind));
     const portions=r.public||r.external
@@ -670,18 +757,19 @@
     const minutes=stock?.kind==='ready'?r.minutes:0;
     const time=Meals.dinnerTime(now,minutes);
     const variety=!tip&&!prior&&!due&&reasons.find(x=>x.kind==='variety');
-    const dots=picks.length>1?`<span class="pick-position" role="img" aria-label="${picks.length}개 중 ${index+1}번째">${picks.map((_,i)=>`<i${i===index?' class="current"':''}></i>`).join('')}</span>`:'';
     return `<section class="lead-dish" data-key="${esc(item.key)}" aria-labelledby="menu-title-0">
-      ${src?`<a class="lead-photo" href="${homeRecipe(r)}" aria-label="${esc(item.dish)} 레시피 보기"><img src="${src}" alt="${esc(item.dish)} 우리 집 사진"></a>`:''}
+      ${homePhoto(item,history)}
       <div class="dish-info">
-        <div class="pick-heading"><p class="today-line">${meal}</p>${dots}</div>
+        <div class="pick-heading"><p class="today-line">${meal}</p>${pickPosition(plan)}</div>
+        <div class="dish-details">
         <h2 id="menu-title-0" aria-live="polite"><a href="${homeRecipe(r)}">${esc(item.dish)}</a></h2>
         <p class="menu-time">${info.map(text=>`<span>${esc(text)}</span>`).join('')}${stock?`<span class="stock-${stock.kind}" aria-label="${esc(stock.description)}">${stock.kind==='ready'?'':icon('bag')}${esc(stock.label)}</span>`:''}</p>
         <div class="home-reason">${due?`<a class="due-reason" href="#results?from=ingredient&q=${encodeURIComponent(item.rescue[0])}">${esc(due.description)}.</a>`:''}${variety?`<span>${esc(variety.label)}</span>`:''}
         <span class="finish-time" data-minutes="${Number(minutes)||0}">${time}</span></div>
         ${homeMemory(r,tip,prior)}${homeCheck(item)}
+        </div>
         <div class="decision"><a class="button primary" href="${homeRecipe(r)}">레시피 보기 ${icon('chevron')}</a>
-        ${picks.length>1?`<button class="icon-button" data-action="next-dish" aria-label="다른 메뉴 추천">${icon('shuffle')}</button>`:''}</div>
+        <button class="icon-button" data-action="next-dish" aria-label="다른 메뉴 추천">${icon('shuffle')}</button></div>
       </div>
     </section>`;
   }
@@ -720,9 +808,25 @@
           ${r?`<button data-action="recook" data-id="${esc(e.id)}" aria-label="${esc(name)} 다시 하기" ${F.assess(r,state.family).blocked?'disabled':''}>다시 하기</button>`:''}</div>`;
       }).join('')}</section>`;
   }
+  function moreDishes(plan,now,meal){
+    const {ready,other,history,records,omitted}=plan;
+    const options=ready.length?ready:other;
+    const priority=priorityShelf(now);
+    return `<div class="pick-more">
+      <div class="pick-heading"><p class="today-line">${meal}</p>${pickPosition(plan)}</div>
+      ${priority||`<a class="empty-priority" href="#cabinet">${icon('fridge')}${state.pantry.ingredients.length?'3일 안에 끝나는 재료가 없어요':'냉장고에 재료 넣기'}${icon('chevron')}</a>`}
+      <section class="alternatives">
+        <div class="section-heading"><h2>아니면 이건 어때요?</h2>${ready.length?`<a class="ready-more" href="#results?from=ready">장보기 없이 ${ready.length}개 ${icon('chevron')}</a>`:'<a href="#home?search">요리 검색 '+icon('search')+'</a>'}</div>
+        ${options.slice(0,3).map(item=>dishRow({item},history)).join('')}
+        ${omitted?excludedDish(omitted):''}
+      </section>
+      <button class="button primary" data-action="next-dish">${icon('back')} 첫 추천으로</button>
+      ${recentTable(records,now)}
+    </div>`;
+  }
   function home(plan,now) {
     const {meal}=nextMeal(now);
-    const {lead,alternatives,omitted,ready,records,history}=plan;
+    const {lead,history}=plan;
     const tip=lead&&mealTip(lead.recipe);
     const prior=lead&&!tip&&Meals.memory(lead.recipe,history);
     return `<div id="TD-01" data-day="${P.today(now)}" data-meal="${meal}"><h2 class="sr-only">오늘의 추천</h2>
@@ -730,12 +834,7 @@
       <form class="search-form" id="search-form" hidden><label class="sr-only" for="search">만들고 싶은 요리나 재료</label><input id="search" name="query" type="search" maxlength="80" placeholder="요리나 재료 검색" required enterkeyhint="search" autocomplete="off"><button aria-label="레시피 찾기" type="submit">${icon('search')}</button></form>
       ${state.active?`<a class="resume-row" href="#cook">${icon('pan')}<span><strong>${esc(state.active.title)}</strong><small>${(state.active.step||0)+1}단계부터 계속</small></span>${icon('chevron')}</a>`:''}
       <div class="home-feed">
-      ${lead?leadDish(plan,tip,prior,now,meal):`<div class="notice"><p>새로 추천할 메뉴가 아직 없어요.</p><a class="text-button" href="#family">가족 입맛 보기</a> · <a class="text-button" href="#create">내 레시피 등록 ${icon('plus')}</a></div>`}
-      ${alternatives.length||omitted||ready.length?`<section class="alternatives">
-        <div class="section-heading"><h2>아니면 이건 어때요</h2>${ready.length?`<a class="ready-more" href="#results?from=ready">있는 재료로 ${ready.length}개 더</a>`:''}</div>
-        ${alternatives.map(alt=>dishRow(alt,history)).join('')}${omitted?excludedDish(omitted):''}</section>`:''}
-      ${priorityShelf(now,lead?.rescue[0])}
-      ${recentTable(records.filter(h=>h.entry!==prior?.entry&&h.entry!==tip?.entry),now)}
+      ${plan.more?moreDishes(plan,now,meal):lead?leadDish(plan,tip,prior,now,meal):`<div class="notice"><p>새로 추천할 메뉴가 아직 없어요.</p><a class="text-button" href="#family">가족 입맛 보기</a> · <a class="text-button" href="#create">내 레시피 등록 ${icon('plus')}</a></div>${priorityShelf(now)}${recentTable(plan.records,now)}`}
       </div></div>`;
   }
   function findRecipes(query) {
@@ -1265,15 +1364,17 @@
       chip.insertAdjacentHTML('afterbegin',ingredientImage(chip.dataset.value,false));
     }
     if(page==='home'){
-      if(plan.lead)header.insertAdjacentHTML('beforeend',bookmark(plan.lead.recipe,0));
-      const image=main.querySelector('.lead-photo img');
-      if(image){
-        const fallback=()=>image.parentElement?.remove();
-        const fit=()=>image.closest('.lead-dish')?.classList.toggle('wide-photo',image.naturalWidth>image.naturalHeight);
-        image.addEventListener('error',fallback,{once:true});
-        image.addEventListener('load',fit,{once:true});
-        if(image.complete)fit();
-        if(image.complete&&!image.naturalWidth)fallback();
+      if(plan.lead&&!plan.more)header.insertAdjacentHTML('beforeend',bookmark(plan.lead.recipe,0));
+      const cover=main.querySelector('.lead-photo');
+      if(cover){
+        const image=cover.querySelector('img');
+        const fallback=()=>{
+          const template=cover.querySelector('template');
+          cover.replaceChildren(template?.content||'');
+          cover.querySelector('img')?.addEventListener('error',()=>cover.replaceChildren(),{once:true});
+        };
+        if(!image||image.complete&&!image.naturalWidth)fallback();
+        else image.addEventListener('error',fallback,{once:true});
       }
       connectHome();
     }
@@ -1366,14 +1467,7 @@
   document.addEventListener('click', event => {
     const button=event.target.closest('[data-action]'); if(!button) return;
     const {action,id:rid,value,delta}=button.dataset;
-    if(action==='next-dish'){
-      const {picks,index,slot}=homePlan(new Date());
-      if(picks.length<2)return render();
-      todayPick={id:picks[(index+1)%picks.length].recipe.id,slot};
-      refreshControl(button);
-      window.scrollTo({top:0,behavior:'instant'});
-      return;
-    }
+    if(action==='next-dish')return rotateDish(1,button);
     if(action==='toggle-search'){
       const form=document.querySelector('#TD-01 #search-form');
       form.hidden=!form.hidden;
@@ -1702,7 +1796,7 @@
   },true);
   document.addEventListener('error',event=>{
     const img=event.target;
-    if(img.matches?.('.lead-photo img,.family-thumb,.logged-photo'))(img.closest('.lead-photo')||img).remove();
+    if(img.matches?.('.family-thumb,.logged-photo'))img.remove();
   },true);
   document.addEventListener('change',async event=>{
     if(event.target.closest('#family-form')){updateFamilyField(event.target);if(['kind','allergyStatus'].includes(event.target.dataset.memberKey)||event.target.dataset.familyKey)refreshControl(event.target);}

@@ -74,7 +74,7 @@ async function verify(browser){
   const line=$('.today-line'),title=$('.lead-dish h2'),stock=$('.menu-time [class^=stock-]'),extra=$('.more-reasons li');
   await expect(line).toHaveText('오늘 저녁');
   await expect(line).toHaveCSS('font-size','14px');
-  await expect(line).toHaveCSS('color','rgb(99, 99, 102)');
+  await expect(line).toHaveCSS('color',/rgba?\(255, 255, 255/);
   await expect(title).toHaveText('간장 닭다리구이');
   await expect($('.menu-time span')).toHaveText(['25분','4인분','장보기 없이']);
   await expect($('.due-reason')).toHaveText('닭다리살 내일까지예요.');
@@ -86,21 +86,25 @@ async function verify(browser){
     await p.setViewportSize({width,height});
     await shot('home-'+width);
     assert.ok((await title.boundingBox()).height<52);
-    assert.ok((await $('.decision').boundingBox()).y<height/2);
+    const cta=await $('.decision').boundingBox();assert.ok(cta.y+cta.height<=(await $('#navigation').boundingBox()).y);
   }
   await p.clock.fastForward(60000);
   await expect($('.finish-time')).toContainText('6시 56분쯤');
   await $('.home-memory').click();await expect($('.note-highlight')).toContainText('간장은 한 숟갈만');await p.goBack();
   await $('.due-reason').click();await expect($('.results-heading')).toContainText('닭다리살');await p.goBack();
-  for(const selector of ['.lead-dish h2 a','.decision a','.alternatives .dish-row']){
+  for(const selector of ['.lead-dish h2 a','.decision a']){
     await $(selector).first().click();
     await expect($('.detail-title')).toBeVisible();
-    if(selector.startsWith('.alternatives'))await expect($('.more-reasons')).toHaveCount(0);
-    else await expect(extra).toHaveText([variety]);
+    await expect(extra).toHaveText([variety]);
     if(selector==='.lead-dish h2 a')await shot('detail-390');
     await p.goBack();
     await expect($('.lead-dish')).toBeVisible();
   }
+  const next=$('[data-action=next-dish]');
+  for(let i=1;i<await $('.pick-position i').count();i++)await next.click();
+  await $('.alternatives .dish-row').first().click();
+  await expect($('.more-reasons')).toHaveCount(0);
+  await p.goBack();await next.click();
   await p.clock.fastForward('02:29:00');
   await expect($('.finish-time')).toBeEmpty();
   await expect(line).toHaveText('내일 아침');

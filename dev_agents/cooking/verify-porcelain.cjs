@@ -93,20 +93,103 @@ async function verify(){
     }
     await p.setViewportSize({width:393,height:884});
     const number=await $('.pick-position i').count();
-    assert(number>1);
-    const dishes=new Set();
-    for(let i=0;i<number;i++){
-      await next.click();
-      const dish=await title.innerText();
-      assert(!dishes.has(dish));dishes.add(dish);
-      assert.equal(await $('.lead-photo').count(),i===number-1?1:0);
-      if(i===0)await shot('alternate');
-      await open.click();
-      await expect($('.detail-title h1')).toBeVisible();
-      if(i%2)await p.goBack();else await close.click();
-      await expect(title).toHaveText(dish);
+    const order=['간장 닭다리구이','소고기 버섯솥밥','배추 된장국','달걀볶음밥'];
+    assert.equal(number,order.length+1);
+    const more=number-1;
+    const at=async index=>{
+
+      await expect($('.pick-position')).toHaveAttribute('aria-label',number+'개 중 '+(index+1)+'번째');
+      await expect($('.pick-position i').nth(index)).toHaveClass('current');
+      if(index===more){
+        await expect($('.priority h2')).toHaveText('3일 안에 끝나는 재료 4개');
+        await expect($('.priority-items time')).toHaveText(['D-1','D-1','D-2','D-3']);
+        await expect($('.pick-more .alternatives h2')).toHaveText('아니면 이건 어때요?');
+        await expect($('#header [data-action=bookmark],.lead-dish')).toHaveCount(0);
+        assert(!(await $('.dish-copy strong').allTextContents()).some(n=>order.includes(n)));
+        return;
+      }
+      await expect(title).toHaveText(order[index]);
+      const id=new URLSearchParams((await open.getAttribute('href')).split('?')[1]).get('id');
+      await expect($('#header [data-action=bookmark]')).toHaveAttribute('data-id',decodeURIComponent(id));
+      await expect($('.recipe-sheet')).toHaveCount(0);
+    };
+    const drag=async(x,y,dx,dy=0)=>{
+      await p.mouse.move(x,y);
+      await p.mouse.down();
+      await p.mouse.move(x+dx,y+dy,{steps:6});
+      await p.mouse.up();
+    };
+    await drag(270,180,-22);await at(0);
+    await drag(270,180,-88,140);await at(0);
+    await drag(90,180,158);await at(number-1);
+    await drag(280,150,-150);await at(0);
+    if(engine===chromium){
+      const cdp=await p.context().newCDPSession(p);
+      const swipe=async(x,dx,dy=0,y=160)=>{
+        for(let i=0;i<=6;i++)await cdp.send('Input.dispatchTouchEvent',{
+          type:i?'touchMove':'touchStart',touchPoints:[{x:x+dx*i/6,y:y+dy*i/6}]
+        });
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      };
+      await swipe(6,148);await at(0);
+      await swipe(200,-8,-165,620);await at(0);
+      await swipe(90,162);await at(more);
+      await swipe(200,3,-165,620);await at(more);
+      await expect.poll(()=>p.evaluate(()=>scrollY)).toBeGreaterThan(0);
+      await next.tap();await at(0);
+      await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      for(let i=1;i<=number;i++){
+        await swipe(290,-162,5);await at(i%number);
+        await shot('swipe-'+(i%number+1));
+      }
+      await swipe(95,162);await at(more);
+      await swipe(95,162);await at(more-1);
+      await open.tap();await expect($('.detail-title h1')).toBeVisible();
+      await close.tap();await at(more-1);
+      await swipe(290,-160);await at(more);
+      await swipe(290,-160);await at(0);
+      await p.mouse.move(195,158);
+      for(const delta of [25,35,80,55,20])await p.mouse.wheel(delta,0);
+      await at(1);
+      await p.waitForTimeout(240);
+      await p.mouse.wheel(-104,0);await at(0);
+      await $('.lead-photo').tap({position:{x:144,y:156}});
+      await expect($('.recipe-sheet')).toBeVisible();
+      await close.tap();await at(0);
+      await cdp.detach();
     }
-    await expect(title).toHaveText('간장 닭다리구이');
+    for(const [width,height] of [[320,640],[390,844],[393,884],[430,932]]){
+      await p.setViewportSize({width,height});
+      let first;
+      for(let i=0;i<number;i++){
+        await at(i);
+        if(i!==more){
+          const frame=await $('.lead-photo img').evaluate(async img=>{
+            await document.fonts.ready;await img.decode();
+            const box=img.getBoundingClientRect();
+            return [box.top,box.height,...['.pick-heading','.lead-dish h2','.decision'].map(q=>document.querySelector(q).getBoundingClientRect().top)];
+          });
+          assert(frame[1]>0);
+          first??=frame;
+          assert.deepEqual(frame,first,'unaligned dish at '+width+'px, pick '+(i+1));
+          if(width===390){
+            await open.click();await expect($('.detail-title h1')).toBeVisible();
+            if(i%2)await p.goBack();else await close.click();
+            await at(i);
+          }
+        }else if(width===390){
+          await $('.priority-items a').filter({hasText:'배추'}).click();
+          await expect($('.results-heading')).toContainText('배추');
+          await p.goBack();await at(more);
+          await $('.dish-row').first().click();await expect($('.detail-title h1')).toBeVisible();
+          await close.click();await at(more);
+        }
+        if(width===390||i===more)await shot('pick-'+width+'-'+(i+1));
+        await next.click();
+      }
+      console.log('pick alignment',width,first);
+    }
+    await p.setViewportSize({width:393,height:884});await at(0);
     await $('#header [data-action=bookmark]').click();
     await p.reload();
     await expect($('#header [data-action=bookmark]')).toHaveAttribute('aria-pressed','true');
@@ -219,7 +302,7 @@ async function verify(){
     await expect($('.allergy-alert')).toBeVisible();
     await shot('excluded');
     assert.deepEqual(errors,[]);
-    console.log('PASS',engine.name(),'B-48 home, rotate, return, sizes, shopping, quantities, sheet sections, home-cooked labels, step edits, cooking, reload and exclusion.');
+    console.log('PASS',engine.name(),'B-51 swipe, mouse, 4 photos + pantry, B-48 recipe, return, sizes, shopping, quantities, sheet sections, home-cooked labels, step edits, cooking, reload and exclusion.');
   }finally{await b.close()}
 }
 verify().catch(e=>{console.error(e);process.exitCode=1});

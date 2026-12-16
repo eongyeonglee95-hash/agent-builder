@@ -44,9 +44,10 @@ async function verifyHeader(p){
       assert.equal(info.font,'Pretendard');
       assert(info.ready&&!info.overflow,tab+' '+JSON.stringify(info));
       assert.equal(info.top,0);
-      assert.equal(info.height,height<500?46:60);
+      assert.equal(info.height,tab==='home'?78:height<500?46:60);
       if(height>=500)assert(info.aligned,tab+' footer offset at '+width);
       const pixels=await header.locator('.brand').screenshot({animations:'disabled'});
+      if(tab==='home')continue; // The photo header has a white wordmark.
       if(!reference)reference=pixels;
       assert(reference.equals(pixels),`${width}px #${tab} differs from the home header`);
     }
@@ -67,12 +68,18 @@ async function verifySummary(p){
   const line=p.locator('.today-line');
   await expect(line).toHaveText('오늘 저녁');
   await expect(line).toHaveCSS('font-size','14px');
-  await expect(line).toHaveCSS('color','rgb(99, 99, 102)');
-  await expect(p.locator('.priority-items a,.due-reason')).toHaveCount(2);
+  await expect(line).toHaveCSS('color',/rgba?\(255, 255, 255/);
+  const more=async()=>{
+    const n=await p.locator('.pick-position i').count();
+    for(let i=1;i<n;i++)await p.locator('[data-action=next-dish]').click();
+    await expect(p.locator('.pick-more')).toBeVisible();
+  };
   await expect(p.locator('.due-reason')).toContainText(/오늘까지|내일까지/);
-  await expect(p.locator('.priority-items')).not.toContainText((await p.locator('.due-reason').innerText()).split(' ')[0]);
-  const bar=await p.locator('#header').boundingBox();
-  assert.equal((await line.boundingBox()).y,bar.y+bar.height+8);
+  const due=(await p.locator('.due-reason').innerText()).split(' ')[0];
+  await more();
+  await expect(p.locator('.priority-items a')).toHaveCount(2);
+  await expect(p.locator('.priority-items')).toContainText(due);
+  await p.locator('[data-action=next-dish]').click();
   await p.locator('[data-action="toggle-search"]').dispatchEvent('click');
   await p.locator('#search').fill('찌개');
   await p.clock.fastForward(1000);
@@ -94,6 +101,7 @@ async function verifySummary(p){
     localStorage.setItem(key,newValue);
     window.dispatchEvent(new StorageEvent('storage',{key,newValue}));
   },{name,key});
+  await more();
   await expect(p.locator('.priority-items i')).toHaveCount(0);
   await expect(p.locator('.priority-items')).toContainText(name.trim());
   await expect(p.locator('.priority-items')).toContainText('예상 D-3');

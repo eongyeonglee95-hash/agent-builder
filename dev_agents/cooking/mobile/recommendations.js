@@ -151,6 +151,11 @@
       alternatives.unshift({item:familiar});
       seen.add(familiar.key);
     }
+    // Fill a fourth slot only from eligible, distinct dishes for this meal.
+    if(lead&&alternatives.length<3){
+      const extra=choices.find(item=>!seen.has(item.key));
+      if(extra){alternatives.push({item:extra});seen.add(extra.key);}
+    }
     for(const alt of alternatives)alt.ready=shoppingReason(alt.item.recipe,usable,servings)?.kind==='ready';
     // Check every variant before grouping. A different source for the same dish may need shopping.
     const stocked=new Set(usable.ingredients.map(i=>P.key(i.name)));
@@ -170,6 +175,7 @@
       }
     }
     const moreReady=ready.filter(item=>!seen.has(item.key));
+    for(const item of moreReady.slice(0,3))seen.add(item.key);
     if(omitted)seen.add(omitted.key);
     const records=[];
     for(const h of history){
@@ -187,7 +193,8 @@
     }));
     const reasons=current?why(current,history,now,usable,servings):[];
     return {lead:current,picks,index,reasons:reasons.slice(0,2),detailReasons:reasons.slice(2).map(reason=>reason.description),
-      alternatives:others,omitted,ready:moreReady,records,history};
+      alternatives:others,omitted,ready:moreReady,records,history,
+      other:choices.filter(item=>!seen.has(item.key)).slice(0,3)};
   }
   const api={rank,dishKey,localDay,homePlan,mealPantry,mealHistory};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;

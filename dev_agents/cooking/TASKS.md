@@ -9,6 +9,7 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 
 | # | 할 일 | 담당 | 상태 | 건드리는 파일 | 단계 |
 |---|---|---|---|---|---|
+| B-51 | 오늘 한끼 · 좌우로 밀어서 추천 메뉴 바꾸기 | Codex | 만드는 중 | mobile/{app.js,porcelain.css,sw.js} · verify-porcelain.cjs · DEPLOY.md · reviews/B-51* | ✓ 기존 메인과 레시피 유지 → 좌우 스와이프와 위치 표시 연결 → 로컬 검수와 운영 배포 → 휴대폰 확인 |
 | B-50 | 오늘 한끼 · 기존 메인 화면 복원 | Codex | 확인해 주세요 | mobile/ · prototypes/hankki/ · verify-porcelain.cjs · docs/{brand,meal-book}.md · PHOTO_GUIDE.md · reviews/B-50* | ✓ [로컬 홈](http://127.0.0.1:4197/#home)을 B-48 당시 화면으로 복원 → ✓ 대표 메뉴와 아래 추천 3개, 셔플로 네 메뉴 전환, 레시피 구매 분량 확인 → [복원 화면 3장](reviews/B-50.json) · 실제 휴대폰 미확인 · 운영 변경 없음 |
 | B-49 | 냉장고와 우리집 찬장 · 문을 열지 않고 바로 재료 고르기 | Codex | 확인해 주세요 | prototypes/cabinet/ · docs/hankki-design.md · reviews/B-49* | ✓ Stitch 03·08과 기존 앱 확인 → ✓ [냉장고](http://127.0.0.1:4198/#fridge)와 [우리집 찬장](http://127.0.0.1:4198/?name=pantry#fridge) 비교 → ✓ 식재료와 양념 함께 고르기 · Chromium·WebKit 4개 크기 검수 → 처음 봐도 여는 방법이 보이는지와 쓸 이름 확인 |
 | B-48 | 백자와 식탁 기록 · 오늘 한끼에서 레시피 열고 요리 시작하기 | Codex | 확인해 주세요 | mobile/ · prototypes/hankki/preview.mjs · verify-*.cjs · reviews/B-48* · docs/{brand,meal-book}.md · README.md · PHOTO_GUIDE.md | ✓ B-47 시안과 기존 앱 대조 → ✓ [개발 앱](http://127.0.0.1:4197/#home)에서 추천 바꾸기·가족 사진·레시피 닫기 연결 → ✓ [인분·부족한 양·장보기·지난번 메모·요리 시작](docs/meal-book.md) 연결 → ✓ [Chromium·WebKit 검수와 캡처](reviews/B-48.json) → ✓ [구매할 재료와 분량 먼저 보기](http://127.0.0.1:4197/#recipe?id=house-grilled-chicken&from=home) · 한꺼번에 담기와 냉장고 하단 탭 간격 확인 → ✓ [Stitch와 앱 비교](http://127.0.0.1:4176/review-assets/cooking/B-48/2026-12-16-sections/comparison.png) · 재료·양념·만드는 법 구분과 집밥 라벨 확인 → 실제 휴대폰에서 조리 흐름 확인 · 팝업 개선은 운영 미반영 |
@@ -85,6 +86,7 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 ### D. 정리·나중에
 | # | 할 일 | 메모 |
 |---|---|---|
+| D-13 | 오늘 한끼에서 React 도입 효과 비교하기 | [프론트엔드 개발 계획](PLAN.md#frontend) · 기존 웹앱으로 메뉴 선택부터 식사 기록까지 먼저 점검한다. 여러 화면의 상태를 반복해서 고치는 문제가 생기면 오늘 한끼만 로컬에서 비교한다. |
 | D-6 | 컬리·SSG 주문 캡처와 이마트 영수증을 더 정확하게 읽기 (옛 A-9) | 12/11 사용자: 지금도 잘 읽어요(A-10 확인 때 사진 5장에서 18개). 나중에 검증할 때 C-1과 같이 틀린 품목을 모아 고쳐요. |
 | D-2 | 앱스토어 앱을 만들면 비밀번호를 휴대폰에만 두는 컬리 연결 다시 보기 | 지금 웹 앱은 서버를 거쳐야 해서 미뤄 뒀어요. |
 | D-3 | RAG가 지난 요리 기록을 제대로 반영하는지 비교하기 | Codex · ✓ [시험 문제 30개와 채점 방법](docs/rag-questions.md) 작성 → ✓ 가상 자료와 문항별 근거 대조(근거 있음 26개, 해당 기록 없음 4개) → A-5 구현 후 기존 DB와 RAG의 검색·답변 정확도, 응답 시간, 호출 비용 비교. 실제 성능은 아직 측정하지 않았다 |
@@ -93,6 +95,8 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 B-2 → A-13 → A-14 → A-15 → A-5 → B-3 → B-11 → D-6 → D-2 → D-3 → D-4 → D-7 → D-8
 
 ## 결정
+- 2026-12-16 앱에 시안을 적용할 때마다 [Stitch](https://stitch.google.com/projects/747046202736251583)에 동기화하고 카드에 확인 결과를 남긴다. [작업 순서](PLAN.md#frontend)
+- 2026-12-16 [프론트엔드 개발 계획](PLAN.md#frontend)에 따라 HTML·CSS·JavaScript로 핵심 흐름을 먼저 완성한다. React는 D-13에서 효과를 비교한 뒤 범위를 정한다.
 - 2026-12-16 [현재 개발](http://127.0.0.1:4176/#/agent/cooking?tab=tasks)에서 B-48과 B-47, 메뉴 선택·추천·장보기·기록을 먼저 본다. 아래 번호와 완료 카드는 [전체 작업](http://127.0.0.1:4176/#/agent/cooking?tab=all)에서 본다. [칸반 사용법](docs/kanban.md)
 - [칸반 접기] 이전 화면과 운영 버전 확인 · B-1 B-9 B-22 B-23 B-24 B-25 B-26 B-27 A-2 A-3 A-7
 - [칸반 접기] 냉장고와 레시피 후속 작업 · B-4 B-11 B-12 A-11 A-13

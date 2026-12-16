@@ -91,29 +91,36 @@ async function testHome(b){
  await expect($('.due-reason')).toHaveText('닭다리살 내일까지예요.');
  await expect($('.home-memory')).toContainText('간장은 한 숟갈만');
  await expect($('.home-memory')).toContainText('간장 닭조림 · 또 해요');
- await expect($('.alternatives strong').first()).toHaveText('소고기 버섯솥밥');
- await expect($('.alternatives .dish-copy strong')).toHaveText(['소고기 버섯솥밥','배추 된장국','달걀볶음밥']);
- await expect($('.alternatives .dish-copy small')).toHaveText(['콩나물밥 때처럼 양념장 따로']);
- await expect($('.alternatives .stock-ready')).toHaveText('장보기 없이');
+ const next=$('[data-action=next-dish]');
+ const picks=['간장 닭다리구이','소고기 버섯솥밥','배추 된장국','달걀볶음밥'];
+ const showMore=async()=>{
+   for(const [i,dish] of picks.entries()){
+     await expect($('.lead-dish h2')).toHaveText(dish);
+     if(i===1)await expect($('.home-memory')).toContainText(/콩나물밥 때처럼\s*양념장 따로/);
+     if(i===2)await expect($('.stock-ready')).toHaveText('장보기 없이');
+     await next.click();
+   }
+ };
+ await showMore();
  await expect($('.skipped')).toHaveText('콩나물밥은 어제 드셔서 이번엔 뺐어요 · 그래도 보기');
- await expect($('.priority h2')).toHaveText('3일 안에 끝나는 재료 3개');
- await expect($('.priority-items time')).toHaveText(['D-1','D-2','D-3']);
- await expect($('.priority-items .urgent')).toHaveCount(1);
- await expect($('.priority-items')).not.toContainText('닭다리살');
- await expect($('.ready-dishes,.meal-pager,.home-feed img')).toHaveCount(0);
- await expect($('.table-row button')).toHaveCount(2);
- await expect($('.table-row time')).toHaveText(['지난 수','지난 월']);
+ await expect($('.priority h2')).toHaveText('3일 안에 끝나는 재료 4개');
+ await expect($('.priority-items time')).toHaveText(['D-1','D-1','D-2','D-3']);
+ await expect($('.priority-items .urgent')).toHaveCount(2);
+ await expect($('.priority-items')).toContainText('닭다리살');
+ assert(!(await $('.alternatives strong').allTextContents()).some(text=>picks.includes(text)));
+ await expect($('.table-row button')).toHaveCount(3);
+ await expect($('.table-row time')).toHaveText(['지난 목','지난 수','지난 월']);
  await expect($('.bag-link span')).toHaveText('2');
- await expect(cta).toHaveText('레시피 보기');
+ await next.click();await expect(cta).toHaveText('레시피 보기');
  const dishes=await $('.home-feed [data-key]').evaluateAll(nodes=>nodes.map(x=>x.dataset.key));
  assert.equal(new Set(dishes).size,dishes.length);
  assert.doesNotMatch(await $('#TD-01').innerText(),/먼저 써요|뚝딱|분쯤|분 이내|다시 만들기|다른 요리|점심/);
  for(const [width,height]of [[320,740],[375,812],[390,844],[430,932],[844,390],[1440,1000]]){
    await p.setViewportSize({width,height});
    await p.evaluate(async()=>{await document.fonts.ready;scrollTo({top:0,behavior:'instant'})});
-   assert(await lead.locator('h2').evaluate(h=>parseFloat(getComputedStyle(h).fontSize)>=26));
+   assert(await lead.locator('h2').evaluate(h=>parseFloat(getComputedStyle(h).fontSize)>=23));
    await expect($('.menu-time')).toContainText('4인분');
-   await expect($('.home-feed')).not.toContainText('AI 예시');
+   await expect($('.cover-source')).toHaveText('AI 예시');
    const action=await cta.boundingBox(),nav=await $('#navigation').boundingBox();
    if(width<500)assert(action.y+action.height<=nav.y);
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -136,7 +143,7 @@ async function testHome(b){
  assert.equal((await data()).entries.length,initial.entries.length);
  await expect($('.more-reasons')).toContainText('이번 주 고기 요리 처음');
  await shot('detail');await back();
- await $('.skipped').click();await expect($('.detail-title h1')).toHaveText('한 번에 짓는 밥솥 콩나물밥');await back();
+ await showMore();await $('.skipped').click();await expect($('.detail-title h1')).toHaveText('한 번에 짓는 밥솥 콩나물밥');await back();
  for(const row of await $('.dish-row').all()){
    await row.click();await expect($('.detail-title h1')).toBeVisible();await back();
  }
@@ -151,7 +158,7 @@ async function testHome(b){
  await ready.click();await expect($('.candidate')).toHaveCount(count);
  await expect($('.results-heading h1')).toHaveText('장 안 보고 바로');
  await $('.candidate-main').first().click();await back();await expect($('.results-heading h1')).toHaveText('장 안 보고 바로');await back();
- await $('.table-row button').first().click();await expect($('.progress-header')).toContainText('4인분');
+ await $('.table-row button').nth(1).click();await expect($('.progress-header')).toContainText('4인분');
  assert.equal((await data()).active.referenceEntry.id,'preview-3');
  await p.goto(BASE+'index.html#home');
  await set({...initial,shopping:[],family:family(['닭고기','달걀'])});
@@ -166,7 +173,7 @@ async function testHome(b){
  await set(initial);
  await expect($('.today-line')).toHaveText('내일 아침');await shot('morning');
  await p.route('**/assets/**/*.jpg',r=>r.abort());
- await p.reload();await expect($('.lead-photo,.home-feed img')).toHaveCount(0);
+ await p.reload();await expect($('.lead-photo img')).toHaveCount(0);await expect($('.lead-photo')).toBeVisible();
  await cta.focus();await expect(cta).toBeFocused();
  assert.notEqual(await cta.evaluate(e=>getComputedStyle(e).outlineStyle),'none');
  await shot('fallback');await cta.click();await expect($('.detail-title')).toBeVisible();
