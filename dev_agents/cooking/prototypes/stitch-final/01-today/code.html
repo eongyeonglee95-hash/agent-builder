@@ -1,0 +1,517 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>01 오늘 — 우리집 한끼</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#000000',
+        'on-primary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#000000',
+        'surface-grouped': '#F8F8F6',
+        'on-surface-grouped': '#000000',
+        'surface-control': '#F2F2F7',
+        'on-surface-control': '#000000',
+        'surface-muted': '#E5E5EA',
+        'on-surface-muted': '#636366',
+        'surface-dark': '#141416',
+        'on-surface-dark': '#FFFFFF',
+        'urgent': '#D72B20',
+        'on-urgent': '#FFFFFF',
+        'ios-switch': '#34C759',
+        'on-ios-switch': '#424242',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'sheet': '30px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'gutter-2xl': '24px',
+        'tab-inset': '18px',
+        'tab-bottom': '16px',
+      },
+      fontFamily: {
+        'display': ['"Pretendard Variable"', 'Pretendard', '"Apple SD Gothic Neo"', '"Noto Sans KR"', 'sans-serif'],
+        'headline': ['"Pretendard Variable"', 'Pretendard', '"Apple SD Gothic Neo"', '"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Pretendard Variable"', 'Pretendard', '"Apple SD Gothic Neo"', '"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Pretendard Variable"', 'Pretendard', '"Apple SD Gothic Neo"', '"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Pretendard Variable"', 'Pretendard', '"Apple SD Gothic Neo"', '"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'sm-display-lg': ['26px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'sm-headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'sm-title-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'sm-title-sheet': ['21px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'sm-title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'sm-title-step': ['17px', { lineHeight: '23px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'sm-wordmark': ['16px', { lineHeight: '22px', letterSpacing: '-0.025em', fontWeight: '600' }],
+        'sm-body-lg': ['16px', { lineHeight: '23px', letterSpacing: '-0.01em', fontWeight: '400' }],
+        'sm-body-medium': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '500' }],
+        'sm-body-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '400' }],
+        'sm-label-lg': ['16px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'sm-label-md': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'sm-label-sm': ['11.5px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'sheet-present': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-present': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-present': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    html, body, button, input, textarea, select {
+      font-family: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    }
+    html, body {
+      background-color: #141416;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .sheet-ko {
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      text-wrap: pretty;
+    }
+    .scrim-top {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.14) 55%, rgba(0, 0, 0, 0) 100%);
+    }
+    .scrim-bottom {
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.84) 0%, rgba(0, 0, 0, 0.62) 48%, rgba(0, 0, 0, 0.22) 78%, rgba(0, 0, 0, 0) 100%);
+    }
+    .glass-dark {
+      background: rgba(24, 24, 26, 0.52);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .glass-tab-active {
+      background: rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+    }
+    .title-24 {
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 32px;
+      letter-spacing: -0.02em;
+    }
+    .sheet-title-22 {
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 29px;
+      letter-spacing: -0.02em;
+    }
+    .tab-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 14px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body class="bg-[#141416] text-white flex justify-center">
+  <div class="relative w-full max-w-[393px] min-h-[884px] overflow-hidden flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Full-bleed original food photography -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDDjIAsIY8N0eIx1yV4VC6tMUQFX_yh6DJs68f19X1DXkPUuBdI63_wGQ3xbF9b7-BFJtGCL522LI1kJbe4P44f9D3ZxBnjFe6HSuMjfdcP9DMIjUCqhiY31OhC9KmgSh65qHHkVOM4yNhTxFJixnzT9bXjhNO74yuiGKgdzEPLGt9YFxZLAvcZwEci0STD7K78kjWJkf3bW7BlMsF-8GpYHMuYWvv6lHlurkDG6dpOE2GspmYJ1uz5viPf_Q" alt="윤기 도는 간장 닭다리구이와 구운 대파, 통깨가 담긴 백자 접시" class="absolute inset-0 w-full h-full object-cover object-center z-0">
+
+    <!-- Discreet top & bottom gradient scrims -->
+    <div class="absolute inset-x-0 top-0 h-32 scrim-top z-10 pointer-events-none"></div>
+    <div class="absolute inset-x-0 bottom-0 h-[58%] scrim-bottom z-10 pointer-events-none"></div>
+
+    <!-- Top navigation overlay -->
+    <header class="relative z-20 flex items-center justify-between px-6 pt-5">
+      <span class="inline-flex items-center gap-[7px] text-[16px] font-semibold tracking-[-0.025em] text-white whitespace-nowrap">
+        <svg width="20" height="22" viewBox="154 181 400 448" fill="currentColor" class="shrink-0" aria-hidden="true"><path d="M318 197 H402 C421.9 197 421.9 226 402 226 H318 C298.1 226 298.1 197 318 197 Z M282 252 H436 Q444 252 441 260 C436 271 434 276 440 279 L457 287 C432 318 395 361 378 377 C370 384 363 385 350 388 C321 395 295 417 286 446 C277 477 296 498 328 496 C367 493 398 461 403 420 C405 404 410 398 421 385 L492 315 C523 345 541 386 540 430 C538 500 494 567 435 592 C426 596 436 613 428 613 H292 C284 613 294 597 284 594 C218 571 169 504 169 439 C169 364 218 308 280 283 Q289 280 278 260 Q275 252 282 252 Z"></path></svg>
+        <span>우리집 한끼</span>
+      </span>
+
+      <button type="button" aria-label="레시피 저장" class="w-11 h-11 rounded-full glass-dark text-white inline-flex items-center justify-center transition-opacity duration-150 active:opacity-75">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Lower third editorial content & floating dark glass tab bar -->
+    <main class="relative z-20 flex flex-col gap-5 px-6 pb-4 mt-auto">
+      <section class="flex flex-col gap-3">
+        <!-- Eyebrow & 4 carousel dots -->
+        <div class="flex items-center justify-between">
+          <span class="text-[15px] font-normal text-white/90">오늘 저녁</span>
+          <div class="flex items-center gap-1.5" role="tablist" aria-label="추천 메뉴">
+            <span class="w-1.5 h-1.5 rounded-full bg-white" aria-current="true"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
+          </div>
+        </div>
+
+        <!-- Title & metadata -->
+        <div class="flex flex-col gap-1">
+          <h1 class="title-24 text-white">간장 닭다리구이</h1>
+          <p class="text-[15px] font-normal leading-[22px] text-white/90 tabular-nums flex items-center flex-wrap gap-1.5">
+            <span>25분  ·  4인분  ·</span>
+            <span class="inline-flex items-center gap-1 text-[16px] font-bold text-white">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 10h14l-1.5 9h-11L5 10z"></path>
+                <path d="M9 10l3-5 3 5"></path>
+              </svg>
+              <span>양파 1개 사기</span>
+            </span>
+          </p>
+        </div>
+
+        <!-- History tip -->
+        <div class="flex items-center gap-2 pt-0.5">
+          <svg class="w-4 h-4 text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+          <p class="text-[16px] font-normal leading-[22px] text-white">지난번보다 대파를 한 대 더 넣어요.</p>
+        </div>
+
+        <!-- Primary action row -->
+        <div class="flex items-center gap-3 pt-1">
+          <button id="open-recipe-btn" type="button" aria-controls="recipe-sheet-overlay" aria-expanded="false" class="flex-1 h-[58px] rounded-full bg-white text-[#141416] text-[18px] font-bold inline-flex items-center justify-center gap-1.5 shadow-lg transition-opacity duration-150 active:opacity-85">
+            <span>레시피 보기</span>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 15l-6-6-6 6"></path>
+            </svg>
+          </button>
+
+          <button type="button" aria-label="다른 메뉴 추천" class="w-[54px] h-[54px] rounded-full glass-dark text-white inline-flex items-center justify-center shrink-0 transition-opacity duration-150 active:opacity-75">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Floating Dark Frosted Glass Tab Bar (inset 18px via -mx-1.5 inside px-6) -->
+      <nav aria-label="주요 메뉴" class="-mx-1.5">
+        <ul class="h-16 rounded-full glass-dark grid grid-cols-5 items-center p-1.5">
+          <li class="h-full">
+            <a href="#" aria-current="page" class="h-full min-h-[44px] rounded-full glass-tab-active flex flex-col items-center justify-center gap-0.5 text-white">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 12h16"></path>
+                <path d="M5 12a7 7 0 0 0 14 0"></path>
+                <path d="M9 19h6"></path>
+              </svg>
+              <span class="tab-label">오늘 한끼</span>
+            </a>
+          </li>
+          <li class="h-full">
+            <a href="../03-fridge/Fridge.html" class="h-full min-h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 text-white/70">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="2" width="14" height="20" rx="2.5"></rect>
+                <path d="M5 10h14"></path>
+                <path d="M9 6v1.5M9 13.5V16"></path>
+              </svg>
+              <span class="tab-label">냉장고</span>
+            </a>
+          </li>
+          <li class="h-full">
+            <a href="../06-recipes/Recipes.html" class="h-full min-h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 text-white/70">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              <span class="tab-label">레시피북</span>
+            </a>
+          </li>
+          <li class="h-full">
+            <a href="../04-journal/Journal.html" class="h-full min-h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 text-white/70">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="17" rx="2"></rect>
+                <path d="M16 2v4M8 2v4M3 10h18"></path>
+              </svg>
+              <span class="tab-label">식사 기록</span>
+            </a>
+          </li>
+          <li class="h-full">
+            <a href="../07-family/Family.html" class="h-full min-h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 text-white/70">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="8" r="3"></circle>
+                <path d="M3 19a6 6 0 0 1 12 0"></path>
+                <circle cx="17" cy="9" r="2.5"></circle>
+                <path d="M16 19a5 5 0 0 1 5-4.5"></path>
+              </svg>
+              <span class="tab-label">우리 가족</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Local Interactive Bottom Sheet Overlay (~88% height, no tab bar) -->
+  <div id="recipe-sheet-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-dish-title" class="fixed inset-0 z-50 flex justify-center">
+    <div class="relative w-full max-w-[393px] h-full flex flex-col overflow-hidden">
+      <!-- Top strip of the same chicken photo above porcelain sheet -->
+      <div id="sheet-backdrop" class="relative h-[120px] w-full shrink-0 cursor-pointer overflow-hidden">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDDjIAsIY8N0eIx1yV4VC6tMUQFX_yh6DJs68f19X1DXkPUuBdI63_wGQ3xbF9b7-BFJtGCL522LI1kJbe4P44f9D3ZxBnjFe6HSuMjfdcP9DMIjUCqhiY31OhC9KmgSh65qHHkVOM4yNhTxFJixnzT9bXjhNO74yuiGKgdzEPLGt9YFxZLAvcZwEci0STD7K78kjWJkf3bW7BlMsF-8GpYHMuYWvv6lHlurkDG6dpOE2GspmYJ1uz5viPf_Q" alt="간장 닭다리구이" class="w-full h-full object-cover object-center">
+        <div class="absolute inset-0 bg-[#141416]/30"></div>
+      </div>
+
+      <!-- Solid #FFFFFF iOS Bottom Sheet (mirrors 05 styling & 02 static state) -->
+      <div class="sheet-ko relative z-10 -mt-4 flex-1 min-h-0 bg-[#FFFFFF] rounded-t-[30px] shadow-[0_-10px_36px_rgba(0,0,0,0.24)] flex flex-col">
+        <!-- Grab handle & Header -->
+        <div class="px-5 pt-2.5 pb-2 shrink-0">
+          <div class="flex justify-center pb-2">
+            <div class="w-9 h-1 rounded-full bg-[#D1D1D6]" aria-hidden="true"></div>
+          </div>
+
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex flex-col gap-0.5">
+              <h2 id="sheet-dish-title" class="text-[21px] font-semibold leading-[28px] tracking-[-0.015em] text-[#000000]">간장 닭다리구이</h2>
+              <p class="text-[14px] font-normal leading-[20px] text-[#636366] tabular-nums">25분 · 4인분</p>
+            </div>
+
+            <button id="close-recipe-btn" type="button" aria-label="레시피 닫기" class="w-11 h-11 -mr-1 -mt-1 rounded-full bg-[#F2F2F7] text-[#636366] inline-flex items-center justify-center shrink-0 transition-opacity duration-150 active:opacity-70">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6L6 18M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Single Scroll Body -->
+        <div class="flex-1 min-h-0 overflow-y-auto px-5 pb-2 flex flex-col gap-3">
+          <!-- 재료 -->
+          <section class="flex flex-col gap-1.5 pt-1">
+            <h3 class="text-[18px] font-semibold leading-[24px] tracking-[-0.015em] text-[#000000]">재료</h3>
+            <p class="text-[16px] font-normal leading-[23px] tracking-[-0.01em] text-[#1C1C1E] tabular-nums">
+              <span class="whitespace-nowrap">닭다리살 600g</span>  ·  <span class="whitespace-nowrap">대파 <span id="ing-scallion-01">2대</span></span>
+            </p>
+            <div class="flex items-center justify-between gap-3 pt-0.5">
+              <div class="flex items-baseline gap-2 min-w-0">
+                <span class="text-[16px] font-semibold leading-[23px] text-[#000000] tabular-nums whitespace-nowrap">양파 1개</span>
+                <span class="text-[13px] font-medium text-[#636366] whitespace-nowrap">구매 필요</span>
+              </div>
+              <button id="shopping-btn-01" type="button" aria-pressed="false" class="min-h-[44px] px-3.5 rounded-full bg-[#F2F2F7] text-[#000000] text-[14px] font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors duration-150 active:opacity-75">
+                <svg class="shopping-basket-icon w-4 h-4 shrink-0 text-[#000000]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 10h14l-1.5 9h-11L5 10z"></path>
+                  <path d="M9 10l3-5 3 5"></path>
+                </svg>
+                <span class="shopping-btn-label whitespace-nowrap">장보기 담기</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 양념 -->
+          <section class="border-t border-[#E5E5EA] pt-2.5 flex flex-col gap-1">
+            <h3 class="text-[18px] font-semibold leading-[24px] tracking-[-0.015em] text-[#000000]">양념</h3>
+            <p class="text-[16px] font-normal leading-[23px] tracking-[-0.01em] text-[#1C1C1E] tabular-nums">
+              <span class="whitespace-nowrap">간장 3큰술</span>  ·  <span class="whitespace-nowrap">설탕 1큰술</span>
+            </p>
+            <p class="text-[16px] font-normal leading-[23px] tracking-[-0.01em] text-[#1C1C1E] tabular-nums">
+              <span class="whitespace-nowrap">물 3큰술</span>  ·  <span class="whitespace-nowrap">참기름 1작은술</span>
+            </p>
+          </section>
+
+          <!-- 만드는 법 -->
+          <section class="border-t border-[#E5E5EA] pt-2.5 flex flex-col gap-2">
+            <h3 class="text-[19px] font-[650] leading-[25px] tracking-[-0.015em] text-[#000000]">만드는 법</h3>
+
+            <ol class="flex flex-col gap-2.5">
+              <!-- Step 01 -->
+              <li class="flex items-start gap-2.5">
+                <span class="w-7 shrink-0 text-[17px] font-semibold leading-[23px] text-[#000000] tabular-nums">01</span>
+                <div class="flex flex-col gap-0.5">
+                  <h4 class="text-[17px] font-semibold leading-[23px] tracking-[-0.01em] text-[#000000]">껍질부터 굽기</h4>
+                  <p class="text-[16px] font-normal leading-[23px] tracking-[-0.01em] text-[#1C1C1E]">닭다리살을 껍질 쪽부터 노릇하게 구워요.</p>
+                </div>
+              </li>
+
+              <!-- Step 02 with inline history disclosure -->
+              <li class="flex items-start gap-2.5">
+                <span class="w-7 shrink-0 text-[17px] font-semibold leading-[23px] text-[#000000] tabular-nums">02</span>
+                <div class="flex flex-col gap-0.5 flex-1 min-w-0">
+                  <h4 class="text-[17px] font-semibold leading-[23px] tracking-[-0.01em] text-[#000000]">채소와 함께 익히기</h4>
+                  <p class="text-[16px] font-normal leading-[23px] tracking-[-0.01em] text-[#1C1C1E]">닭을 한입 크기로 잘라 대파 <span id="step2-scallion-01" class="font-medium text-[#000000]">2대</span>와 양파를 넣고 속까지 익혀요.</p>
+
+                  <!-- Inline text disclosure (closed initially) -->
+                  <div>
+                    <button type="button" class="collapsible-trigger inline-flex items-center gap-1.5 py-1 text-left text-[14px] font-medium text-[#636366] transition-opacity duration-150 active:opacity-60" aria-expanded="false" aria-controls="panel-history-01">
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                        <path d="M12 7v5l3 2"></path>
+                      </svg>
+                      <span>지난번 기록 · 대파 1대 → 오늘 <span id="history-summary-scallion-01">2대</span></span>
+                      <svg class="chevron-icon w-3.5 h-3.5 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 9l6 6 6-6"></path>
+                      </svg>
+                    </button>
+
+                    <div id="panel-history-01" hidden class="pt-1.5 pb-1 flex flex-col gap-1.5 text-[14px] leading-[20px] text-[#636366]">
+                      <span class="text-[13px] font-semibold text-[#636366] tabular-nums">12월 6일 식사 기록</span>
+                      <p class="text-[#1C1C1E]">지난번엔 대파 1대를 큼직하게 썰어 닭과 함께 구웠어요.</p>
+                      <p class="font-medium text-[#000000]">“애들이 파부터 다 먹었다.”</p>
+                      <p id="history-explanation-01" class="text-[#1C1C1E]">그래서 오늘은 같은 4인분에 대파를 2대로 늘렸어요.</p>
+                      <div class="flex items-center justify-between pt-1.5">
+                        <span class="text-[14px] font-semibold text-[#000000]">대파 2대 사용</span>
+                        <button id="scallion-switch-01" type="button" role="switch" aria-checked="true" aria-label="대파 2대 사용" class="w-[46px] h-[28px] p-[2px] rounded-full bg-[#000000] flex items-center justify-end transition-colors duration-150">
+                          <span class="w-[24px] h-[24px] rounded-full bg-[#FFFFFF]"></span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+
+              <!-- Step 03 -->
+              <li class="flex items-start gap-2.5">
+                <span class="w-7 shrink-0 text-[17px] font-semibold leading-[23px] text-[#000000] tabular-nums">03</span>
+                <div class="flex flex-col gap-0.5">
+                  <h4 class="text-[17px] font-semibold leading-[23px] tracking-[-0.01em] text-[#000000]">양념 넣고 졸이기</h4>
+                  <p class="text-[16px] font-normal leading-[23px] tracking-[-0.01em] text-[#1C1C1E]">간장, 설탕, 물을 넣어 졸이고 불을 끈 뒤 참기름을 둘러요.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+        </div>
+
+        <!-- Sticky Bottom CTA -->
+        <div class="px-5 pt-2 pb-4 bg-[#FFFFFF] shrink-0">
+          <button type="button" class="w-full h-[54px] rounded-full bg-[#000000] text-[#FFFFFF] text-[16px] font-semibold inline-flex items-center justify-center transition-opacity duration-150 active:opacity-80">요리 시작</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var openBtn = document.getElementById('open-recipe-btn');
+      var overlay = document.getElementById('recipe-sheet-overlay');
+      var closeBtn = document.getElementById('close-recipe-btn');
+      var backdrop = document.getElementById('sheet-backdrop');
+
+      function openSheet() {
+        overlay.hidden = false;
+        openBtn.setAttribute('aria-expanded', 'true');
+        closeBtn.focus();
+      }
+
+      function closeSheet() {
+        overlay.hidden = true;
+        openBtn.setAttribute('aria-expanded', 'false');
+        openBtn.focus();
+      }
+
+      if (openBtn && overlay) {
+        openBtn.addEventListener('click', openSheet);
+      }
+      if (closeBtn) {
+        closeBtn.addEventListener('click', closeSheet);
+      }
+      if (backdrop) {
+        backdrop.addEventListener('click', closeSheet);
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && overlay && !overlay.hidden) {
+          closeSheet();
+        }
+      });
+
+      var shopBtn = document.getElementById('shopping-btn-01');
+      if (shopBtn) {
+        shopBtn.addEventListener('click', function () {
+          var pressed = shopBtn.getAttribute('aria-pressed') === 'true';
+          var next = !pressed;
+          var label = shopBtn.querySelector('.shopping-btn-label');
+          var icon = shopBtn.querySelector('.shopping-basket-icon');
+          shopBtn.setAttribute('aria-pressed', String(next));
+          if (next) {
+            shopBtn.classList.remove('bg-[#F2F2F7]');
+            shopBtn.classList.add('bg-[#E5E5EA]');
+            if (icon) icon.style.display = 'none';
+            if (label) label.textContent = '✓ 담았어요';
+          } else {
+            shopBtn.classList.remove('bg-[#E5E5EA]');
+            shopBtn.classList.add('bg-[#F2F2F7]');
+            if (icon) icon.style.display = '';
+            if (label) label.textContent = '장보기 담기';
+          }
+        });
+      }
+
+      var triggers = document.querySelectorAll('#recipe-sheet-overlay .collapsible-trigger');
+      triggers.forEach(function (trigger) {
+        trigger.addEventListener('click', function () {
+          var targetId = trigger.getAttribute('aria-controls');
+          var panel = document.getElementById(targetId);
+          var chevron = trigger.querySelector('.chevron-icon');
+          var expanded = trigger.getAttribute('aria-expanded') === 'true';
+          var next = !expanded;
+          trigger.setAttribute('aria-expanded', String(next));
+          if (panel) panel.hidden = !next;
+          if (chevron) chevron.style.transform = next ? 'rotate(180deg)' : 'rotate(0deg)';
+        });
+      });
+
+      var sw = document.getElementById('scallion-switch-01');
+      var ingQty = document.getElementById('ing-scallion-01');
+      var step2Qty = document.getElementById('step2-scallion-01');
+      var sumQty = document.getElementById('history-summary-scallion-01');
+      var expText = document.getElementById('history-explanation-01');
+      if (sw) {
+        sw.addEventListener('click', function () {
+          var checked = sw.getAttribute('aria-checked') === 'true';
+          var next = !checked;
+          sw.setAttribute('aria-checked', String(next));
+          if (next) {
+            sw.classList.remove('bg-[#E5E5EA]', 'justify-start');
+            sw.classList.add('bg-[#000000]', 'justify-end');
+            if (ingQty) ingQty.textContent = '2대';
+            if (step2Qty) step2Qty.textContent = '2대';
+            if (sumQty) sumQty.textContent = '2대';
+            if (expText) expText.textContent = '그래서 오늘은 같은 4인분에 대파를 2대로 늘렸어요.';
+          } else {
+            sw.classList.remove('bg-[#000000]', 'justify-end');
+            sw.classList.add('bg-[#E5E5EA]', 'justify-start');
+            if (ingQty) ingQty.textContent = '1대';
+            if (step2Qty) step2Qty.textContent = '1대';
+            if (sumQty) sumQty.textContent = '1대';
+            if (expText) expText.textContent = '그래서 오늘은 같은 4인분에 대파를 1대로 맞췄어요.';
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

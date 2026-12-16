@@ -1,0 +1,10 @@
+@font-face {
+  font-family: 'Pretendard Variable';
+  font-weight: 45 920;
+  font-display: swap;
+  src: url('PretendardVariable.woff2') format('woff2');
+}
+/* Stitch가 내보낸 393 × 884 기준 뷰포트를 휴대폰에서만 실제 높이에 맞춘다. */
+body > [data-stitch-vh^="min-h"] { min-height: 100dvh; }
+body > [data-stitch-vh^="h-"] { height: 100dvh; }
+body > [data-stitch-vh], #recipe-sheet-overlay > div { max-width: 100%; }

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리집 한끼 · 백자와 식탁 기록</title>
+<link rel="icon" href="data:,">
+<style>
+  body { margin:0; height:100dvh; display:grid; place-items:center; overflow:hidden; background:#ececed }
+  iframe { position:absolute; display:block; border:0; background:white }
+  @media (min-width:501px) {
+    iframe.phone { border-radius:32px; box-shadow:0 0 0 6px #18181a, 0 10px 38px #1112 }
+  }
+</style>
+<body>
+<script>
+  const sizes = {home:1, recipe:1, fridge:1, journal:1, note:1, recipes:1, family:1, seasoning:1,
+                 brand:[1200,680], logos:[1140,844]};
+  let frame, size;
+  function fit() {
+    const [w,h] = size === 1 ? [393,884] : size;
+    const small = size === 1 && innerWidth <= 500;
+    const scale = small ? 1 : Math.min(1, (innerWidth-30)/w, (innerHeight-32)/h);
+    frame.width = small ? innerWidth : w;
+    frame.height = small ? innerHeight : h;
+    frame.style.transform = 'scale(' + scale + ')';
+  }
+  function show() {
+    const key = location.hash.slice(1);
+    const name = Object.hasOwn(sizes,key) ? key : 'home';
+    size = sizes[name];
+    frame = document.createElement('iframe');
+    frame.title = '우리집 한끼';
+    frame.className = size === 1 ? 'phone' : 'board';
+    frame.src = name + '.html';
+    fit();
+    document.body.replaceChildren(frame);
+  }
+  window.addEventListener('hashchange', show);
+  window.addEventListener('resize', fit);
+  show();
+</script>
+</body>
+</html>

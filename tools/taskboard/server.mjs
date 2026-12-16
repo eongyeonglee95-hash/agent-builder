@@ -18,7 +18,7 @@ const REPO_URL = 'https://github.com/eongyeonglee95-hash/agent-builder';
 
 // 폴더마다 사람이 읽는 이름·한 줄 설명·실행 방법. 없는 폴더는 README 첫 줄로 채운다.
 const META = {
-  cooking: { name: '우리집 한끼', desc: '가족 요리·냉장고 앱', run: 'cd dev_agents/cooking && node server.mjs', local: 'http://127.0.0.1:4175/', preview: 'http://127.0.0.1:4189/?view=four#home' },
+  cooking: { name: '우리집 한끼', desc: '가족 요리·냉장고 앱', run: 'cd dev_agents/cooking && node server.mjs', local: 'http://127.0.0.1:4175/', preview: 'http://127.0.0.1:4196/index.html#home' },
   'retire-together': { name: '둘이서은퇴', desc: '부부 연금·현금 리밸런싱 가계 노트', run: 'cd dev_agents/retire-together && sh scripts/dev-web.sh --restart', local: 'http://127.0.0.1:5180/' },
   'english-daily': { name: '하루 한 장', desc: '영어 작문 노트·코치', run: 'cd dev_agents/english-daily && npm run dev', owner: 'Codex' },
   saju: { name: '사주', desc: '2027 신년운세 (다섯 렌즈)', run: '아직 실행할 앱이 없어요 (조사 단계)' },

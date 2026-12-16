@@ -5,7 +5,16 @@ PLUS US 요리 Agent 실습 폴더. 집·회사 어디서든 이어서 작업할
 
 [우리집 한끼 서비스 고도화 가이드](SERVICE_GUIDE.md)에서 레시피 개인화 원칙과 가족 공유 범위, 개발 순서, 외부 베타 전 점검·복구 방법을 확인한다. 현재 한 가족용 서버는 [배포 가이드](DEPLOY.md)를 따른다.
 
-[오늘 한끼 사진 규약](PHOTO_GUIDE.md)에서 Codex와 Claude가 함께 쓰는 가족 사진 선택 순서와 검수 방법을 확인한다. [앱 미리보기](http://127.0.0.1:4185/#home)에서는 한 가지 추천과 지난 기록을 먼저 보여 준다.
+[오늘 한끼 사진 규약](PHOTO_GUIDE.md)에서 가족 사진을 고르는 순서와 검수 방법을 확인한다.
+
+**12월 16일 최종 디자인**은 [우리집 한끼 · 백자와 식탁 기록](prototypes/stitch-final/README.md)이다. [Stitch 원본](https://stitch.google.com/projects/747046202736251583)과 [로컬 미리보기](http://127.0.0.1:4196/index.html#home)에서 다섯 탭을 확인한다. 아래 Sites 링크는 이전 시안을 비교할 때 쓴다.
+
+[우리집 한끼 칸반](http://127.0.0.1:4176/#/agent/cooking?tab=tasks)에서 [B-47 검수 기록](http://127.0.0.1:4176/#/agent/cooking?tab=tasks&open=B-47)과 실제 휴대폰에서 확인할 항목을 볼 수 있다. 목업은 예시 데이터로 동작한다.
+
+<details>
+<summary>이전 시안과 검수 기록</summary>
+
+칸반의 ‘이전 시안’에는 [대표 메뉴와 지난 기록](http://127.0.0.1:4185/#home), [추천 네 장](docs/four-picks.md), [Stitch 파스텔 식탁과 다꾸 달력](http://127.0.0.1:4176/#/agent/cooking?tab=tasks&open=B-46) 등 당시 화면과 검수 기록을 보관한다.
 
 [오늘 한끼 앱 전용 덱](https://hankki-tonight.eongyeonglee95.chatgpt.site/#home)에서 한 장씩 보거나 [두 요리를 나란히](https://hankki-tonight.eongyeonglee95.chatgpt.site/#compare) 볼 수 있다. [냉장고, 추천, 가족 기록과 사진 교체](docs/tonight.md)는 예시 가족으로 시험한다.
 
@@ -13,9 +22,11 @@ PLUS US 요리 Agent 실습 폴더. 집·회사 어디서든 이어서 작업할
 
 [가벼운 글씨와 영문 로고](https://hankki-tonight.eongyeonglee95.chatgpt.site/?style=light#home)를 적용한 토마토 식탁에서 [네 가지 색](https://hankki-tonight.eongyeonglee95.chatgpt.site/looks.html#colors)을 비교할 수 있다.
 
-오늘 한끼는 [토마토 식탁](https://hankki-tonight.eongyeonglee95.chatgpt.site/?style=table#home)을 기준으로 다듬는다. [네 가지 화면](https://hankki-tonight.eongyeonglee95.chatgpt.site/looks.html#looks)과 [글씨체 비교](https://hankki-tonight.eongyeonglee95.chatgpt.site/looks.html#fonts), [가족 메모를 활용한 비교안](docs/table-styles.md)을 따로 볼 수 있다.
+이전 시안은 [토마토 식탁](https://hankki-tonight.eongyeonglee95.chatgpt.site/?style=table#home)을 기준으로 다듬었다. [네 가지 화면](https://hankki-tonight.eongyeonglee95.chatgpt.site/looks.html#looks)과 [글씨체 비교](https://hankki-tonight.eongyeonglee95.chatgpt.site/looks.html#fonts), [가족 메모를 활용한 비교안](docs/table-styles.md)을 따로 볼 수 있다.
 
 [Sites 시안 4종 보관본](sites-source/README.md)에서 원본 커밋과 로컬 실행 방법을 확인한다.
+
+</details>
 
 ## 모바일 시안 (2026-12-07)
 
