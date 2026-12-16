@@ -78,19 +78,23 @@
       description:`${name} ${estimated?'예상 기한은 ':''}${left===0?'오늘':'내일'}까지예요`
     };
   }
-  function shoppingReason(recipe,pantry){
-    const {configured,total,missing}=P.match(recipe,pantry);
+  function shoppingReason(recipe,pantry,servings){
+    const {configured,total,missing,shortages}=P.match(recipe,pantry,servings);
     if(!configured||!total)return null;
     if(recipe.ingredientCoverage==='partial'){
       return missing.length?{kind:'partial',label:`${missing[0]} 필요`,description:`${missing[0]} 필요해요`}:null;
     }
     if(!missing.length)return {kind:'ready',label:'장보기 없이',description:'장 안 봐도 돼요'};
+    if(missing.length===1&&shortages[P.key(missing[0])]){
+      const label=missing[0]+' '+shortages[P.key(missing[0])]+' 더';
+      return {kind:'one',label,description:label+' 필요해요'};
+    }
     if(missing.length===1)return {kind:'one',label:`${missing[0]}만 구매`,description:`${missing[0]}만 사면 돼요`};
     return {kind:'several',label:`재료 ${missing.length}개 부족`,description:`재료 ${missing.length}개 더 필요해요`};
   }
-  function why(item,history,now,pantry){
+  function why(item,history,now,pantry,servings){
     const reasons=[...item.reasons]; // Urgent ingredient first, then shopping, taste and variety.
-    const shopping=shoppingReason(item.recipe,pantry);
+    const shopping=shoppingReason(item.recipe,pantry,servings);
     if(shopping)reasons.push(shopping);
     if(item.liked)reasons.push({kind:'liked',label:'지난번 만족',description:'지난번 맛있었어요'});
     const group=foodGroup(item.recipe),sinceMonday=(now.getDay()+6)%7;
@@ -103,9 +107,10 @@
   function mealPantry(pantry,mealDate){
     return {...pantry,ingredients:pantry.ingredients.filter(i=>!(P.freshness(i,mealDate)?.left<0))};
   }
-  function homePlan({recipes,eligible,family,pantry,entries,active,now=new Date(),mealDate=now,suggestion}){
+  function homePlan({recipes,eligible,family,pantry,entries,active,now=new Date(),mealDate=now,suggestion,pickId}){
     const history=mealHistory(entries,recipes,now);
     const usable=mealPantry(pantry,mealDate);
+    const servings=family?.members?.length;
     const options={family,pantry:usable,entries,now,limit:Infinity};
     const ranked=rank({...options,recipes:eligible}).items;
     const seen=new Set(active?[dishKey(active.recipeSnapshot||recipes.find(r=>r.id===active.recipeId)||active)]:[]);
@@ -129,7 +134,7 @@
         const soups=choices.filter(soup);
         const urgent=P.shelfRows(usable.ingredients,now).filter(({f})=>Number.isFinite(f?.left)&&f.left<=3)
           .sort((a,b)=>a.f.left-b.f.left);
-        const stockedSoup=soups.filter(i=>!P.match(i.recipe,usable).missing.length);
+        const stockedSoup=soups.filter(i=>!P.match(i.recipe,usable,servings).missing.length);
         const firstDue=urgent.find(({i})=>stockedSoup.some(item=>item.have.includes(P.key(i.name))));
         take((firstDue&&stockedSoup.find(item=>item.have.includes(P.key(firstDue.i.name))))||stockedSoup[0]||soups[0]);
       }
@@ -146,14 +151,14 @@
       alternatives.unshift({item:familiar});
       seen.add(familiar.key);
     }
-    for(const alt of alternatives)alt.ready=shoppingReason(alt.item.recipe,usable)?.kind==='ready';
+    for(const alt of alternatives)alt.ready=shoppingReason(alt.item.recipe,usable,servings)?.kind==='ready';
     // Check every variant before grouping. A different source for the same dish may need shopping.
     const stocked=new Set(usable.ingredients.map(i=>P.key(i.name)));
     const readyRecipes=stocked.size?recipes.filter(r=>{
       const key=dishKey(r);
       if(r.sample||r.ingredientCoverage==='partial'||seen.has(key)||avoid.has(key))return false;
       if(!r.ingredients.some(i=>stocked.has(P.key(i.name))))return false;
-      return !P.match(r,usable).missing.length;
+      return !P.match(r,usable,servings).missing.length;
     }):[];
     const ready=rank({...options,recipes:readyRecipes}).items;
     if(lead && ready.length && !alternatives.some(a=>a.ready)){
@@ -173,10 +178,18 @@
       records.push(h);
       if(records.length===3)break;
     }
-    const reasons=lead?why(lead,history,now,usable):[];
-    return {lead,reasons:reasons.slice(0,2),detailReasons:reasons.slice(2).map(reason=>reason.description),alternatives,omitted,ready:moreReady,records,history};
+    // Rotate only within this meal's filtered recommendations, never by a raw recipe id.
+    const picks=lead?[lead,...alternatives.map(a=>a.item)]:[];
+    const index=Math.max(0,picks.findIndex(item=>item.recipe.id===pickId));
+    const current=picks[index];
+    const others=index===0?alternatives:picks.filter(item=>item!==current).map(item=>({
+      item,ready:shoppingReason(item.recipe,usable,servings)?.kind==='ready'
+    }));
+    const reasons=current?why(current,history,now,usable,servings):[];
+    return {lead:current,picks,index,reasons:reasons.slice(0,2),detailReasons:reasons.slice(2).map(reason=>reason.description),
+      alternatives:others,omitted,ready:moreReady,records,history};
   }
-  const api={rank,dishKey,localDay,homePlan,mealPantry};
+  const api={rank,dishKey,localDay,homePlan,mealPantry,mealHistory};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.TableRecommendations=api;
 })(typeof window==='undefined'?null:window);

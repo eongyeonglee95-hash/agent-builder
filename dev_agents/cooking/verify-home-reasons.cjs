@@ -73,10 +73,10 @@ async function verify(browser){
   await p.goto(base.href+'#home');
   const line=$('.today-line'),title=$('.lead-dish h2'),stock=$('.menu-time [class^=stock-]'),extra=$('.more-reasons li');
   await expect(line).toHaveText('오늘 저녁');
-  await expect(line).toHaveCSS('font-size','13px');
-  await expect(line).toHaveCSS('color','rgb(107, 100, 85)');
+  await expect(line).toHaveCSS('font-size','14px');
+  await expect(line).toHaveCSS('color','rgb(99, 99, 102)');
   await expect(title).toHaveText('간장 닭다리구이');
-  await expect($('.menu-time span')).toHaveText(['25분','프라이팬','장보기 없이']);
+  await expect($('.menu-time span')).toHaveText(['25분','4인분','장보기 없이']);
   await expect($('.due-reason')).toHaveText('닭다리살 내일까지예요.');
   await expect(stock).toHaveAttribute('aria-label',ready);
   await expect($('.finish-time')).toHaveText('지금 시작하면 저녁 6시 55분쯤 먹어요.');
@@ -121,7 +121,7 @@ async function verify(browser){
   await expect($('.ing-count')).toHaveText('4개 중 3개 있어요');
   await expect($('.ing-no')).toContainText('미역');
   await shot('both-390');
-  await $('[data-action="shopping-add-all"]').click();
+  await $('[data-action="shopping-add"][data-name="미역"]').click();
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('today-table-mobile-v1')).shopping.map(i=>i.name)),['미역']);
   await p.goBack();
   await $('[data-action="toggle-search"]').click();

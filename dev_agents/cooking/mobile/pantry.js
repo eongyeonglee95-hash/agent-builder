@@ -1,4 +1,4 @@
-/* Saved ingredient names, not quantity availability or food-safety decisions. */
+/* Match ingredients by name and explicit quantities in compatible units. */
 (function(root){
   const STAPLES=['소금','설탕','간장','참기름','식용유','후추','고춧가루','된장','고추장','식초','다진 마늘','참깨','들기름','맛술'];
   const QUICK=['쌀','콩나물','달걀','두부','대파','양파','감자','당근','소고기','닭다리살','무','버섯'];
@@ -113,10 +113,32 @@
     if(level==='low'||level==='out')p.spiceStock.push({name:clean(name),level,slot});
     return normalize(p);
   }
-  function match(recipe,input){
-    const owned=new Set(names(input).map(key)),seen=new Set(),have=[],missing=[];
-    for(const i of recipe.ingredients||[]){const name=clean(i?.name),k=key(name);if(!k||['물','생수'].includes(k)||seen.has(k))continue;seen.add(k);(owned.has(k)?have:missing).push(name);}
-    return {have,missing,total:have.length+missing.length,configured:owned.size>0};
+  // Only compare explicit numeric amounts. "한 봉지" or a range cannot tell us a weight.
+  function shortage(i,quantity,factor){
+    if(!Number.isFinite(i.amount)||i.amount<=0||typeof i.unit!=='string'||!quantity)return '';
+    const measured=quantity.trim().match(/^(\d+(?:\.\d+)?)\s*(g|kg|ml|l|개|모|대|장|컵|큰술|작은술)$/i);
+    if(!measured)return '';
+    const unit=i.unit.toLowerCase(),stockUnit=measured[2].toLowerCase();
+    const base=u=>({kg:'g',l:'ml'})[u]||u;
+    const scale=u=>u==='kg'||u==='l'?1000:1;
+    if(base(unit)!==base(stockUnit))return '';
+    const diff=Number((i.amount*factor*scale(unit)-Number(measured[1])*scale(stockUnit)).toFixed(2));
+    return diff>0?diff+base(unit):'';
+  }
+  function match(recipe,input,servings){
+    const stock=normalize(input),owned=new Map(stock.staples.map(n=>[key(n),'']));
+    for(const item of stock.ingredients)owned.set(key(item.name),item.quantity);
+    const seen=new Set(),have=[],missing=[],shortages=Object.create(null);
+    const factor=servings&&recipe.servings?servings/recipe.servings:1;
+    for(const i of recipe.ingredients||[]){
+      const name=clean(i?.name),k=key(name);
+      if(!k||['물','생수'].includes(k)||seen.has(k))continue;
+      seen.add(k);
+      const short=shortage(i,owned.get(k),factor);
+      if(short)shortages[k]=short;
+      (owned.has(k)&&!short?have:missing).push(name);
+    }
+    return {have,missing,shortages,total:have.length+missing.length,configured:owned.size>0};
   }
   function merge(current,incoming){
     const a=normalize(current),b=normalize(incoming);

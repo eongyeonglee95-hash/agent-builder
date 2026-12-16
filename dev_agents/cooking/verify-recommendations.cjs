@@ -82,12 +82,12 @@ async function testHome(b){
  await p.clock.setFixedTime(new Date('2026-12-14T12:00:00+09:00'));
  await p.goto(BASE+'index.html#home');
  const initial=await data();
- const lead=$('.lead-dish'),cta=$('.decision .button'),save=$('.decision button');
+ const lead=$('.lead-dish'),cta=$('.decision .button'),save=$('#header [data-action=bookmark]');
  await expect(lead).toHaveCount(1);
  await expect($('.dish-track,.dish-pages,.mini-dish,.fridge-more')).toHaveCount(0);
  await expect($('.today-line')).toHaveText('오늘 저녁');
  await expect(lead.locator('h2')).toHaveText('간장 닭다리구이');
- await expect($('.menu-time span')).toHaveText(['25분','프라이팬','장보기 없이']);
+ await expect($('.menu-time span')).toHaveText(['25분','4인분','장보기 없이']);
  await expect($('.due-reason')).toHaveText('닭다리살 내일까지예요.');
  await expect($('.home-memory')).toContainText('간장은 한 숟갈만');
  await expect($('.home-memory')).toContainText('간장 닭조림 · 또 해요');
@@ -104,15 +104,15 @@ async function testHome(b){
  await expect($('.table-row button')).toHaveCount(2);
  await expect($('.table-row time')).toHaveText(['지난 수','지난 월']);
  await expect($('.bag-link span')).toHaveText('2');
- await expect(cta).toHaveText('이걸로 할게요');
+ await expect(cta).toHaveText('레시피 보기');
  const dishes=await $('.home-feed [data-key]').evaluateAll(nodes=>nodes.map(x=>x.dataset.key));
  assert.equal(new Set(dishes).size,dishes.length);
  assert.doesNotMatch(await $('#TD-01').innerText(),/먼저 써요|뚝딱|분쯤|분 이내|다시 만들기|다른 요리|점심/);
  for(const [width,height]of [[320,740],[375,812],[390,844],[430,932],[844,390],[1440,1000]]){
    await p.setViewportSize({width,height});
    await p.evaluate(async()=>{await document.fonts.ready;scrollTo({top:0,behavior:'instant'})});
-   assert(await lead.locator('h2').evaluate(h=>parseFloat(getComputedStyle(h).fontSize)>=29));
-   await expect($('.home-feed')).not.toContainText('4인분');
+   assert(await lead.locator('h2').evaluate(h=>parseFloat(getComputedStyle(h).fontSize)>=26));
+   await expect($('.menu-time')).toContainText('4인분');
    await expect($('.home-feed')).not.toContainText('AI 예시');
    const action=await cta.boundingBox(),nav=await $('#navigation').boundingBox();
    if(width<500)assert(action.y+action.height<=nav.y);

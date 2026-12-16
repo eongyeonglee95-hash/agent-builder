@@ -24,6 +24,20 @@
   rice.ingredients.push({name:'물',quantity:'불린 쌀과 같은 부피, 양념장용 약간'});
   window.TABLE_HOUSE_RECIPES.push(rice);
 
+  const chicken={
+    id:'house-grilled-chicken',title:'간장 닭다리구이',dish:'간장 닭다리구이',course:'반찬',
+    minutes:25,servings:4,equipment:'팬',
+    description:'닭다리살을 껍질부터 굽고 대파와 양파를 넣어 간장 양념에 졸여요.',
+    ingredients:[['닭다리살',600,'g'],['대파',1,'대'],['양파',1,'개'],['간장',3,'큰술'],
+      ['설탕',1,'큰술'],['물',3,'큰술'],['참기름',1,'작은술']].map(([name,amount,unit])=>({name,amount,unit})),
+    steps:[
+      {title:'껍질부터 굽기',text:'닭다리살의 물기를 닦고 껍질 쪽부터 노릇하게 구워요.'},
+      {title:'채소와 함께 익히기',text:'닭을 뒤집고 큼직하게 썬 대파와 양파를 넣어 속까지 익혀요.'},
+      {title:'양념 넣고 졸이기',text:'간장, 설탕, 물을 넣고 윤기가 나도록 졸여요. 불을 끄고 참기름을 둘러요.'}
+    ]
+  };
+  window.TABLE_HOUSE_RECIPES.push(chicken);
+
   const notes=['양념장 따로','덜 짜게','채소 잘게 썰기'];
   // Only the exact quick notes and short, unambiguous equivalents are carried to another dish.
   const riceRules=[
@@ -37,8 +51,12 @@
   ];
   const changes=new Map([
     [rice.id,riceRules],
-    ['preview-chicken',[{...riceRules[1],step:2,
-      text:'닭고기를 속까지 익히고 간장을 조금씩 넣어 간을 봐요. 간이 맞으면 더 넣지 말고 윤기가 나도록 졸여요.'}]],
+    [chicken.id,[{
+      note:'대파 두 배로',match:/^대파(?:는|를)?\s*두 배(?:로)?[.!]?$/,accepts:name=>name===dishKey(chicken),
+      ingredient:'대파',multiplier:2,step:1,
+      text:'닭을 뒤집고 큼직하게 썬 대파를 평소의 두 배로 넣어요. 양파를 넣고 닭을 속까지 익혀요.'
+    },{...riceRules[1],step:2,
+      text:'설탕과 물을 넣고 간장은 조금씩 넣어 간을 맞춰요. 윤기가 나도록 졸이고 불을 끈 뒤 참기름을 둘러요.'}]],
     ['preview-cabbage',[{...riceRules[2],step:0,
       text:'배추와 대파는 잘게 썰고, 두부는 한입 크기로 썰어요.'}]],
     ['preview-tofu',[{...riceRules[1],step:1,

@@ -21,45 +21,40 @@ async function verifyHeader(p){
       await expect(p.locator('h1')).toHaveCount(1);
       await expect(header.getByRole('heading',{level:1})).toHaveAccessibleName('우리집 한끼');
       await expect(header.locator('.brand')).toHaveAccessibleName('우리집 한끼');
-      await expect(header.locator('.brand')).toHaveText('우리집 한끼.');
+      await expect(header.locator('.brand')).toHaveText('우리집 한끼');
       await expect(p.locator('.today-line')).toHaveCount(tab==='home'?1:0);
       const info=await header.evaluate(async el=>{
         await document.fonts.ready;
         const part=selector=>el.querySelector(selector);
         const rect=selector=>part(selector).getBoundingClientRect();
-        const icon=getComputedStyle(part('.brand'),'::before');
+        const icon=part('.brand svg');
         const family=selector=>getComputedStyle(part(selector)).fontFamily.split(',')[0];
         const nav=document.querySelector('.registration-footer, #navigation').getBoundingClientRect();
         const box=el.getBoundingClientRect();
         return {
-          gaps:[rect('.brand-house').left-rect('.brand').left-parseFloat(icon.width),rect('.brand-meal').left-rect('.brand-house').right],
-          icon:icon.backgroundImage,font:family('.brand-meal').replaceAll('"',''),body:family('.brand-house')===getComputedStyle(document.documentElement).getPropertyValue('--font').split(',')[0].trim(),
-          ready:[...document.fonts].some(f=>f.family.replaceAll('"','')==='Black Han Sans'&&f.status==='loaded'),
-          top:box.y,height:box.height,aligned:!nav.width||Math.abs(nav.left-box.left)<1,
+          gap:rect('.brand-words').left-icon.getBoundingClientRect().right,
+          icon:icon.getAttribute('viewBox'),font:family('.brand-words').replaceAll('"',''),
+          ready:[...document.fonts].some(f=>f.family.replaceAll('"','')==='Pretendard'&&f.status==='loaded'),
+          top:box.y,height:box.height,aligned:!nav.width||Math.abs(nav.left+nav.width/2-box.left-box.width/2)<1,
           overflow:document.documentElement.scrollWidth>innerWidth
         };
       });
-      assert.match(info.icon,/assets\/moon\.svg/);
-      assert.deepEqual(info.gaps,[6,6]);
-      assert.equal(info.font,'Black Han Sans');
-      assert(info.ready&&info.body&&!info.overflow,tab+' '+JSON.stringify(info));
+      assert.equal(info.icon,'154 181 400 448');
+      assert.equal(info.gap,7);
+      assert.equal(info.font,'Pretendard');
+      assert(info.ready&&!info.overflow,tab+' '+JSON.stringify(info));
       assert.equal(info.top,0);
       assert.equal(info.height,height<500?46:60);
       if(height>=500)assert(info.aligned,tab+' footer offset at '+width);
-      const pixels=await header.screenshot({animations:'disabled'});
+      const pixels=await header.locator('.brand').screenshot({animations:'disabled'});
       if(!reference)reference=pixels;
       assert(reference.equals(pixels),`${width}px #${tab} differs from the home header`);
     }
-    console.log('PASS',engine.name(),width,'identical headers and accessible names');
+    console.log('PASS',engine.name(),width,'consistent wordmarks and accessible names');
   }
-  const house=header.locator('.brand-house'),meal=header.locator('.brand-meal');
-  await expect(house).toHaveCSS('font-size','13px');
-  await expect(house).toHaveCSS('font-weight','600');
-  await expect(house).toHaveCSS('color','rgb(107, 100, 85)');
-  await expect(meal).toHaveCSS('font-size','24px');
-  await expect(meal).toHaveCSS('letter-spacing','-0.48px');
-  await expect(meal).toHaveCSS('color','rgb(26, 26, 26)');
-  await expect(meal.locator('.brand-dot')).toHaveCSS('color','rgb(224, 168, 0)');
+  const wordmark=header.locator('.brand-words');
+  await expect(wordmark).toHaveCSS('font-size','16px');
+  await expect(wordmark).toHaveCSS('font-weight','600');
   await header.locator('.brand').click();
   await expect(p.locator('#TD-01')).toBeVisible();
 }
@@ -71,13 +66,13 @@ async function verifySummary(p){
   await p.reload();
   const line=p.locator('.today-line');
   await expect(line).toHaveText('오늘 저녁');
-  await expect(line).toHaveCSS('font-size','13px');
-  await expect(line).toHaveCSS('color','rgb(107, 100, 85)');
+  await expect(line).toHaveCSS('font-size','14px');
+  await expect(line).toHaveCSS('color','rgb(99, 99, 102)');
   await expect(p.locator('.priority-items a,.due-reason')).toHaveCount(2);
   await expect(p.locator('.due-reason')).toContainText(/오늘까지|내일까지/);
   await expect(p.locator('.priority-items')).not.toContainText((await p.locator('.due-reason').innerText()).split(' ')[0]);
   const bar=await p.locator('#header').boundingBox();
-  assert.equal((await line.boundingBox()).y,bar.y+bar.height);
+  assert.equal((await line.boundingBox()).y,bar.y+bar.height+8);
   await p.locator('[data-action="toggle-search"]').dispatchEvent('click');
   await p.locator('#search').fill('찌개');
   await p.clock.fastForward(1000);

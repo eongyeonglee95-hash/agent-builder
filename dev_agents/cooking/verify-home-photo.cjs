@@ -32,7 +32,7 @@ async function checkHome(p,engine,width){
   await expect($('.meal-attachment img')).toBeVisible();
  };
  const save=()=>$('#record-form button[type=submit]').click();
- await go('record?recipe=preview-chicken&day=2026-12-09');
+ await go('record?recipe=house-grilled-chicken&day=2026-12-09');
  await $('.rating input[value=good]').click();
  await $('#meal-next').fill('대파는 넉넉하게');
  await $('#meal-photo').setInputFiles({...file,buffer:Buffer.from('invalid')});
@@ -41,7 +41,7 @@ async function checkHome(p,engine,width){
  await expect($('#meal-next')).toHaveValue('대파는 넉넉하게');
  await shot('attach');await save();
  await expect($('.meal-entry img')).toHaveCount(1);
- const logged=(await read()).entries.find(e=>e.recipeId==='preview-chicken');
+ const logged=(await read()).entries.find(e=>e.recipeId==='house-grilled-chicken');
  assert(logged.photo.startsWith('data:image/jpeg;base64,')&&logged.photo.length<=108000);
  await go('home');await p.reload();
  const photo=$('.lead-photo img');
@@ -65,7 +65,7 @@ async function checkHome(p,engine,width){
    const history=[{key:'달걀볶음밥',entry:{photo:'assets/egg-rice.jpg'}},{key:'달걀볶음밥',entry:{photo:src}}];
    return [M.familyPhoto(r,history)===src,M.familyPhoto(r,[])===other,M.familyPhoto({...r,external:true},[])==='',M.photo('data:image/svg+xml;base64,AAAA')===''];
   },[logged.photo,data]);assert(variants.every(Boolean));
-  await go('recipe?id=preview-chicken&from=home');await $('[data-action=start]').click();
+  await go('recipe?id=house-grilled-chicken&from=home');await $('[data-action=start]').click();
   for(let step=0;step<2;step++)await $('[data-action=step][data-delta="1"]').click();
   await $('a[href="#feedback"]').click();await attach();await $('[data-action=rate][data-value=good]').click();
   await p.reload();await expect($('.meal-attachment img')).toBeVisible();

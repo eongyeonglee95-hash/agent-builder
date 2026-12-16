@@ -48,7 +48,7 @@ async function run(engine){
     const riceRow=$('.alternatives .dish-row').filter({hasText:dish});
     await expect(riceRow).toContainText('콩나물밥 때처럼 양념장 따로');
     await shot('home-rice');
-    await riceRow.click();await click('.detail-title [data-action=bookmark]');await tab('shelf');
+    await riceRow.click();await click('.detail-title [data-action=bookmark]');await click('.sheet-close');await tab('shelf');
     await expect($('.book-tabs [aria-selected=true]')).toHaveText('저장한 레시피');
     await expect($('.saved-item h3').first()).toHaveText(dish);
     if(out)await expect($('#toast.visible')).toHaveCount(0);
@@ -133,8 +133,9 @@ async function run(engine){
     await expect($('.alternatives')).not.toContainText('버섯밥 때처럼');
     await reset(initial);
     await start('recipe?id='+rice+'&from=home');
-    await click('.tip-choices [data-value=family]');
-    await click('.meal-actions .log-recipe');
+    await click('.step-history summary');
+    await click('.step-history [role=switch]');
+    await click('.recipe-sheet .log-recipe');
     await expect($('[name=apply]')).toBeChecked();
     await click('.rating input[value=good]');
     await click('#record-form button[type=submit]');
@@ -147,7 +148,7 @@ async function run(engine){
           recipeSnapshot:{title,ingredients:[{name:'간장'},{name:'대파'}]}};
         return window.TableMeals.suggestion({...lookup(id),house:true},[entry],lookup)?.step;
       };
-      return [note('preview-chicken','덜 짜게'),note('preview-cabbage','채소 잘게 썰기'),
+      return [note('house-grilled-chicken','덜 짜게'),note('preview-cabbage','채소 잘게 썰기'),
         note('preview-tofu','덜 짜게'),note('house-beef-pot-rice','양념장 따로','두부조림')??null,
         note('house-beef-pot-rice','양념장은 따로 두니 아이도 잘 먹었어요.','콩나물밥')];
     });

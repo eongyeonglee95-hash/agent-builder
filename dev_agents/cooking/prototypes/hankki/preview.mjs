@@ -30,7 +30,7 @@ screenEl.onload=()=>{
 };
 </script></html>`;
 
-function seedPreview(){
+function seedPreview(examplePhoto){
   window.TABLE_SAMPLE_ORDERS={
     '마켓컬리':[['소고기','300g'],['무','1개'],['마늘','1봉']],
     'SSG.COM':[['사과','4개'],['두부','1모'],['우유','1L']]
@@ -63,6 +63,14 @@ function seedPreview(){
       [-6,'포장 초밥','',false]
     ])entries.push({id:'preview-meal'+days,title,next,homeCooked,date:day(days)+'T10:00:00Z',tags:[],rating:'good',servings:4});
   }
+  // A separate, fresh demo origin only. Never add this mock meal to saved records.
+  if(examplePhoto&&!saved){
+    ingredients.splice(ingredients.findIndex(i=>i.name==='양파'),1);
+    ingredients.find(i=>i.name==='닭다리살').quantity='600g';
+    entries.push({id:'stitch-meal',title:'간장 닭다리구이',recipeId:'house-grilled-chicken',
+      date:day(-10)+'T10:00:00Z',tags:[],next:'대파 두 배로',note:'애들이 파부터 다 먹었다.',
+      rating:'good',servings:4,homeCooked:true,photo:examplePhoto});
+  }
   const family={example:true,members:['나','배우자','첫째','둘째'].map((name,i)=>({name,kind:i<2?'adult':'child'}))};
   localStorage.setItem(storageKey,JSON.stringify({
     version:1,recipes:[],saved:entries.slice(0,3).map(e=>e.recipeId),pantry:{
@@ -74,26 +82,13 @@ function seedPreview(){
   }));
 }
 
-// The dish shown in the design reference enters the same ranking as every
-// other recipe. Keep it out of the family's records and the deployed catalog.
-const previewDish={
-  id:'preview-chicken',title:'간장 닭다리구이',dish:'간장 닭다리구이',course:'반찬',
-  minutes:25,servings:3,equipment:'팬',photo:'assets/soy-chicken.png',
-  description:'대파와 양파를 곁들인 간장 닭다리구이.',
-  ingredients:[
-    {name:'닭다리살',amount:600,unit:'g'},{name:'대파',amount:1,unit:'대'},
-    {name:'양파',amount:1,unit:'개'},{name:'간장',amount:3,unit:'큰술'}
-  ],
-  steps:[
-    {title:'재료 준비',text:'닭다리살은 물기를 닦고 대파와 양파는 큼직하게 썬다.'},
-    {title:'굽기',text:'팬에 닭다리살을 껍질부터 굽고 뒤집어 양파와 대파를 넣는다.'},
-    {title:'마무리',text:'닭고기를 속까지 익히고 간장 양념을 넣어 윤기가 나도록 졸인다.'}
-  ]
-};
+// Serve the design example on its own local origin. The app gets an ordinary saved meal.
+const stitch=process.argv.includes('--stitch');
+const examplePhoto=stitch?'data:image/jpeg;base64,'+(await readFile(new URL('../stitch-final/assets/chicken.jpg',import.meta.url))).toString('base64'):'';
 
 // Complete, local versions of the prototype dishes. Unlike a link to a recipe,
 // these can be checked against every stocked ingredient, including seasonings.
-const previewRecipes=[previewDish,
+const previewRecipes=[
   {id:'preview-cabbage',title:'배추 된장국',dish:'배추 된장국',course:'국',minutes:25,servings:4,equipment:'냄비',
     ingredients:[{name:'배추',amount:6,unit:'장'},{name:'두부',amount:0.5,unit:'모'},{name:'대파',amount:1,unit:'대'},{name:'된장',amount:2,unit:'큰술'},{name:'물',amount:900,unit:'ml'}],
     steps:[{title:'썰기',text:'배추와 두부는 한입 크기로 썰고 대파는 어슷하게 썰어요.'},{title:'끓이기',text:'물에 된장을 풀고 배추가 부드러워지면 두부와 대파를 넣어 한 번 더 끓여요.'}]},
@@ -105,7 +100,7 @@ const previewRecipes=[previewDish,
     steps:[{title:'썰기',text:'감자와 두부를 깍둑썰기해요.'},{title:'끓이기',text:'물에 된장을 풀고 감자를 넣어 익혀요. 두부를 넣고 한소끔 더 끓여요.'}]}
 ];
 
-const port=Number(process.env.PORT||4185);
+const port=Number(process.env.PORT||(stitch?4197:4185));
 createServer(async(req,res)=>{
   const send=(status,body='',type='text/plain')=>{
     res.writeHead(status,{'content-type':type,'cache-control':'no-store'});
@@ -121,7 +116,7 @@ createServer(async(req,res)=>{
     if(!file.startsWith(resolve(mobile)+sep)||!type)return send(404);
     if(path==='/index.html'){
       const html=await readFile(file,'utf8');
-      return send(200,html.replace('<head>',`<head><script>(${seedPreview})();</script>`),type);
+      return send(200,html.replace('<head>',`<head><script>(${seedPreview})(${JSON.stringify(examplePhoto)});</script>`),type);
     }
     if(path==='/weekend-recipes.js'){
       const recipes=await readFile(file,'utf8');
