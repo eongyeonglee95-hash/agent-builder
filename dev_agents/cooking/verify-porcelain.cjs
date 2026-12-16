@@ -44,7 +44,8 @@ async function verify(){
     const title=$('.lead-dish h2'),open=$('.decision a'),close=$('.sheet-close');
     const next=$('[data-action=next-dish]'),toggle=$('.step-history [role=switch]');
     const amount=name=>$('.ingredients li').filter({hasText:name}).locator('.ingredient-amount');
-    const start=$('[data-action=start]');
+    const start=$('[data-action=start]'),badge=$('.recipe-sheet .cooked-label');
+    const sheetUrl=root+'index.html#recipe?id=house-grilled-chicken&from=home';
     for(const [width,height] of [[320,640],[393,884],[430,932],[390,844],[390,700],[844,390],[1440,900]]){
       await p.setViewportSize({width,height});
       await expect(title).toHaveText('간장 닭다리구이');
@@ -70,7 +71,21 @@ async function verify(){
       assert(buy.y+buy.height<=inStock.y+1,'missing items must be listed first');
       const add=await $('.purchase-group button').boundingBox();
       assert(add.height>=44&&add.x+add.width<=width,'add button size');
-      await shot([320,393].includes(width)?'recipe-'+width:null);
+      await expect(badge).toHaveText('만들어 본 요리');
+      await expect($('.recipe-supplies>.ingredients .ingredient-amount')).toHaveText(['600g','1대']);
+      await expect($('.recipe-seasonings .ingredient-amount')).toHaveText(['3큰술','1큰술','3큰술','1작은술']);
+      await expect($('.seasoning-title')).toHaveText('양념');
+      await expect($('.recipe-method h2')).toHaveText('만드는 법');
+      await expect($('.recipe-method li')).toHaveCount(3);
+      await shot(capture?'recipe-'+width:null);
+      if(capture&&height>=844){
+        const last=await $('.recipe-method li:last-child p').boundingBox(),dock=await $('.meal-actions').boundingBox();
+        assert(last.y+last.height<=dock.y+1,'last step hidden behind button '+JSON.stringify({last,dock}));
+      }
+      if(width===320&&out){
+        await $('.recipe-method h2').evaluate(el=>scrollTo({top:el.getBoundingClientRect().top+scrollY-88,behavior:'instant'}));
+        await shot('method-320');
+      }
       if(width===430)await $('.sheet-backdrop').click({position:{x:100,y:30}});
       else if(width===393)await p.keyboard.press('Escape');
       else await close.click();
@@ -104,8 +119,13 @@ async function verify(){
     assert.deepEqual((await data()).shopping.filter(i=>i.name==='양파').map(i=>i.for),['1개 · 간장 닭다리구이']);
     await $('.step-history summary').click();
     await expect(toggle).toHaveAttribute('aria-checked','false');
+    const switchVisible=()=>p.evaluate(()=>
+      document.querySelector('.step-history [role=switch]').getBoundingClientRect().bottom<=
+      document.querySelector('.meal-actions').getBoundingClientRect().top);
+    await expect.poll(switchVisible).toBe(true);
     await toggle.click();await expect(amount('대파')).toHaveText('2대');
     await expect($('#changed-step>p')).toContainText('두 배');
+    await expect.poll(switchVisible).toBe(true);
     await shot('history');
     await $('[data-action=servings][data-delta="-1"]').click();await expect(amount('대파')).toHaveText('1.5대');
     await toggle.click();await expect(amount('대파')).toHaveText('0.75대');
@@ -135,7 +155,7 @@ async function verify(){
     multiple.pantry.ingredients=multiple.pantry.ingredients.filter(i=>i.name!=='대파');
     multiple.pantry.staples=multiple.pantry.staples.filter(i=>i!=='참기름');
     await replace(multiple);
-    await p.goto(root+'index.html#recipe?id=house-grilled-chicken&from=home');
+    await p.goto(sheetUrl);
     await p.setViewportSize({width:320,height:640});
     await expect($('.purchase-group li')).toHaveCount(3);
     await expect($('.shopping-add-all')).toHaveText('3가지 모두 담기');
@@ -156,7 +176,7 @@ async function verify(){
     }
     await p.setViewportSize({width:393,height:884});
     await replace(partial);
-    await p.goto(root+'index.html#recipe?id=house-grilled-chicken&from=home');
+    await p.goto(sheetUrl);
     for(let i=0;i<2;i++)await $('[data-action=servings][data-delta="-1"]').click();
     await expect($('.purchase-group')).toHaveCount(0);
     await expect(amount('닭다리살')).toHaveText('300g');
@@ -166,17 +186,40 @@ async function verify(){
     await replace(unknown);
     await expect($('.purchase-group')).toHaveCount(0);
     await expect($('.shopping-unknown')).toBeVisible();
+    await shot('unknown');
+    // Match the dish, not an ingredient, a bookmark, a restaurant visit or a future entry.
+    const firstTime=structuredClone(original);
+    firstTime.entries=firstTime.entries.filter(e=>e.id!=='stitch-meal');
+    const logged=original.entries.find(e=>e.id==='stitch-meal');
+    firstTime.saved.push(logged.recipeId);
+    await replace(firstTime);
+    await expect(badge).toHaveCount(0);
+    await expect($('.sheet-photo')).toHaveCount(0);
+    await shot('first-time');
+    const meal={...logged,photo:'',rating:'okay',next:'',note:''};
+    firstTime.entries.unshift({...meal,homeCooked:false},{...meal,id:'future',date:'2026-12-18T10:00:00Z'},
+      {...meal,id:'legacy',homeCooked:undefined});
+    await replace(firstTime);
+    await expect(badge).toHaveCount(0);
+    // Same meal entered by hand with different spacing. No rating or recipe link is needed.
+    firstTime.entries.unshift({...meal,id:'manual',recipeId:'',title:'간장 닭다리 구이',rating:''});
+    await replace(firstTime);
+    await expect(badge).toHaveCount(1);
+    await shot('manual');
+    firstTime.entries[0].homeCooked=false;
+    await replace(firstTime);
+    await expect(badge).toHaveCount(0);
     partial.family.members[0].allergyStatus='specified';
     partial.family.members[0].allergens=['닭고기'];
     await replace(partial);
     await p.goto(root+'index.html#home');
     await expect($('.lead-dish,.alternatives').first()).not.toContainText('닭다리구이');
-    await p.goto(root+'index.html#recipe?id=house-grilled-chicken&from=home');
+    await p.goto(sheetUrl);
     await expect(start).toBeDisabled();
     await expect($('.allergy-alert')).toBeVisible();
     await shot('excluded');
     assert.deepEqual(errors,[]);
-    console.log('PASS',engine.name(),'B-48 home, rotate, return, sizes, shopping, quantities, step edits, cooking, reload and exclusion.');
+    console.log('PASS',engine.name(),'B-48 home, rotate, return, sizes, shopping, quantities, sheet sections, home-cooked labels, step edits, cooking, reload and exclusion.');
   }finally{await b.close()}
 }
 verify().catch(e=>{console.error(e);process.exitCode=1});

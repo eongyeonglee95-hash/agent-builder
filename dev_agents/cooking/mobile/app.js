@@ -517,11 +517,18 @@
       <details class="review-guidance"><summary>알레르기 정보는 어떻게 보나요?</summary><p>레시피에 적힌 재료와 실제 사용하는 제품의 표시를 함께 확인해요. 조리도구나 다른 음식에서 알레르기 유발 성분이 옮겨오는 경우도 있어요.</p><a class="source-link" href="https://www.foodsafetykorea.go.kr/portal/board/boardDetail.do?bbs_no=bbs001&menu_grp=MENU_NEW01&menu_no=3120&ntctxt_no=1091412" target="_blank" rel="noopener">식품안전나라 · 표시 확인</a><br><a class="source-link" href="https://www.foodallergy.org/resources/avoiding-cross-contact" target="_blank" rel="noopener">FARE · 교차접촉 안내</a></details></section>`;
   }
   function sheetHeading(r,blocked){
-    const cover=Meals.familyPhoto(r,R.mealHistory(state.entries,all(),new Date()));
+    const history=R.mealHistory(state.entries,all(),new Date());
+    const cover=Meals.familyPhoto(r,history);
+    const dish=R.dishKey(r);
+    const cooked=dish&&history.some(h=>h.key===dish&&h.entry.homeCooked===true);
     return `
       ${cover?`<a href="#home" class="sheet-backdrop" tabindex="-1" aria-label="레시피 닫기"><img class="sheet-photo" alt="" src="${cover}"></a>`:''}
       <article class="recipe-sheet">
-      <div class="detail-title"><div><h1>${esc(r.title)}</h1><p>${esc(recipeTime(r))}</p></div>
+      <div class="detail-title"><div>
+        <h1>${esc(r.title)}</h1>
+        <p class="recipe-meta"><span>${icon('clock')}${esc(recipeTime(r))}</span>
+          ${cooked?`<span class="cooked-label">${icon('check')}만들어 본 요리</span>`:''}</p>
+      </div>
         ${bookmark(r)}<a href="#home" class="sheet-close" aria-label="이전 화면">${icon('close')}</a>
       </div>
       ${blocked?'<p class="field-error">가족이 피할 재료가 있어요.</p>':''}
@@ -835,6 +842,10 @@
   function ingredientAmount(i,r){
     return i.amount?Number((i.amount*servings/(r.servings||2)).toFixed(2))+(i.unit||''):i.quantity||'';
   }
+  const seasoningKeys=new Set([
+    ...P.STAPLES,...window.TableSeasoning.ITEMS.map(item=>item.name),
+    '진간장','양조간장','맛간장','후춧가루','물','생수'
+  ].map(P.key));
   function ingredientList(r,owned,sheet){
     const have=new Set(owned.have.map(P.key));
     const rows=r.ingredients.map(i=>{
@@ -850,7 +861,7 @@
         return {purchase:true,html:`<li class="to-buy ing-no"><div>${line}</div>${shoppingControl(r,i.name,owned.missing.length>1)}</li>`};
       }
       const html=`<li class="${buy?'to-buy':'in-stock'}${mark?' ing-'+mark:''}"><span class="ingredient-name">${mark?`<span class="sr-only">${buy?'없어요':'있어요'} </span>`:''}${esc(i.name)}</span><span class="ingredient-amount">${esc(amount)}</span>${buy?shoppingControl(r,i.name):''}</li>`;
-      return {html,seasoning:P.STAPLES.includes(i.name)||key==='물'};
+      return {html,seasoning:seasoningKeys.has(key)};
     });
     const list=items=>items.length?`<ul class="ingredients">${items.map(x=>x.html).join('')}</ul>`:'';
     const need=owned.missing.filter(n=>!S.has(state.shopping,n));
@@ -863,8 +874,11 @@
     const heading=need.length?'구매 필요':'장보기 목록';
     const group=purchase.length?`<div class="purchase-group${purchase.length>1?' multiple':''}"><div class="purchase-header"><h3>${heading}</h3>${all}</div>${list(purchase)}</div>`:'';
     const seasoning=other.filter(x=>x.seasoning);
-    if(!seasoning.length||(!purchase.length&&seasoning.length===other.length))return group+list(other);
-    return group+list(other.filter(x=>!x.seasoning))+'<h3 class="seasoning-title">양념</h3>'+list(seasoning);
+    const main=list(other.filter(x=>!x.seasoning));
+    const spices=seasoning.length?`<section class="recipe-seasonings" aria-labelledby="seasoning-title">
+      <h3 id="seasoning-title" class="seasoning-title">양념</h3>${list(seasoning)}
+    </section>`:'';
+    return group+main+spices;
   }
   function recordedStep(step,tip,selected){
     const e=tip.entry;
@@ -1676,6 +1690,14 @@
     }
   });
   document.addEventListener('toggle',event=>{
+    if(event.target.isConnected&&event.target.matches?.('.step-history[open]')){
+      // Keep the switch clear of the sticky action without pulling a long note past its heading.
+      const box=event.target.getBoundingClientRect();
+      const top=document.querySelector('.recipe-sheet .detail-title').getBoundingClientRect().bottom;
+      const bottom=document.querySelector('.recipe-sheet .meal-actions').getBoundingClientRect().top;
+      const offset=Math.min(box.bottom-bottom+8,box.top-top-8);
+      if(box.top<bottom&&offset>0)window.scrollBy({top:offset,behavior:'instant'});
+    }
     if(event.target.id==='recipe-options'&&event.target.isConnected&&state.draft.extrasOpen!==event.target.open)commit({draft:{...state.draft,extrasOpen:event.target.open}});
   },true);
   document.addEventListener('error',event=>{
