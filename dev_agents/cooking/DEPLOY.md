@@ -8,7 +8,7 @@
 
 | Codex에 할 말 | GitHub 브랜치 | Fly 앱 | 데이터 볼륨 |
 |---|---|---|---|
-| 개발배포해줘 | `dev-qa` | `our-table-dev-qa` (첫 요청 때 생성) | `hankki_qa_data` |
+| 개발배포해줘 | `dev-qa` | `our-table-dev-qa` | `hankki_qa_data` |
 | 운영배포해줘 | 검수한 버전까지만 `main`에 반영 | `our-table` | `hankki_data` |
 
 [개발 배포 스킬](../../.agents/skills/hankki-deploy-dev/SKILL.md)과 [운영 배포 스킬](../../.agents/skills/hankki-deploy-prod/SKILL.md)은 각 요청에서 푸시와 Fly 반영을 함께 처리한다. 이미 푸시한 커밋은 다시 만들지 않는다. 별도로 GitHub Actions를 켜거나 GitHub에 배포 키를 등록하지 않는다.
@@ -47,6 +47,15 @@ bash scripts/deploy.sh deploy main "$sha" "$qa"
 3. 운영 후보는 개발 검수본과 Dockerfile, Fly 설정, 패키지, 서버, lib, mobile, scripts/dish-photo.mjs가 같아야 한다. 개발 배포에서는 임시 사본의 앱과 볼륨 이름만 바꾼다. 양쪽 모두 [Fly 배포](https://docs.fly.io/flyctl/cmd/fly_deploy) 직전에 원격 브랜치의 커밋을 확인한다.
 4. 배포 도구는 `/hankki-release.txt`의 브랜치와 SHA, `/healthz`, 로그인 필요 여부와 공개 파일 세 개를 검사한다. 최초 도입 전 운영 버전에는 이 파일이 없다. 그 버전은 Fly 릴리스와 공개 파일을 비교한다. 배포 후 머신이 한 대인지 확인한다. 검증만 다시 할 때는 `bash scripts/deploy.sh verify dev-qa "$sha"` 또는 `bash scripts/deploy.sh verify main "$sha"`를 쓴다.
 5. 화면 변경은 칸반 검수 절차에 따라 실제 배포 주소에서 확인한다. 테스트에 운영 가족 데이터를 쓰지 않는다. 직접 기기 확인과 AI 검증을 구분한다. 실패한 경우 배포와 검증 중 어느 단계에서 멈췄는지 기록한다.
+
+## 개발기 배포 기록
+
+### 2026년 12월 16일 · B-48 레시피 팝업 · 머신 한도로 실행 대기
+
+- [개발 주소](https://our-table-dev-qa.fly.dev/#home) · [개발 배포 대상](https://github.com/eongyeonglee95-hash/agent-builder/commit/849ee1e42bd726067c980f364aea886d75170b40) `849ee1e42bd726067c980f364aea886d75170b40`. B-48의 재료·양념·만드는 법과 집밥 라벨을 반영했다. 냉장고 비교 시안은 제외했다.
+- 개발 앱과 도쿄의 빈 암호화 볼륨 `hankki_qa_data` 1GB를 만들고 별도 가족 암호를 등록했다. 이 Mac의 키체인 접근에서 ‘우리집 한끼 개발기’를 검색한다. 운영 데이터와 비밀값은 복사하지 않았다.
+- 첫 이미지 빌드 후 Fly 체험 계정의 머신 3대 한도로 v1 실행에 실패했다. 개발 앱의 머신은 0대이며 원격 로그인과 화면은 검수 전이다. 한도 해소 후 이미 만든 앱, 볼륨, 암호를 재사용한다.
+- 배포 도구 검사 6개와 임시 DB의 가족 동기화를 통과했다. 같은 커밋에서 추출한 로컬 실행본으로 공개 파일 106개 일치와 비공개 JSON 3개의 404 응답을 확인했다. Chromium과 WebKit에서 예시 가족으로 구매 분량, 집밥 표시, 조리 재개와 제외 재료를 확인했다. 운영 앱과 원격 main은 변경하지 않았다.
 
 ## 2026년 12월 9일 · 첫 운영 배포
 
