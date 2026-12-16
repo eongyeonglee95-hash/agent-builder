@@ -4,6 +4,7 @@
 
 | 폴더 | 내용 | 먼저 읽을 것 |
 |---|---|---|
+| `dev_agents/app-stories/` | 우리 집 앱 노트 — 둘이서 은퇴·오늘 한끼 발표 페이지 | `AGENTS.md`·`README.md`·`PLAN.md` |
 | `dev_agents/retire-together/` | 둘이서은퇴 — 부부 연금·현금 리밸런싱 가계 노트 (제품) | 그 폴더의 `CLAUDE.md` |
 | `dev_agents/cooking/` | 요리 실습 에이전트 | `README.md`·`PLAN.md` |
 | `dev_agents/saju/` | 신년운세(사주) 리서치·시안 | `README.md`·`CODEX_HANDOFF.md` |
