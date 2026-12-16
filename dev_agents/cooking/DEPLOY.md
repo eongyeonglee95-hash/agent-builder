@@ -2,6 +2,17 @@
 
 > 이 문서는 한 가족이 함께 쓰는 서버의 운영 절차다. 다른 가구를 초대하기 전에는 [서비스 고도화 가이드](SERVICE_GUIDE.md)에서 계정과 가구별 데이터 분리, 복구 시험 항목을 확인한다.
 
+## 요청할 때만 배포하기
+
+[로컬 홈](http://127.0.0.1:4197/#home) · [로컬 레시피](http://127.0.0.1:4197/#recipe?id=house-grilled-chicken&from=home) · [운영](https://our-table.fly.dev/#home)
+
+- **개발과 검수**는 이 폴더에서 `node prototypes/hankki/preview.mjs --stitch`로 실행한다. 가족 암호 없이 예시 자료로 확인하고 장보기와 기록은 이 브라우저에만 저장한다. 변경에 맞춰 `node verify-porcelain.cjs`와 `BROWSER=webkit node verify-porcelain.cjs` 등을 실행한다. 가족 공유는 임시 DB로 `node verify-sync.cjs`에서 검사한다.
+- **운영 배포**는 명시적으로 요청받을 때만 실행한다. Fly 대상은 도쿄의 `our-table` 한 곳이며 기존 머신 한 대와 `hankki_data`를 유지한다. 가족 암호 등록, 직전 릴리스와 복구 이미지를 확인한다. 커밋·푸시만으로 배포되지 않는다.
+- 로컬 검수 커밋을 `reviewed`, 운영 후보를 `sha`에 전체 SHA로 지정한다. `bash scripts/deploy.sh plan main "$sha" "$reviewed"`로 Dockerfile, fly.toml, 패키지, 서버와 실행 파일을 비교한다. 다르면 후보를 다시 검수한다. 예전 인자 없는 배포 스크립트는 사용하지 않는다.
+- 후보를 원격 main에 반영한 후 `bash scripts/deploy.sh deploy main "$sha" "$reviewed"`로 배포한다. 이미 같은 버전이면 `bash scripts/deploy.sh verify main "$sha"`만 실행한다. 커밋 표시와 상태, 로그인 설정, 공개 파일과 화면을 확인하고 카드에 기록한다.
+
+2026년 12월 16일 원격 개발 앱과 전용 1GB 볼륨을 삭제했다. Git 기록은 유지한다.
+
 상태(2026-12-09): **Fly.io에 올렸다.** 주소 https://our-table.fly.dev , 앱 이름 `our-table`, 도쿄(nrt), shared-cpu-1x 256MB 1대, 볼륨 `hankki_data` 1GB(`/data`). 올린 직후 확인한 것: 첫 화면, `/healthz`, 암호 없이는 401, 틀린 암호 401, 맞는 암호 로그인과 Secure 쿠키, 저장 버전 조회. 실제 휴대폰 두 대 공유와 사진 읽기는 아직 확인하지 않았다.
 
 ## 2026년 12월 14일 · Fly v42 · B-26과 B-27

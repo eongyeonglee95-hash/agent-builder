@@ -1,0 +1,4 @@
+interface:
+  display_name: "우리집 한끼 운영 배포"
+  short_description: "로컬에서 검수한 우리집 한끼 버전을 운영 서버 한 곳에 배포해요"
+  default_prompt: "$hankki-deploy-prod 우리집 한끼 운영배포해줘."
