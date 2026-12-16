@@ -1,0 +1,4 @@
+interface:
+  display_name: "우리집 한끼 개발 배포"
+  short_description: "dev-qa에 반영한 우리집 한끼를 개발 서버에만 배포하고 확인해요"
+  default_prompt: "$hankki-deploy-dev 우리집 한끼 개발배포해줘."
