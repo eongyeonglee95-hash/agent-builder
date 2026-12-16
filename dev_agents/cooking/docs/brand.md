@@ -2,9 +2,11 @@
 
 [운영 홈](https://our-table.fly.dev/#home) · [운영 탭별 비교](../reviews/B-24/2026-12-14-fly-v41/headers.png) · [저녁 예시](../reviews/B-24/2026-12-14-fly-v41/home-430.png) · [검수 기록](../reviews/B-24.json)
 
-## 개발 앱 · B-48
+## 오늘 한끼 · 운영 v44 · B-48과 B-51
 
-[오늘 한끼](http://127.0.0.1:4197/#home)는 [백자와 식탁 기록](../prototypes/stitch-final/README.md)의 로고와 다섯 탭을 쓴다. 사진 위에는 흰 글씨를 쓰고, 사진이 없는 메뉴에는 흰 바탕과 검은 글씨를 쓴다. 검색과 장보기는 상단에 유지하고 책갈피는 현재 메뉴에 연결한다. 레시피가 열리면 하단 탭 자리에는 **요리 시작**이 보인다.
+[오늘 한끼](http://127.0.0.1:4197/#home)는 [백자와 식탁 기록](../prototypes/stitch-final/README.md)의 로고와 다섯 탭을 쓴다. 추천 네 장은 검은 바탕과 흰 글씨를 유지한다. [사진 높이 정책](../PHOTO_GUIDE.md#home-photo-height)에 따라 사진과 제목, 버튼 위치를 맞춘다. 검색과 장보기는 상단에 유지하고 책갈피는 현재 메뉴에 연결한다. 레시피가 열리면 하단 탭 자리에는 **요리 시작**이 보인다.
+
+[다섯 화면을 나란히 보기](../reviews/B-51/2026-12-16-fly-v44/stitch-row.png) · 마지막 장은 흰 바탕에 3일 안에 끝나는 재료, 다른 요리, 최근 우리 집 식탁 순으로 보여 준다. **첫 추천으로**를 누르면 첫 요리로 돌아온다.
 
 [공통 스타일](../mobile/porcelain.css)과 [Pretendard 가변 글꼴](../mobile/assets/webfonts/Pretendard-OFL.txt)은 오프라인에서도 읽도록 앱에 넣었다. [화면과 검수 기록](../reviews/B-48.json)
 

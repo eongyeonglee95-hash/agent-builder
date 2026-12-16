@@ -9,9 +9,9 @@ PLUS US 요리 Agent 실습 폴더. 집·회사 어디서든 이어서 작업할
 
 [오늘 한끼 사진 규약](PHOTO_GUIDE.md)에서 가족 사진을 고르는 순서와 검수 방법을 확인한다.
 
-**[오늘 한끼와 레시피 직접 써 보기](http://127.0.0.1:4197/#home)** · [B-48 검수](http://127.0.0.1:4176/#/agent/cooking?tab=tasks&open=B-48)
+**[운영 앱](https://our-table.fly.dev/#home)** · [로컬 예시](http://127.0.0.1:4197/#home) · [추천 다섯 화면 비교](reviews/B-51/2026-12-16-fly-v44/stitch-row.png) · [B-51 검수](http://127.0.0.1:4176/#/agent/cooking?tab=tasks&open=B-51)
 
-이 폴더에서 `node prototypes/hankki/preview.mjs --stitch`를 실행한다. 실제 앱 코드에 예시 가족과 시안 사진을 넣은 로컬 버전이다. 추천을 바꾸고 레시피에서 재료를 장보기에 담거나 [지난번 메모를 적용해 요리를 시작](docs/meal-book.md)할 수 있다. 운영 앱에는 배포하지 않았다.
+이 폴더에서 `node prototypes/hankki/preview.mjs --stitch`를 실행하면 예시 가족과 시안 사진으로 로컬에서 확인할 수 있다. 운영 v44에서도 추천 요리를 좌우로 넘기고 마지막 장에서 기한이 가까운 재료와 다른 요리를 본다. 레시피에서 부족한 재료를 장보기에 담거나 [지난번 메모를 적용해 요리를 시작](docs/meal-book.md)할 수 있다. 운영의 메뉴와 사진은 가족 기록과 재고에 따라 달라진다.
 
 **12월 16일 최종 디자인**은 [우리집 한끼 · 백자와 식탁 기록](prototypes/stitch-final/README.md)이다. [Stitch 원본](https://stitch.google.com/projects/747046202736251583)과 [로컬 미리보기](http://127.0.0.1:4196/index.html#home)에서 다섯 탭을 확인한다. 아래 Sites 링크는 이전 시안을 비교할 때 쓴다.
 

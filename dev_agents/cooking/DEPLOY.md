@@ -13,6 +13,14 @@
 
 2026년 12월 16일 원격 개발 앱과 전용 1GB 볼륨을 삭제했다. Git 기록은 유지한다.
 
+## 2026년 12월 16일 · Fly v44 · B-51 추천 넘기기
+
+[운영 홈](https://our-table.fly.dev/#home) · [버전 확인](https://our-table.fly.dev/hankki-release.txt) · [화면 검수](reviews/B-51.json)
+
+- [main 2fd5311](https://github.com/eongyeonglee95-hash/agent-builder/commit/2fd5311c49062cfd89e9e2d36632d0196f04ba84)의 실행 파일이 로컬 검수본 `822a7a41f543ae3af2dbadbf9dd13845bee49090`과 일치하는지 확인하고 배포했다. 추천 네 장과 마지막 재료 화면을 좌우로 넘길 수 있다. 재료·양념·만드는 법 구분과 만들어 본 요리 표시도 포함한다.
+- 도쿄 머신 한 대와 기존 `hankki_data`를 유지했다. v44 이미지는 `deployment-01M9YDD8SFV8PZSB8ZFN7WG9Q5`, 복구용 v43 이미지는 `deployment-01M9Y9HDT2SE5WK3QJAR58QZ2M`이다.
+- 상태와 DNS, 로그인 전 401 응답, 공개 파일 107개의 일치와 비공개 자료 3개의 404 응답을 확인했다. Chromium과 WebKit에서 로그인 화면을 확인하고 운영 가족 API를 차단한 뒤 예시 자료로 320~1440px 화면을 검사했다. 실제 가족 계정과 휴대폰은 확인하지 않았다.
+
 상태(2026-12-09): **Fly.io에 올렸다.** 주소 https://our-table.fly.dev , 앱 이름 `our-table`, 도쿄(nrt), shared-cpu-1x 256MB 1대, 볼륨 `hankki_data` 1GB(`/data`). 올린 직후 확인한 것: 첫 화면, `/healthz`, 암호 없이는 401, 틀린 암호 401, 맞는 암호 로그인과 Secure 쿠키, 저장 버전 조회. 실제 휴대폰 두 대 공유와 사진 읽기는 아직 확인하지 않았다.
 
 ## 2026년 12월 14일 · Fly v42 · B-26과 B-27

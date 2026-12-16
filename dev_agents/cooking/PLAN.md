@@ -19,6 +19,10 @@
 2. 앱에 적용한 화면과 상태별 동작을 같은 작업에서 Stitch에도 반영한다. 예시 자료만 사용한다. 가족 사진·기록과 로그인 정보는 올리지 않는다.
 3. Stitch에서 다시 열어 로컬 화면과 대조한다. 칸반에 화면 링크, 반영한 범위와 확인 결과를 남긴다. 연결이나 편집이 막히면 미동기화 항목과 재시도 방법을 적어 둔다. 코드 커밋과 운영 배포만으로 Stitch가 갱신되지는 않는다.
 
+이 프로젝트의 Stitch MCP V2(`https://stitch.googleapis.com/mcp/v2`)에서는 검수한 HTML을 `file_save`로 저장한다. 새 화면만 `canvas_add`로 한 번 배치한다. 이미 배치된 시안은 최신 `etag`를 확인하고 해당 파일을 갱신한다. `file_get`과 `canvas_list`로 저장 결과와 원본 보존 여부를 확인한다.
+
+**B-51**은 [블랙 원본](https://stitch.google.com/projects/747046202736251583?node-id=node_1507068571973690736)을 유지하고 [추천 1](https://stitch.google.com/projects/747046202736251583?node-id=node_5742077808872911795) · [2](https://stitch.google.com/projects/747046202736251583?node-id=node_5154181384269746125) · [3](https://stitch.google.com/projects/747046202736251583?node-id=node_14823142264827700987) · [4](https://stitch.google.com/projects/747046202736251583?node-id=node_16534746663280060494) · [재료와 다른 추천](https://stitch.google.com/projects/747046202736251583?node-id=node_9811077794713918636)을 별도 줄에 배치했다. [다섯 화면 비교](reviews/B-51/2026-12-16-fly-v44/stitch-row.png)에서 사진 높이를 확인할 수 있다. 예시 시안은 넘기기와 레시피 열기·닫기를 지원한다. 장보기와 기록 저장은 앱에서 확인한다.
+
 ### React를 검토할 때(D-13)
 
 같은 기능을 고칠 때 여러 화면의 표시와 상태를 매번 따로 맞추거나, 한 화면을 고친 뒤 다른 화면에서 같은 오류가 반복되면 사례를 기록한다. 핵심 흐름을 확인한 뒤 이 문제가 계속되면 **오늘 한끼 한 화면만 로컬에서 React로 구현해 비교한다.**
