@@ -9,8 +9,12 @@ const appearances = new Map([
   ['간장닭다리구이', 'On a shallow ivory stoneware plate serve pan-grilled boneless chicken thighs, sliced across the grain, browned and lightly glazed with a thin amber soy sauce, with a few charred lengths of green onion and softened onion wedges. Realistic caramelized edges and moist cooked meat. No rice on the plate.']
 ]);
 
-const {positionals, values} = parseArgs({options:{appearance:{type:'string'},main:{type:'boolean'}},allowPositionals:true});
+const {positionals, values} = parseArgs({options:{appearance:{type:'string'},main:{type:'boolean'},request:{type:'boolean'}},allowPositionals:true});
 const dish = positionals[0]?.trim();
+if (values.main) {
+  const trial = JSON.parse(await readFile(new URL('../docs/home-photos/trial-01.json',import.meta.url),'utf8'));
+  for (const entry of trial.photos) appearances.set(entry.dish.replace(/\s+/g,''),entry.appearance);
+}
 const appearance = values.appearance?.trim() || appearances.get(dish?.replace(/\s+/g, ''));
 if (positionals.length !== 1 || !dish || !appearance) {
   console.error('메뉴명과 완성 모습을 입력해 주세요. 예) npm run photo:home -- "감자조림" --appearance "간장에 졸인 감자를 백자 접시에 담는다."');
@@ -24,9 +28,10 @@ const template = values.main
 if (!template?.includes('{{dish}}') || !template.includes('{{appearance}}')) {
   throw Error('PHOTO_GUIDE.md의 home-photo 문단과 두 자리표시자를 확인하세요.');
 }
-const asset = values.main ? 'mobile/assets/home/chicken.jpg' : guide.match(/^!\[[^\]]*\]\((mobile\/assets\/[^)]+)\)/m)?.[1];
+const asset = values.main ? 'docs/home-photos/chicken-reference.jpg' : guide.match(/^!\[[^\]]*\]\((mobile\/assets\/[^)]+)\)/m)?.[1];
 if (!asset) throw Error('PHOTO_GUIDE.md에서 기준 사진을 찾지 못했습니다.');
 const reference = fileURLToPath(new URL(asset, source));
 await access(reference);
 const prompt = template.trim().replace(/{{(dish|appearance)}}/g, (_,key) => key==='dish' ? dish : appearance);
-console.log(JSON.stringify({reference,prompt},null,2));
+const request = {prompt,referenced_image_paths:[reference],transparent_background:false};
+console.log(JSON.stringify(values.request ? request : {reference,prompt},null,2));

@@ -29,7 +29,7 @@
 
 1. **먼저 선별한다.** 메인 후보에서 완성 사진이 없는 요리, 주재료가 잘리거나 메뉴와 맞지 않는 사진, 자주 노출되는 저해상도 사진 순으로 검토한다. 사진이 없다는 이유로 가족에게 필요한 메뉴를 추천에서 빼지 않는다.
 2. **한 요리씩 준비한다.** [간장 닭다리구이](mobile/assets/home/chicken.jpg)의 옆에서 들어오는 빛, 따뜻한 색과 음식의 질감을 기준으로 삼는다. 실제 재료·조리법에서 완성 모습과 빠져야 할 재료를 추린다. 예를 들어 볶음밥은 밥알과 달걀, 맑은 국은 국물과 건더기, 구이는 노릇한 표면과 촉촉한 단면이 보이는지 확인한다.
-3. **사진이 필요한 경우에만 생성 문구를 준비한다.** `npm run photo:home -- --main "돼지고기 숙주덮밥" --appearance "익힌 돼지고기와 숙주를 밥 위에 올린 그릇 하나"`는 기준 파일과 문구만 출력한다. 실제 생성은 별도 작업이다. 정사각형 목록 사진용 `photo:dish`와 구분한다. 가족 자료는 전달하지 않는다.
+3. **메인 사진 생성 요청에는 [닭다리구이 원본](docs/home-photos/chicken-reference.jpg)을 매번 첨부한다.** `npm run --silent photo:home -- --main --request "돼지고기 숙주덮밥"`으로 이미지 생성 도구에 넘길 문구와 첨부 파일 배열을 받는다. 새 요리는 `--appearance`로 완성 모습을 지정한다. 명령 자체는 생성 요청을 보내지 않는다. 정사각형 목록 사진용 `photo:dish`와 구분한다. 가족 자료는 전달하지 않는다.
 4. **검수한 사진만 쓴다.** 320·390·430px 및 높이 738px의 데스크톱 창에서 요리명, 원재료, 초점, 그릇 끝, 가려짐을 확인한다. 메뉴가 다르거나 음식 자체가 원본에서 잘렸다면 교체 대상으로 남긴다. 확정한 파일을 `examples`와 오프라인 목록에 등록하고 **AI 예시** 표시를 확인한다. [개발 계획](PLAN.md#frontend)에 따라 Stitch의 별도 시안에도 동기화한다.
 
 `node verify-photo-catalogue.cjs`는 기본 레시피 목록과 내장 사진을 검사한다. `node verify-photo-catalogue.cjs /tmp/hankki-photo-review --online`은 메인 후보의 공개 사진까지 브라우저로 열어 비교 화면과 `catalogue.json`을 만든다. 자동 검사는 파일이 열리는지와 크기를 판별한다. 음식 일치 여부와 먹음직스러운지는 비교 화면에서 직접 판단한다.
@@ -41,6 +41,10 @@ Create a portrait food photograph of {{dish}} for a Korean family dinner app. {{
 Use the reference for its warm side light, natural contrast and appetizing textures. Serve only the requested recipe in one appropriate vessel on a dark wooden table. Use the ingredients and cooking style specified for this dish. Keep a realistic portion with a crisp focal point and natural highlights. Leave the chicken, garnishes and sauce out unless the recipe calls for them.
 Frame the entire main dish and rim with space on every side. Use a 3:4 portrait composition, ideally 1200 by 1600 pixels or larger. Center the food slightly above the middle. Leave the top and bottom clear for interface elements. No text, logos, hands, decorations or extra dishes.
 ```
+
+## 사진 후보 비교 · B-54
+
+12월 17일 [닭다리구이 원본](docs/home-photos/chicken-reference.jpg)을 첨부해 [소갈비찜, 육개장, 돼지고기 숙주덮밥과 소갈비찜의 넓은 구도](reviews/B-54.json)를 만들었다. [당시 생성 문구](docs/home-photos/trial-01.json)에서 ①~③은 공통 문구 뒤에 요리별 설명을 붙였다. ④는 ①과 닭다리구이 원본을 순서대로 첨부했다. 사용자가 PASS로 선택한 사진만 메인 적용 후보로 삼는다. 후보 비교 중에는 기존 사진과 Stitch 시안을 유지한다.
 
 ## 시안과 대조하기 · B-48 당시 기준
 

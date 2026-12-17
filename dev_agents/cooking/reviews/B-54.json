@@ -1,0 +1,38 @@
+{
+  "revision": "2026-12-17-trial",
+  "reviewedAt": "2026-12-17T09:03:17+09:00",
+  "reviewer": "Codex",
+  "url": "http://127.0.0.1:4176/review-assets/cooking/B-54/2026-12-17-trial/04-beef-wide.png",
+  "environment": "이미지 생성 후보 · 1086 × 1448px · AI 예시 · 앱과 Stitch 미적용",
+  "summary": "닭다리구이의 옆빛과 짙은 나무 식탁을 기준으로 세 메뉴를 생성했다. 소갈비찜은 접시가 온전히 보이는 구도도 준비했다.",
+  "blocked": false,
+  "findings": [
+    "①과 ③은 주재료가 크게 보이고 그릇 양옆이 잘렸다. ②는 그릇이 양옆 가장자리에 닿는다.",
+    "④는 ①의 재료와 색감을 유지하면서 그릇 양쪽에 식탁이 보인다. 네 장 모두 아래에 메뉴명을 놓을 공간이 있다.",
+    "현재 사용자 판정 전이며 후보 이미지는 실제 가족 사진으로 등록하지 않았다."
+  ],
+  "screenshots": [
+    {
+      "caption": "① 소갈비찜 · 가까운 구도",
+      "file": "B-54/2026-12-17-trial/01-beef-galbijjim.png"
+    },
+    {
+      "caption": "② 육개장",
+      "file": "B-54/2026-12-17-trial/02-yukgaejang.png"
+    },
+    {
+      "caption": "③ 돼지고기 숙주덮밥",
+      "file": "B-54/2026-12-17-trial/03-pork-sprout-rice.png"
+    },
+    {
+      "caption": "④ 소갈비찜 · 넓은 구도",
+      "file": "B-54/2026-12-17-trial/04-beef-wide.png"
+    }
+  ],
+  "checks": [
+    {
+      "id": "photo-decisions",
+      "label": "사진별 PASS와 FAIL을 전달했어요."
+    }
+  ]
+}
