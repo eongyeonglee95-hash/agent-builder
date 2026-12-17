@@ -30,7 +30,7 @@ async function review(){
       const data=[...TABLE_CATALOGUE,...TABLE_HOUSE_RECIPES,...TABLE_PUBLIC_RECIPES.map(r=>({...r,public:true})),...TABLE_RECIPES];
       return data.map(r=>{
         const name=r.dish||r.title;
-        const source=FoodPhotos.homeSource(TableRecommendations.dishKey(r),name,FoodPhotos.thumbnail(r,r.photo))||'';
+        const source=FoodPhotos.homeSource(TableRecommendations.dishKey(r),name,FoodPhotos.thumbnail(r,r.photo),r.id)||'';
         return {id:r.id,name,eligible:!r.public||!!r.everyday,source};
       });
     });
@@ -61,14 +61,17 @@ async function review(){
           const width=img.naturalWidth,height=img.naturalHeight;
           output.push({status:'decoded',width,height});
           label.append(document.createElement('br'),width+' × '+height);
-          if(row.id==='fsk-651'){
-            // The foreground bowl, not the small dish at the top of the source.
+          const portrait=FoodPhotos.homeFiles.includes(row.source);
+          const legacyBowl=row.id==='fsk-651'&&row.source.startsWith('https://');
+          if(portrait||legacyBowl){
+            // The old two-bowl recipe photo uses its foreground bowl. New portraits fit edge to edge.
+            const [left,top,right,bottom]=portrait?[0,.1,1,.8]:[.15,.45,.75,.86];
             for(const [w,h] of [[480,480],[320,416],[390,549],[430,606]]){
               frame.style.width=w+'px';frame.style.height=h+'px';
               const area=frame.getBoundingClientRect(),photo=img.getBoundingClientRect();
-              if(photo.left+photo.width*.15<area.left || photo.right-photo.width*.25>area.right ||
-                photo.top+photo.height*.45<area.top || photo.top+photo.height*.86>area.top+.805*h)
-                throw Error('덮밥이 사진 밖으로 나가거나 제목에 가려짐 '+w);
+              if(photo.left+photo.width*left<area.left || photo.left+photo.width*right>area.right ||
+                photo.top+photo.height*top<area.top || photo.top+photo.height*bottom>area.top+.805*h)
+                throw Error(row.id+' 그릇이 사진 밖으로 나가거나 제목에 가려짐 '+w);
             }
             frame.style.removeProperty('width');frame.style.removeProperty('height');
           }

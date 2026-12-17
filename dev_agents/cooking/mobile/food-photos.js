@@ -58,8 +58,23 @@
     ['assets/home/egg-rice.jpg', [14,9,87,96]],
     ['https://www.foodsafetykorea.go.kr/uploadimg/20230309/20230309031030_1678342230794.jpg', [15,45,75,86]]
   ]);
-  function homeSource(dishKey, dish, thumbnail) {
-    return examples.get(dishKey) || tableSample(dish) || thumbnail;
+  // TD-01: different recipes with the same title can have different toppings.
+  // All these full-frame portraits were reviewed together. Keep framing keyed by file.
+  const homeRecipes = new Map([
+    'house-beef-galbijjim', 'house-yukgaejang', 'fsk-651', 'house-suyuk', 'house-kimchijjim',
+    'house-dakbokkeumtang', 'house-jjimdak', 'house-gamjatang', 'house-galbitang', 'house-jangjorim',
+    'house-pork-galbijjim', 'house-baeksuk', 'house-dakhanmari', 'house-bossam', 'soy-tofu-10000',
+    'seaweed-wtable', 'sprout-cooker', 'fsk-37', 'fsk-137', 'fsk-28',
+    'fsk-38', 'fsk-181', 'fsk-271', 'fsk-274', 'fsk-275',
+    'fsk-276', 'fsk-278', 'fsk-280', 'fsk-282', 'fsk-387',
+  ].map(id => [id, 'assets/home/recipes/' + id + '.webp']));
+  const homeFiles = Array.from(homeRecipes.values());
+  for (const file of homeFiles) bounds.set(file, [1,12,98,80]);
+  // The cabbage leaves rise higher than the rim.
+  bounds.set(homeRecipes.get('house-bossam'), [1,10,98,80]);
+
+  function homeSource(dishKey, dish, thumbnail, recipeId) {
+    return homeRecipes.get(recipeId) || examples.get(dishKey) || tableSample(dish) || thumbnail;
   }
   function framePhoto(img) {
     const frame = img.parentElement;
@@ -78,7 +93,7 @@
     style.setProperty('--fit-height', 68 / ((bottom - top) / 100) * img.naturalWidth / img.naturalHeight + 'cqh');
     style.setProperty('--scene', 'url(' + JSON.stringify(src) + ')');
   }
-  const api = { key, preset, tableSample, tableSurface, hasLocalPhoto, thumbnail, homeSource, framePhoto, basket: market + 'basket.jpg' };
+  const api = { key, preset, tableSample, tableSurface, hasLocalPhoto, thumbnail, homeSource, homeFiles, framePhoto, basket: market + 'basket.jpg' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.FoodPhotos = api;
-})(typeof window !== 'undefined' ? window : null);
+})(typeof window !== 'undefined' ? window : typeof self !== 'undefined' ? self : null);
