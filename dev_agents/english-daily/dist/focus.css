@@ -357,3 +357,6 @@ legend { font-size:15px; font-weight:700; margin-bottom:8px; padding:0; }
   #prose-view { display:block!important; font-size:12pt; line-height:1.75; white-space:pre-wrap; overflow-wrap:anywhere; }
   #prose-view p { orphans:3; widows:3; margin-bottom:5mm; } a { text-decoration:none; color:inherit; }
 }
+
+@font-face { font-family:'DM Sans'; src:url('/fonts/dm-sans-variable.ttf') format('truetype'); font-style:normal; font-weight:400 800; font-display:swap; }
+.article-row .prepare-reading span { font-family:'DM Sans',Pretendard,sans-serif; }

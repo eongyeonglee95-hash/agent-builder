@@ -83,6 +83,7 @@ const files = new Map([
   ['/daily.js', ['daily.js', 'text/javascript; charset=utf-8']],
   ['/app.webmanifest', ['app.webmanifest', 'application/manifest+json; charset=utf-8']],
   ...['icon-180.png', 'icon-192.png', 'icon-512.png'].map(name => [`/icons/${name}`, [`icons/${name}`, 'image/png']]),
+  ['/fonts/dm-sans-variable.ttf', ['fonts/dm-sans-variable.ttf', 'font/ttf']],
   ['/fonts/pretendard.woff2', ['fonts/pretendard.woff2', 'font/woff2']],
   ['/favicon.svg', ['favicon.svg', 'image/svg+xml']]
 ]);
