@@ -9,6 +9,7 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 
 | # | 할 일 | 담당 | 상태 | 건드리는 파일 | 단계 |
 |---|---|---|---|---|---|
+| B-55 | 냉장고 · 자개농 안쪽 세 가지 시안 비교 | Codex | 확인해 주세요 | sites-source/hankki-najeon/ · docs/hankki-design.md · reviews/B-55* · 칸반 reviews.mjs와 docs/kanban.md | ✓ [비공개 Sites 비교](https://hankki-najeon.eongyeonglee95.chatgpt.site) · [달빛 선반](https://hankki-najeon.eongyeonglee95.chatgpt.site/#shelf) · [모란 서랍](https://hankki-najeon.eongyeonglee95.chatgpt.site/#drawer) · [기한 순](https://hankki-najeon.eongyeonglee95.chatgpt.site/#due) → ✓ 예시 재료 13·40·100종으로 두 브라우저 9개 크기 검수 · 높이 고정 → ✓ 칸반 캡처 11장과 작성 중인 검수 폴더 처리 확인 → 휴대폰에서 시안 선택 · 운영 미적용 |
 | D-14 | 12월 30일까지 지인 3~5가구 무료 테스트 일정 | Codex | 확인해 주세요 | docs/beta-plan.md · PLAN.md · reviews/D-14* | ✓ [2주 일정](https://github.com/eongyeonglee95-hash/agent-builder/blob/main/dev_agents/cooking/docs/beta-plan.md)과 한 집 한 기기 범위 정리 → ✓ 24일 첫 초대·28일 확대·30일 평가 기준 작성 → 기기 한 대로 시작하는 방식 확인 |
 | D-15 | 가족용 운영 v45 · 휴대폰에서 오늘 한끼와 선반 넘기기 | Codex | 확인해 주세요 | DEPLOY.md · reviews/D-15* | ✓ 로컬 두 브라우저와 임시 DB 동기화 검사 → ✓ [운영 앱](https://our-table.fly.dev/#home)에 6cb48c4 배포 → ✓ 로그인 화면과 예시 가족으로 두 브라우저 검수 → 실기기 로그인과 가족 기록 확인 |
 | B-54 | 메인 대표 사진 · 닭다리구이 기준으로 만든 네 장 비교 | Codex | 확인해 주세요 | scripts/home-photo.mjs · PHOTO_GUIDE.md · docs/home-photos/ · reviews/B-54* | ✓ 닭다리구이 원본 첨부 → ✓ ① 소갈비찜 ② 육개장 ③ 돼지고기 숙주덮밥 ④ 소갈비찜 넓은 구도 생성 → [사진별 PASS·FAIL 확인](reviews/B-54.json) · 앱과 Stitch 미적용 |

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f2f3f4">
+  <title>우리집 한끼 · 자개농 안쪽</title>
+  <meta name="description" content="냉장고 문 안의 세 가지 모습. 같은 재료를 달빛 선반과 모란 서랍, 기한 순으로 살펴보세요.">
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="preload" href="assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/moon-tide.png" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap tools">
+      <h1><img src="mark.svg" alt="" width="23" height="25">우리집 한끼<span>냉장고 시안</span></h1>
+      <div class="samples" role="group" aria-label="예시 재료 개수">
+        <span>예시 재료</span>
+        <div class="options">
+          <button data-count="13" aria-pressed="true">13개</button>
+          <button data-count="40" aria-pressed="false">40개</button>
+          <button data-count="100" aria-pressed="false">100개</button>
+        </div>
+      </div>
+      <button class="reset tool" aria-label="시안 초기화" title="시안 초기화" data-act="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1.4 7M3 4v6h6"/></svg></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="switch" aria-label="냉장고 시안"></nav>
+    <div id="stage"></div>
+  </main>
+  <p class="sr" role="status" id="status"></p>
+  <dialog aria-labelledby="sheet-title" id="sheet"></dialog>
+  <noscript>시안을 비교하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+</body>
+</html>
