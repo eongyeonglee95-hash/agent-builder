@@ -25,7 +25,7 @@ const assert = require('node:assert/strict');
       case '/api/readings':return reply({articles:[]});
       case '/api/discovery':return reply(boot());
       case '/api/candidates':return reply({articles:articles.filter(a=>url.searchParams.get('view')!=='saved'||a.saved),more:false,total:12});
-      case '/api/hooks':case '/api/thumbnail':return route.fulfill({status:404,json:{error:'fixture'}});
+      case '/api/daily':case '/api/hooks':case '/api/thumbnail':return route.fulfill({status:404,json:{error:'fixture'}});
       case '/api/thumbnails/generate':generated.push(req.postDataJSON().id);return route.fulfill({status:429,json:{error:'fixture'}});
       case '/api/feedback':Object.assign(articles.find(a=>a.id===req.postDataJSON().id),req.postDataJSON());return reply({ok:true});
       case '/api/readings/prepare':prepares++;return route.fulfill({status:503,json:{error:'검증용 준비 오류'}});
@@ -57,6 +57,10 @@ const assert = require('node:assert/strict');
       }
     }
     const first=page.locator('.article-row').first();
+    await expect(first.locator('.prepare-reading span')).toHaveText('Story 1');
+    await expect(first.locator('.prepare-reading')).toHaveAttribute('title',articles[0].title);
+    await expect(first.locator('.prepare-reading')).toHaveAttribute('aria-label','학습 글 읽기: '+articles[0].title);
+    if(process.env.EDITORIAL_SHOT)await page.screenshot({path:process.env.EDITORIAL_SHOT});
     // The semantic title button stretches over the image and Korean hook.
     // Click the visible coordinates to exercise that real pointer hit target.
     const clickSurface = async locator => {
