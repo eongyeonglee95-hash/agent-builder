@@ -1,0 +1,47 @@
+{
+  "revision": "2026-12-17-fly-v45",
+  "reviewedAt": "2026-12-17T09:07:36+09:00",
+  "reviewer": "Codex",
+  "url": "https://our-table.fly.dev/#home",
+  "environment": "Fly 도쿄 v45 · main 6cb48c434235b6d6c63540aa23f8b3ebff0eb302 · Chromium 390×844, WebKit 320×640",
+  "summary": "가족용 운영 앱에 선반 넘기기와 대표 사진 구도를 반영했다. 운영 로그인 화면을 확인하고 내부 화면은 예시 가족으로 검사했다.",
+  "blocked": false,
+  "findings": [
+    "Fly 상태 검사 1건 통과, 배포 버전과 index.html·sw.js·app.js 일치, 로그인 전 버전 조회 401을 확인했다. 기존 도쿄 머신과 가족 자료용 1GB 볼륨을 유지했다.",
+    "320px 로그인 화면에서 암호 입력과 들어가기 버튼이 화면 안에 있다. 390px에서 요리의 중심이 제목에 가려지지 않고 지난 메모와 레시피 버튼, 하단 탭이 겹치지 않는다.",
+    "320px에서 하부칸을 2쪽으로 넘기면 당근과 남은 날짜가 보인다. 레시피의 구매 분량과 요리 시작 버튼도 화면 안에 있다.",
+    "운영 내부 화면은 브라우저에서 가족 API를 차단하고 예시 자료로 확인했다. 두 기기 동기화는 로컬 임시 DB에서 검증했다. 실제 계정 로그인과 실제 휴대폰 사용감은 미확인이다."
+  ],
+  "screenshots": [
+    {
+      "file": "D-15/2026-12-17-fly-v45/webkit320-gate.png",
+      "caption": "운영 · 가족 암호 화면 320px"
+    },
+    {
+      "file": "D-15/2026-12-17-fly-v45/chromium390-home.png",
+      "caption": "예시 가족 · 오늘 한끼와 대표 사진 390px"
+    },
+    {
+      "file": "D-15/2026-12-17-fly-v45/webkit320-recipe.png",
+      "caption": "예시 가족 · 4인분 레시피와 양파 1개 320px"
+    },
+    {
+      "file": "D-15/2026-12-17-fly-v45/chromium390-cabinet.png",
+      "caption": "예시 가족 · 고정 선반과 하부칸 1쪽 390px"
+    },
+    {
+      "file": "D-15/2026-12-17-fly-v45/webkit320-cabinet2.png",
+      "caption": "예시 가족 · 하부칸 2쪽 320px"
+    }
+  ],
+  "checks": [
+    {
+      "id": "device-family",
+      "label": "휴대폰에서 기존 가족 암호로 들어가니 우리 집 기록이 보여요."
+    },
+    {
+      "id": "device-shelf",
+      "label": "사진과 메뉴명을 읽기 편하고 냉장고 선반을 넘길 수 있어요."
+    }
+  ]
+}

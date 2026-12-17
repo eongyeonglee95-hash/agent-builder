@@ -13,6 +13,14 @@
 
 2026년 12월 16일 원격 개발 앱과 전용 1GB 볼륨을 삭제했다. Git 기록은 유지한다.
 
+## 2026년 12월 17일 · Fly v45 · 가족용 휴대폰 배포
+
+[운영 홈](https://our-table.fly.dev/#home) · [배포 표시](https://our-table.fly.dev/hankki-release.txt) · [검수 5장](reviews/D-15.json)
+
+- [main 6cb48c4](https://github.com/eongyeonglee95-hash/agent-builder/commit/6cb48c434235b6d6c63540aa23f8b3ebff0eb302)에서 B-52 냉장고 선반과 B-53 요리 사진 구도를 배포했다. 이후 병합한 식품 분류 변경과 B-54 사진 후보는 이 릴리스에 포함되지 않는다.
+- 배포 전 Chromium·WebKit으로 추천과 레시피, 냉장고를 확인하고 임시 DB의 가족 동기화를 검사했다. 도쿄 머신 1대와 기존 1GB 볼륨을 유지했다. v45 이미지는 `deployment-01MA0MH77M4K0A9BGRH9ZYVAG8`, 직전 v44는 `deployment-01M9YDD8SFV8PZSB8ZFN7WG9Q5`다.
+- 상태와 DNS, 버전 표시, 로그인 설정, 공개 파일 세 개, 로그인 전 버전 조회 401을 확인했다. 내부 화면은 운영 가족 API를 차단한 브라우저에서 예시 자료로 시험했다. 실제 휴대폰과 가족 기록 확인은 D-15에 남겼다.
+
 ## 2026년 12월 16일 · Fly v44 · B-51 추천 넘기기
 
 [운영 홈](https://our-table.fly.dev/#home) · [버전 확인](https://our-table.fly.dev/hankki-release.txt) · [화면 검수](reviews/B-51.json)

@@ -9,6 +9,8 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 
 | # | 할 일 | 담당 | 상태 | 건드리는 파일 | 단계 |
 |---|---|---|---|---|---|
+| D-14 | 12월 30일까지 지인 3~5가구 무료 테스트 일정 | Codex | 확인해 주세요 | docs/beta-plan.md · PLAN.md · reviews/D-14* | ✓ [2주 일정](https://github.com/eongyeonglee95-hash/agent-builder/blob/main/dev_agents/cooking/docs/beta-plan.md)과 한 집 한 기기 범위 정리 → ✓ 24일 첫 초대·28일 확대·30일 평가 기준 작성 → 기기 한 대로 시작하는 방식 확인 |
+| D-15 | 가족용 운영 v45 · 휴대폰에서 오늘 한끼와 선반 넘기기 | Codex | 확인해 주세요 | DEPLOY.md · reviews/D-15* | ✓ 로컬 두 브라우저와 임시 DB 동기화 검사 → ✓ [운영 앱](https://our-table.fly.dev/#home)에 6cb48c4 배포 → ✓ 로그인 화면과 예시 가족으로 두 브라우저 검수 → 실기기 로그인과 가족 기록 확인 |
 | B-54 | 메인 대표 사진 · 닭다리구이 기준으로 만든 네 장 비교 | Codex | 확인해 주세요 | scripts/home-photo.mjs · PHOTO_GUIDE.md · docs/home-photos/ · reviews/B-54* | ✓ 닭다리구이 원본 첨부 → ✓ ① 소갈비찜 ② 육개장 ③ 돼지고기 숙주덮밥 ④ 소갈비찜 넓은 구도 생성 → [사진별 PASS·FAIL 확인](reviews/B-54.json) · 앱과 Stitch 미적용 |
 | B-53 | 오늘 한끼 · 대표 사진에서 요리가 잘리지 않게 보기 | Codex | 확인해 주세요 | mobile/{app.js,food-photos.js,porcelain.css,sw.js} · verify-{home-photo,porcelain,photo-catalogue}.cjs · prototypes/hankki/preview.mjs · PHOTO_GUIDE.md · PLAN.md · scripts/home-photo.mjs · reviews/B-53* | ✓ [운영 v44와 로컬 비교](http://127.0.0.1:4176/review-assets/cooking/B-53/2026-12-16-framing/comparison.png) → ✓ [로컬](http://127.0.0.1:4197/#home)에서 닭구이 구도와 사진 높이 유지 · 덮밥, 솥밥, 국, 볶음밥 위치 조정 → ✓ 메인 후보 169건 중 156건 사진 확인 · 13건 미보유 → ✓ [Stitch 별도 시안](https://stitch.google.com/projects/747046202736251583?node-id=node_5154181384269746125) 다섯 장 갱신 → 실제 휴대폰 확인 · 이번 수정은 운영 미배포 |
 | B-52 | 냉장고 · 자개농을 열었을 때의 식재료와 양념 선반 | Codex | 확인해 주세요 | mobile/{identity.css,moon-spice.css,moon-spice.js} 냉장고 · verify-cabinet{,-interior}.cjs · docs/{hankki-design,moon-spice}.md · reviews/B-52* | ✓ [개발기 냉장고](http://127.0.0.1:4197/#cabinet)와 [양념](http://127.0.0.1:4197/#cabinet?tab=spices) 자개 선반 → ✓ 1~100개 장 높이 고정 · 네 개씩 넘기기 · 320~430px 두 브라우저 검수 → ✓ 원본 보존 후 Stitch [식재료](https://stitch.google.com/projects/747046202736251583?node-id=node_8683919977905802649)와 [양념](https://stitch.google.com/projects/747046202736251583?node-id=node_12529817523797070527) 시안 추가 · 다시 받아 동작 확인 → 휴대폰에서 가독성과 넘기기 확인 · 운영 미배포 |
@@ -55,6 +57,14 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 
 ## 할 일
 
+### 지인 3~5가구 무료 테스트 · 12월 17~30일
+
+| # | 할 일 | 담당 | 메모 | 건드리는 파일 | 단계 |
+|---|---|---|---|---|---|
+| A-16 | 12/17~18 · 지인용 주소와 브라우저 저장 분리 | Codex 추천 | 가족용 운영 주소와 암호는 공유하지 않는다. | 테스트 환경 · mobile/sync.js | 초대 방식과 별도 주소 준비 → 가족 API·유료 호출·예시 기록 차단 → 빈 상태와 초기화 확인 |
+| A-17 | 12/21~22 · 처음 쓰는 집에서 한 끼를 고르고 기록하기 | Codex 추천 | 한 집에 휴대폰 한 대로 시험한다. | mobile/ · 첫 사용 검사 | 재료 2~3개 수정 → 냉장고·제철에서 메뉴 결정 → 반응 한 줄 저장 후 다음 추천 확인 |
+| D-16 | 12/23~30 · 가상 5가구 점검 후 지인 사용 결과 집계 | Codex 추천 | 24일 첫 1~2가구, 28일 누적 3~5가구가 목표다. 실제 초대는 운영자가 한다. | docs/beta-plan.md · 테스트 결과표 | 기록 분리·저장·제외 재료 확인 → 실기기와 초대 안내 확인 → 30일 완료·재사용 가구 수와 이탈 원인 집계 |
+
 ### 레시피 조사와 외부 베타 준비
 
 [조사 출처와 추천 시험 방법](docs/recipe-quality.md) · 기존 D-4는 아래에 함께 정리했다. 첫 두 카드의 수치는 B-38 미리보기 코드로 먼저 확인한 값이다.
@@ -97,9 +107,10 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 | D-3 | RAG가 지난 요리 기록을 제대로 반영하는지 비교하기 | Codex · ✓ [시험 문제 30개와 채점 방법](docs/rag-questions.md) 작성 → ✓ 가상 자료와 문항별 근거 대조(근거 있음 26개, 해당 기록 없음 4개) → A-5 구현 후 기존 DB와 RAG의 검색·답변 정확도, 응답 시간, 호출 비용 비교. 실제 성능은 아직 측정하지 않았다 |
 
 ## 순서
-B-2 → A-13 → A-14 → A-15 → A-5 → B-3 → B-11 → D-6 → D-2 → D-3 → D-4 → D-7 → D-8
+A-16 → A-17 → D-16 → B-2 → A-13 → A-14 → A-15 → A-5 → B-3 → B-11 → D-6 → D-2 → D-3 → D-4 → D-7 → D-8
 
 ## 결정
+- 2026-12-17 지인 3~5가구 무료 테스트를 2주 안에 먼저 진행한다. [일정과 평가 기준](docs/beta-plan.md) · D-8의 20가구 4주 베타는 가구 분리와 복구를 확인한 뒤 진행한다.
 - 2026-12-16 앱에 시안을 적용할 때마다 [Stitch](https://stitch.google.com/projects/747046202736251583)에 동기화하고 카드에 확인 결과를 남긴다. [작업 순서](PLAN.md#frontend)
 - 2026-12-16 [프론트엔드 개발 계획](PLAN.md#frontend)에 따라 HTML·CSS·JavaScript로 핵심 흐름을 먼저 완성한다. React는 D-13에서 효과를 비교한 뒤 범위를 정한다.
 - 2026-12-16 [현재 개발](http://127.0.0.1:4176/#/agent/cooking?tab=tasks)에서 B-48과 B-47, 메뉴 선택·추천·장보기·기록을 먼저 본다. 아래 번호와 완료 카드는 [전체 작업](http://127.0.0.1:4176/#/agent/cooking?tab=all)에서 본다. [칸반 사용법](docs/kanban.md)
