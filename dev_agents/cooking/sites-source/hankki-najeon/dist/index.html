@@ -10,25 +10,34 @@
   <link rel="preload" href="assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/moon-tide.png" as="image">
   <link rel="stylesheet" href="style.css">
+  <script src="food.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0">
+    <defs>
+      <filter id="clean-edge" color-interpolation-filters="sRGB">
+        <feComponentTransfer><feFuncA type="linear" slope="1.18" intercept="-0.15"/></feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
   <header class="bar">
     <div class="wrap tools">
       <h1><img src="mark.svg" alt="" width="23" height="25">우리집 한끼<span>냉장고 시안</span></h1>
+      <nav class="switch" aria-label="냉장고 시안"></nav>
       <div class="samples" role="group" aria-label="예시 재료 개수">
         <span>예시 재료</span>
-        <div class="options">
+        <button class="sample-trigger" type="button" aria-expanded="false" aria-controls="counts" aria-label="예시 재료 개수 변경"><span>13개</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="options" id="counts">
           <button data-count="13" aria-pressed="true">13개</button>
           <button data-count="40" aria-pressed="false">40개</button>
           <button data-count="100" aria-pressed="false">100개</button>
+          <button class="reset tool" aria-label="시안 초기화" title="시안 초기화" data-act="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1.4 7M3 4v6h6"/></svg></button>
         </div>
       </div>
-      <button class="reset tool" aria-label="시안 초기화" title="시안 초기화" data-act="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1.4 7M3 4v6h6"/></svg></button>
     </div>
   </header>
   <main class="wrap">
-    <nav class="switch" aria-label="냉장고 시안"></nav>
     <div id="stage"></div>
   </main>
   <p class="sr" role="status" id="status"></p>

@@ -6,17 +6,19 @@
 
 ## 자개농 안쪽 세 가지 비교 · B-55 · 2026년 12월 17일
 
-[비공개 Sites](https://hankki-najeon.eongyeonglee95.chatgpt.site) · [세 안을 나란히 보기](../reviews/B-55/2026-12-17-sites/chromium-1420-shelf13.png) · [검수](../reviews/B-55.json) · [사이트 소스](../sites-source/hankki-najeon/dist/)
+[비공개 Sites](https://hankki-najeon.eongyeonglee95.chatgpt.site) · [세 안을 나란히 보기](../reviews/B-55/2026-12-17-food/chromium-1420-shelf13.png) · [재료 그림 100종](../reviews/B-55/2026-12-17-food/chromium-contact.png) · [이전 시안](../reviews/B-55/2026-12-17-sites/chromium-1420-shelf13.png) · [검수](../reviews/B-55.json) · [사이트 소스](../sites-source/hankki-najeon/dist/)
 
 문을 연 상태에서 시작한다. **문 닫기**를 누르면 학과 달이 있는 자개문을 볼 수 있다. 컴퓨터에서는 세 시안을 나란히 놓고 제목 옆 확대 버튼으로 하나씩 본다. 휴대폰에서는 맨 위 탭으로 전환한다.
 
 | 시안 | 살펴볼 점 |
 | --- | --- |
-| [달빛 선반](https://hankki-najeon.eongyeonglee95.chatgpt.site/#shelf) | 여러 칸을 함께 본다. 각 칸을 좌우로 밀거나 쪽 번호를 누른다. 보관 장소가 네 곳이면 장 안을 아래로 내린다. |
+| [달빛 선반](https://hankki-najeon.eongyeonglee95.chatgpt.site/#shelf) | 여러 칸을 함께 본다. 각 칸을 좌우로 밀거나 쪽 번호를 누른다. 장 높이가 575px 이상이면 네 칸을 함께 보고, 작으면 장 안에서 아래로 내려 실온 칸을 본다. |
 | [모란 서랍](https://hankki-najeon.eongyeonglee95.chatgpt.site/#drawer) | 모란 앞판을 눌러 한 칸만 넓게 펼친다. 한 쪽에 여섯 개까지 보인다. |
 | [기한 순](https://hankki-najeon.eongyeonglee95.chatgpt.site/#due) | 3일 이내와 7일 이내로 좁히고 남은 양과 보관 위치를 확인한다. 양념에서는 조금 남은 단지부터 본다. |
 
-같은 재료를 고른 채 시안을 바꿀 수 있다. 위쪽에서 13개, 40개, 100개를 바꾸면 선택이 초기화된다. 100종 중 18종에는 앱의 사진을 쓰고 나머지에는 첫 글자를 넣었다. 날짜와 수량은 예시다. **요리 찾기**는 선택한 재료가 하나라도 들어가는 예시 요리 다섯 종 중에서 보여 준다. 가족 기록과 연결하지 않은 비교용이며 운영 앱과 Stitch 시안은 바꾸지 않았다.
+자개농을 열면 학과 달은 선반 위의 좁은 띠에, 모란은 서랍 양 끝에만 남는다. [그림 생성 기록](../sites-source/hankki-najeon/food-art.json)의 100종은 투명 배경의 AI 예시다. [그림별 위치](../sites-source/hankki-najeon/dist/food.js)에 맞춰 원본 비율로 표시한다. 선반과 서랍에는 이름과 남은 양을 두고 기한이 3일 이내면 양 대신 남은 날짜를 적는다. 기한 순과 검색에서는 날짜와 양을 같이 본다.
+
+고른 재료는 시안을 바꿔도 남는다. 휴대폰 오른쪽 위 **13개**에서 40개나 100개로 바꾸면 선택이 초기화된다. 날짜와 수량은 예시다. **요리 찾기**는 선택한 재료가 하나라도 들어가는 예시 요리 다섯 종 중에서 보여 준다. 가족 기록과 연결하지 않은 비교용이며 운영 앱과 Stitch 시안은 바꾸지 않았다.
 
 ## 자개농 안쪽의 식재료 선반 · B-52 · 2026년 12월 16일
 

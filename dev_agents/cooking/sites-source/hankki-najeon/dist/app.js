@@ -7,6 +7,7 @@ const icons={
   search:'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
   door:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16M8.5 11v2m7-2v2"/>',
   close:'<path d="M5 5l14 14M19 5 5 19"/>',
+  angle:'<path d="m7 10 5 5 5-5"/>',
   check:'<path d="m5 12 5 5L20 7"/>',
   pot:'<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 12h2m16 0h2M3 7h18M10 4h4"/>'
 };
@@ -19,26 +20,28 @@ const designs=[
 const rooms=['상부칸','하부칸','냉동실','실온'];
 const levels=['기본 양념','기름과 장','안쪽 양념'];
 const ingredients=[
-  ['콩나물','sprouts',0,1,'한 봉'],['두부','tofu',0,3,'한 모'],['우유','milk',0,6,'500㎖'],['달걀','eggs',0,20,'6개'],
-  ['닭다리살','chicken',1,1,'600g'],['배추','cabbage',1,2,'반 포기'],['버섯','mushroom',1,4,'4개'],['오이','cucumber',1,4,'2개'],
-  ['토마토','tomato',1,4,'한 팩'],['대파','scallions',1,6,'한 대'],['당근','carrot',1,9,'한 개'],
-  ['감자','potato',3,null,'3개'],['쌀','rice',3,null,'2㎏'],
-  ['소고기','beef',2,14,'300g'],['사과','apple',0,7,'3개'],['무','radish',1,10,'반 개'],['마늘','garlic',3,15,'2통'],['양파','onion',3,12,'2개']
+  ['콩나물',0,1,'한 봉'],['두부',0,3,'한 모'],['우유',0,6,'500㎖'],['달걀',0,20,'6개'],
+  ['닭다리살',1,1,'600g'],['배추',1,2,'반 포기'],['버섯',1,4,'4개'],['오이',1,4,'2개'],
+  ['토마토',1,4,'한 팩'],['대파',1,6,'한 대'],['당근',1,9,'한 개'],
+  ['감자',3,null,'3개'],['쌀',3,null,'2㎏'],
+  ['소고기',2,14,'300g'],['사과',0,7,'3개'],['무',1,10,'반 개'],['마늘',3,15,'2통'],['양파',3,12,'2개']
 ];
-// Each stress-test entry represents a different ingredient. Use brush initials where no photo exists.
+// Rotate through the four storage locations for the larger samples.
 const extras=[
-  '치즈 요거트 버터 생크림 햄 어묵 소시지 메추리알 명란 오징어젓 김치 깍두기 단무지 피클 두유 딸기 포도 키위 블루베리 레몬',
-  '상추 시금치 깻잎 부추 양배추 브로콜리 연근 우엉 파프리카 고추 가지 애호박 아스파라거스 쑥갓 미나리 치커리 청경채 숙주 콜리플라워 샐러리 죽순',
-  '새우 오징어 고등어 갈치 조기 삼치 연어 낙지 홍합 바지락 전복 꽃게 가리비 문어 참치 돼지갈비 삼겹살 오리고기 만두 떡국떡 완두콩 옥수수',
-  '고구마 단호박 바나나 귤 파인애플 멜론 호두 아몬드 땅콩 귀리 보리 밀가루 소면 라면 당면 미역 다시마 김 깨'
+  "치즈:4장 요거트:2개 버터:100g 생크림:200㎖ 햄:5장 어묵:3장 소시지:4개 메추리알:8개 명란:100g 오징어젓:80g 김치:반포기 깍두기:300g 단무지:6조각 피클:1병 두유:2팩 딸기:1팩 포도:1송이 키위:3개 블루베리:1팩 레몬:2개",
+  "상추:10장 시금치:1단 깻잎:15장 부추:1단 양배추:반통 브로콜리:1개 연근:200g 우엉:2대 파프리카:2개 고추:3개 가지:2개 애호박:1개 아스파라거스:5대 쑥갓:1단 미나리:1단 치커리:1봉 청경채:2개 숙주:1봉 콜리플라워:1개 셀러리:3대 죽순:1개",
+  "새우:8마리 오징어:1마리 고등어:1마리 갈치:3토막 조기:2마리 삼치:2토막 연어:200g 낙지:1마리 홍합:300g 바지락:200g 전복:2개 꽃게:1마리 가리비:4개 문어:1마리 참치:200g 돼지갈비:500g 삼겹살:400g 오리고기:300g 만두:8개 떡국떡:1봉 완두콩:100g 옥수수:2개",
+  "고구마:4개 단호박:1개 바나나:3개 귤:6개 파인애플:1개 멜론:1개 호두:100g 아몬드:80g 땅콩:100g 귀리:300g 보리:500g 밀가루:1㎏ 소면:400g 라면:3봉 당면:1봉 미역:50g 다시마:5장 김:10장 깨:80g"
 ].map(s=>s.split(' '));
 for(let i=0;i<Math.max(...extras.map(a=>a.length));i++){
   for(const slot of [2,0,1,3]){
-    const name=extras[slot][i];
-    if(name)ingredients.push([name,'',slot,slot===3?null:4+(i*3+slot)%25,slot===2?'한 팩':'한 봉']);
+    const entry=extras[slot][i];
+    if(!entry)continue;
+    const [name,qty]=entry.split(':');
+    ingredients.push([name,slot,slot===3?null:4+(i*3+slot)%25,qty]);
   }
 }
-const food=ingredients.map(([name,pic,slot,days,qty],id)=>({id,name,pic,slot,days,qty}));
+const food=ingredients.map(([name,slot,days,qty],id)=>({id,name,slot,days,qty}));
 const jars='소금 설탕 간장 참기름 고추장 된장 후추 식초 맛술'.split(' ').map((name,i)=>({
   id:i+100,name,slot:Math.floor(i/3),low:i===2||i===6,qty:i===2||i===6?'조금 남음':'넉넉함',jar:true
 }));
@@ -57,17 +60,21 @@ const data=()=>tab==='food'?food.slice(0,count):jars;
 const groupName=i=>(tab==='food'?rooms:levels)[i];
 const state=key=>views[key]??=( {open:true, slot:tab==='food'?1:0, limit:0, pages:{},scroll:0} );
 const stamp=item=>item.jar?item.qty:item.days==null?item.qty:'D-'+item.days;
-const color=item=>item.jar?(item.low?'soon':''):item.days==null?'':item.days<=3?'soon':item.days<=7?'week':'';
-const dateTag=i=>'<span class="date '+color(i)+'">'+stamp(i)+'</span>';
 function visual(i){
-  const inside=i.jar?'<img src="assets/moon-jar.png" alt=""><span>'+i.name+'</span>':
-    i.pic?'<img src="assets/food/'+i.pic+'.jpg" alt="" draggable="false">':'<span>'+i.name[0]+'</span>';
-  return '<span aria-hidden="true" class="visual '+(i.jar?'jar':i.pic?'photo':'initial')+'">'+inside+'<i>'+icon('check')+'</i></span>';
+  const inside=i.jar?'<img src="assets/moon-jar.png" alt=""><span>'+i.name+'</span>':cutout(i.name);
+  return '<span aria-hidden="true" class="visual '+(i.jar?'jar':'food')+'">'+inside+'<i>'+icon('check')+'</i></span>';
 }
 function itemButton(item,list=false){
-  const meta=item.jar?'':groupName(item.slot)+(item.days==null?'':' · '+item.qty);
-  return '<button class="item '+(list?'row':'tile')+'" data-id="'+item.id+'" aria-pressed="'+selected.has(item.id)+'" aria-label="'+item.name+' '+groupName(item.slot)+' '+stamp(item)+'">'+
-    visual(item)+'<span class="item-name">'+item.name+'</span>'+(list?'<small>'+(item.jar?groupName(item.slot):meta)+'</small>':'')+dateTag(item)+'</button>';
+  const due=item.days!=null;
+  const soon=item.jar?item.low:due&&item.days<=3;
+  const slot=groupName(item.slot);
+  const meta=slot+(due?' · '+item.qty:'');
+  const label=(list||soon)?stamp(item):item.qty;
+  const detail=item.name+' '+slot+' '+item.qty+(due?', '+item.days+'일 남음':'');
+  const size=item.name.length>4?' long':'';
+  return '<button class="item '+(list?'row':'tile')+'" data-id="'+item.id+'" aria-pressed="'+selected.has(item.id)+'" aria-label="'+detail+'" title="'+detail+'">'+
+    visual(item)+'<span class="item-name'+size+'">'+item.name+'</span>'+(list?'<small>'+meta+'</small>':'')+
+    '<span class="date'+(soon?' soon':'')+'">'+label+'</span></button>';
 }
 function pages(key,slot,items,capacity){
   const chunks=[];
@@ -77,7 +84,7 @@ function pages(key,slot,items,capacity){
   const rail='<div class="rail" data-slot="'+slot+'" aria-label="'+groupName(slot)+' 재료">'+chunks.map((items,i)=>
     '<div class="page" role="group" aria-label="'+(i+1)+' / '+n+'">'+items.map(v=>itemButton(v)).join('')+'</div>').join('')+'</div>';
   const pager=n<2?'':'<button class="page-toggle" data-act="page" data-slot="'+slot+'" aria-label="'+groupName(slot)+' 페이지 선택">'+
-    '<span class="range"><i style="width:'+100/n+'%;transform:translateX('+100*pos+'%)"></i></span><span class="number">'+(pos+1)+' / '+n+'</span></button>';
+    '<span class="number">'+(pos+1)+' / '+n+'</span>'+icon('angle')+'</button>';
   return {rail,pager};
 }
 function cabinet(key){
@@ -85,18 +92,18 @@ function cabinet(key){
   const groups=bySlot.filter(a=>a.length);
   const opened=state(key).slot;
   if(key==='shelf'){
-    return '<div class="chest lacquer"><div class="crest" aria-hidden="true"><i></i><i></i></div><div class="shelves scroller">'+
+    return '<div class="chest lacquer"><div class="crest" aria-hidden="true"></div><div class="shelves scroller">'+
       groups.map(items=>{
         const slot=items[0].slot;
         const {rail,pager}=pages(key,slot,items,tab==='food'?4:3);
-        return '<section class="shelf-line"><div class="barline"><h3>'+groupName(slot)+' <span>'+items.length+'</span></h3>'+pager+'</div>'+rail+'</section>';
-      }).join('')+'</div><div class="tide"></div></div>';
+        return '<section class="shelf-line"><div class="barline"><h3>'+groupName(slot)+'</h3>'+pager+'</div>'+rail+'</section>';
+      }).join('')+'</div></div>';
   }
   return '<div class="chest drawers '+(groups.length>3?'four':'')+'">'+groups.map((items,i)=>{
     const slot=items[0].slot,expanded=opened===slot;
     const {rail,pager}=pages(key,slot,items,6);
     return '<section class="drawer-line '+(expanded?'extended':'')+'"><h3><button data-act="drawer" data-slot="'+slot+'" aria-expanded="'+expanded+'" class="front face-'+i+'">'+
-      '<span>'+groupName(slot)+' <small>'+items.length+'</small></span><i class="pull" aria-hidden="true"></i></button></h3>'+
+      '<span>'+groupName(slot)+'</span>'+icon('angle')+'</button></h3>'+
       (expanded?'<div class="inset">'+rail+pager+'</div>':'')+'</section>';
     }).join('')+'</div>';
 }
@@ -104,16 +111,13 @@ function byDate(){
   const limit=state('due').limit;
   const arr=data().slice().sort((a,b)=>a.jar?Number(b.low)-Number(a.low):(a.days??999)-(b.days??999));
   const match=(i,n)=>!n||(i.jar?i.low:(i.days!=null&&i.days<=n));
-  const urgent=arr.filter(i=>match(i,3));
   const filters=tab==='food'?[[0,'전체'],[3,'3일 이내'],[7,'7일 이내']]:[[0,'전체'],[3,'조금 남음']];
-  return '<div class="agenda"><button class="landscape" data-act="limit" data-limit="'+(limit===3?0:3)+'">'+
-    '<strong>'+(tab==='food'?'먼저 쓸 재료':'채워 둘 양념')+'</strong><span>'+(tab==='food'?'3일 이내':'조금 남음')+' <b>'+urgent.length+'개</b></span></button>'+
-    '<div class="filters">'+filters.map(([n,label])=>'<button data-act="limit" data-limit="'+n+'" aria-pressed="'+(limit===n)+'">'+label+' <span>'+arr.filter(i=>match(i,n)).length+'</span></button>').join('')+'</div>'+
+  return '<div class="agenda"><div class="filters">'+filters.map(([n,label])=>'<button data-act="limit" data-limit="'+n+'" aria-pressed="'+(limit===n)+'">'+label+'</button>').join('')+'</div>'+
     '<div class="scroller sorted">'+arr.filter(i=>match(i,limit)).map(i=>itemButton(i,true)).join('')+'</div></div>';
 }
 function primary(){
   const n=selected.size;
-  return icon('pot')+(n?'선택한 '+n+'개로 요리 찾기':tab==='food'?'이 재료로 요리 찾기':'이 양념으로 요리 찾기');
+  return icon('pot')+(n?'선택한 '+n+'개로 요리 찾기':'요리 찾기');
 }
 function panel(key,title,caption){
   const s=state(key);
@@ -121,8 +125,8 @@ function panel(key,title,caption){
   return '<article class="design '+key+'" data-key="'+key+'" aria-label="'+title+'">'+
     '<header class="intro"><div><h2>'+title+'</h2><p>'+caption+'</p></div><button class="tool" data-act="expand"></button></header>'+
     '<div class="phone"><div class="top">'+
-      '<button class="category" data-tab="food" aria-pressed="'+(tab==='food')+'">식재료 <span>'+count+'</span></button>'+
-      '<button class="category" data-tab="jars" aria-pressed="'+(tab==='jars')+'">양념 <span>9</span></button>'+
+      '<button class="category" data-tab="food" aria-pressed="'+(tab==='food')+'">식재료</button>'+
+      '<button class="category" data-tab="jars" aria-pressed="'+(tab==='jars')+'">양념</button>'+
       '<button aria-label="재료 검색" class="tool" data-act="search">'+icon('search')+'</button>'+
       '<button class="door-btn" data-act="door" aria-expanded="'+s.open+'">'+icon('door')+(closed?'문 열기':'문 닫기')+'</button></div>'+
     '<div class="scene '+(closed?'closed':'')+'"><div class="interior" '+(closed?'inert':'')+'>'+(key==='due'?byDate():cabinet(key))+'</div>'+
@@ -153,6 +157,8 @@ function restore(el){
   if(scroll)scroll.scrollTop=s.scroll;
 }
 function render(){
+  $('.sample-trigger span').textContent=count+'개';
+  trigger.setAttribute('aria-label','예시 재료 '+count+'개, 개수 변경');
   $('#stage').innerHTML=designs.map(d=>panel(...d)).join('');
   for(const b of all('[data-count]'))b.setAttribute('aria-pressed',Number(b.dataset.count)===count);
   present();
@@ -203,7 +209,24 @@ function pageList(key,slot){
   }
   dialog(groupName(slot)+' '+list.length+'개','<div class="results pages">'+content+'</div>');
 }
+const trigger=$('.sample-trigger');
+function closeCounts(){
+  trigger.setAttribute('aria-expanded','false');
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&trigger.getAttribute('aria-expanded')==='true'){
+    closeCounts();trigger.focus();
+  }
+});
+document.addEventListener('focusin',e=>{if(!e.target.closest('.samples'))closeCounts()});
 document.addEventListener('click',e=>{
+  if(trigger.contains(e.target)){
+    trigger.setAttribute('aria-expanded',trigger.getAttribute('aria-expanded')!=='true');return;
+  }
+  if(trigger.getAttribute('aria-expanded')==='true'){
+    closeCounts();
+    if(e.target.closest('#counts'))trigger.focus();
+  }
   if(e.target===sheet){
     const box=sheet.getBoundingClientRect();
     if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)sheet.close();
@@ -227,6 +250,7 @@ document.addEventListener('click',e=>{
   if(d.jump!=null){
     sheet.close();
     const rail=$('[data-key="'+d.keyRef+'"] .rail[data-slot="'+d.slot+'"]');
+    state(d.keyRef).pages[d.slot]=Number(d.jump);
     rail.scrollLeft=Number(d.jump)*rail.clientWidth;return;
   }
   switch(d.act){
@@ -265,7 +289,6 @@ document.addEventListener('scroll',e=>{
   const pager=$('.page-toggle',el.closest('section'));
   if(!pager)return;
   $('.number',pager).textContent=(pos+1)+' / '+el.childElementCount;
-  $('.range i',pager).style.transform='translateX('+100*pos+'%)';
 },true);
 $('.switch').innerHTML=designs.map(([key,title])=>'<button data-view="'+key+'">'+title+'</button>').join('');
 window.addEventListener('hashchange',present);
