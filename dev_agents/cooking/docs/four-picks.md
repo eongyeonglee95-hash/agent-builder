@@ -30,4 +30,4 @@
 
 ## 확인 방법
 
-추천 네 장은 `feature/our-table-v42-kitchen-20261215` 브랜치의 `d16c14a`에서 확인한다. 해당 작업 트리의 `dev_agents/cooking` 폴더에서 `node verify-recommendations.cjs --unit`과 `node verify-seasonal-home.cjs`를 실행한다. `node prototypes/hankki/kitchen-preview.mjs`로 미리보기를 연 뒤 `node verify-seasonal-home.cjs --browser`로 네 장, 터치, 상세 복귀, 취향, 장보기를 검사한다. WebKit은 `BROWSER=webkit`, 별도 설치된 Playwright는 `PLAYWRIGHT_MODULE`로 지정한다. [브라우저 검수 기록](../reviews/B-38.json)과 실제 휴대폰 확인은 구분한다.
+요리 폴더에서 `bash prototypes/hankki/b38/run.sh test`로 이전 추천을 확인한다. `serve`로 4189 미리보기를 켜고 다른 터미널에서 `browser`를 실행하면 브라우저로 검사한다. 이 도구는 병합한 원본 `d16c14a`의 모바일 파일을 임시 폴더에서만 사용한다. 최신 앱은 4197에서 확인한다.
