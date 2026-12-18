@@ -103,16 +103,16 @@
     el.querySelector('#gate-passcode').focus();
   }
 
-  // Share only exclusion paths. Administrator notes and ratings never enter family sync.
+  // Only excluded paths and approved URLs enter family sync.
   let photoStream;
   function stopPhotos(){ photoStream?.close();photoStream=null; }
   function watchPhotos(){
     if(!options.photos||photoStream||document.visibilityState==='hidden')return;
     if(!root.EventSource){
-      request('api/photo-exclusions').then(r=>r.ok?r.json():null).then(options.photos).catch(()=>{});
+      request('api/photo-exclusions?versions=1').then(r=>r.ok?r.json():null).then(options.photos).catch(()=>{});
       return;
     }
-    photoStream=new root.EventSource('api/photo-exclusions');
+    photoStream=new root.EventSource('api/photo-exclusions?versions=1');
     photoStream.onmessage=event=>options.photos(JSON.parse(event.data));
     photoStream.onerror=stopPhotos;
   }

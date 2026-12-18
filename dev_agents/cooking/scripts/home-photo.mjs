@@ -2,7 +2,7 @@
 import { readFile, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { dishReference, dishStyle } from '../lib/dish-photo.mjs';
+import { homeTemplate, homePhotoBrief, dishStyle } from '../lib/dish-photo.mjs';
 
 const {positionals, values} = parseArgs({options:{appearance:{type:'string'},main:{type:'boolean'},legacy:{type:'boolean'},request:{type:'boolean'}},allowPositionals:true});
 if (values.legacy && values.main) throw Error('--legacy와 --main은 함께 쓸 수 없습니다.');
@@ -32,12 +32,14 @@ const template = main
 if (!template?.includes('{{dish}}') || !template.includes('{{appearance}}') || (main && !template.includes('{{style}}'))) {
   throw Error('PHOTO_GUIDE.md의 home-photo 문단과 두 자리표시자를 확인하세요.');
 }
-const asset = main ? 'docs/home-photos/chicken-reference.jpg' : guide.match(/^!\[[^\]]*\]\((mobile\/assets\/[^)]+)\)/m)?.[1];
-if (!asset) throw Error('PHOTO_GUIDE.md에서 기준 사진을 찾지 못했습니다.');
-const references = [fileURLToPath(new URL(asset, source))];
-if (main) references.unshift(dishReference);
+if (main && template.trim()!==homeTemplate) throw Error('PHOTO_GUIDE.md와 운영 생성 문구를 맞춰 주세요.');
+const asset=guide.match(/^!\[[^\]]*\]\((mobile\/assets\/[^)]+)\)/m)?.[1];
+if (!main && !asset) throw Error('PHOTO_GUIDE.md에서 기준 사진을 찾지 못했습니다.');
+const fields={dish,appearance,style:dishStyle};
+const {references,prompt}=main ? homePhotoBrief(dish,appearance) : {
+  references:[fileURLToPath(new URL(asset,source))],
+  prompt:template.trim().replace(/{{(dish|appearance|style)}}/g,(_,key)=>fields[key])
+};
 await Promise.all(references.map(path=>access(path)));
-const fields = {dish, appearance, style:dishStyle};
-const prompt = template.trim().replace(/{{(dish|appearance|style)}}/g, (_,key) => fields[key]);
 const request = {prompt,referenced_image_paths:references,transparent_background:false};
 console.log(JSON.stringify(values.request ? request : {reference:references[0],references,prompt},null,2));

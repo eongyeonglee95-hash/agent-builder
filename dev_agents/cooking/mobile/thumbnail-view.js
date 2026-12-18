@@ -36,7 +36,8 @@
     return job.then(url => { if (url && box.isConnected) show(box, url); });
   }
   function show(box, url) {
-    if (!photos.allowed(url)) return;
+    url=photos.allowed(url);
+    if (!url) return;
     const img = box.querySelector('img');
     if (!img || img.getAttribute('src') === url) return;
     img.src = url;

@@ -49,6 +49,8 @@
       <p id="meta"></p><p id="size"></p>
       <div id="uses"></div><p id="memo"></p>
       <div class="actions"><button id="like"></button><button id="exclude" class="danger"></button></div>
+      <button class="solid" id="redo">사진 다시 만들기</button>
+      <button id="undo" hidden>이전 사진으로 되돌리기</button>
       <div class="arrows"><button id="prev">← 이전 사진</button><button id="next">다음 사진 →</button></div>
     </div>
   </div>
@@ -63,7 +65,37 @@
     </div>
     <p id="decision-error" role="alert"></p>
     <div class="actions"><button type="button" class="close">취소</button><button class="solid" id="submit"></button></div>
+    <div id="also" hidden>
+      <button type="submit" class="solid" id="exclude-redo">제외하고 다시 만들기 · 유료 1장</button>
+      <p>제외 사유와 고칠 점을 AI에 보내요. 새 사진은 비교 후 적용해요.</p>
+    </div>
   </form>
+</dialog>
+<dialog id="studio" aria-labelledby="studio-name">
+  <button class="close" aria-label="닫기">×</button>
+  <small id="step"></small><h2 id="studio-name"></h2>
+  <div id="pair">
+    <figure><figcaption id="before-label"></figcaption><div><img id="before" referrerpolicy="no-referrer" alt="기존 사진"><span hidden>사진을 불러오지 못했어요</span></div></figure>
+    <figure><figcaption id="after-label">새 후보 · 비공개</figcaption><div><img id="after" alt="새 후보" hidden><span id="progress"></span></div></figure>
+  </div>
+  <p id="guidance"></p>
+  <form id="request">
+    <div id="unknown" hidden>
+      <label for="subject">이전 사진의 이름과 종류</label>
+      <input id="subject" maxlength="120"><select id="kind" aria-label="사진 종류"><option value="dish">요리</option><option value="ingredient">식재료</option></select>
+    </div>
+    <label for="correction">다음 사진에서 고칠 점</label>
+    <textarea id="correction" rows="3" maxlength="300" placeholder="예) 그릇 양끝은 남기고, 구운 닭고기와 면이 선명하게 보이게 해 주세요."></textarea>
+    <small>이전 피드백과 입력한 내용을 AI에 보내요. 개인정보는 적지 마세요.</small>
+    <button id="generate" class="solid">후보 1장 만들기 · 유료</button>
+  </form>
+  <div class="actions" id="choice" hidden>
+    <button id="discard">후보 버리기</button><button id="publish" class="solid" disabled>운영에 적용</button>
+  </div>
+  <div class="actions" id="accept" hidden>
+    <button id="back">취소</button><button class="solid" id="commit"></button>
+  </div>
+  <p id="studio-error" role="alert"></p>
 </dialog>
 <div role="status" id="toast" hidden></div>
 </body></html>

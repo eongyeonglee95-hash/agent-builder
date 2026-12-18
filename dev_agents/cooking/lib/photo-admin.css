@@ -74,7 +74,7 @@ dialog::backdrop{background:#12141196}
 .stage{height:min(76dvh,710px);background:#f4f3ef;display:grid;place-items:center;min-height:280px;position:relative}
 .stage img{position:absolute;width:100%;height:100%;object-fit:contain}
 .info{padding:32px 22px 14px;display:flex;flex-direction:column;min-width:0}
-.info .close{position:absolute;top:8px;right:8px;font-size:25px;line-height:1;width:42px;border:0;padding:0;border-radius:50%}
+.info .close,#studio .close{position:absolute;top:8px;right:8px;font-size:25px;line-height:1;width:42px;border:0;padding:0;border-radius:50%}
 .info h2{margin:12px 0}
 #uses,#targets{margin:15px 0;max-height:22dvh;overflow:auto;font-size:14px}
 #uses div,#targets div{border-top:1px solid var(--line);padding:6px 0}
@@ -86,6 +86,23 @@ dialog::backdrop{background:#12141196}
 #impact{margin-top:12px;color:var(--gray)}
 #note{resize:vertical}
 #decision-error,#error{margin-top:16px}
+#also{border-top:1px solid var(--line);margin-top:16px;padding-top:8px}
+#also p,#guidance{font-size:14px;color:var(--gray);margin-top:10px}
+#redo,#undo,#generate,#exclude-redo{width:100%;margin-top:9px}
+#studio{padding:clamp(15px,3vw,26px);width:min(720px,94vw)}
+#studio h2{margin:5px 24px 14px 0}
+#studio textarea{resize:vertical;display:block;width:100%}
+#subject{width:65%;margin-right:4%}
+#studio-error:not(:empty){margin-top:12px}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#pair figure{margin:0}
+#pair figcaption{font-size:14px;font-weight:620;margin-bottom:6px}
+#pair figure div{height:min(47dvh,56vw,424px);background:var(--soft);border-radius:10px;overflow:hidden;display:grid;place-items:center}
+#pair span{color:var(--gray);text-align:center;padding:12px;font-size:14px}
+#pair img{width:100%;height:100%;min-height:0;min-width:0;object-fit:contain}
+#studio:has(#request:not([hidden])) #pair figure div{height:min(28dvh,45vw)}
+#studio:has(#request:not([hidden])) #pair figure:last-child div{border:1px dashed #c7c7bd}
+.preview .candidate{position:absolute;right:8px;top:8px;background:var(--yellow);border-radius:5px;padding:4px 8px;font-size:12px}
 @media(max-width:760px){
  .bar{height:54px}.heading{align-items:stretch;flex-direction:column;padding:18px 0 12px}
  h1{font-size:27px}.search{width:100%}

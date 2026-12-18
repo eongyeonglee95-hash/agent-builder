@@ -11,7 +11,11 @@ const areas=['전체','오늘 한끼','레시피','식재료','서버 생성','�
 let all=[],shown=[],area='전체',current,action,targets=[],timer,working=false;
 const selected=new Set(),failed=new Set();
 const compact=s=>s.replace(/\s/g,'').toLowerCase();
+const versionUrl=id=>'/api/photo-admin/candidate/'+id+'.webp';
+let initialId=new URLSearchParams(location.search).get('photo'),poll;
+const waiting=i=>['running','ready'].includes(i.job?.state);
 function url(item){
+  if(item.published)return versionUrl(item.published);
   if(item.source==='외부')return item.src;
   return '/'+item.src.replace('api/thumbnails/','api/photo-admin/image/');
 }
@@ -20,6 +24,10 @@ function message(text){
   clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,3000);
 }
 function lock(){
+  clearTimeout(poll);
+  $('#request').reset();
+  for(const id of ['#before','#after'])$(id).removeAttribute('src');
+  for(const id of ['#guidance','#step','#studio-name','#studio-error','#progress'])$(id).textContent='';
   all=[];shown=[];current=null;targets=[];selected.clear();failed.clear();
   for(const d of document.querySelectorAll('dialog'))d.close();
   for(const el of ['#grid','#uses','#targets','#name','#memo','#areas','#status','#size','#meta'])$(el).replaceChildren();
@@ -33,7 +41,11 @@ async function api(path,input){
     method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(input)
   }:{})});
   if(r.status===401){lock();throw Error(path==='login'?'관리자 암호를 확인해 주세요.':'관리자 암호로 다시 들어와 주세요.');}
-  if(r.status===429)throw Error('15분 뒤에 다시 시도해 주세요.');
+  if(r.status===429){
+    const {error}=await r.json();
+    throw Error(error==='thumbnail_limit'?'오늘의 이미지 생성 한도를 다 썼어요.':error==='thumbnail_busy'?'다른 사진을 만드는 중이에요. 잠시 뒤 다시 시도해 주세요.':'15분 뒤에 다시 시도해 주세요.');
+  }
+  if(r.status===503)throw Error('서버의 이미지 생성 설정을 확인해 주세요.');
   if(r.status===404)throw Error('사진 검수 기능이 설정되지 않았어요.');
   if(r.status===409)throw Error('다른 기기에서 먼저 검수했어요. 새로고침 후 다시 선택해 주세요.');
   if(!r.ok)throw Error('요청을 처리하지 못했어요. 다시 시도해 주세요.');
@@ -45,6 +57,10 @@ function load(items){
   $('#library').hidden=$('#out').hidden=false;$('#error').textContent='';
   $('#total').textContent=all.length;
   render();
+  schedule();
+  const linked=initialId&&all.find(i=>i.id===initialId);
+  initialId=null;
+  if(linked){openPhoto(linked);if(waiting(linked))studio();}
 }
 function rank(a){
   return a.areas.includes('오늘 한끼')?(a.src.startsWith('assets/home/')?0:1):a.source==='서버 생성'?2:a.areas.includes('보관')?5:a.source==='외부'?4:3;
@@ -81,6 +97,7 @@ function clearSelection(){
 function count(){
   const status=$('#status').value;
   const entries=[['','전체 상태',all.length],...Object.entries(states).map(([key,label])=>[key,label,all.filter(i=>i.status===key).length]),['failed','로딩 실패',failed.size]];
+  entries.push(['candidates','새 후보',all.filter(waiting).length],['applied','교체됨',all.filter(i=>i.published).length]);
   $('#status').replaceChildren(...entries.map(([key,label,n])=>new Option(label+' '+n,key)));
   $('#status').value=status;
   $('#count').textContent=shown.length+'장'+(failed.size?' · 로딩 실패 '+failed.size+'장':'');
@@ -104,6 +121,8 @@ function tile(item){
   };
   img.src=url(item);preview.append(img);
   if(item.status!=='pending')preview.append(make('span',states[item.status],'flag'));
+  const badge={running:'생성 중',ready:'새 후보',failed:'생성 실패'}[item.job?.state]||(item.published?'교체됨':'');
+  if(badge)preview.append(make('span',badge,'candidate'));
   const places=item.areas.join(' · ');
   const info=places+' · '+item.source+(item.recipes.length>1?' · '+item.recipes.length+'개':'');
   view.append(preview,make('strong',item.name),make('small',info));view.onclick=()=>openPhoto(item);
@@ -127,7 +146,7 @@ function render(){
     return tab;
   }));
   shown=all.filter(i=>(area==='전체'||i.areas.includes(area)||area===i.source)&&(!source||i.source===source)&&
-    (!status||(status==='failed'?failed.has(i.id):i.status===status))&&
+    (!status||(status==='failed'?failed.has(i.id):status==='candidates'?waiting(i):status==='applied'?i.published:i.status===status))&&
     (!q||compact([i.name,i.src,i.reason||'',i.note||'',...i.recipes.flatMap(r=>[r.id,r.title])].join(' ')).includes(q)));
   $('#grid').replaceChildren(...shown.map(tile));$('#empty').hidden=shown.length>0;
   count();updateBulk();
@@ -156,6 +175,8 @@ function openPhoto(item){
   $('#like').hidden=item.status==='excluded';
   $('#like').textContent=item.status==='liked'?'좋아요 취소':'좋아요';
   $('#exclude').textContent=item.status==='excluded'?'사진 복원':'품질 저하로 제외';
+  $('#redo').textContent=({ready:'새 후보 비교',running:'생성 진행 보기',failed:'실패 사유와 다시 만들기'})[item.job?.state]||'사진 다시 만들기';
+  $('#undo').hidden=!item.published||waiting(item);
   $('#prev').disabled=index===0;$('#next').disabled=index===shown.length-1;
   if(!$('#detail').open)$('#detail').showModal();
   $('#detail').scrollTop=0;
@@ -176,6 +197,7 @@ function ask(items,status){
   $('#impact').textContent=hide?'가족 화면에서 이 사진을 쓰는 모든 곳에 바로 적용돼요. 메뉴와 원본은 남고, 나중에 복원할 수 있어요.':'이 사진을 다시 사용할 수 있게 하고 미검수로 돌려요.';
   $('#targets').replaceChildren(...items.map(i=>make('div',i.name+(i.recipes.length>1?' · 레시피 '+i.recipes.length+'개':'')+' · '+i.areas.join(' / '))));
   $('#feedback').hidden=!hide;
+  $('#also').hidden=!hide||items.length!==1||waiting(items[0])||items[0].areas.includes('이전 생성');
   $('#submit').textContent=hide?'운영에서 제외':'운영에 복원';
   $('#submit').classList.toggle('danger',hide);
   $('#confirm').showModal();
@@ -197,5 +219,124 @@ async function save(items,status){
   }finally{working=false;buttons.forEach(b=>b.disabled=false);}
 }
 $('#like').onclick=()=>save([current],current.status==='liked'?'pending':'liked');
-$('#decision').onsubmit=e=>{e.preventDefault();save(targets,action);};
+$('#decision').onsubmit=e=>{
+  e.preventDefault();
+  if(e.submitter===$('#exclude-redo'))return generate(targets[0],$('#note').value,$('#why').value);
+  save(targets,action);
+};
+
+// Poll metadata only. Viewing a photo or reloading the page never starts a paid job.
+function schedule(){
+  clearTimeout(poll);
+  if(all.some(i=>i.job?.state==='running'))poll=setTimeout(checkJobs,3000);
+}
+async function checkJobs(){
+  try{
+    if(working||document.hidden)return;
+    const {jobs}=await api('jobs');
+    if(working||!all.length)return;
+    let changed=false;
+    for(const item of all){
+      if(item.job?.state!=='running')continue;
+      const job=jobs.find(j=>j.version===item.job.version);
+      if(job&&job.state!=='running'&&['ready','failed'].includes(job.state)){
+        item.job=job;changed=true;
+        if(current===item&&$('#detail').open){
+          if($('#studio').open)studio();
+          $('#redo').textContent=job.state==='ready'?'새 후보 비교':'실패 사유와 다시 만들기';
+          $('#undo').hidden=!item.published||waiting(item);
+        }
+      }else if(!job||!['ready','failed','running'].includes(job.state)){
+        item.job=null;
+        $('#error').textContent='다른 기기에서 후보를 변경했어요. 새로고침해 주세요.';
+        changed=true;
+      }
+    }
+    if(changed)render();
+  }catch(e){$('#error').textContent=e.message;}
+  finally{schedule();}
+}
+function target(item){
+  return {id:item.id,revision:item.revision,published:item.published,job:item.job?.version||null};
+}
+function studio(undo=false){
+  const item=current,job=item.job,ready=job?.state==='ready',running=job?.state==='running';
+  const editing=!ready&&!running&&!undo;
+  $('#studio-error').textContent='';
+  $('#studio-name').textContent=item.name;
+  $('#before-label').textContent=item.status==='excluded'?'제외한 사진':'현재 사진';
+  $('#step').textContent=undo?'이전 사진으로 되돌리기':ready?'새 후보 비교':running?'사진 생성 중':'사진 다시 만들기';
+  $('#after-label').textContent=undo?'이전 사진 · '+states[item.prior.status]:'새 후보 · 비공개';
+  const before=$('#before'),after=$('#after');
+  before.hidden=false;before.nextElementSibling.hidden=true;
+  before.onerror=()=>{before.hidden=true;before.nextElementSibling.hidden=false;};
+  before.src=url(item);
+  $('#request').hidden=!editing;$('#choice').hidden=!ready;$('#accept').hidden=!undo;
+  $('#publish').disabled=true;
+  after.hidden=true;$('#progress').hidden=false;
+  $('#progress').textContent=editing?'비교할 사진이 여기에 표시돼요':running?'한 장을 만들고 있어요':'사진 불러오는 중';
+  if(ready||undo){
+    after.onload=()=>{after.hidden=false;$('#progress').hidden=true;$('#publish').disabled=false;};
+    after.onerror=()=>{$('#progress').textContent='사진을 불러오지 못했어요';};
+    after.src=undo?url({...item,published:item.prior.version}):versionUrl(job.version);
+  }else{after.onload=after.onerror=null;after.removeAttribute('src');}
+  $('#guidance').textContent=ready?'새 후보는 관리자만 볼 수 있어요. '+(job.feedback||''):
+    running?'닫아도 계속 만들어요. 완료 후 ‘새 후보’에서 확인하세요.':
+    item.areas.includes('식재료')?'식재료 전체가 보이도록 한 장을 만들어요.':
+    item.areas.includes('이전 생성')?'이름과 사진 종류를 확인해 주세요.':
+    '달걀볶음밥의 식기와 리넨, 닭구이의 옆빛과 질감을 참고해요. 그릇 양끝을 모두 담아요.';
+  if(editing){
+    const legacy=item.areas.includes('이전 생성');
+    $('#unknown').hidden=!legacy;$('#subject').required=legacy;
+    $('#subject').value=job?.name||'';$('#kind').value=job?.kind||'dish';
+    $('#correction').value=item.note||job?.feedback||'';
+    if(job?.state==='failed')$('#studio-error').textContent=({auth:'API 권한을 확인해 주세요.',quota:'이미지 API 한도를 확인해 주세요.',input:'이미지 API가 요청을 거절했어요.',interrupted:'서버가 중단됐어요.'})[job.failure]||'생성에 실패했어요. 자동으로 재시도하지 않아요.';
+  }
+  if(undo)confirmDecision('undo');
+  if(!$('#studio').open)$('#studio').showModal();
+  $('#studio').scrollTop=0;
+}
+$('#redo').onclick=()=>studio();
+$('#undo').onclick=()=>studio(true);
+$('#request').onsubmit=e=>{e.preventDefault();generate(current,$('#correction').value);};
+async function generate(item,feedback,excludeReason){
+  if(working)return;
+  const dialog=excludeReason?'#confirm':'#studio';
+  const btn=excludeReason?$('#exclude-redo'):$('#generate');
+  const error=excludeReason?$('#decision-error'):$('#studio-error');
+  working=btn.disabled=true;error.textContent='';
+  try{
+    await api('generate',{...target(item),feedback,excludeReason,confirmCost:true,name:$('#subject').value,kind:$('#kind').value});
+    const {items}=await api('photos');
+    const show=$(dialog).open;
+    $('#confirm').close();$('#studio').close();$('#detail').close();
+    load(items);
+    if(show){
+      const updated=all.find(i=>i.id===item.id);
+      if(!shown.includes(updated))$('#reset').click();
+      openPhoto(updated);studio();
+    }
+  }catch(e){error.textContent=e.message;}
+  finally{working=btn.disabled=false;}
+}
+function confirmDecision(choice){
+  $('#choice').hidden=true;$('#accept').hidden=false;
+  $('#commit').textContent={publish:'적용 확정',discard:'버리기 확정',undo:'되돌리기 확정'}[choice];
+  $('#guidance').textContent=choice==='discard'?'새 후보만 삭제해요. 현재 사진과 피드백은 남아요.':
+    choice==='undo'?'이전 사진과 당시 검수 상태를 복원해요. 제외했던 사진은 계속 숨겨져요.':
+    '가족 화면에서 이 사진을 쓰는 모든 곳에 즉시 적용하고 좋아요로 기록해요. 이전 상태로 되돌릴 수 있어요.';
+  $('#back').onclick=()=>choice==='undo'?$('#studio').close():studio();
+  $('#commit').onclick=async()=>{
+    if(working)return;
+    working=$('#commit').disabled=true;
+    try{
+      const {items}=await api('decision',{...target(current),action:choice});
+      $('#studio').close();$('#detail').close();load(items);
+      message({discard:'후보를 버렸어요.',undo:'이전 상태로 되돌렸어요.',publish:'운영에 적용했어요.'}[choice]);
+    }catch(e){$('#studio-error').textContent=e.message;}
+    finally{working=$('#commit').disabled=false;}
+  };
+}
+$('#publish').onclick=()=>confirmDecision('publish');
+$('#discard').onclick=()=>confirmDecision('discard');
 refresh(true);

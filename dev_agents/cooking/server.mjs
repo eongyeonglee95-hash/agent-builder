@@ -10,6 +10,7 @@ import { Store, SECTIONS } from './lib/store.mjs';
 import { Thumbnails } from './lib/thumbnails.mjs';
 import { Gate } from './lib/gate.mjs';
 import { PhotoReview } from './lib/photo-review.mjs';
+import { PhotoCandidates } from './lib/photo-candidates.mjs';
 import { randomBytes } from 'node:crypto';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -38,6 +39,7 @@ const gate = new Gate(passcode, store ? store.secret() : 'local');
 const scanner = new PantryScanner(env);
 const thumbnails = new Thumbnails(env, resolve(root, env.DATA_DIR || '.data'));
 const reviews = new PhotoReview(site, thumbnails);
+const candidates = new PhotoCandidates(reviews);
 const adminCode = (env.PHOTO_ADMIN_PASSCODE || '').trim();
 if (adminCode && (adminCode === passcode || adminCode.length < 16 || adminCode.length > 200)) throw Error('Use a distinct photo admin passcode (16–200 characters)');
 const admin = new Gate(adminCode, 'photo-review/' + (store?.secret() || randomBytes(32).toString('hex')), {
@@ -103,14 +105,28 @@ async function api(request, response, url) {
     if (url.pathname === '/api/photo-admin/logout' && method === 'POST')
       return send(response,200,{ok:true},{'set-cookie':admin.clear(secure(request))});
     if (url.pathname === '/api/photo-admin/photos' && method === 'GET')
-      return send(response,200,{items:reviews.list()});
-    if (url.pathname === '/api/photo-admin/review' && method === 'POST') {
-      try { reviews.change(await body(request,24000)); }
+      return send(response,200,{items:candidates.list()});
+    if (url.pathname === '/api/photo-admin/jobs' && method === 'GET')
+      return send(response,200,{jobs:candidates.latest()});
+    const command=/^\/api\/photo-admin\/(review|generate|decision)$/.exec(url.pathname)?.[1];
+    if (command && method === 'POST') {
+      const input=await body(request,command==='review'?24000:4000);
+      try {
+        if(command==='generate')return send(response,202,{version:candidates.start(input)});
+        if(command==='decision')candidates.decide(input);
+        else reviews.change(input);
+      }
       catch(error){
-        if(error.message==='review_conflict')return send(response,409,{error:error.message});
+        const status={review_conflict:409,thumbnail_limit:429,thumbnail_busy:429,api_key_missing:503}[error.message];
+        if(status)return send(response,status,{error:error.message});
         throw error;
       }
-      return send(response,200,{items:reviews.list()});
+      return send(response,200,{items:candidates.list()});
+    }
+    const draft=/^\/api\/photo-admin\/candidate\/([a-f0-9]{32})\.webp$/.exec(url.pathname);
+    if (draft && method==='GET') {
+      const image=candidates.image(draft[1],true);
+      if(image)return response.writeHead(200,{'content-type':'image/webp','cache-control':'private, no-store'}).end(image);
     }
     const generated=/^\/api\/photo-admin\/image\/([a-f0-9]{64})\.webp$/.exec(url.pathname);
     if (generated && method==='GET') {
@@ -129,8 +145,15 @@ async function api(request, response, url) {
   if (url.pathname === '/api/logout' && method === 'POST') return send(response, 200, { signedIn: false }, { 'set-cookie': gate.clear(secure(request)) });
   if (!signedIn) return fail(response, 'login_required');
   if (url.pathname === '/api/photo-exclusions' && method === 'GET') {
-    if (request.headers.accept === 'text/event-stream') return reviews.stream(response);
-    return send(response,200,[...reviews.excluded()]);
+    const policy=url.searchParams.get('versions')==='1'?()=>candidates.policy():()=>[...reviews.excluded()];
+    if (request.headers.accept === 'text/event-stream') return reviews.stream(response,policy);
+    return send(response,200,policy());
+  }
+  const version=/^\/api\/photo-published\/([a-f0-9]{32})\.webp$/.exec(url.pathname)?.[1];
+  if (version && method==='GET') {
+    const image=candidates.image(version);
+    if(!image)return send(response,404,{error:'not_found'});
+    return response.writeHead(200,{'content-type':'image/webp','cache-control':'private, no-store'}).end(image);
   }
 
   if (url.pathname === '/api/thumbnails' && method === 'POST') {

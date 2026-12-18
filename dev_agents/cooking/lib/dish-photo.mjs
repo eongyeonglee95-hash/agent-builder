@@ -24,3 +24,14 @@ export function dishPhotoSpec(name, {course, appearance} = {}) {
   ].filter(Boolean).join(' ');
   return {reference:dishReference,prompt};
 }
+
+// Shared by the production reviewer and the local TD-01 brief.
+export const chickenReference = fileURLToPath(new URL('../docs/home-photos/chicken-reference.jpg',import.meta.url));
+export const homeTemplate = `Create a portrait food photograph of {{dish}} for a Korean family dinner app. {{appearance}}
+{{style}}
+Use the second reference only for appetizing textures and the direction of the daylight. Do not copy the chicken or sauce. Serve only the requested dish. Preserve the ingredients and cooking method.
+Keep the entire vessel, its rim and the food inside the frame. Show a narrow continuous strip of tabletop beyond both the left and right edges. Fill the vessel generously and show the main ingredient large enough for its texture to be clear on a small phone screen. Never crop either side of the vessel. Use a 3:4 portrait composition, ideally 1200 by 1600 pixels or larger. Center the food slightly above the middle. Leave the top and bottom clear for interface elements. No text, logos, hands, decorations or extra dishes.`;
+export function homePhotoBrief(dish, appearance) {
+  const fields={dish,appearance,style:dishStyle};
+  return {prompt:homeTemplate.replace(/{{(dish|appearance|style)}}/g,(_,key)=>fields[key]),references:[dishReference,chickenReference]};
+}

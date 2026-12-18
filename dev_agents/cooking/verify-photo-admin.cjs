@@ -1,6 +1,6 @@
 // Never target a live server. Independently authenticated browsers and a throwaway DB.
 const {spawn}=require('node:child_process');
-const {mkdtempSync,readFileSync,rmSync}=require('node:fs');
+const {mkdtempSync,readFileSync,rmSync,writeFileSync}=require('node:fs');
 const {tmpdir}=require('node:os');
 const {join}=require('node:path');
 const {createHash,randomBytes}=require('node:crypto');
@@ -16,6 +16,16 @@ const generated=createHash('sha256').update('dish/소갈비찜').digest('hex');
 const thumb='api/thumbnails/'+generated+'.webp';
 const file='assets/home/recipes/house-beef-galbijjim.webp';
 const src=readFileSync(join('mobile',file));
+const mock=join(directory,'mock.mjs');
+writeFileSync(mock,`
+import {readFileSync,appendFileSync} from 'node:fs';
+globalThis.fetch=async(url,{body})=>{
+  if(!url.endsWith('/images/edits')||body.getAll('image[]').map(f=>f.name).join(',')!=='egg-rice.jpg,chicken-reference.jpg'
+    ||body.get('n')!=='1'||body.get('size')!=='1152x1536'||body.get('quality')!=='high')throw Error('unexpected');
+  appendFileSync(process.env.DATA_DIR+'/requests',JSON.stringify(body.get('prompt'))+'\\n');
+  await new Promise(r=>setTimeout(r,350));
+  return Response.json({data:[{b64_json:readFileSync('mobile/${file}').toString('base64')}]});
+};`);
 const db=new DatabaseSync(join(directory,'food-photos.sqlite'));
 db.exec('CREATE TABLE photos (id TEXT PRIMARY KEY, image BLOB NOT NULL)');
 db.prepare('INSERT INTO photos VALUES (?,?)').run(generated,src);
@@ -26,8 +36,8 @@ async function start(passcode){
   const socket=createServer().listen(0,'127.0.0.1');await once(socket,'listening');
   const port=String(socket.address().port);socket.close();await once(socket,'close');
   base='http://127.0.0.1:'+port;
-  child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:port,HOST:'127.0.0.1',NODE_ENV:'development',
-    OPENAI_API_KEY:'',FAMILY_PASSCODE:family,PHOTO_ADMIN_PASSCODE:passcode,DATA_DIR:directory},stdio:['ignore','pipe','inherit']});
+  child=spawn(process.execPath,['--import',mock,'server.mjs'],{env:{...process.env,PORT:port,HOST:'127.0.0.1',NODE_ENV:'development',
+    OPENAI_API_KEY:'mock',THUMBNAIL_DAILY_LIMIT:'2',FAMILY_PASSCODE:family,PHOTO_ADMIN_PASSCODE:passcode,DATA_DIR:directory},stdio:['ignore','pipe','inherit']});
   await once(child.stdout,'data');
 }
 async function stop(){if(child){child.kill();await once(child,'exit');child=null;}}
@@ -81,7 +91,8 @@ async function review(){
   assert.equal((await photo(a)).find(i=>i.src===thumb).status,'pending');
   await a.click('.view');await a.click('#exclude');await a.fill('#note','테스트 사유');await a.click('#submit');
   await expect(a.locator('.flag')).toHaveText('제외됨');
-  await expect(cover).toHaveAttribute('src',/^assets\/market\//);
+  await expect(cover).toHaveCount(0);
+  await expect(user.locator('.waiting-photo')).toBeVisible();
   await expect(user.locator('.lead-dish h2')).toContainText('소갈비찜');
   assert.deepEqual(await (await user.request.get(base+'/api/photo-exclusions')).json(),[file]);
   assert.equal((await set([generatedItem],'excluded','품질 저하')).status(),200);
@@ -94,6 +105,52 @@ async function review(){
   await a.click('#bulk-action');await a.click('#submit');await expect(a.locator('.tile')).toHaveCount(0);
   await expect(cover).toHaveAttribute('src',file);
   assert.deepEqual(await (await user.request.get(base+'/'+thumb)).body(),src);
+  const generate=adminPath('generate');
+  const target=i=>({id:i.id,revision:i.revision,job:i.job?.version||null,published:i.published,feedback:'테스트'});
+  const current=async id=>(await photo(a)).find(i=>i.id===id);
+  const one=target(await current(dish.id));
+  assert.equal((await user.request.post(generate,{data:one})).status(),401);
+  assert.equal((await a.request.post(generate,{data:one})).status(),400);
+  assert.equal((await a.request.post(generate,{data:{...one,confirmCost:true,excludeReason:'오류'}})).status(),400);
+  await a.goto(base+'/admin/photos?photo='+dish.id);
+  await a.click('#exclude');await a.fill('#note','윤기 줄이기');await a.click('#exclude-redo');
+  await expect(a.locator('#studio')).toBeVisible();
+  const item=await current(dish.id),version=item.job.version;
+  const draft=adminPath('candidate/'+version+'.webp'),active='api/photo-published/'+version+'.webp';
+  assert.equal(item.status,'excluded');
+  assert.equal((await a.request.post(generate,{data:{...one,confirmCost:true}})).status(),409);
+  assert.equal((await a.request.post(generate,{data:{...target(item),confirmCost:true}})).status(),409);
+  await expect(a.locator('#publish')).toBeEnabled({timeout:10000});
+  assert.equal((await user.request.get(draft)).status(),401);
+  assert.equal((await user.request.get(base+'/'+active)).status(),404);
+  assert.deepEqual(await (await a.request.get(draft)).body(),src);
+  await expect(cover).toHaveCount(0);
+  await a.reload();await a.click('#publish');await a.click('#commit');
+  await expect(cover).toHaveAttribute('src',active);
+  await expect(user.locator('.cover-source')).toHaveText('AI 예시');
+  assert.deepEqual(await (await user.request.get(base+'/'+active)).body(),src);
+  await a.reload();await a.click('#undo');await a.click('#commit');
+  await expect(user.locator('.waiting-photo')).toBeVisible();
+  assert.equal((await user.request.get(base+'/'+active)).status(),404);
+  const restored=await current(dish.id);
+  assert.equal(restored.status,'excluded');assert.equal(restored.note,'윤기 줄이기');
+  assert.equal((await set([restored],'pending')).status(),200);
+  await expect(cover).toHaveAttribute('src',file);
+  const noodle=items.find(i=>i.recipes.some(r=>r.id==='fsk-305'));
+  assert.equal((await set([noodle],'excluded','메뉴 불일치')).status(),200);
+  await a.goto(base+'/admin/photos?photo='+noodle.id);
+  await a.click('#redo');await a.fill('#correction','닭고기 결');await a.click('#generate');
+  await expect(a.locator('#publish')).toBeEnabled({timeout:10000});
+  await a.click('#discard');await a.click('#commit');await expect(a.locator('#studio')).not.toBeVisible();
+  const discarded=await current(noodle.id);
+  assert.equal(discarded.job.state,'discarded');
+  assert.equal((await a.request.post(generate,{data:{...target(discarded),confirmCost:true}})).status(),429);
+  assert.equal((await set([discarded],'pending')).status(),200);
+  const requests=readFileSync(join(directory,'requests'),'utf8').trim().split('\n');
+  assert.equal(requests.length,2);
+  assert.match(requests[0],/윤기 줄이기/);
+  for(const word of ['닭갈비볶음면','닭가슴살','삶은 라면','메뉴 불일치','닭고기 결'])assert.ok(requests[1].includes(word));
+  await a.goto(base+'/admin/photos');await a.waitForSelector('#library');
   await a.selectOption('#status','');await a.fill('#search','소갈비찜');
   for(const box of (await a.locator('.tile input').all()).slice(0,2))await box.check();
   await a.click('#bulk-action');await a.click('#submit');await expect(a.locator('.excluded')).toHaveCount(2);
@@ -103,6 +160,6 @@ async function review(){
   await a.request.post(adminPath('login'),{data:{passcode:admin}});
   assert.equal((await photo(a)).filter(i=>i.status==='excluded').length,2);
   assert.deepEqual(errors,[]);
-  console.log('PASS',engine.name(),items.length,'admin separation, generated cache, SSE refresh, atomic selection, stale review, restore, restart');
+  console.log('PASS',engine.name(),items.length,'admin separation, generated cache, SSE refresh, atomic selection, stale review, restore, restart, paid opt-in, quota, duplicate, private drafts, publish, discard, undo');
 }
 review().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await browser?.close();await stop();rmSync(directory,{recursive:true,force:true});});
