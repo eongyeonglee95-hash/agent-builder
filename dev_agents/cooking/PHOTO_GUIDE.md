@@ -99,6 +99,18 @@
 - 실제 비교용 사진 한 장이 필요할 때만 `GEMINI_API_KEY`가 설정된 환경에서 `npm run photo:nano -- "된장 두부찌개" --generate`를 실행한다. [Google 이미지 생성 API](https://ai.google.dev/gemini-api/docs/image-generation)를 한 번 호출하며 비용이 발생할 수 있다. 공용 참고 이미지 한 장과 입력한 설명만 보내므로 설명에 가족 정보는 넣지 않는다. 결과는 `.data/nano-banana/`에 새 파일로 저장한다. 검수표·운영 앱·기존 캐시에는 등록하지 않는다.
 - `node verify-nano-banana.mjs`는 B 원문과 실제 요청 문구를 대조하고, 외부 요청을 모의 응답으로 바꿔 저장과 관리자 후보 생성을 검사한다.
 
+### B-68 · 원본과 홈을 비교하고 여러 메뉴 함께 저장하기
+
+[로컬 사진 검수](http://127.0.0.1:4202/admin/photos#seaweed-wtable)는 운영 v51의 기본 대표 사진 34장 중 간장 닭다리구이를 뺀 33개 메뉴를 보여 준다. 운영 커밋에서 읽은 원본과 캡처는 `.data/photo-studio/`에만 둔다. 관리자가 서버에서 교체한 사진이나 가족 자료는 포함하지 않는다. 기존 사진은 v51 앱에서, 새 사진은 4197의 예시 앱에서 촬영한다. 예시 가족의 인원과 재고 문구는 달라질 수 있다. 여백 조정은 검수용 CSS를 적용한 별도 시안이다.
+
+[미역국 첫 비교](reviews/B-68/2026-12-18-local/verdicts.json)에서 사용자는 기존 사진과 v08을 둘 다 제외했다. 기존 구도는 선호했지만 고기가 너무 많았다. v08은 국물에 빛이 번져 보였다. 다음 미역국은 미역이 주재료로 읽히게 하고 앞쪽부터 가운데까지 국물과 잎의 경계를 또렷하게 잡는다.
+
+[두 번째 비교](reviews/B-68/2026-12-18-batch/verdicts.json)에서는 소고기미역국 v09, 된장 두부찌개 v08, 된장국 v03을 함께 준비했다. 화면 하단 **이미지 생성 스크립트**에 [내장 ImageGen에 보낸 문구](reviews/B-68/2026-12-18-batch/generation.json)와 공용 참고 사진이 있다. 미역국 v09 요청은 그릇 폭 91%, 시점 49도, 작은 양지 두세 조각이다. 사용자가 공유한 [Gemini의 사후 설명](reviews/B-68/2026-12-18-batch/gemini-seaweed.txt)은 폭 76%, 시점 30도, 얇게 찢은 양지 한두 가닥이다. 수치는 요청한 구도다. [당시 한국어 입력](reviews/B-67/2026-12-18-compare/generation.json)과 영문 설명을 구분한다. 이번 세 장은 로컬 비교용이며 운영과 공용 생성 문구는 변경하지 않았다.
+
+상단 메뉴를 오가며 선택과 메모를 남기고 한 번에 저장한다. 같은 탭에서 새로고침해도 작성 중인 내용은 유지된다. 저장하면 메뉴 ID와 기존·후보 원본의 해시로 이 Mac에 기록한다. 비교 사진이 바뀌면 지난 선택은 이력으로만 남는다. 여백 조정 배치를 먼저 보여 준다. AI 판정과 사용자 선택은 분리한다. 한 묶음의 의견을 받은 다음에는 제외한 이유를 확인하고 다음 후보들을 함께 준비한다. 저장 버튼은 생성 API 호출이나 운영 배포를 실행하지 않는다.
+
+[검수 도구](docs/home-photos/studio/)는 4197을 실행한 뒤 처음 한 번 `node docs/home-photos/studio/capture.mjs all`로 기존 홈을 준비한다. `node docs/home-photos/studio/server.mjs`로 검수판을 열고 [목록](http://127.0.0.1:4202/api/catalog)에서 저장된 선택을 확인한다. 다음 후보는 generation.json에 버전·문구·파일명을 추가하고 `LATEST_ONLY=1 node docs/home-photos/studio/capture.mjs seaweed-wtable`과 같은 명령에 메뉴 ID를 넣어 캡처한다. 여백 조정 시안은 앞에 `FIT=1`을 붙인다. 경계가 애매하면 `DPR=3`을 추가한다. 캡처 후 서버를 다시 시작하고 새로고침한다. `node docs/home-photos/studio/verify.mjs`는 임시 저장소에서 일괄 저장, 충돌, 새로고침과 취소를 검증한다.
+
 <a id="photo-audit"></a>
 ## 다음 세션에서도 지킬 사진 점검 순서 · B-58
 

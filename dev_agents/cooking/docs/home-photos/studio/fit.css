@@ -1,0 +1,30 @@
+/* Local crop proposal only. The standard capture always uses the unmodified app. */
+.lead-dish:has(.lead-photo){background:#000}
+.lead-photo:has(.photo-frame){mask-image:none}
+.lead-photo .photo-frame{mask-image:linear-gradient(black 77%,#000e 84%,transparent 100%)}
+.lead-photo .photo-frame::before{display:none}
+.lead-photo .photo-frame:not(.original-portrait) img{
+  top:0;width:100cqw;height:auto;transform:translateX(-50%);
+  mask-image:linear-gradient(black 82%,transparent 100%)
+}
+.lead-photo:has(.photo-frame)::after{
+  background:linear-gradient(#000b,#0005 52px,#0001 92px,transparent 130px)
+}
+.lead-photo .cover-source{top:calc(var(--photo-height)*.72);right:12px}
+@media(max-height:700px){
+  .lead-photo .photo-frame:not(.original-portrait) img{top:12px;mask-image:linear-gradient(transparent,black 6%,black 82%,transparent)}
+  .lead-photo .cover-source{top:calc(var(--photo-height)*.65);right:8px}
+}
+/* Keep the front of the bowl above the title on short screens. */
+@media (max-height:760px) {
+  .lead-photo:has(.photo-frame:not(.original-portrait))::after{
+    background:linear-gradient(#000b,#0004 50px,transparent 100px)
+  }
+  .lead-photo+.dish-info{background:linear-gradient(transparent 42px,#000a 147px,#0004)}
+  .lead-photo .cover-source{top:calc(var(--photo-height)*.66);right:6px}
+}
+@media (min-width:480px) and (max-height:760px) {
+  .lead-photo .photo-frame{mask-image:linear-gradient(black 84%,#0008 96%,transparent)}
+  .lead-photo+.dish-info .dish-details{min-height:120px}
+  .lead-photo .cover-source{top:calc(var(--photo-height)*.79);right:12px}
+}
