@@ -15,6 +15,12 @@
 
 2026년 12월 16일 원격 개발 앱과 전용 1GB 볼륨을 삭제했다. Git 기록은 유지한다.
 
+## 관리자 사진 검수 설정
+
+[검수 페이지](https://our-table.fly.dev/admin/photos)는 가족 앱과 별도인 `PHOTO_ADMIN_PASSCODE`를 쓴다. 16~200자의 별도 무작위 암호를 Fly secret으로 등록한다. 설정하지 않으면 관리자 API는 닫힌다. 관리자 세션은 8시간이며 가족 암호로는 접근할 수 없다. 암호와 쿠키를 저장소, 로그, 검수 화면에 남기지 않는다.
+
+검수 이력과 썸네일 이름은 기존 `/data/food-photos.sqlite` 안에 각각 `photo_review`와 `photo_labels`로 저장한다. 제외와 복원은 접속 중인 가족 앱에 전달한다. 오프라인에서는 마지막으로 받은 목록을 쓴다. 이전 버전으로 되돌리면 해당 버전은 이 목록을 읽지 않는다. `node verify-photo-admin.cjs`는 임시 DB에서만 제외·복원과 권한 분리를 시험한다.
+
 ## 2026년 12월 18일 · Fly v47 · 오늘 한끼 생성 기준과 추천 사진 점검
 
 [운영 홈](https://our-table.fly.dev/#home) · [배포 표시](https://our-table.fly.dev/hankki-release.txt) · [B-58 검수](reviews/B-58.json) · [사진 점검 순서](PHOTO_GUIDE.md#photo-audit)

@@ -36,6 +36,7 @@
     return job.then(url => { if (url && box.isConnected) show(box, url); });
   }
   function show(box, url) {
+    if (!photos.allowed(url)) return;
     const img = box.querySelector('img');
     if (!img || img.getAttribute('src') === url) return;
     img.src = url;
@@ -81,7 +82,7 @@
     if (img.tagName !== 'IMG') return;
     const box = img.closest('[data-food-photo]');
     if (!box || img.getAttribute('src') === photos.basket) return;
-    const preset = photos.preset(box.dataset.kind, box.dataset.name);
+    const preset = photos.allowed(photos.preset(box.dataset.kind, box.dataset.name));
     const replacement = preset && img.getAttribute('src') !== preset ? preset : photos.basket;
     box.classList.remove('photo-ready');
     box.classList.add('image-failed');

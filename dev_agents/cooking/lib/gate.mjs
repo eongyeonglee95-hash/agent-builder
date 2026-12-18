@@ -8,7 +8,9 @@ const MAX_ATTEMPTS = 10;
 const digest = value => createHash('sha256').update(String(value)).digest();
 
 export class Gate {
-  constructor(passcode, secret) {
+  constructor(passcode, secret, {cookie=COOKIE,lifetime=LIFETIME}={}) {
+    this.cookieName=cookie;
+    this.lifetime=lifetime;
     this.enabled = Boolean(passcode);
     if (this.enabled && passcode.length < 8) throw new Error('FAMILY_PASSCODE must be at least 8 characters');
     this.passcode = digest(passcode || '');
@@ -34,13 +36,13 @@ export class Gate {
     return 'wrong';
   }
   cookie(secure, now = Date.now()) {
-    const expires = now + LIFETIME;
-    return `${COOKIE}=${expires}.${this.sign(expires)}; Path=/; Max-Age=${LIFETIME / 1000}; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
+    const expires = now + this.lifetime;
+    return `${this.cookieName}=${expires}.${this.sign(expires)}; Path=/; Max-Age=${this.lifetime / 1000}; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
   }
-  clear(secure) { return `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`; }
+  clear(secure) { return `${this.cookieName}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`; }
   valid(header, now = Date.now()) {
     if (!this.enabled) return true;
-    const match = new RegExp(`(?:^|;\\s*)${COOKIE}=(\\d{1,16})\\.([0-9a-f]{64})(?:;|$)`).exec(header || '');
+    const match = new RegExp(`(?:^|;\\s*)${this.cookieName}=(\\d{1,16})\\.([0-9a-f]{64})(?:;|$)`).exec(header || '');
     if (!match || Number(match[1]) < now) return false;
     return timingSafeEqual(Buffer.from(match[2], 'hex'), Buffer.from(this.sign(match[1]), 'hex'));
   }

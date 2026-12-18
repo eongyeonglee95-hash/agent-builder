@@ -19,6 +19,7 @@ export class Thumbnails {
       mkdirSync(this.directory, { recursive: true });
       this.database = new DatabaseSync(resolve(this.directory, 'food-photos.sqlite'));
       this.database.exec(`CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, image BLOB NOT NULL);
+        CREATE TABLE IF NOT EXISTS photo_labels (id TEXT PRIMARY KEY, kind TEXT NOT NULL, name TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS daily (day TEXT PRIMARY KEY, count INTEGER NOT NULL);`);
     }
     return this.database;
@@ -74,5 +75,6 @@ export class Thumbnails {
     const image = Buffer.from((await result.json()).data?.[0]?.b64_json || '', 'base64');
     if (image.length > 4_000_000 || image.toString('ascii',0,4) !== 'RIFF' || image.toString('ascii',8,12) !== 'WEBP') throw Error('thumbnail_unavailable');
     this.db.prepare('INSERT OR IGNORE INTO photos (id, image) VALUES (?, ?)').run(id, image);
+    this.db.prepare('INSERT OR IGNORE INTO photo_labels (id,kind,name) VALUES (?,?,?)').run(id,dish?'dish':'ingredient',name);
   }
 }
