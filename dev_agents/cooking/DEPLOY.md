@@ -15,6 +15,16 @@
 
 2026년 12월 16일 원격 개발 앱과 전용 1GB 볼륨을 삭제했다. Git 기록은 유지한다.
 
+## 2026년 12월 18일 · Fly v47 · 오늘 한끼 생성 기준과 추천 사진 점검
+
+[운영 홈](https://our-table.fly.dev/#home) · [배포 표시](https://our-table.fly.dev/hankki-release.txt) · [B-58 검수](reviews/B-58.json) · [사진 점검 순서](PHOTO_GUIDE.md#photo-audit)
+
+- [main 69ba8a7e32138883ce9925404f0a6eec38ff19d6](https://github.com/eongyeonglee95-hash/agent-builder/commit/69ba8a7e32138883ce9925404f0a6eec38ff19d6)을 별도 작업 폴더에서 검수하고 배포했다. 운영 서버의 생성 코드와 달걀볶음밥 기준 사진, 패키지 파일의 SHA-256이 검수본과 일치했다. 기존 사진, 추천 순서, 가족 기록과 캐시 정책은 유지했다.
+- 메인 사진과 서버 썸네일의 공통 문구와 참고 사진을 모의 요청으로 대조했다. 유료 이미지 생성은 실행하지 않았다. 로컬에서 임시 DB 동기화, 오프라인 사진 30장, Chromium·WebKit 네 가지 크기의 사진 배치와 스와이프를 검사했다.
+- 운영에서 로그인 설정, 상태 검사, DNS, 공개 파일 6개와 사진 30장의 바이트를 확인했다. 예시 가족의 재료와 기록을 바꿔 두 가지 추천 조합을 보고 외부 사진 오류와 가족 사진 우선 표시도 시험했다. 실제 가족 API는 호출하지 않았다.
+- 사진 품질 검사는 재검토가 필요하다. 기본 레시피 166개 중 사용자 PASS 1개, AI PASS만 29개, 사용자 FAIL 10개, 미검수 126개다. 기존 FAIL 사진 3장이 연결된 10개 중 된장국과 콩나물밥이 두 번째 조합에서 나타났다. 일반 배포는 경고를 남기고 진행했다.
+- 도쿄의 기존 머신 한 대와 암호화된 1GB `hankki_data` 볼륨을 유지했다. v47 이미지는 `registry.fly.io/our-table:deployment-01MA3BV9S15F0QT6Z2EJ0D0CF3`이고 직전 v46 복구 이미지는 `registry.fly.io/our-table:deployment-01MA371ZWT35HQM4C73REB6V2Y`이다.
+
 ## 2026년 12월 18일 · Fly v46 · 오늘 한끼 대표 사진 30장
 
 [운영 홈](https://our-table.fly.dev/#home) · [배포 표시](https://our-table.fly.dev/hankki-release.txt) · [운영 화면 10장](reviews/D-19.json) · [사진 30장 비교](reviews/B-57/2026-12-18-r1/all.jpg)
