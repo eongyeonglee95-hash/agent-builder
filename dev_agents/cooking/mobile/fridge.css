@@ -52,19 +52,23 @@
 .fr-ui .open-label{top:93%;min-height:37px}
 }
 .fr-ui .rail{flex:auto;min-height:0;display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;container-type:size}
-.fr-ui .page{flex:0 0 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,1fr);padding:2cqh 2.5cqw 0;scroll-snap-align:start;scroll-snap-stop:always}
+.fr-ui .page{flex:0 0 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));padding:2cqh 2.5cqw 0;scroll-snap-align:start;scroll-snap-stop:always}
 .fr-ui .tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,2cqh,12px);border-radius:16px}
-.fr-ui .tile .photo{width:min(23cqw,29cqh - 21px);transition:transform .2s}
+.fr-ui .tile .photo{width:min(17.5cqw,32cqh - 40px);transition:transform .2s}
+.fr-ui .screen:not(.spice) .caption{flex-flow:column nowrap;justify-content:flex-start;gap:1px;height:38px}
+.fr-ui .spice .page{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fr-ui .tile b{font-size:1rem;font-weight:580}
-.fr-ui .tile .long{font-size:min(.965rem,5cqw)}
-.fr-ui .page:not(:has(>:nth-child(7))){grid-template-rows:repeat(2,1fr);align-content:center}
-.fr-ui .page:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,1fr);padding-inline:5%}
-.fr-ui .page:has(>:nth-child(4):last-child) .photo{width:min(30cqw,37cqh - 29px)}
-.fr-ui .page:not(:has(>:nth-child(4))){display:flex;align-items:center;justify-content:space-around}
-.fr-ui .page:not(:has(>:nth-child(4))) .tile{flex:auto;padding-block:12px}
-.fr-ui .page:has(>:nth-child(2):last-child) .photo{width:min(37cqw,52cqh)}
-.fr-ui .page:has(>:only-child) .photo{width:min(53cqw,60cqh)}
-.fr-ui .tile .tick{position:absolute;top:8%;right:9%}
+.fr-ui .tile b.long{font-size:clamp(.76rem,3.8cqw,.94rem)}
+.fr-ui .spice .page:not(:has(>:nth-child(7))){grid-template-rows:repeat(2,1fr);align-content:center}
+.fr-ui .spice .page:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,1fr);padding-inline:5%}
+.fr-ui .spice .page:has(>:nth-child(4):last-child) .photo{width:min(30cqw,37cqh - 29px)}
+.fr-ui .spice .page:not(:has(>:nth-child(4))){display:flex;align-items:center;justify-content:space-around}
+.fr-ui .spice .page:not(:has(>:nth-child(4))) .tile{flex:1;padding-block:12px}
+.fr-ui .spice .page:has(>:nth-child(2):last-child) .photo{width:min(37cqw,52cqh)}
+.fr-ui .spice .page:has(>:only-child) .photo{width:min(53cqw,60cqh)}
+.fr-ui .tile .tick{position:absolute;top:8%;right:9%;z-index:1}
+.fr-ui .screen:not(.spice) .tile .tick{top:5%;right:4%;width:18px;height:18px}
+.fr-ui .screen:not(.spice) .tile .tick svg{width:13px;height:13px}
 .fr-ui .tile[aria-pressed=true]{background:#efece3}
 .fr-ui .pages{height:clamp(31px,5.2cqh,42px);display:flex;justify-content:center;flex:none}
 .fr-ui .pages button{min-width:30px;display:inline-flex;justify-content:center;align-items:center;font-size:.91rem;gap:5px}
@@ -142,7 +146,6 @@
 .fr-ui .actions{padding-top:8px;padding-bottom:max(11px,env(safe-area-inset-bottom))}
 .fr-ui .primary{font-size:.99rem}
 .fr-ui .tile b:not(.long){font-size:.92rem}
-.fr-ui .tile .photo{width:min(21cqw,28cqh - 20px)}
 .fr-ui .picks{padding-bottom:8px}
 }
 @container screen (max-width:320px){
@@ -166,11 +169,10 @@
 .fr-ui .category small{font-size:.89rem;font-weight:580;margin-left:1px}
 .fr-ui .category .filter{margin-left:auto;font-weight:530;gap:5px;font-size:.92rem}
 .fr-ui .filter svg{width:16px}
-.fr-ui .caption{max-width:100%;justify-content:center;gap:5px;min-height:20px}
+.fr-ui .caption{min-width:0;max-width:100%;justify-content:center;min-height:20px;line-height:1.23}
 .fr-ui .tile{min-width:0}
-.fr-ui .tile b{white-space:nowrap;letter-spacing:-.04em;max-width:27cqw;overflow:hidden;text-overflow:ellipsis}
+.fr-ui .tile b{white-space:nowrap;letter-spacing:-.04em;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .fr-ui .attention{color:#b43a20;font-weight:590;font-size:.815rem;white-space:nowrap}
-.fr-ui .tile:has(.attention) b{max-width:16cqw}
 .fr-ui .jar{position:relative;container-type:inline-size}
 .fr-ui .jar img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;pointer-events:none}
 .fr-ui .jar span{position:absolute;top:56%;left:5%;right:5%;text-align:center;transform:translateY(-50%) rotate(-3deg);font:normal 31cqw/.95 MoonBrush;color:#182928;overflow-wrap:anywhere}
@@ -200,15 +202,14 @@
 .fr-ui .category{gap:16px}
 .fr-ui .actions .soft{padding-inline:10px;font-size:.94rem}
 .fr-ui .actions .primary{font-size:.94rem;gap:4px}
-.fr-ui .caption{gap:3px}
 .fr-ui .attention{font-size:.76rem}
 .fr-ui .caption b{font-size:.9rem}
 .fr-ui .feature-title button{font-size:.9rem;gap:5px}
 }
 @container screen (max-height:595px){
-.fr-ui .tile .photo{width:min(22cqw,29cqh - 23px)}
 .fr-ui .tile .jar{width:min(27cqw,32cqh - 18px)}
-.fr-ui .page{padding-top:0}
+.fr-ui .spice .page{padding-top:0}
+.fr-ui .screen:not(.spice) .tile .tick{top:3px;right:2px;width:16px;height:16px}
 .fr-ui .pages{height:27px}
 .fr-ui .inside .heading{height:53px}
 .fr-ui .feature-title{margin-top:9px}
@@ -331,7 +332,6 @@
 .fr-ui .filter+.manage{margin-left:0}
 .fr-ui .actions{padding-bottom:15px}
 .fr-ui .actions button{min-width:0}
-.fr-ui .caption{flex-wrap:wrap;row-gap:0;line-height:1.23}
 .fr-ui .feature-title button{max-width:95cqw;flex-wrap:wrap}
 .fr-ui .feature-title h3{margin:0 auto}
 .fr-ui .undo-stock{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 20px;font-size:.94rem;line-height:1.25}
@@ -390,18 +390,12 @@ body:has(#fridge-sheet[open]){overflow:hidden}
 .fr-ui .category .manage{margin-right:-4px}
 .fr-ui .pages:empty{height:0}
 .fr-ui .tile .attention{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.fr-ui .tile:has(.attention) b{max-width:100%}
-.fr-ui .tile .caption{min-width:0}
-.fr-ui .tile:has(.attention) .caption{padding-inline:2px}
-.fr-ui .page:not(:has(>:nth-child(4))) .tile{flex:1}
 .fr-ui [data-review] .photo{opacity:.58}
-.fr-ui .tile .tick{z-index:1}
 @container screen (max-height:520px){
  .fr-ui .open-label{min-height:37px}
  .fr-ui .tile .caption{max-height:34px;font-size:.83rem}
  .fr-ui .tile .caption b{font-size:.84rem}
  .fr-ui .tile .attention{font-size:.74rem}
- .fr-ui .tile:has(.attention) .photo:not(.jar){width:min(20cqw,33cqh - 40px)}
  .fr-ui .feature-title button{font-size:.84rem;gap:3px;min-height:33px}
  .fr-ui .picks{margin-top:3px}
 }

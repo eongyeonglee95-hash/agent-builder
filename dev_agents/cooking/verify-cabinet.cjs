@@ -63,6 +63,7 @@ if(require.main===module)run(async({p,$,tap,fr,stock,start,shot,frame,width})=>{
   await fr('open');await expect($('.doors')).toBeHidden();
   await tap('[data-page="1"]');await expect($('.page').last()).toBeInViewport();
   await tap('[data-page="0"]');await tap('.tile[aria-label^="두부 "]');
+  await shot('picked');
   await tap('[data-kind="1"]');await expect($('.fr-jars')).toBeVisible();
   await shot('spice');
   await tap('.tile[aria-label^="간장 "]');

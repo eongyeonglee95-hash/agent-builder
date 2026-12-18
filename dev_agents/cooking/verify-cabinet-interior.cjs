@@ -3,15 +3,31 @@ const {run,stamp,expect,assert}=require('./verify-cabinet.cjs');
 const names=Object.keys(require('node:vm').runInNewContext(require('node:fs').readFileSync('sites-source/hankki-pair/dist/food.js','utf8')+'\nartwork'));
 run(async({p,$,tap,fr,stock,start,shot,frame,width})=>{
   let size;
-  for(const n of [0,1,4,13,40,100]){
+  for(const n of [0,1,4,12,13,40,100]){
     const ingredients=names.slice(0,n).map((name,j)=>({name,quantity:'',useBy:stamp(j===1?1:7)}));
     await start({ingredients,staples:[]});
     const actual=await frame();
     if(!size)size=actual;
     assert.deepEqual(actual,size);
     await expect($('.tile')).toHaveCount(n);
-    await expect($('.page')).toHaveCount(Math.ceil(n/9));
-    await expect($('.page').first().locator('.tile')).toHaveCount(Math.min(n,9));
+    await expect($('.page')).toHaveCount(Math.ceil(n/12));
+    await expect($('.page').first().locator('.tile')).toHaveCount(Math.min(n,12));
+    if(n){
+      await p.evaluate(()=>document.fonts.ready);
+      const issues=await $('.page').evaluateAll(pages=>pages.flatMap(page=>{
+        const tiles=[...page.children],first=tiles[0].getBoundingClientRect();
+        return tiles.flatMap((tile,i)=>{
+          const box=tile.getBoundingClientRect(),photo=tile.querySelector('.photo').getBoundingClientRect();
+          const name=tile.querySelector('b');
+          const col=i%4,row=Math.floor(i/4);
+          if(Math.abs(box.x-first.x-col*first.width)>1||Math.abs(box.y-first.y-row*first.height)>1)return ['position '+name.innerText];
+          if(Math.min(box.width,box.height)<44||photo.width>box.width*.8||photo.top<box.top-1)return ['size '+name.innerText];
+          if(name.scrollWidth>name.clientWidth+1||name.getBoundingClientRect().bottom>box.bottom+1)return ['label '+name.innerText];
+          return [];
+        });
+      }));
+      assert.deepEqual(issues,[]);
+    }
     if(!n){
       await shot('empty');await fr('add');
       await $('.query input').fill('직접 만든 동치미');await tap('.direct');await fr('details');await fr('save');
@@ -19,11 +35,15 @@ run(async({p,$,tap,fr,stock,start,shot,frame,width})=>{
     }
     if(n===100){
       assert.equal(await $('.cutout').count(),100);
-      await shot('hundred');await fr('pages');await tap('[data-page="11"]');
-      await expect($('.page').last()).toBeInViewport();await expect($('.page-no')).toHaveText('12 / 12');
+      await shot('hundred');await fr('pages');
+      await expect($('.jump')).toHaveCount(9);
+      await expect($('.jump').last()).toContainText(names.slice(96).join(' · '));
+      await tap('[data-page="8"]');
+      await expect($('.page').last()).toBeInViewport();await expect($('.page-no')).toHaveText('9 / 9');
       await shot('last');
-      await fr('search');await $('.query input').fill('사과');await tap('.look');
-      await expect($('.tile[aria-label^="사과 "]')).toBeInViewport();
+      await fr('search');await $('.query input').fill('새우');await tap('.look');
+      await expect($('.tile[aria-label^="새우 "]')).toBeInViewport();
+      await expect($('.page-no')).toHaveText('2 / 9');
       await fr('add');await $('.query input').fill('피스타치오');await tap('.direct');await fr('details');await fr('save');
       await expect($('#fridge-sheet [role=alert]')).toContainText('100개');
       assert.equal((await stock()).pantry.ingredients.length,100);
@@ -35,6 +55,9 @@ run(async({p,$,tap,fr,stock,start,shot,frame,width})=>{
     {name:'두부',addedAt:stamp(-3)},{name:'엄마가 보내주신 아주 긴 이름의 직접 만든 반찬',quantity:'한 통',place:'freezer'}
   ],staples:[]});
   await expect($('.tile').first()).toContainText('기한 지남');await expect($('.tile').nth(2)).toContainText('예상 내일까지');
+  await shot('dates');
+  assert(await $('.tile .attention').evaluateAll(labels=>labels.every(label=>
+    label.scrollWidth<=label.clientWidth+1&&label.getBoundingClientRect().bottom<=label.closest('.tile').getBoundingClientRect().bottom+1)));
   await tap('.tile');await expect($('#sheet-title')).toHaveText('재고 수정');await fr('close');
   await fr('filter');await tap('[data-filter="4"]');await expect($('.tile')).toHaveCount(2);
   await tap('.switch');await expect($('.feature-title h3')).toHaveText('토마토');await shot('tomato');
