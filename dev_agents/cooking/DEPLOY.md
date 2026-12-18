@@ -23,6 +23,15 @@
 
 검수 이력과 썸네일 이름은 기존 `/data/food-photos.sqlite` 안에 각각 `photo_review`와 `photo_labels`로 저장한다. 제외와 복원은 접속 중인 가족 앱에 전달한다. 오프라인에서는 마지막으로 받은 목록을 쓴다. 이전 버전으로 되돌리면 해당 버전은 이 목록을 읽지 않는다. `node verify-photo-admin.cjs`는 임시 DB에서만 제외·복원과 권한 분리를 시험한다.
 
+## 2026년 12월 18일 · Fly v51 · 미역국과 두부찌개 사진 생성 기준
+
+[운영 버전](https://our-table.fly.dev/hankki-release.txt) · [운영 검수](reviews/B-67.json) · [사진 비교 결과](reviews/B-67/2026-12-18-compare/verdicts.json)
+
+- 운영 커밋은 `6358f47c356e1b165546a5acf76c0a52f8bc6f28`이다. v50의 `429d587643f9761fe522538f719fa5088f756c3c`에서 lib의 dish-photo, soup-photo, photo-candidates 세 모듈만 바꿨다. 배포 시점 main은 `71e9b78a8445d9789a1344972c4d76b733cc01c8`이다. 냉장고 변경과 비교용 이미지는 제외했다.
+- 새 요청부터 소고기미역국은 미역이 잠기고 양지 조각이 흩어진 모습을, 된장 두부찌개는 선택한 B의 두부 입자와 국물 농도를 반영한다. 기존 사진과 캐시를 유지했다. 유료 생성 없이 모의 요청, 임시 DB와 두 브라우저로 관리자 생성·승인·복원을 확인했다.
+- 운영에서 로그인 설정과 상태, 서버 파일 9개와 홈 사진 35개를 확인했다. 예시 재료로 확인한 추천 네 장은 Chromium과 WebKit에서 검수본과 각각 일치했다. 정적 경로 166개 중 사용자 FAIL 사진에 연결된 10개와 미검수 126개는 남아 있다. 예시 추천에도 기존 된장국 사진이 보였다.
+- 도쿄의 머신 한 대와 암호화된 1GB `hankki_data`를 유지했다. v51 이미지는 `registry.fly.io/our-table:deployment-01MA432VJV0TP5T9SY2CGYNY80`이고 직전 v50 복구 이미지는 `registry.fly.io/our-table:deployment-01MA3FFH3EVTZ760DVHFSR8Y3D`이다.
+
 ## 2026년 12월 18일 · Fly v50 · 사진 생성 인증 복구
 
 - 운영의 만료된 이미지 API 키를 교체했다. v49와 같은 서버 이미지와 실행 커밋 `429d587643f9761fe522538f719fa5088f756c3c`를 유지했다. 기존 도쿄 머신의 상태 검사와 앱 버전, 로그인, 모델 조회를 확인했다. 키 값은 파일과 저장소에 남기지 않았다.
