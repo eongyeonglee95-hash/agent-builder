@@ -13,6 +13,8 @@
 - 로컬 검수 커밋을 `reviewed`, 운영 후보를 `sha`에 전체 SHA로 지정한다. `bash scripts/deploy.sh plan main "$sha" "$reviewed"`로 Dockerfile, fly.toml, 패키지, 서버와 실행 파일을 비교한다. 다르면 후보를 다시 검수한다. 예전 인자 없는 배포 스크립트는 사용하지 않는다.
 - 후보를 원격 main에 반영한 후 `bash scripts/deploy.sh deploy main "$sha" "$reviewed"`로 배포한다. 이미 같은 버전이면 `bash scripts/deploy.sh verify main "$sha"`만 실행한다. 커밋 표시와 상태, 로그인 설정, 공개 파일과 화면을 확인하고 카드에 기록한다.
 
+사진 생성 기준만 배포할 때는 현재 운영 커밋의 바로 다음 커밋으로 사진 모듈만 수정한다. 검수한 커밋을 main에 병합한 뒤 `plan`과 `deploy`에 `--photo-main "$main_sha"`를 붙인다. 배포 도구는 현재 운영 버전과 검수본의 부모가 일치하고, 세 사진 모듈 외에는 변경이 없고, 검수본이 지정한 main에 병합됐는지 확인한다. 세 모듈의 내용도 main과 같아야 한다. 배포 직전에 원격 main이 지정한 SHA와 같은지 다시 확인한다. 일반 배포에는 이 옵션을 쓰지 않는다.
+
 2026년 12월 16일 원격 개발 앱과 전용 1GB 볼륨을 삭제했다. Git 기록은 유지한다.
 
 ## 관리자 사진 검수 설정

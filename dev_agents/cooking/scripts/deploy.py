@@ -72,16 +72,36 @@ def remote_commit(branch):
     return remote[0]
 
 
-def run(action, branch, sha, reviewed=None):
+PHOTO_RULES = ("lib/dish-photo.mjs", "lib/photo-candidates.mjs", "lib/soup-photo.mjs")
+
+
+def photo_release(sha, main):
+    """Allow only an isolated child of the deployed version, merged into the pinned main."""
+    commit(main)
+    parents = git("show", "-s", "--format=%P", sha).decode().split()
+    require(len(parents) == 1, "사진 배포본은 현재 운영 커밋에서 직접 만드세요.")
+    base = parents[0]
+    require(git("merge-base", sha, main).decode().strip() == sha, "사진 배포본을 main에 병합하세요.")
+    changed = set(git("diff", "--no-renames", "--relative", "--name-only", "-z",
+                      base, sha, "--", ".").decode().split("\0")) - {""}
+    require(changed and changed.issubset(PHOTO_RULES), "사진 생성 기준 외의 변경이 있습니다.")
+    require(not git("diff", "--name-only", sha, main, "--", *PHOTO_RULES),
+            "사진 생성 기준이 main과 다릅니다.")
+    verify(base)
+    return main
+
+
+def run(action, branch, sha, reviewed=None, photo_main=None):
     require(branch == "main", "Fly에는 운영 main만 배포합니다.")
     commit(sha)
     if action == "verify":
-        require(not reviewed, "verify에는 확인할 커밋만 지정하세요.")
+        require(not reviewed and not photo_main, "verify에는 확인할 커밋만 지정하세요.")
         return verify(sha)
     require(action in ("plan", "deploy"), "알 수 없는 작업입니다.")
     require(reviewed, "로컬에서 검수한 커밋이 필요합니다.")
     require(not git("diff", "--name-only", commit(reviewed), sha, "--", *FILES),
             "운영 후보의 실행 파일이 로컬 검수본과 다릅니다.")
+    expected_main = photo_release(sha, photo_main) if photo_main else sha
     with tempfile.TemporaryDirectory(prefix="hankki-") as tmp:
         prepare(Path(tmp), sha)
         # Inspect the candidate, not a potentially different working copy. Keep review files out of Fly.
@@ -91,11 +111,11 @@ def run(action, branch, sha, reviewed=None):
             return
         fly = shutil.which("flyctl") or shutil.which("fly")
         require(fly, "Fly CLI를 먼저 준비하세요.")
-        require(remote_commit(branch) == sha, "원격 브랜치와 대상이 다릅니다. 변경 내용을 다시 확인하세요.")
+        require(remote_commit(branch) == expected_main, "원격 브랜치와 대상이 다릅니다. 변경 내용을 다시 확인하세요.")
         subprocess.run([fly, "deploy", "--app", APP, "--config", "fly.toml",
                         "--ha=false", "--remote-only"], cwd=tmp, check=True)
         verify(sha)
-        if remote_commit(branch) != sha:
+        if remote_commit(branch) != expected_main:
             print("배포 중 원격 브랜치가 변경됐습니다. 실제 반영된 버전은", sha, file=sys.stderr)
 
 
@@ -105,6 +125,7 @@ if __name__ == "__main__":
     parser.add_argument("branch", choices=["main"])
     parser.add_argument("sha")
     parser.add_argument("reviewed", nargs="?")
+    parser.add_argument("--photo-main", help="사진 생성 기준만 배포할 때 해당 커밋을 병합한 main 전체 SHA")
     try:
         run(**vars(parser.parse_args()))
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
