@@ -728,7 +728,7 @@
   }
   function homePhoto(item,history){
     const r=item.recipe,family=Meals.familyPhoto(r,history);
-    const src=family||window.FoodPhotos.homeSource(item.key,item.dish,thumbnail(r));
+    const src=family||window.FoodPhotos.homeSource(item.key,item.dish,thumbnail(r),r.id);
     const sample=!family&&src.startsWith('assets/')&&!src.startsWith('assets/market/');
     const caption=family?'우리 집 사진':sample?'AI 예시':'레시피 사진';
     const ingredient=r.ingredients.find(i=>window.FoodPhotos.preset('ingredient',i.name));
