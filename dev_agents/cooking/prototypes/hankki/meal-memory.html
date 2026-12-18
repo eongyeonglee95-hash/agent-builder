@@ -5,7 +5,7 @@
 :root{color-scheme:light;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;color:#21251e;background:#f5f5ef}
 *{box-sizing:border-box}body{margin:0}main{width:min(100%,660px);margin:auto;padding:28px clamp(16px,4vw,36px) 60px}
 a{color:#355d3d;text-underline-offset:4px}h1{font-size:clamp(27px,5vw,36px);letter-spacing:-.035em;margin:12px 0 0;line-height:1.35}
-.meta{margin:4px 0 24px;color:#555e50;font-size:14px}label,h2{font-size:18px;font-weight:700}h2{margin:0 0 8px}
+.meta a{display:inline-block}.meta{margin:4px 0 24px;color:#555e50;font-size:14px}label,h2{font-size:18px;font-weight:700}h2{margin:0 0 8px}
 textarea,button{font:inherit}textarea{display:block;width:100%;padding:10px 12px;background:white;border:1px solid #949c91;border-radius:9px;margin:6px 0;resize:vertical;color:inherit;min-height:80px}
 .submit{background:#355d3d;color:white;border:0;border-radius:8px;padding:9px 20px;font-weight:650;min-height:44px;cursor:pointer}
 form{margin:0 0 14px}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #68802c;outline-offset:3px}button:disabled{opacity:.55}
@@ -15,7 +15,7 @@ details{margin:12px 0}summary{cursor:pointer;color:#355d3d;font-weight:600;min-h
 #sources{margin:0;padding:0;list-style:none}#sources li{padding:8px 0;border-top:1px solid #d7dcd3;overflow-wrap:anywhere}#sources small{display:block;color:#565e51;white-space:pre-line}
 </style></head><body><main>
 <a href="/#home">우리집 한끼 개발기</a>
-<h1>식사 기록에 물어보기</h1><p class="meta">예시 가족 · 2026년 12월 15일 기준 · <a href="?household=new">첫 사용자로 보기</a></p>
+<h1>식사 기록에 물어보기</h1><p class="meta">예시 가족 · 2026년 12월 15일 기준 · <a href="?household=new">첫 사용자로 보기</a> · <a href="/#family">가족 입맛 설정</a></p>
 <form><label for="question">질문</label>
 <textarea id="question" required maxlength="500" rows="2">애가 맵다고 했던 닭 요리, 다음엔 어떻게 하기로 했더라?</textarea>
 <button class="submit">물어보기</button></form>
@@ -35,6 +35,10 @@ if(newHousehold){
   meta.firstChild.textContent='첫 사용자 · 등록한 레시피와 재료 없음 · ';
   link.href='/meal-memory';link.textContent='예시 가족으로 보기';input.value='날씨가 너무 덥다';
 }
+function savedDislikes(){
+  const state=JSON.parse(localStorage.getItem('today-table-mobile-v1') || 'null');
+  return [...new Set((state?.family?.members || []).flatMap(m=>m.dislikedIngredients || []))];
+}
 const result=document.querySelector('#result'),answer=document.querySelector('#answer'),evidence=document.querySelector('#evidence'),sources=document.querySelector('#sources');
 document.querySelector('.examples').addEventListener('click',e=>{
   if(!submit.disabled && e.target.matches('button')){input.value=e.target.textContent;form.requestSubmit();}
@@ -43,9 +47,14 @@ form.addEventListener('submit',async e=>{
   e.preventDefault();if(submit.disabled||!input.value.trim())return;
   submit.disabled=true;input.readOnly=true;result.hidden=false;sources.replaceChildren();evidence.hidden=true;evidence.open=false;answer.textContent='기록을 찾고 있어요…';
   try{
-    const res=await fetch('/api/meal-memory',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:input.value,household:newHousehold?'new':'fixture'})});
+    const dislikedIngredients=savedDislikes();
+    const res=await fetch('/api/meal-memory',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:input.value,household:newHousehold?'new':'fixture',dislikedIngredients})});
     if(!res.ok)throw new Error(String(res.status));
-    const data=await res.json();answer.textContent=data.answer;
+    const data=await res.json();
+    if(JSON.stringify(savedDislikes())!==JSON.stringify(dislikedIngredients)){
+      answer.textContent='가족 입맛이 바뀌었어요. 새 설정으로 다시 물어봐 주세요.';return;
+    }
+    answer.textContent=data.answer;
     for(const s of data.sources){
       const li=document.createElement('li'),heading=document.createElement('strong'),fields=document.createElement('small');
       heading.textContent=[s.date,s.title].filter(Boolean).join(' · ');

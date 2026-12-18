@@ -48,6 +48,9 @@ export function recipeAnswer(snapshot, question, now, searchHistory) {
   const exclusions = [...new Set(members.flatMap(m=>m.allergens))];
   const freeform = members.some(m=>str(m.note) && m.allergyStatus!=='none');
   const familySource = evidence('family','family:exclusions','가족 설정','#family',exclusions.join(', ') || '등록한 제외 재료 없음');
+  const disliked = family.ingredientList(members.flatMap(m=>m.dislikedIngredients));
+  familySource.fields[0].label='알레르기로 제외한 재료';
+  if (disliked.length) familySource.fields.push({label:'싫어하는 재료',value:disliked.join(', ')});
   const pantrySources = [
     evidence('pantry','pantry:ingredients','냉장고','#cabinet',stock.ingredients.map(i=>i.name + (i.useBy?' ('+i.useBy+'까지)':'')).join(', ') || '등록한 재료 없음'),
     evidence('pantry','pantry:staples','양념 찬장','#cabinet',stock.staples.join(', ') || '등록한 양념 없음')
@@ -75,7 +78,7 @@ export function recipeAnswer(snapshot, question, now, searchHistory) {
   if (named.length) selected=describe(named[0]);
   else if (recommendation) {
     const choices=recipes.map(describe).filter(c=>c.availability.total && c.availability.configured && !c.availability.missing.length &&
-      !c.policy.blocked && !c.ambiguous && !c.expired && (!timing.dueRequired || c.due.length));
+      !c.policy.blocked && !c.policy.disliked.length && !c.ambiguous && !c.expired && (!timing.dueRequired || c.due.length));
     choices.sort((a,b)=>b.due.length-a.due.length || a.recipe.title.localeCompare(b.recipe.title,'ko'));
     selected=choices[0];
     if (!selected) return {status:'missing',answer:'등록한 재료와 가족 설정으로 추천할 수 있는 저장 레시피를 찾지 못했어요.',sources:[...pantrySources,familySource]};
@@ -96,6 +99,7 @@ export function recipeAnswer(snapshot, question, now, searchHistory) {
       const conflicts=[...new Set(policy.conflicts.map(c=>c.allergen))];
       return {status:'found',answer:recipe.title+'에 들어 있는 '+conflicts.join(', ')+' 때문에 가족 설정에 따라 추천에서 제외해요.',sources};
     }
+    if (recommendation && policy.disliked.length) return {status:'found',answer:recipe.title+'에 가족이 싫어하는 재료가 들어 있어 이번 추천에서 뺐어요. 해당 재료 · '+policy.disliked.join(', '),sources};
     if (ambiguous) return {status:'partial',answer:recipe.title+' 재료 목록에 '+(names.join(', ') || '상세 재료 미입력')+' 항목이 있어요. '+(exclusions.length?exclusions.join(', ')+' 포함 여부는 ':'')+'상세 재료와 제품 표시를 확인해야 해요.',sources};
     if (!recommendation) lines.push('레시피 재료 목록 · '+(names.join(', ')||'미입력')+'. 제외 재료는 실제 제품 표시도 확인해 주세요.');
   }

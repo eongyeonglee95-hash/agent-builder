@@ -25,6 +25,7 @@
     for(const r of recipes){
       if(r.sample)continue;
       const review=F.assess(r,f);if(review.blocked){blockedCount++;continue;}
+      if(review.disliked.length)continue;
       const key=dishKey(r);if(!key)continue;
       const core=[...new Set((r.mainIngredients||r.ingredients.map(i=>i.name)).map(P.key).filter(k=>k&&!staples.has(k)))];
       const have=core.filter(k=>owned.has(k)),coverage=core.length?have.length/core.length:0;

@@ -52,7 +52,7 @@ export function retrieveMenus(saved, describe, question, weather, timing, requir
   for (const [recipes, origin] of [[saved,'저장한 레시피'], [publicRecipes(),'식품안전나라']]) {
     for (const recipe of recipes) {
       const item = describe(recipe);
-      if (item.policy.blocked || item.ambiguous || item.expired || !item.availability.total) continue;
+      if (item.policy.blocked || item.policy.disliked.length || item.ambiguous || item.expired || !item.availability.total) continue;
       const {have, missing, configured} = item.availability;
       const fit = weatherFit(recipe, weather);
       const ready = configured && !missing.length;

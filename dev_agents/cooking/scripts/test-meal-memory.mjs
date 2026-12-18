@@ -163,3 +163,36 @@ test('the AI receives only retrieved menu candidates, and changed household data
   concurrentEdit=true;
   await assert.rejects(memory.ask(store,'너무 덥다',now),/memory_changed/);
 });
+
+test('disliked ingredients filter public and saved menu candidates, including pantry alternatives, while meal records stay searchable', async () => {
+  const {Store}=await import('../lib/store.mjs');
+  const {planQuestion}=await import('../lib/meal-memory.mjs');
+  const {default:family}=await import('../mobile/family.js');
+  const {default:recommendations}=await import('../mobile/recommendations.js');
+  const store=new Store(':memory:');
+  const eggplant={id:'mine',title:'가지냉국',ingredients:[{name:'구운 가지'}],steps:[]};
+  const people={members:[{id:'me',dislikedIngredients:['가지','계란']},{id:'other'}]};
+  try {
+    const sources=q=>planQuestion(store,q,now);
+    const hot='날씨가 너무 덥다';
+    assert.ok(sources(hot).menu.menus.some(m=>m.recipe.id==='fsk-678'));
+    store.write('recipes',0,[eggplant]);
+    store.write('pantry',0,{ingredients:[{name:'구운 가지'}]});
+    store.write('entries',0,[{...note,title:'가지냉국'}]);
+    store.write('family',0,people);
+    const menu=sources(hot).menu;
+    assert.ok(menu.menus.length && menu.menus.every(m=>m.recipe.id!=='fsk-678' && m.recipe.id!=='mine'));
+    assert.ok(!menu.readyAlternative);
+    assert.ok(menu.sources.some(s=>s.fields.some(f=>f.label==='싫어하는 재료' && f.value.includes('가지'))));
+    assert.match(sources('가지냉국 추천해?').direct.answer,/싫어하는 재료/);
+    assert.equal(sources('지난번 가지냉국은 어땠지?').records[0].id,note.id);
+    assert.deepEqual(recommendations.rank({recipes:[eggplant],family:people}).items,[]);
+    assert.equal(family.assess(eggplant,people).blocked,false);
+    assert.deepEqual(family.assess(eggplant,people,['other']).disliked,[]);
+    assert.deepEqual(family.assess({ingredients:[{name:'달걀'}]},people).disliked,['계란']);
+    assert.deepEqual(family.assess({ingredients:[],steps:[{text:'가지는 얇게 썬다.'}]},people).disliked,['가지']);
+    assert.deepEqual(family.assess({ingredients:[{name:'가자미'}]},people).disliked,[]);
+    store.write('family',1,{members:[{id:'me',dislikedIngredients:[]}]});
+    assert.equal(sources(hot).menu.menus[0].recipe.id,'mine');
+  } finally {store.close();}
+});
