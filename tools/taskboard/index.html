@@ -172,6 +172,9 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;back
 .answer-case{padding:0 0 15px}.answer-case+.answer-case{border-top:1px dashed var(--line);padding-top:12px}.answer-context{font-weight:650}.answer-copy{white-space:pre-line;overflow-wrap:anywhere;line-height:1.6;margin:6px 0}
 .verdicts button[aria-pressed=true]{font-weight:700;border:2px solid currentColor}.verdicts button[data-verdict=pass][aria-pressed=true]{background:#e1f5e8;color:#155a36}
 .verdicts button[data-verdict=fail][aria-pressed=true]{background:#ffe8e7;color:#8c2926}.answer-tools button:disabled,.verdicts button:disabled{cursor:default;opacity:.6}
+.feedback-fields{margin-top:10px}.feedback-fields label{display:block;font-weight:600;font-size:14px}
+.feedback-fields textarea{width:100%;min-height:68px;padding:9px 10px;font:inherit;line-height:1.45;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;resize:vertical}
+.feedback-fields .btn{margin-top:6px;min-height:44px}.feedback-fields .btn:disabled{opacity:.55;cursor:default}
 </style>
 </head>
 <body>
@@ -323,6 +326,32 @@ function aggregatePage(data,assignee,project){
 
 // ---------- 카드 자세히 ----------
 
+function feedbackForm(item,review,task,locked){
+  const id=item.id, saved=review.checked?.[id], previous=review.feedback?.[id]?.reason||'';
+  const verdict=saved===true?'pass':saved===false?'fail':'';
+  const key=JSON.stringify(['answer-feedback',cache.cur.dir,task.id,review.revision,id]);
+  const draft=locked?null:JSON.parse(sessionStorage.getItem(key)||'null');
+  const choice=draft?.choice||verdict, reason=draft?.reason??previous;
+  const changed=choice!==verdict||reason.trim()!==previous;
+  const buttons=['pass','fail'].map(mark=>`<button type="button" data-verdict="${mark}" aria-label="${esc(item.questionId+'번 '+item.context+' '+mark.toUpperCase())}" aria-pressed="${choice===mark}" ${locked?'disabled':''}>${mark.toUpperCase()}</button>`).join('');
+  return `<form class="answer-feedback" data-answer-id="${esc(id)}" data-key="${esc(key)}" data-saved="${verdict}" data-choice="${esc(choice)}" data-has-reason="${Boolean(previous)}">
+    <div class="verdicts">${buttons}</div>
+    <div class="feedback-fields" ${choice?'':'hidden'}>
+      <label for="reason-${esc(id)}">판정 사유</label>
+      <textarea id="reason-${esc(id)}" rows="2" maxlength="1200" required ${locked?'readonly':''} placeholder="어떤 점이 좋았거나 아쉬웠나요?">${esc(reason)}</textarea>
+      ${locked?'':`<button class="btn primary" type="submit" ${choice&&reason.trim()&&changed?'':'disabled'}>${previous?'수정 제출':'피드백 제출'}</button>`}
+    </div></form>`;
+}
+function updateFeedbackDraft(form){
+  const reason=form.querySelector('textarea').value, choice=form.dataset.choice;
+  const previous=cache.cur.reviews[openTask].feedback?.[form.dataset.answerId]?.reason||'';
+  const changed=choice!==form.dataset.saved||reason.trim()!==previous;
+  if(changed)sessionStorage.setItem(form.dataset.key,JSON.stringify({choice,reason}));
+  else sessionStorage.removeItem(form.dataset.key);
+  form.querySelector('.feedback-fields').hidden=!choice;
+  form.querySelector('[type=submit]').disabled=!(choice&&reason.trim()&&changed);
+  for(const button of form.querySelectorAll('[data-verdict]'))button.setAttribute('aria-pressed',String(button.dataset.verdict===choice));
+}
 function answerReviewHTML(review,task,shots){
   const groups=new Map(), saved=review.checked||{};
   for(const item of review.checks){
@@ -332,6 +361,7 @@ function answerReviewHTML(review,task,shots){
   const state=id=>saved[id]===true?'PASS':saved[id]===false?'FAIL':'미판정';
   const total=review.checks.length, pass=review.checks.filter(c=>saved[c.id]===true).length;
   const fail=review.checks.filter(c=>saved[c.id]===false).length, pending=total-pass-fail;
+  const missingReasons=review.checks.filter(c=>typeof saved[c.id]==='boolean'&&!review.feedback?.[c.id]?.reason).length;
   const firstPending=review.checks.find(c=>state(c.id)==='미판정')?.questionId;
   const prior=document.querySelector('.answer-list');
   const openIds=prior?.dataset.revision===review.revision
@@ -339,8 +369,7 @@ function answerReviewHTML(review,task,shots){
   const locked=task.stage==='done'||task.stage==='archive';
   const rows=[...groups].map(([number,cases])=>{
     const casesHTML=cases.map(c=>{
-      const buttons=['PASS','FAIL'].map(mark=>`<button type="button" data-verdict="${mark.toLowerCase()}" data-answer-id="${esc(c.id)}" aria-label="${esc(number+'번 '+c.context+' '+mark)}" aria-pressed="${state(c.id)===mark}" ${locked?'disabled':''}>${mark}</button>`).join('');
-      return `<div class="answer-case"><p class="answer-context">${esc(c.context)}</p><p class="answer-copy">${esc(c.answer)}</p>${c.sources.length?`<p class="source-line">근거 · ${c.sources.map(s=>esc(s.title)).join(' · ')}</p>`:''}<div class="verdicts">${buttons}</div></div>`;
+      return `<div class="answer-case"><p class="answer-context">${esc(c.context)}</p><p class="answer-copy">${esc(c.answer)}</p>${c.sources.length?`<p class="source-line">근거 · ${c.sources.map(s=>esc(s.title)).join(' · ')}</p>`:''}${feedbackForm(c,review,task,locked)}</div>`;
     }).join('');
     const states=cases.map(c=>state(c.id)),summary=states.every(s=>s===states[0])?states[0]:states.join(' / ');
     return `<details class="answer-item" data-question="${esc(number)}" ${openIds.has(number)?'open':''}><summary>${esc(number)}. ${esc(cases[0].label)}<small>${cases.length>1?cases.length+'개 답변 · ':''}${summary}</small></summary>${casesHTML}</details>`;
@@ -348,32 +377,50 @@ function answerReviewHTML(review,task,shots){
   return `<section class="answer-list" aria-label="질문과 실제 답변" data-revision="${esc(review.revision)}"><p>${esc(review.summary)}</p>
     <p class="review-counts" role="status">질문 ${groups.size}개 · 답변 ${total}개<br>PASS ${pass} · FAIL ${fail} · 미판정 ${pending}</p>
     <progress value="${pass+fail}" max="${total}" aria-label="답변 판정 진행률"></progress>
-    <div class="answer-tools"><button type="button" data-review-jump="pending" ${pending?'':'disabled'}>미판정 이어보기</button><button type="button" data-review-jump="fail" ${fail?'':'disabled'}>FAIL 보기</button></div>${rows}
-    <button class="btn primary review-complete" data-review-complete ${locked||review.blocked||pass!==total?'disabled':''}>${task.stage==='done'?'확인 완료됨':'모두 PASS · 확인 완료'}</button>
+    <div class="answer-tools"><button type="button" data-review-jump="pending" ${pending?'':'disabled'}>미판정 이어보기</button><button type="button" data-review-jump="fail" ${fail?'':'disabled'}>FAIL 보기</button>${missingReasons?`<button type="button" data-review-jump="reason">사유 추가 · ${missingReasons}개</button>`:''}</div>${rows}
+    <button class="btn primary review-complete" data-review-complete ${locked||review.blocked||pass!==total||missingReasons?'disabled':''}>${task.stage==='done'?'확인 완료됨':'모두 PASS · 확인 완료'}</button>
     <details><summary>개발기 검수 기록</summary><p class="review-meta">${esc(review.environment)}</p><ul>${(review.findings||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><div class="review-shots">${shots}</div></details></section>`;
 }
+document.addEventListener('input',event=>{
+  if(event.target.matches('.answer-feedback textarea'))updateFeedbackDraft(event.target.form);
+});
+document.addEventListener('submit',event=>{
+  const form=event.target.closest('.answer-feedback');
+  if(!form)return;
+  event.preventDefault();
+  const reason=form.querySelector('textarea').value.trim(),choice=form.dataset.choice;
+  if(reviewBusy||!reason||!choice)return;
+  form.querySelectorAll('button,textarea').forEach(control=>{control.disabled=true});
+  saveReview({checkId:form.dataset.answerId,checked:choice==='pass',reason},()=>sessionStorage.removeItem(form.dataset.key));
+});
 document.addEventListener('click',event=>{
   const vote=event.target.closest('[data-verdict]');
-  if(vote && !reviewBusy){
-    document.querySelectorAll('[data-verdict],[data-review-jump]').forEach(button=>{button.disabled=true});
-    saveReview({checkId:vote.dataset.answerId,checked:vote.dataset.verdict==='pass'});
+  if(vote){
+    const form=vote.form;
+    form.dataset.choice=vote.dataset.verdict;
+    updateFeedbackDraft(form);
+    form.querySelector('textarea').focus();
   }
   const jump=event.target.closest('[data-review-jump]');
   if(jump){
-    const selector=jump.dataset.reviewJump==='fail'?'[data-verdict=fail][aria-pressed=true]':'.verdicts:not(:has([aria-pressed=true]))';
-    const match=document.querySelector('.answer-item '+selector);
+    const selectors={fail:'[data-saved="fail"]',pending:'[data-saved=""]',reason:'[data-has-reason="false"]:not([data-saved=""])'};
+    const match=document.querySelector('.answer-feedback'+selectors[jump.dataset.reviewJump]);
     if(match){
       const item=match.closest('.answer-item'),answer=match.closest('.answer-case');
       item.open=true;
-      answer.querySelector('button').focus({preventScroll:true});
-      (answer===item.querySelector('.answer-case')?item:answer).scrollIntoView({block:'start'});
+      if(jump.dataset.reviewJump==='reason'){
+        match.querySelector('textarea').focus();
+      }else{
+        answer.querySelector('button').focus({preventScroll:true});
+        (answer===item.querySelector('.answer-case')?item:answer).scrollIntoView({block:'start'});
+      }
     }
   }
 });
 
 function reviewHTML(a,t){const r=a.reviews?.[t.id];if(!r)return '';const shots=(r.screenshots||[]).map(x=>{const url='/review-assets/'+encodeURIComponent(a.dir)+'/'+x.file.split('/').map(encodeURIComponent).join('/');return `<figure><a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="${esc(x.caption)}" loading="lazy"></a><figcaption>${esc(x.caption)}</figcaption></figure>`}).join('');if(r.format==='answer-list')return answerReviewHTML(r,t,shots);if(t.stage==='archive')return `<section class="review-section"><h4>당시 검수 기록</h4><p class="review-meta">${esc(r.reviewedAt)} · ${esc(r.environment)}</p><p class="review-summary">${esc(r.summary)}</p><div class="review-shots">${shots}</div></section>`;const complete=!r.blocked&&r.checks?.length&&r.checks.every(c=>r.checked?.[c.id]);return `<section class="review-section"><h4>검수 사항</h4><p class="review-meta">${esc(r.reviewer)} · ${esc(r.reviewedAt)}<br>${esc(r.environment)}</p><p class="review-summary ${r.blocked?'review-blocked':''}">${esc(r.summary)}</p><div class="review-shots">${shots}</div><ul class="review-findings">${(r.findings||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><h4>직접 확인해 주세요</h4>${(r.checks||[]).map(c=>`<label class="review-check"><input type="checkbox" data-review-check="${esc(c.id)}" ${r.checked?.[c.id]?'checked':''} ${t.stage==='done'?'disabled':''}><span>${esc(c.label)}</span></label>`).join('')}<button class="btn primary review-complete" data-review-complete ${!complete||t.stage==='done'?'disabled':''}>${t.stage==='done'?'확인 완료됨':'확인 완료 · 완료로 옮기기'}</button></section>`}
 let reviewBusy=false;
-async function saveReview(input){if(reviewBusy)return;reviewBusy=true;const r=cache.cur.reviews?.[openTask];try{const res=await fetch(`/api/agents/${encodeURIComponent(cache.cur.dir)}/reviews/${encodeURIComponent(openTask)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({revision:r.revision,...input})});if(!res.ok)throw Error();toast(input.action==='complete'?'확인 완료로 옮겼어요':'확인 내용을 저장했어요');await load(true);}catch{toast('저장하지 못했어요. 최신 검수 내용을 다시 확인해 주세요.');await load(true)}finally{reviewBusy=false}}
+async function saveReview(input,onSaved){if(reviewBusy)return;reviewBusy=true;const r=cache.cur.reviews?.[openTask];try{const res=await fetch(`/api/agents/${encodeURIComponent(cache.cur.dir)}/reviews/${encodeURIComponent(openTask)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({revision:r.revision,...input})});if(!res.ok)throw Error();onSaved?.();toast(input.action==='complete'?'확인 완료로 옮겼어요':input.reason?'피드백을 제출했어요':'확인 내용을 저장했어요');await load(true);}catch{toast('저장하지 못했어요. 최신 검수 내용을 다시 확인해 주세요.');await load(true)}finally{reviewBusy=false}}
 document.addEventListener('change',e=>{if(e.target.matches('[data-review-check]'))saveReview({checkId:e.target.dataset.reviewCheck,checked:e.target.checked})});
 function openDrawer(id){
   const a=cache.cur,t=[...(a.tasks?.tasks||[]),...(a.tasks?.mine||[]),...(a.tasks?.archive||[])].find(x=>x.id===id);if(!t)return closeDrawer();openTask=id;

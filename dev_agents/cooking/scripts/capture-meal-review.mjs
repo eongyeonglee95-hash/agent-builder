@@ -65,6 +65,28 @@ async function ask(question, context) {
     return {context:label,answer:data.answer,status:data.status,sources:data.sources.map(s=>({id:s.id,title:s.title}))};
   }
 }
+// Print reviewed examples for the next iteration. A replay leaves the user's verdict untouched.
+if (process.argv.includes('--feedback') || process.argv.includes('--recheck-feedback')) {
+  const port=Number(process.env.BOARD_PORT||4176);
+  assert.ok(Number.isInteger(port) && port>0 && port<=65535);
+  const res=await fetch('http://127.0.0.1:'+port+'/api/agents/cooking');
+  if (!res.ok) throw Error('칸반에서 D-3 피드백을 읽지 못했어요.');
+  const review=(await res.json()).reviews['D-3'];
+  const submitted=Object.entries(review.feedback||{}).sort(([,a],[,b])=>a.verdict.localeCompare(b.verdict));
+  const cases=[];
+  for(const [id,feedback] of submitted){
+    const result={id,...feedback};
+    if(process.argv.includes('--recheck-feedback')){
+      const context=Object.keys(contexts).find(k=>contexts[k].label===feedback.context);
+      if(!context)throw Error('다시 실행할 냉장고 조건을 확인해 주세요. '+id);
+      result.newAnswer=(await ask(feedback.question,context)).answer;
+    }
+    cases.push(result);
+  }
+  const missingReasons=Object.keys(review.checked).length-cases.length;
+  console.log(JSON.stringify({revision:review.revision,missingReasons,cases},null,2));
+  process.exit(0);
+}
 const checks=[];
 for(const [i,[label,...cases]] of questions.entries()){
   const questionId=String(i+1).padStart(2,'0');
@@ -78,7 +100,7 @@ console.log(JSON.stringify({
   format:'answer-list',revision:'meal-'+digest,reviewedAt:new Date().toISOString(),reviewer:'Codex',
   environment:'개발기 · Qwen3-4B · 가상 가족 · 식사 기준일 2026-12-15',
   url:'http://127.0.0.1:4197/meal-memory',blocked:false,
-  summary:'냉장고와 입맛 조건별로 실제 답변을 읽고 PASS 또는 FAIL을 골라 주세요.',
+  summary:'답변마다 PASS 또는 FAIL을 고르고, 좋았거나 아쉬운 점을 적어 제출해 주세요.',
   findings:['첫 사용자는 냉장고와 찬장이 비어 있어요. 두부만 등록한 집과 예시 가족은 같은 날짜의 가상 자료를 써요.'],
   screenshots:[],checks
 },null,2));
