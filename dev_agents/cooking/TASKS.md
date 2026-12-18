@@ -9,6 +9,8 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 
 | # | 할 일 | 담당 | 상태 | 건드리는 파일 | 단계 |
 |---|---|---|---|---|---|
+| A-5 | 요리 이름을 잊어도 우리 집 기록을 찾아 답하기 | Codex | 확인해 주세요 | lib/meal-memory.mjs · lib/recipe-memory.mjs · server.mjs · prototypes/hankki · reviews/A-5* | ✓ SQLite 식사 메모·저장 레시피·냉장고·가족 설정 연결 → ✓ 제외 재료·기한·수정·삭제와 가상 질문 30개 검증 → ✓ [개발기에서 질문과 출처 확인](http://127.0.0.1:4197/meal-memory) → 실제 표현으로 질문해 보기. 운영 모델·비용·가족 기록 처리 범위 결정 후 별도 배포 |
+| D-3 | 식사 기록 검색 결과를 30문제로 비교하기 | Codex | 테스트 | scripts/eval-meal-memory.mjs · docs/meal-memory-evaluation.md | ✓ 같은 가상 자료로 요리명 일치 검색과 개발기 비교 → ✓ 필요한 근거 26/26, 기록 없는 질문 4/4 → 실제 가족이 새로 작성한 질문과 운영 후보 모델 비교 |
 | B-62 | 사진 검수 · 피드백으로 다시 만들고 비교 후 적용 | Codex | 확인해 주세요 | lib/ · server.mjs · mobile/ · scripts/deploy.py · Dockerfile · verify-photo* · PHOTO_GUIDE.md · DEPLOY.md · docs/home-photos/ · reviews/B-62* | ✓ 임시 DB에서 제외·재생성·승인·복원 시험 → ✓ [운영 v49](https://our-table.fly.dev/admin/photos?photo=be2c15a8b3aa08fc7fb90ded186969d56f2d39e7b83740d49b49a62be9712256) 배포와 마늘 대체 사진 제거 → ✓ [Stitch 비교 예시](https://stitch.google.com/projects/747046202736251583?node-id=node_5470490237800361351) → ✓ v50 인증 복구와 닭갈비볶음면 후보 생성 → ✓ 네 크기 검수 후 비공개 유지(AI FAIL) → 휴대폰에서 비교 확인 |
 | B-60 | 오늘 한끼 · 관리자 전용 사진 검수와 품질 제외 | Codex | 확인해 주세요 | server.mjs · lib/ · mobile/ · verify-photo-admin* · PHOTO_GUIDE.md · DEPLOY.md · reviews/B-60* | ✓ 전체 사진과 사용처 집계 → ✓ 관리자 인증과 품질 제외·복원 → ✓ 가족 화면 반영과 권한 검사 → ✓ [Stitch 예시](https://stitch.google.com/projects/747046202736251583?node-id=node_10112141138206329030) 동기화 → ✓ [운영 v48 사진 검수](https://our-table.fly.dev/admin/photos) · [502장 로딩과 권한 확인](reviews/B-60.json) → 관리자 실기기 확인 |
 | B-58 | 오늘 한끼 · 생성 기준 공유와 실제 추천 사진 점검 | Codex | 확인해 주세요 | AGENTS.md · CLAUDE.md · PHOTO_GUIDE.md · PLAN.md · DEPLOY.md · README.md · lib/dish-photo.mjs · scripts/ · package.json · verify-thumbnails.mjs · docs/home-photos/ · reviews/B-58* | ✓ 메인·서버 생성 기준 공유 → ✓ [사진 출처 검사](PHOTO_GUIDE.md#photo-audit)와 로컬 검수 → ✓ [운영 v47](https://our-table.fly.dev/#home)에 [69ba8a7](https://github.com/eongyeonglee95-hash/agent-builder/commit/69ba8a7e32138883ce9925404f0a6eec38ff19d6) 배포 · [추천 화면 검수](reviews/B-58.json) → 기존 FAIL 사진 3장 연결 10개 · 미검수 126개 · 휴대폰 확인 |
@@ -84,7 +86,6 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 ### A. 기능
 | # | 할 일 | 담당 | 메모 |
 |---|---|---|---|
-| A-5 | "뭐 해 먹지?" 물으면 레시피·냉장고·지난 요리 기록에서 찾아 근거와 같이 답하기 (RAG) | Codex 추천 | B-38의 좋아요·패스는 이 브라우저 안에서만 추천에 반영한다. RAG는 아직 연결하지 않았다. 기존 SQLite로 시작하고 D-3의 시험 문제로 검증한다. 직접 쓴 기록·이용 가능한 레시피만 검색하고 출처·메모 날짜를 표시한다. 등록한 제외 재료는 규칙으로 먼저 거르고, 재료 정보가 부족하면 확인 필요로 남긴다. 근거가 없으면 추측하지 않는다. 수정·삭제한 기록은 검색에도 반영한다 |
 
 ### B. 디자인·사용성
 | # | 할 일 | 담당 | 메모 |
@@ -107,7 +108,6 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 | D-13 | 오늘 한끼에서 React 도입 효과 비교하기 | [프론트엔드 개발 계획](PLAN.md#frontend) · 기존 웹앱으로 메뉴 선택부터 식사 기록까지 먼저 점검한다. 여러 화면의 상태를 반복해서 고치는 문제가 생기면 오늘 한끼만 로컬에서 비교한다. |
 | D-6 | 컬리·SSG 주문 캡처와 이마트 영수증을 더 정확하게 읽기 (옛 A-9) | 12/11 사용자: 지금도 잘 읽어요(A-10 확인 때 사진 5장에서 18개). 나중에 검증할 때 C-1과 같이 틀린 품목을 모아 고쳐요. |
 | D-2 | 앱스토어 앱을 만들면 비밀번호를 휴대폰에만 두는 컬리 연결 다시 보기 | 지금 웹 앱은 서버를 거쳐야 해서 미뤄 뒀어요. |
-| D-3 | RAG가 지난 요리 기록을 제대로 반영하는지 비교하기 | Codex · ✓ [시험 문제 30개와 채점 방법](docs/rag-questions.md) 작성 → ✓ 가상 자료와 문항별 근거 대조(근거 있음 26개, 해당 기록 없음 4개) → A-5 구현 후 기존 DB와 RAG의 검색·답변 정확도, 응답 시간, 호출 비용 비교. 실제 성능은 아직 측정하지 않았다 |
 
 ## 순서
 A-16 → A-17 → D-16 → B-2 → A-13 → A-14 → A-15 → A-5 → B-3 → B-11 → D-6 → D-2 → D-3 → D-4 → D-7 → D-8
