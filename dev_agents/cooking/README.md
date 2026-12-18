@@ -7,6 +7,8 @@ PLUS US 요리 Agent 실습 폴더. 집·회사 어디서든 이어서 작업할
 
 [우리집 한끼 서비스 고도화 가이드](SERVICE_GUIDE.md)에서 레시피 개인화 원칙과 가족 공유 범위, 개발 순서, 외부 베타 전 점검·복구 방법을 확인한다. 현재 한 가족용 서버는 [배포 가이드](DEPLOY.md)를 따른다.
 
+[개발기에서 식사 기록에 물어보기](http://127.0.0.1:4197/meal-memory)에서는 요리 이름을 잊어도 가족 메모를 찾고, 냉장고 재료로 만들 저장 레시피를 고를 수 있다. [실행 방법과 API](docs/meal-memory.md)를 함께 본다. [가상 기록 30문제의 답](docs/meal-memory-evaluation.md)에서 이번에 확인한 범위를 볼 수 있다.
+
 [오늘 한끼 사진 규약](PHOTO_GUIDE.md)에서 가족 사진을 고르는 순서와 검수 방법을 확인한다.
 
 **[운영 앱](https://our-table.fly.dev/#home)** · [로컬 예시](http://127.0.0.1:4197/#home) · [추천 다섯 화면 비교](reviews/B-51/2026-12-16-fly-v44/stitch-row.png) · [B-51 검수](http://127.0.0.1:4176/#/agent/cooking?tab=tasks&open=B-51)

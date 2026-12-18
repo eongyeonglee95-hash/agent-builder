@@ -3,6 +3,32 @@
   const ALLERGENS=['대두','밀','우유','달걀','땅콩','호두','잣','기타 견과류','참깨','새우','게','생선','조개류','오징어','메밀','복숭아','토마토','돼지고기','닭고기','쇠고기','아황산류'];
   const AVATARS={bob:'단발',glasses:'동그란 안경',curls:'곱슬머리',buns:'양갈래',grandma:'할머니',grandpa:'할아버지',knot:'올림머리',cap:'야구 모자'};
   const empty=()=>({members:[],maxMinutes:30,equipment:'전체',preferences:[],example:false});
+  function ingredientList(value){
+    const items=typeof value==='string'?value.split(/[,，、\n]/):Array.isArray(value)?value:[];
+    return [...new Set(items.filter(i=>typeof i==='string').map(i=>i.trim().normalize('NFKC')).filter(Boolean))];
+  }
+  function dislikedIn(recipe,members,questionDislikes){
+    const dislikes=ingredientList([...members.flatMap(m=>m.dislikedIngredients||[]),...questionDislikes]);
+    if(!dislikes.length)return [];
+    const pantry=root?.TablePantry||(typeof require==='function'?require('./pantry.js'):null);
+    const names=new Set();
+    for(const i of recipe.ingredients||[]){
+      const name=String(i?.name||'');
+      for(const part of [name,...name.split(/[\s(),·/]+/)]){
+        const key=pantry.key(part);
+        if(key)names.add(key);
+      }
+    }
+    // Some imported recipes name a main ingredient only in the cooking steps.
+    for(const step of recipe.steps||[]){
+      const text=typeof step==='string'?step:step?.text||'';
+      for(const word of text.match(/[가-힣]+/g)||[]){
+        names.add(pantry.key(word));
+        names.add(pantry.key(word.replace(/(?:으로|에는|은|는|이|가|을|를|와|과|에|로|도)$/,'')));
+      }
+    }
+    return dislikes.filter(i=>names.has(pantry.key(i)));
+  }
   function normalize(input){
     if(!input || !Array.isArray(input.members))return empty();
     const members=input.members.filter(m=>m&&typeof m==='object'&&!Array.isArray(m)).slice(0,8).map((m,i)=>({
@@ -13,6 +39,7 @@
       age:m.age===''||m.age==null?null:Math.max(0,Math.min(m.kind==='child'?17:100,Number(m.age)||0)),
       allergens:Array.isArray(m.allergens)?m.allergens.filter(a=>ALLERGENS.includes(a)):[],
       allergyStatus:['unknown','none','specified'].includes(m.allergyStatus)?m.allergyStatus:'unknown',
+      dislikedIngredients:ingredientList(m.dislikedIngredients),
       note:String(m.note||'').slice(0,500)
     }));
     return {
@@ -40,7 +67,7 @@
     for(const a of contains)check.delete(a);
     return {contains:[...contains],check:[...check],complete:false};
   }
-  function assess(r,family,selected=[]){
+  function assess(r,family,selected=[],questionDislikes=[]){
     const f=normalize(family),members=f.members.filter(m=>!selected.length||selected.includes(m.id)),s=signals(r);
     const conflicts=[],checks=[];
     for(const m of members)for(const a of m.allergens){
@@ -48,7 +75,7 @@
       if(group.some(x=>s.contains.includes(x)))conflicts.push({name:m.name,allergen:a});
       else checks.push({name:m.name,allergen:a,reason:group.some(x=>s.check.includes(x))?'양념 제품 확인':'전체 재료·제품 표시 확인'});
     }
-    return {members,conflicts,checks,signals:s,blocked:conflicts.length>0,unknown:members.length===0||members.some(m=>m.allergyStatus==='unknown'),label:conflicts.length?'피할 재료 포함':members.some(m=>m.allergens.length)?'원문·제품 표시 확인':members.length?'재료 확인 필요':'가족 입맛 아직 안 적음'};
+    return {members,conflicts,checks,disliked:dislikedIn(r,members,questionDislikes),signals:s,blocked:conflicts.length>0,unknown:members.length===0||members.some(m=>m.allergyStatus==='unknown'),label:conflicts.length?'피할 재료 포함':members.some(m=>m.allergens.length)?'원문·제품 표시 확인':members.length?'재료 확인 필요':'가족 입맛 아직 안 적음'};
   }
   function reasons(r,family){
     const f=normalize(family),result=[];
@@ -57,7 +84,7 @@
     if(r.sauceSeparate)result.push('양념장을 따로 곁들여요');
     return result.length?result:[r.external?'원문 조리법을 비교해 보세요':'재료와 만드는 방법을 살펴보세요'];
   }
-  const api={ALLERGENS,AVATARS,empty,normalize,signals,assess,reasons};
+  const api={ALLERGENS,AVATARS,empty,ingredientList,normalize,signals,assess,reasons};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.TableFamily=api;
 })(typeof window==='undefined'?null:window);

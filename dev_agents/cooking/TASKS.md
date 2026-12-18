@@ -9,6 +9,8 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 
 | # | 할 일 | 담당 | 상태 | 건드리는 파일 | 단계 |
 |---|---|---|---|---|---|
+| A-5 | 요리 이름을 잊어도 우리 집 기록을 찾아 답하기 | Codex | 확인해 주세요 | lib/meal-memory.mjs · lib/recipe-memory.mjs · server.mjs · prototypes/hankki · reviews/A-5* | ✓ SQLite 식사 메모·저장 레시피·냉장고·가족 설정 연결 → ✓ 제외 재료·기한·수정·삭제와 가상 질문 30개 검증 → ✓ [첫 사용자 메뉴 추천](http://127.0.0.1:4197/meal-memory?household=new) · 공개 레시피 400개에서 더위·비 조건 검색, AI 선택과 조리일 기한 확인 → ✓ [가족별 싫어하는 재료](http://127.0.0.1:4197/#family) 저장·삭제와 AI 추천 변경 확인 → ✓ 질문에서 말한 싫은 재료도 이번 추천·대안에서 제외 → ✓ 재료 미등록·일부 등록·있는 재료만 요청 구분, D-3에서 답변 판정 → ✓ [개발기에서 질문과 출처 확인](http://127.0.0.1:4197/meal-memory) → 실제 표현으로 질문해 보기. 운영 모델·비용·가족 기록 처리 범위 결정 후 별도 배포 |
+| D-3 | 한끼 답변 검수 · 생활 질문 30개 | Codex | 확인해 주세요 | scripts/capture-meal-review.mjs · reviews/D-3.json · docs/meal-memory-evaluation.md | ✓ 기존 30문제 필수 근거 26/26, 기록 없음 4/4 → ✓ 개발기 생활 질문 30개·냉장고와 입맛별 실제 답변 38개 수집 → ✓ 판정과 사유 제출·수정, 기존 판정에 사유 추가 → 사용자 피드백 제출 → FAIL 사유로 수정하고 PASS 사유까지 같은 조건에서 재검수 |
 | B-67 | 오늘 한끼 · 미역국과 두부찌개 사진 생성 기준 | Codex | 확인해 주세요 | lib/{soup-photo,dish-photo,photo-candidates}.mjs · scripts/{home-photo,nano-banana}.mjs · package.json · verify-nano-banana.mjs · docs/home-photos/ · reviews/B-67* · PHOTO_GUIDE.md · scripts/deploy.py · DEPLOY.md | ✓ [원본 5장·홈 20장 검수](reviews/B-67/2026-12-18-compare/verdicts.json) → ✓ [미역국 둘 다 제외, 두부찌개 B 선호](http://127.0.0.1:4201/photo-review/#4) → ✓ 홈·썸네일·관리자에 B 문구 반영 → ✓ [제미나이 비교 명령](scripts/nano-banana.mjs)과 모의 요청 검증 → ✓ [운영 v51 사진 생성 기준만 배포](https://our-table.fly.dev/hankki-release.txt) → ✓ [기존 홈 네 장과 파일 검증](reviews/B-67.json) → 실기기 확인 |
 | B-66 | 오늘 한끼 · 그릇 전체를 담고 음식이 크게 보이는 대표 사진 네 장 | Codex | 확인해 주세요 | docs/home-photos/{compare-b66.html,menu-100.md,review-100.csv,other-versions.csv} · reviews/B-66* · PHOTO_GUIDE.md · .codex/agents/home-photo-reviewer.toml · lib/{dish-photo.mjs,photo-admin.*} · verify-{thumbnails.mjs,photo-admin.cjs} | ✓ [그릇 전체를 기본 배치로 선택](http://127.0.0.1:4199/?view=full) → ✓ 생성·검수 기준 통일 → ✓ [네 크기 익명 재검수](reviews/B-66/2026-12-18-r3/review.json) → 사진별 사용자 선택과 실기기 확인 · 운영 미적용 |
 | B-65 | 우리 가족 · 식탁과 할머니·할아버지를 포함한 캐릭터 여덟 명 | Codex | 확인해 주세요 | prototypes/family/ · prototypes/hankki/preview.mjs · mobile/{app.js 가족 탭,family.js,porcelain.css,identity.css 가족,assets/family/,sw.js} · verify-{family*,brand,registration}.cjs · docs/{hankki-design,family-art}.md · reviews/B-65* | ✓ [네 시안 비교](http://127.0.0.1:4297/family/) → ✓ [개발기](http://127.0.0.1:4197/#family)에 C의 메모와 D의 식탁, 조부모님과 가족 추가 적용 → ✓ 두 브라우저에서 320~1440px, 저장·취소·복원과 별도 오프라인 확인 → ✓ Stitch [식탁](https://stitch.google.com/projects/747046202736251583?node-id=node_9067399630665476329) · [캐릭터 선택](https://stitch.google.com/projects/747046202736251583?node-id=node_17970714286910803835) · [조부모님과 여섯 식구](https://stitch.google.com/projects/747046202736251583?node-id=node_17633098053205899521) 다시 받아 393×884 세 장 일치와 편집 확인, 07과 A~D 보존 → 그림·색감과 실제 휴대폰 확인 · 운영 미반영 |
@@ -96,7 +98,6 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 ### A. 기능
 | # | 할 일 | 담당 | 메모 |
 |---|---|---|---|
-| A-5 | "뭐 해 먹지?" 물으면 레시피·냉장고·지난 요리 기록에서 찾아 근거와 같이 답하기 (RAG) | Codex 추천 | B-38의 좋아요·패스는 이 브라우저 안에서만 추천에 반영한다. RAG는 아직 연결하지 않았다. 기존 SQLite로 시작하고 D-3의 시험 문제로 검증한다. 직접 쓴 기록·이용 가능한 레시피만 검색하고 출처·메모 날짜를 표시한다. 등록한 제외 재료는 규칙으로 먼저 거르고, 재료 정보가 부족하면 확인 필요로 남긴다. 근거가 없으면 추측하지 않는다. 수정·삭제한 기록은 검색에도 반영한다 |
 
 ### B. 디자인·사용성
 | # | 할 일 | 담당 | 메모 |
@@ -119,7 +120,6 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 | D-13 | 오늘 한끼에서 React 도입 효과 비교하기 | [프론트엔드 개발 계획](PLAN.md#frontend) · 기존 웹앱으로 메뉴 선택부터 식사 기록까지 먼저 점검한다. 여러 화면의 상태를 반복해서 고치는 문제가 생기면 오늘 한끼만 로컬에서 비교한다. |
 | D-6 | 컬리·SSG 주문 캡처와 이마트 영수증을 더 정확하게 읽기 (옛 A-9) | 12/11 사용자: 지금도 잘 읽어요(A-10 확인 때 사진 5장에서 18개). 나중에 검증할 때 C-1과 같이 틀린 품목을 모아 고쳐요. |
 | D-2 | 앱스토어 앱을 만들면 비밀번호를 휴대폰에만 두는 컬리 연결 다시 보기 | 지금 웹 앱은 서버를 거쳐야 해서 미뤄 뒀어요. |
-| D-3 | RAG가 지난 요리 기록을 제대로 반영하는지 비교하기 | Codex · ✓ [시험 문제 30개와 채점 방법](docs/rag-questions.md) 작성 → ✓ 가상 자료와 문항별 근거 대조(근거 있음 26개, 해당 기록 없음 4개) → A-5 구현 후 기존 DB와 RAG의 검색·답변 정확도, 응답 시간, 호출 비용 비교. 실제 성능은 아직 측정하지 않았다 |
 
 ## 순서
 A-16 → A-17 → D-16 → B-2 → A-13 → A-14 → A-15 → A-5 → B-3 → B-11 → D-6 → D-2 → D-3 → D-4 → D-7 → D-8
@@ -216,3 +216,7 @@ A-16 → A-17 → D-16 → B-2 → A-13 → A-14 → A-15 → A-5 → B-3 → B-
 - 앱 문구 다듬기 ("우리 집 레시피", "양념은" 등)
 - A-1 유통기한: 포장 날짜 입력, 보통 며칠로 "○월 ○일쯤까지", 피클·김치는 길게 (v19)
 - 원래 있던 기능: 가족 암호로 들어가기, 두 휴대폰에서 같이 보기, 사진으로 재료 넣기
+
+## 하네스 실행 기록
+
+- [D-3] 한끼 개발기 질문 평가 | 2026-12-18 · scripts/capture-meal-review.mjs · 실제 응답 38개 · reviews/D-3.json (meal-6bcd2d901458)

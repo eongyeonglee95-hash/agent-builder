@@ -8,8 +8,8 @@ export const SECTIONS = ['pantry', 'family', 'recipes', 'entries', 'saved', 'sel
 
 export class Store {
   constructor(directory) {
-    mkdirSync(directory, { recursive: true });
-    this.db = new DatabaseSync(resolve(directory, 'hankki.sqlite'));
+    if (directory !== ':memory:') mkdirSync(directory, { recursive: true });
+    this.db = new DatabaseSync(directory === ':memory:' ? directory : resolve(directory, 'hankki.sqlite'));
     this.db.exec(`PRAGMA journal_mode = WAL;
       CREATE TABLE IF NOT EXISTS sections (name TEXT PRIMARY KEY, version INTEGER NOT NULL, data TEXT NOT NULL, updated_at TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);`);
@@ -28,9 +28,12 @@ export class Store {
   }
   read(names) {
     const result = {};
-    for (const name of names.filter(name => SECTIONS.includes(name))) {
-      const row = this.db.prepare('SELECT version, data FROM sections WHERE name = ?').get(name);
-      result[name] = row ? { version: row.version, data: JSON.parse(row.data) } : { version: 0, data: null };
+    const selected = [...new Set(names.filter(name => SECTIONS.includes(name)))];
+    if (!selected.length) return result;
+    for (const name of selected) result[name] = {version:0, data:null};
+    const placeholders = selected.map(() => '?').join(',');
+    for (const row of this.db.prepare(`SELECT name, version, data FROM sections WHERE name IN (${placeholders})`).all(...selected)) {
+      result[row.name] = {version:row.version, data:JSON.parse(row.data)};
     }
     return result;
   }

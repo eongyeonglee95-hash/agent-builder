@@ -27,7 +27,7 @@ function dateRange(t){
 }
 function ticketStatus(t,a){
   const r=currentJob(a,t),review=a.reviews?.[t.id];
-  const checked=review?.checks?.length&&review.checks.every(c=>review.checked?.[c.id]);
+  const checked=review?.checks?.length&&review.checks.every(c=>review.checked?.[c.id] && (review.format!=='answer-list'||review.feedback?.[c.id]?.reason));
   const waiting=waitFor(a,t).length;
   if(t.stage==='done')return {state:'done',label:'완료'};
   if(pinned(r)||r?.state==='failed')return {
@@ -260,7 +260,7 @@ function mountActions(a,t){
   const outdated=hasReview&&r?.state==='applied'&&r.previousReview===hasReview.revision;
   const drawer=$('#drawer');
   if(pinned(r)||outdated){
-    drawer.querySelectorAll('[data-review-complete],[data-review-check]').forEach(el=>el.disabled=true);
+    drawer.querySelectorAll('[data-review-complete],[data-review-check],.answer-feedback button,.answer-feedback textarea').forEach(el=>el.disabled=true);
   }
   const summary=[dateRange(t),t.plan?.owner,wait.length?'선행 대기 · '+wait.join(', '):''].filter(Boolean).join('　');
   const canComplete=a.tasks.editable&&!hasReview&&['mine','review'].includes(t.stage)&&!(a.dir==='cooking'&&t.id==='D-5');

@@ -431,7 +431,7 @@
   window.addEventListener('pageshow',e=>{if(e.persisted)setDoors(document.querySelector('.inlay'),false);});
   const cabinetTools={
     get:()=>state,commit,render,toast,esc,icon,recipeTime,
-    recipes:()=>all().filter(r=>!F.assess(r,state.family,eaters).blocked),
+    recipes:()=>all().filter(r=>{const review=F.assess(r,state.family,eaters);return !review.blocked&&!review.disliked.length;}),
     recipePhoto:r=>window.FoodPhotos.allowed((r.public&&window.FoodPhotos.tableSample(r.dish||r.title))||thumbnail(r)||window.FoodPhotos.preset('dish',r.dish||r.title))
   };
   const moon=window.createMoonSpice(cabinetTools);
@@ -552,6 +552,7 @@
     if(input.dataset.familyKey){f[input.dataset.familyKey]=input.dataset.familyKey==='maxMinutes'?Number(input.value):input.value;return;}
     if(input.dataset.member!=null&&input.dataset.memberKey){
       const m=f.members[Number(input.dataset.member)],key=input.dataset.memberKey;
+      if(key==='dislikedIngredients'){m[key]=F.ingredientList(input.value);return;}
       m[key]=key==='age'?(input.value===''?null:Number(input.value)):input.value;
       if(key==='allergyStatus'&&input.value!=='specified')m.allergens=[];
       if(key==='kind'&&input.value==='adult')m.age=null;
@@ -568,7 +569,7 @@
   function memberSummary(m){
     const kind=m.kind==='child'?`아이${m.age!=null?` · ${m.age}세`:''}`:'어른';
     const allergy=m.allergens.length?`${m.allergens.join('·')} 제외`:m.allergyStatus==='none'?'알려진 알레르기 없음':m.allergyStatus==='specified'?(m.note.trim()?'피할 재료 메모 있음':'피할 재료를 골라 주세요'):'알레르기 미입력';
-    return `${kind} · ${allergy}`;
+    return [kind,allergy,m.dislikedIngredients?.length?'싫어하는 재료 '+m.dislikedIngredients.join(', '):''].filter(Boolean).join(' · ');
   }
   const portrait=key=>`<i class="portrait" data-face="${key}" aria-hidden="true"></i>`;
   function familyChoices(f,key,title,symbol,options){
@@ -612,6 +613,9 @@
       ${m.kind==='child'?`<label class="field" for="member-age-${i}">나이 <span>선택</span></label><input class="input" id="member-age-${i}" type="number" inputmode="numeric" min="0" max="17" placeholder="7" value="${m.age??''}" data-member="${i}" data-member-key="age">`:''}
       <label class="field" for="member-allergy-${i}">알레르기</label><select class="input" id="member-allergy-${i}" data-member="${i}" data-member-key="allergyStatus"><option value="unknown" ${m.allergyStatus==='unknown'?'selected':''}>아직 입력하지 않음</option><option value="none" ${m.allergyStatus==='none'?'selected':''}>알려진 알레르기 없음</option><option value="specified" ${m.allergyStatus==='specified'?'selected':''}>피할 재료 있음</option></select>
       ${m.allergyStatus==='specified'?`<div class="allergen-picker"><div class="taste-tags" role="group" aria-label="${esc(m.name||'가족')} 피할 재료">${F.ALLERGENS.map(a=>`<button type="button" class="chip" data-action="allergen" data-index="${i}" data-value="${a}" aria-pressed="${m.allergens.includes(a)}">${a}</button>`).join('')}</div><p class="help">목록에 없는 재료는 메모하고 원문에서 확인하세요.</p></div>`:''}
+      <label class="field" for="member-dislikes-${i}">싫어하는 재료 <span>선택</span></label>
+      <input class="input" id="member-dislikes-${i}" data-member="${i}" data-member-key="dislikedIngredients" value="${esc((m.dislikedIngredients||[]).join(', '))}" maxlength="200" placeholder="가지, 피망" aria-describedby="dislikes-help-${i}">
+      <p class="help" id="dislikes-help-${i}">쉼표로 나눠 적으면 함께 먹을 메뉴를 추천할 때 빼요.</p>
       <details class="member-note" ${m.note?'open':''}><summary>식사 메모 <span>선택</span></summary><label class="sr-only" for="member-note-${i}">${esc(m.name||'가족')} 식사 메모</label><textarea class="input" id="member-note-${i}" maxlength="500" data-member="${i}" data-member-key="note" placeholder="양념 따로 담기 등">${esc(m.note)}</textarea><p class="help">메모는 자동 제외에 사용하지 않아요.</p></details>
       <div class="member-actions"><button type="button" class="text-button muted" data-action="remove-member" data-index="${i}">${icon('trash')}가족 삭제</button><button type="button" class="text-button" data-action="member-done" data-index="${i}">접기</button></div></div>`).join('')}
       ${familyOpen===null?familySummary(f.members):''}
@@ -798,7 +802,8 @@
   }
   function excludedDish({item,days,entry}){
     const last=recipe(entry.recipeId);
-    const target=last&&R.dishKey(last)===item.key&&!F.assess(last,state.family).blocked?last:item.recipe;
+    const previous=last&&F.assess(last,state.family);
+    const target=last&&R.dishKey(last)===item.key&&!previous.blocked&&!previous.disliked.length?last:item.recipe;
     const particle=(item.dish.charCodeAt(item.dish.length-1)-0xac00)%28?'은':'는';
     return `<a class="skipped" data-key="${esc(item.key)}" href="${homeRecipe(target)}">${esc(item.dish)}${particle} ${['오늘','어제','그제'][days]} 드셔서 이번엔 뺐어요 · <strong>그래도 보기</strong></a>`;
   }
@@ -874,9 +879,10 @@
     const query=fromPantry||quick||ready?'':params.get('q')||'콩나물밥',contextKey=ready?'ready':ingredient?'ingredient:'+query:fromPantry?'pantry':quick?'quick':query;
     if(lastQuery!==contextKey){lastQuery=contextKey;resultFilter='전체';compareIds=[];resultLimit=5;if(fromPantry)pantrySort=true;}
     lastResults=fromCabinet||ready||ingredient?`results?${params}`:fromPantry?'results?from=pantry':quick?'results?from=quick':`results?q=${encodeURIComponent(query)}`;
-    const found=ready?homePlan(new Date()).ready.map(item=>item.recipe)
+    const candidates=ready?homePlan(new Date()).ready.map(item=>item.recipe)
       :ingredient?all().filter(r=>r.ingredients.some(i=>P.key(i.name)===P.key(query)))
       :fromPantry?P.usingIngredients(all(),state.pantry):quick?all().filter(r=>!r.sample&&under30(r)):findRecipes(query);
+    const found=fromPantry||quick?candidates.filter(r=>!F.assess(r,state.family,eaters).disliked.length):candidates;
     const filtered=found.filter(r=>resultFilter==='전체'||(resultFilter==='30분 안에'?under30(r):r.equipment===resultFilter));
     const blocked=filtered.filter(r=>F.assess(r,state.family,eaters).blocked),matches=filtered.filter(r=>!F.assess(r,state.family,eaters).blocked);
     if(pantrySort&&P.names(state.pantry).length)matches.sort((a,b)=>{const x=P.match(a,state.pantry),y=P.match(b,state.pantry);return y.have.length-x.have.length||x.missing.length-y.missing.length;});

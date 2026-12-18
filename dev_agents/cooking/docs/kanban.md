@@ -53,3 +53,7 @@ node ../../tools/taskboard/verify-direct.cjs
 node ../../tools/taskboard/verify-reviews.cjs
 node ../../tools/taskboard/verify-tickets.cjs
 ```
+
+## 한끼 답변 판정
+
+[한끼 답변 검수 · 생활 질문 30개](http://127.0.0.1:4176/#/agent/cooking?tab=tasks&open=D-3)에서 개발기가 낸 답변 38개를 볼 수 있다. 같은 질문에 답변이 여러 개면 각 답변 위에 냉장고나 가족 입맛 조건을 표시한다. 답변마다 PASS 또는 FAIL을 고르고 이유를 적어 **피드백 제출**을 누르면 이 PC의 칸반에 저장된다. 이미 판정만 남긴 답변에는 **사유 추가**로 이유를 붙일 수 있고, 제출한 사유와 판정은 **수정 제출**로 바꿀 수 있다. 다음에 열 때는 **미판정 이어보기**로 계속하고, 다시 고칠 답은 **FAIL 보기**에서 확인한다. 모든 답에 PASS와 사유를 제출한 뒤 카드에서 확인 완료를 누를 수 있다.

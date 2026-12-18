@@ -102,6 +102,8 @@ const previewRecipes=[
 ];
 
 const port=Number(process.env.PORT||(stitch?4197:4185));
+const memory = process.argv.includes('--meal-memory') ?
+  await (await import('./meal-memory-preview.mjs')).memoryPreview(process.env.MEAL_MEMORY_MODEL_PORT || '4327') : null;
 createServer(async(req,res)=>{
   const send=(status,body='',type='text/plain')=>{
     res.writeHead(status,{'content-type':type,'cache-control':'no-store'});
@@ -109,6 +111,7 @@ createServer(async(req,res)=>{
   };
   try{
     const url=new URL(req.url,'http://127.0.0.1'),path=url.pathname;
+    if(memory && (path==='/meal-memory' || path==='/api/meal-memory'))return await memory(req,path,send);
     if(path==='/api/config')return send(200,'{"sharing":false}','application/json');
     if(!['GET','HEAD'].includes(req.method)||path.startsWith('/api/'))return send(404);
     if(['/family/','/family/looks.js','/family/looks.css'].includes(path)){

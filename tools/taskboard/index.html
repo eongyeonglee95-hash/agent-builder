@@ -285,6 +285,18 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;back
 .project-preview{display:inline-flex;align-items:center;gap:8px}
 @media(max-width:899px){.page.wide{width:100%;min-width:0}.kanban{grid-template-columns:minmax(0,1fr);min-width:0;width:100%;overflow-x:visible}.col,.list,.task,.agg-task{min-width:0;max-width:100%;width:100%}.agg-task .tt{display:block;overflow-wrap:anywhere}.board-summary{margin-inline:-4px}.review-shots{grid-template-columns:repeat(2,minmax(0,1fr))}.review-shots img{height:150px}}
 @media(max-width:520px){.board-tools{display:grid;grid-template-columns:1fr;gap:8px}.board-tools label{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;min-width:0}.board-tools select{width:100%;min-width:0}.board-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.board-summary span{white-space:nowrap}.agg-task .tt span{min-width:0;overflow-wrap:anywhere}}
+
+.answer-list{margin-top:16px}.answer-list progress{display:block;width:100%;height:6px;accent-color:var(--ink);margin:0 0 12px}.answer-list .review-counts{font-variant-numeric:tabular-nums;color:var(--sub);margin:8px 0}
+.answer-tools,.verdicts{display:flex;gap:6px;flex-wrap:wrap}.answer-tools{margin-bottom:12px}
+.answer-tools button,.verdicts button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 12px;cursor:pointer}
+.answer-item{border-top:1px solid var(--line)}.answer-item summary{cursor:pointer;padding:14px 0;font-weight:600;overflow-wrap:anywhere;scroll-margin:12px}
+.answer-item summary small,.answer-case .source-line,.answer-context{color:var(--sub);font-size:13px}.answer-item summary small{display:block;margin:4px 0 0 18px;font-weight:400}
+.answer-case{padding:0 0 15px}.answer-case+.answer-case{border-top:1px dashed var(--line);padding-top:12px}.answer-context{font-weight:650}.answer-copy{white-space:pre-line;overflow-wrap:anywhere;line-height:1.6;margin:6px 0}
+.verdicts button[aria-pressed=true]{font-weight:700;border:2px solid currentColor}.verdicts button[data-verdict=pass][aria-pressed=true]{background:#e1f5e8;color:#155a36}
+.verdicts button[data-verdict=fail][aria-pressed=true]{background:#ffe8e7;color:#8c2926}.answer-tools button:disabled,.verdicts button:disabled{cursor:default;opacity:.6}
+.feedback-fields{margin-top:10px}.feedback-fields label{display:block;font-weight:600;font-size:14px}
+.feedback-fields textarea{width:100%;min-height:68px;padding:9px 10px;font:inherit;line-height:1.45;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;resize:vertical}
+.feedback-fields .btn{margin-top:6px;min-height:44px}.feedback-fields .btn:disabled{opacity:.55;cursor:default}
 </style>
 <link rel="stylesheet" href="/desk.css">
 <meta name="board-session" content="BOARD_SESSION">
@@ -563,9 +575,102 @@ function aggregatePage(data,assignee,project){
 }
 
 // ---------- 카드 자세히 ----------
-function reviewHTML(a,t){const r=a.reviews?.[t.id];if(!r)return '';const shots=(r.screenshots||[]).map(x=>{const url='/review-assets/'+encodeURIComponent(a.dir)+'/'+x.file.split('/').map(encodeURIComponent).join('/');return `<figure${x.wide===true?' class="landscape"':''}><a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="${esc(x.caption)}" loading="lazy"></a><figcaption>${esc(x.caption)}</figcaption></figure>`}).join('');if(t.stage==='archive')return `<section class="review-section"><h4>당시 검수 기록</h4><p class="review-meta">${esc(r.reviewedAt)} · ${esc(r.environment)}</p><p class="review-summary">${esc(r.summary)}</p><div class="review-shots">${shots}</div></section>`;const complete=!r.blocked&&r.checks?.length&&r.checks.every(c=>r.checked?.[c.id]);return `<section class="review-section"><h4>검수 사항</h4><p class="review-meta">${esc(r.reviewer)} · ${esc(r.reviewedAt)}<br>${esc(r.environment)}</p><p class="review-summary ${r.blocked?'review-blocked':''}">${esc(r.summary)}</p><div class="review-shots">${shots}</div><ul class="review-findings">${(r.findings||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><h4>직접 확인해 주세요</h4>${(r.checks||[]).map(c=>`<label class="review-check"><input type="checkbox" data-review-check="${esc(c.id)}" ${r.checked?.[c.id]?'checked':''} ${t.stage==='done'?'disabled':''}><span>${esc(c.label)}</span></label>`).join('')}<button class="btn primary review-complete" data-review-complete ${!complete||t.stage==='done'?'disabled':''}>${t.stage==='done'?'확인 완료됨':'확인 완료 · 완료로 옮기기'}</button></section>`}
+
+function feedbackForm(item,review,task,locked){
+  const id=item.id, saved=review.checked?.[id], previous=review.feedback?.[id]?.reason||'';
+  const verdict=saved===true?'pass':saved===false?'fail':'';
+  const key=JSON.stringify(['answer-feedback',cache.cur.dir,task.id,review.revision,id]);
+  const draft=locked?null:JSON.parse(sessionStorage.getItem(key)||'null');
+  const choice=draft?.choice||verdict, reason=draft?.reason??previous;
+  const changed=choice!==verdict||reason.trim()!==previous;
+  const buttons=['pass','fail'].map(mark=>`<button type="button" data-verdict="${mark}" aria-label="${esc(item.questionId+'번 '+item.context+' '+mark.toUpperCase())}" aria-pressed="${choice===mark}" ${locked?'disabled':''}>${mark.toUpperCase()}</button>`).join('');
+  return `<form class="answer-feedback" data-answer-id="${esc(id)}" data-key="${esc(key)}" data-saved="${verdict}" data-choice="${esc(choice)}" data-has-reason="${Boolean(previous)}">
+    <div class="verdicts">${buttons}</div>
+    <div class="feedback-fields" ${choice?'':'hidden'}>
+      <label for="reason-${esc(id)}">판정 사유</label>
+      <textarea id="reason-${esc(id)}" rows="2" maxlength="1200" required ${locked?'readonly':''} placeholder="어떤 점이 좋았거나 아쉬웠나요?">${esc(reason)}</textarea>
+      ${locked?'':`<button class="btn primary" type="submit" ${choice&&reason.trim()&&changed?'':'disabled'}>${previous?'수정 제출':'피드백 제출'}</button>`}
+    </div></form>`;
+}
+function updateFeedbackDraft(form){
+  const reason=form.querySelector('textarea').value, choice=form.dataset.choice;
+  const previous=cache.cur.reviews[openTask].feedback?.[form.dataset.answerId]?.reason||'';
+  const changed=choice!==form.dataset.saved||reason.trim()!==previous;
+  if(changed)sessionStorage.setItem(form.dataset.key,JSON.stringify({choice,reason}));
+  else sessionStorage.removeItem(form.dataset.key);
+  form.querySelector('.feedback-fields').hidden=!choice;
+  form.querySelector('[type=submit]').disabled=!(choice&&reason.trim()&&changed);
+  for(const button of form.querySelectorAll('[data-verdict]'))button.setAttribute('aria-pressed',String(button.dataset.verdict===choice));
+}
+function answerReviewHTML(review,task,shots){
+  const groups=new Map(), saved=review.checked||{};
+  for(const item of review.checks){
+    if(!groups.has(item.questionId))groups.set(item.questionId,[]);
+    groups.get(item.questionId).push(item);
+  }
+  const state=id=>saved[id]===true?'PASS':saved[id]===false?'FAIL':'미판정';
+  const total=review.checks.length, pass=review.checks.filter(c=>saved[c.id]===true).length;
+  const fail=review.checks.filter(c=>saved[c.id]===false).length, pending=total-pass-fail;
+  const missingReasons=review.checks.filter(c=>typeof saved[c.id]==='boolean'&&!review.feedback?.[c.id]?.reason).length;
+  const firstPending=review.checks.find(c=>state(c.id)==='미판정')?.questionId;
+  const prior=document.querySelector('.answer-list');
+  const openIds=prior?.dataset.revision===review.revision
+    ? new Set([...prior.querySelectorAll('.answer-item[open]')].map(el=>el.dataset.question)) : new Set([firstPending]);
+  const locked=task.stage==='done'||task.stage==='archive';
+  const rows=[...groups].map(([number,cases])=>{
+    const casesHTML=cases.map(c=>{
+      return `<div class="answer-case"><p class="answer-context">${esc(c.context)}</p><p class="answer-copy">${esc(c.answer)}</p>${c.sources.length?`<p class="source-line">근거 · ${c.sources.map(s=>esc(s.title)).join(' · ')}</p>`:''}${feedbackForm(c,review,task,locked)}</div>`;
+    }).join('');
+    const states=cases.map(c=>state(c.id)),summary=states.every(s=>s===states[0])?states[0]:states.join(' / ');
+    return `<details class="answer-item" data-question="${esc(number)}" ${openIds.has(number)?'open':''}><summary>${esc(number)}. ${esc(cases[0].label)}<small>${cases.length>1?cases.length+'개 답변 · ':''}${summary}</small></summary>${casesHTML}</details>`;
+  }).join('');
+  return `<section class="answer-list" aria-label="질문과 실제 답변" data-revision="${esc(review.revision)}"><p>${esc(review.summary)}</p>
+    <p class="review-counts" role="status">질문 ${groups.size}개 · 답변 ${total}개<br>PASS ${pass} · FAIL ${fail} · 미판정 ${pending}</p>
+    <progress value="${pass+fail}" max="${total}" aria-label="답변 판정 진행률"></progress>
+    <div class="answer-tools"><button type="button" data-review-jump="pending" ${pending?'':'disabled'}>미판정 이어보기</button><button type="button" data-review-jump="fail" ${fail?'':'disabled'}>FAIL 보기</button>${missingReasons?`<button type="button" data-review-jump="reason">사유 추가 · ${missingReasons}개</button>`:''}</div>${rows}
+    <button class="btn primary review-complete" data-review-complete ${locked||review.blocked||pass!==total||missingReasons?'disabled':''}>${task.stage==='done'?'확인 완료됨':'모두 PASS · 확인 완료'}</button>
+    <details><summary>개발기 검수 기록</summary><p class="review-meta">${esc(review.environment)}</p><ul>${(review.findings||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><div class="review-shots">${shots}</div></details></section>`;
+}
+document.addEventListener('input',event=>{
+  if(event.target.matches('.answer-feedback textarea'))updateFeedbackDraft(event.target.form);
+});
+document.addEventListener('submit',event=>{
+  const form=event.target.closest('.answer-feedback');
+  if(!form)return;
+  event.preventDefault();
+  const reason=form.querySelector('textarea').value.trim(),choice=form.dataset.choice;
+  if(reviewBusy||!reason||!choice)return;
+  form.querySelectorAll('button,textarea').forEach(control=>{control.disabled=true});
+  saveReview({checkId:form.dataset.answerId,checked:choice==='pass',reason},()=>sessionStorage.removeItem(form.dataset.key));
+});
+document.addEventListener('click',event=>{
+  const vote=event.target.closest('[data-verdict]');
+  if(vote){
+    const form=vote.form;
+    form.dataset.choice=vote.dataset.verdict;
+    updateFeedbackDraft(form);
+    form.querySelector('textarea').focus();
+  }
+  const jump=event.target.closest('[data-review-jump]');
+  if(jump){
+    const selectors={fail:'[data-saved="fail"]',pending:'[data-saved=""]',reason:'[data-has-reason="false"]:not([data-saved=""])'};
+    const match=document.querySelector('.answer-feedback'+selectors[jump.dataset.reviewJump]);
+    if(match){
+      const item=match.closest('.answer-item'),answer=match.closest('.answer-case');
+      item.open=true;
+      if(jump.dataset.reviewJump==='reason'){
+        match.querySelector('textarea').focus();
+      }else{
+        answer.querySelector('button').focus({preventScroll:true});
+        (answer===item.querySelector('.answer-case')?item:answer).scrollIntoView({block:'start'});
+      }
+    }
+  }
+});
+
+function reviewHTML(a,t){const r=a.reviews?.[t.id];if(!r)return '';const shots=(r.screenshots||[]).map(x=>{const url='/review-assets/'+encodeURIComponent(a.dir)+'/'+x.file.split('/').map(encodeURIComponent).join('/');return `<figure${x.wide===true?' class="landscape"':''}><a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="${esc(x.caption)}" loading="lazy"></a><figcaption>${esc(x.caption)}</figcaption></figure>`}).join('');if(r.format==='answer-list')return answerReviewHTML(r,t,shots);if(t.stage==='archive')return `<section class="review-section"><h4>당시 검수 기록</h4><p class="review-meta">${esc(r.reviewedAt)} · ${esc(r.environment)}</p><p class="review-summary">${esc(r.summary)}</p><div class="review-shots">${shots}</div></section>`;const complete=!r.blocked&&r.checks?.length&&r.checks.every(c=>r.checked?.[c.id]);return `<section class="review-section"><h4>검수 사항</h4><p class="review-meta">${esc(r.reviewer)} · ${esc(r.reviewedAt)}<br>${esc(r.environment)}</p><p class="review-summary ${r.blocked?'review-blocked':''}">${esc(r.summary)}</p><div class="review-shots">${shots}</div><ul class="review-findings">${(r.findings||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><h4>직접 확인해 주세요</h4>${(r.checks||[]).map(c=>`<label class="review-check"><input type="checkbox" data-review-check="${esc(c.id)}" ${r.checked?.[c.id]?'checked':''} ${t.stage==='done'?'disabled':''}><span>${esc(c.label)}</span></label>`).join('')}<button class="btn primary review-complete" data-review-complete ${!complete||t.stage==='done'?'disabled':''}>${t.stage==='done'?'확인 완료됨':'확인 완료 · 완료로 옮기기'}</button></section>`}
 let reviewBusy=false;
-async function saveReview(input){if(reviewBusy)return;reviewBusy=true;const r=cache.cur.reviews?.[openTask];try{const res=await fetch(`/api/agents/${encodeURIComponent(cache.cur.dir)}/reviews/${encodeURIComponent(openTask)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({revision:r.revision,...input})});if(!res.ok)throw Error((await res.json()).error);toast(input.action==='complete'?'확인 완료로 옮겼어요':'확인 내용을 저장했어요');await load(true);}catch(e){toast(e.message||'최신 검수 내용을 다시 확인해 주세요.');await load(true)}finally{reviewBusy=false}}
+async function saveReview(input,onSaved){if(reviewBusy)return;reviewBusy=true;const r=cache.cur.reviews?.[openTask];try{const res=await fetch(`/api/agents/${encodeURIComponent(cache.cur.dir)}/reviews/${encodeURIComponent(openTask)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({revision:r.revision,...input})});if(!res.ok)throw Error((await res.json()).error);onSaved?.();toast(input.action==='complete'?'확인 완료로 옮겼어요':input.reason?'피드백을 제출했어요':'확인 내용을 저장했어요');await load(true);}catch(e){toast(e.message||'최신 검수 내용을 다시 확인해 주세요.');await load(true)}finally{reviewBusy=false}}
 document.addEventListener('change',e=>{if(e.target.matches('[data-review-check]'))saveReview({checkId:e.target.dataset.reviewCheck,checked:e.target.checked})});
 // The simple home shows the decision and screenshots before technical details.
 function simplifyDrawer(a,t) {
@@ -621,12 +726,13 @@ function openDrawer(id){
   $('#drawer').innerHTML=`<button class="back x" data-close aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <div class="cap">${esc(a.name)} · ${t.group?esc(t.group):TAG[t.cat]||''}${t.id?` · ${esc(t.id)}`:''}${t.who&&!/추천/.test(t.who)?` · 담당 ${esc(t.who)}`:''}</div>
     <h3>${plain(title)}</h3>${extra?`<p class="desc">${plain(extra)}</p>`:''}
+    ${a.reviews?.[id]?.format==='answer-list'?reviewHTML(a,t):''}
     ${t.stage==='archive'?'<h4>이전 시안</h4>':t.stage!=='mine'?`<h4>지금 어느 단계</h4><div class="track">${STAGES.map(([k,n],i)=>`<div class="${i<si?'past':i===si?'cur':''}">${n}</div>`).join('')}</div>`:''}
     ${p.n&&t.stage!=='archive'?`<h4>세부 단계 · ${p.n}개 중 ${p.ok}개 끝남</h4><ol class="steps">${t.steps.map((x,i)=>`<li class="${x.startsWith('✓')?'ok':i===ci?'cur':''}">${stepLinks(x.replace(/^✓\s*/,''))}${i===ci?'<span class="tag-now">지금</span>':''}</li>`).join('')}</ol>`:t.stage==='todo'?'<h4>세부 단계</h4><p class="desc">아직 시작 전이에요. 시작하면 여기에 단계가 생겨요.</p>':''}
-    ${t.note&&!t.group?`${t.stage==='archive'?'':'<h4>메모</h4>'}<p class="desc">${plain(t.note)}</p>`:''}${t.files&&t.stage!=='archive'?`<h4>고치는 곳</h4><p class="desc">${plain(t.files)}</p>`:''}${reviewHTML(a,t)}`;
+    ${t.note&&!t.group?`${t.stage==='archive'?'':'<h4>메모</h4>'}<p class="desc">${plain(t.note)}</p>`:''}${t.files&&t.stage!=='archive'?`<h4>고치는 곳</h4><p class="desc">${plain(t.files)}</p>`:''}${a.reviews?.[id]?.format==='answer-list'?'':reviewHTML(a,t)}`;
   const simple=route().page==='home';
   $('#drawer').classList.toggle('simple',simple);
-  if(simple)simplifyDrawer(a,t);
+  if(simple && a.reviews?.[id]?.format!=='answer-list')simplifyDrawer(a,t);
   if(t.stage!=='archive')addReviewLink(a.reviews?.[t.id]);
   mountActions(a,t);
   if(isNew)$('#drawer').scrollTop=0;

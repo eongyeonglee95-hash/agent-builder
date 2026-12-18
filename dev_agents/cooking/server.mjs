@@ -7,6 +7,7 @@ import { extname, resolve, sep } from 'node:path';
 import { parseEnv } from 'node:util';
 import { PantryScanner, MAX_IMAGE_CHARS } from './lib/scan.mjs';
 import { Store, SECTIONS } from './lib/store.mjs';
+import { MealMemory, memoryErrors } from './lib/meal-memory.mjs';
 import { Thumbnails } from './lib/thumbnails.mjs';
 import { Gate } from './lib/gate.mjs';
 import { PhotoReview } from './lib/photo-review.mjs';
@@ -37,6 +38,7 @@ const sharing = Boolean(passcode) || env.SYNC === 'on';
 const store = sharing ? new Store(resolve(root, env.DATA_DIR || '.data')) : null;
 const gate = new Gate(passcode, store ? store.secret() : 'local');
 const scanner = new PantryScanner(env);
+const mealMemory = new MealMemory(env);
 const thumbnails = new Thumbnails(env, resolve(root, env.DATA_DIR || '.data'));
 const reviews = new PhotoReview(site, thumbnails);
 const candidates = new PhotoCandidates(reviews);
@@ -144,6 +146,15 @@ async function api(request, response, url) {
   }
   if (url.pathname === '/api/logout' && method === 'POST') return send(response, 200, { signedIn: false }, { 'set-cookie': gate.clear(secure(request)) });
   if (!signedIn) return fail(response, 'login_required');
+  if (url.pathname === '/api/meal-memory' && method === 'POST') {
+    const input = await body(request, 4000);
+    try { return send(response, 200, await mealMemory.ask(store, input?.question)); }
+    catch (error) {
+      const status = memoryErrors[error.message];
+      if (status) return send(response, status, {error:error.message});
+      throw error;
+    }
+  }
   if (url.pathname === '/api/photo-exclusions' && method === 'GET') {
     const policy=url.searchParams.get('versions')==='1'?()=>candidates.policy():()=>[...reviews.excluded()];
     if (request.headers.accept === 'text/event-stream') return reviews.stream(response,policy);
@@ -229,4 +240,4 @@ const server = createServer(async (request, response) => {
   } catch { response.writeHead(404).end(); }
 });
 
-server.listen(port, host, () => console.log(`우리집 한끼 http://${host}:${port} · 가족 공유 ${sharing ? '켜짐' : '꺼짐'}${gate.enabled ? ' · 가족 암호 사용' : ''}${scanner.ready ? '' : ' · AI 키 없음(사진 읽기 꺼짐)'}`));
+server.listen(port, host, () => console.log(`우리집 한끼 http://${host}:${server.address().port} · 가족 공유 ${sharing ? '켜짐' : '꺼짐'}${gate.enabled ? ' · 가족 암호 사용' : ''}${scanner.ready ? '' : ' · AI 키 없음(사진 읽기 꺼짐)'}`));
