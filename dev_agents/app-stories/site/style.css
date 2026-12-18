@@ -59,8 +59,8 @@ nav a[aria-current],.picker [aria-pressed=true] {
   isolation:isolate; overflow:hidden; padding:clamp(24px,2.4vw,36px);
   color:white; border-radius:24px; aspect-ratio:1.53; background:#242522;
 }
-.cover img,.cover::after {position:absolute; inset:0; width:100%; height:100%; z-index:-2}
-.cover img {object-fit:cover; transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.cover.retire .art,.cover::after {position:absolute; inset:0; width:100%; height:100%; z-index:-2}
+.cover img {width:100%;height:100%;object-fit:cover; transition:transform .55s cubic-bezier(.2,.7,.2,1)}
 .retire img {object-position:44% center}
 .cover::after {content:''; z-index:-1; background:linear-gradient(0deg,#090807bf,#0d0d0d70 24%,transparent 58%)}
 .cover h2 {font-size:clamp(26px,2.45vw,36px); letter-spacing:-.038em; font-weight:700}
@@ -98,7 +98,7 @@ figure {flex:1; min-width:0; text-align:center}
 .picker {margin:22px auto 0; width:fit-content}
 .picker button {font-size:14px; padding:7px 17px}
 .caption {font-size:14px; display:block; color:var(--muted); text-align:center; margin-top:12px; text-wrap:balance}
-.phones .frame {border-radius:20px; box-shadow:0 0 0 1px #191f2824,0 8px 28px -14px #191f2852}
+
 .phones img {aspect-ratio:393/884}
 .phone-tools {display:flex; align-items:center; flex-wrap:wrap; justify-content:center; gap:0 15px; margin-top:5px}
 .phone-tools .caption {margin:0}
@@ -149,7 +149,7 @@ dialog::backdrop {background:#10151cb0}
 }
 .viewer p {font-size:15px; color:var(--grey); text-align:center; margin:14px auto; padding:0 14px; width:0; min-width:100%; text-wrap:balance}
 @media (hover:hover) {
-  .cover:hover img {transform:scale(1.035)}
+  .cover.retire:hover img {transform:scale(1.035)}
   .cover:hover span {transform:translateX(4px)}
   .copy:hover,.resources a:hover span,summary:hover,.principles summary:hover,nav a:hover,.picker button:hover {color:var(--blue)}
   .telegram:hover {background:#105eb6}
@@ -215,7 +215,7 @@ dialog::backdrop {background:#10151cb0}
   .picker button {flex:1; font-size:14px; padding:8px 3px}
   .caption {font-size:13px}
   .phones figcaption {font-size:14px; margin-top:10px}
-  .phones .frame {border-radius:12px}
+
   summary {font-size:17px; padding:19px 0}
   .resources div {display:grid; grid-template-columns:1fr 1fr; gap:18px 10px}
   .resources {padding:26px 0 42px}
@@ -311,4 +311,122 @@ dialog::backdrop {background:#10151cb0}
 }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after {transition:none!important}
+}
+
+/* 두 프로젝트에 같은 기준을 적용한다. */
+.score-line,.status,.score-links,.score-links a,.start-links,.start-links a {display:flex;align-items:center}
+.score-line {flex-wrap:wrap;gap:5px 16px;margin:4px 0 18px;font-size:15px;color:var(--grey)}
+.score-line strong,.score-links b,.start-links a:first-child {color:var(--blue)}
+.score-line span:last-of-type {margin-left:auto;color:var(--muted);font-size:14px}
+.status {gap:8px;margin-top:3px;font-size:13px;color:var(--grey);font-variant-numeric:tabular-nums}
+.feature small {margin:0}
+.feature .status b {font-weight:650}
+.comparison .method {font-size:14px;margin:12px 0 0}
+.criteria {margin:0 0 14px;font-size:15px}
+.criteria ul {display:flex;flex-wrap:wrap;padding:0;margin:7px 0 0;list-style:none;gap:6px 20px}
+.met {color:#126751}
+.pending {color:#95520c}
+.explanation {gap:18px}
+.intro {padding-block:clamp(30px,5.4vh,60px) clamp(20px,3.3vh,36px)}
+.start-links,.score-links {justify-content:center;gap:6px 28px;flex-wrap:wrap}
+.start-links {margin-top:12px;color:var(--grey)}
+.start-links a,.score-links a {min-height:42px;gap:6px;font-weight:620;font-size:15px}
+.start-links svg,.score-links svg {width:16px;height:16px}
+.overview {padding-top:clamp(34px,5vh,62px);scroll-margin:12px}
+.overview h2 {font-size:clamp(24px,2.3vw,32px);line-height:1.3;letter-spacing:-.045em;text-wrap:balance}
+.overview>p {color:var(--grey);margin-top:10px;font-size:17px}
+.insights {border-collapse:collapse;width:100%;text-align:left;color:var(--grey);margin:22px 0 8px;line-height:1.55;font-size:17px}
+.insights th,.insights td {padding:17px 18px}
+.insights thead {color:var(--grey);font-size:.9em;background:var(--soft)}
+.insights thead th:first-child {border-radius:12px 0 0 12px}
+.insights thead th:last-child {border-radius:0 12px 12px 0}
+.insights tbody th {width:31%;color:var(--ink);font-weight:650}
+.insights tbody tr {border-bottom:1px solid var(--line)}
+.insights td {width:34.5%}
+.insights td span {display:none}
+.score-links {justify-content:flex-start;margin:12px 0 0}
+.score-links span {font-weight:480;color:var(--muted);font-size:14px}
+.score-links a {gap:9px}
+.stages {margin:24px 0;border-block:1px solid var(--line)}
+.stages details+details {border-top:1px solid var(--line)}
+.stages summary {justify-content:flex-start;font-size:18px;padding:15px 0}
+.stages summary b {font-size:14px;color:var(--blue);font-weight:600}
+.stages summary svg {margin-left:auto}
+.stages [open] summary svg {transform:rotate(180deg)}
+.stage-text {padding:0 0 18px 32px;max-width:860px;font-size:17px;color:var(--grey);line-height:1.65}
+@media(min-width:871px) and (max-width:1120px) {
+  .comparison thead th:first-child {width:17%}
+  .status,.status small {font-size:12px}
+  .status {gap:5px}
+}
+@media(max-width:870px) {
+  .status {margin:0}
+  .score-line {margin:6px 0 14px;font-size:14px;gap:5px 10px}
+  .score-line span:last-of-type {width:100%;margin:0}
+  .overview .insights,.insights tbody,.insights tr,.insights tbody th,.insights td {display:block;width:100%}
+  .insights thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .insights tbody tr {padding:14px 0}
+  .insights tbody th,.insights td {padding:4px 0}
+  .insights td {display:grid;grid-template-columns:5.2em 1fr;font-size:15px}
+  .insights td span {display:block;color:var(--blue);font-size:13px;font-weight:620;line-height:1.8}
+  .insights {margin-top:10px;border-top:1px solid var(--line)}
+  .stage-text,.overview>p {font-size:16px}
+  .criteria ul {flex-direction:column}
+}
+@media(max-width:600px) {
+  .start-links {gap:0 14px}
+  .start-links a {font-size:14px;gap:3px}
+  .start-links a[href$="/talk/"] {width:100%;justify-content:center;font-size:16px}
+  .intro {padding:22px 0 14px}
+  .intro p {margin-top:10px}
+  .start-links {margin-top:5px}
+  .stage-text {padding-left:0}
+  .score-links {gap:0 16px}
+  .score-links a {min-height:38px}
+  .explanation {gap:8px}
+}
+
+/* 앱 화면 원본은 그대로 두고, 발표용 기기 테두리만 바깥에 표시한다. */
+.handset {
+  display:block;position:relative;isolation:isolate;
+  border-radius:14% / 6.3%;
+  background:#111;box-shadow:0 0 0 var(--rim,5px) #141416,0 0 0 calc(var(--rim,5px) + 1px) #96999e,
+    0 0 0 calc(var(--rim,5px) + 2px) #484b50,0 18px 36px -14px #1e252f63
+}
+.handset::before,.handset::after {
+  content:"";position:absolute;right:calc(-3px - var(--rim,5px));width:2px;top:26%;height:10%;background:#5b6066;border-radius:1px
+}
+.handset::before {left:calc(-3px - var(--rim,5px));right:auto;top:24%;height:7%}
+.handset img {border-radius:inherit}
+.phones .screens {gap:clamp(16px,1.8vw,25px);padding:6px}
+.phones .handset {--rim:clamp(2px,.32vw,5px)}
+.intro .prompt {display:block;color:var(--blue);font-size:clamp(16px,1.46vw,21px);font-weight:670;margin-bottom:13px}
+.intro p {max-width:43em;font-size:clamp(16px,1.33vw,19px);line-height:1.6;color:var(--grey)}
+.origin {min-width:0}
+.origin>p {font-size:17px;color:var(--grey);line-height:1.58;margin-top:15px;padding-inline:3px}
+
+.origin b {color:var(--blue);margin-right:3px;font-weight:650}
+.cover.meal {background:#eeeae4;display:grid;align-content:center;align-items:center;grid-template-columns:1fr 29%;gap:20px 7%;color:var(--ink);padding-inline:7% 9%}
+.cover.meal::after {content:none}
+.meal .art {grid-column:2;grid-row:1/3;--rim:clamp(2px,.3vw,4px);align-self:center;transition:transform .45s}
+.meal .art img {height:auto;aspect-ratio:393/884}
+.meal .cover-copy {align-self:end}
+.cover.meal p {color:#49433e;text-wrap:pretty}
+.cover.meal span {align-self:start}
+@media(hover:hover){.cover.meal:hover .art {transform:translateY(-3px)}}
+@media(max-width:1050px) and (min-width:741px){
+  .cover.meal {grid-template-columns:1fr 33%}
+}
+@media(max-width:740px){
+  .origin>p {font-size:16px;margin-top:12px}
+  .covers {gap:25px}
+  .intro .prompt {font-size:15px;margin-bottom:8px}
+  .intro p {font-size:15px;max-width:29em}
+  .cover.meal {grid-template-columns:1fr 27%;gap:13px 6%}
+  .phones .screens {gap:15px;padding:5px}
+}
+@media(max-width:420px) {
+  .cover.meal {grid-template-columns:1fr 30%}
+  .phones .screens {gap:13px}
+  .cover.meal p {text-wrap:balance}
 }

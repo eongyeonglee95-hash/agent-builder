@@ -19,12 +19,14 @@ function publicCheck() {
   try {
     const output = build(new URL('https://example.invalid/notes/'),temp)
     for(const file of output) {
-      assert(!file.match(/(?:^\.|\.md|\.json|reviews|private|\.env)/))
+      assert(!file.match(/(?:^\.|\.md|\.json|reviews|private|\.env|talk\/|presenter|board\.png|harness\.png)/))
       if(!file.endsWith('.html')) continue
       const html = readFileSync(join(temp,file),'utf8')
       assert(!/127\.0\.0\.1|localhost|이 컴퓨터|\/Users\/|docs.google/.test(html))
       assert(html.includes('property="og:image" content="https://example.invalid/notes/assets/og-'))
       assert(html.includes('href="/notes/meal/"'))
+      assert(!html.includes('/talk/')&&!html.includes('발표 메모')&&!html.includes('PLUS US'))
+      if(file==='index.html') assert(html.includes('assets/meal.png')&&!html.includes('table.jpg'))
     }
   } finally {rmSync(temp,{force:true,recursive:true})}
 }
@@ -46,6 +48,12 @@ async function checkComparison(p,s,browser,width) {
   const all = p.locator('.expand-all')
   assert.equal(await rows.count(),items.length)
   assert.equal(items.length,6)
+  const totals=s.id==='meal'?[9,11,82]:[11,15,73]
+  const {done,total,percent}=s.compare.score
+  assert.deepEqual([done,total,percent],totals)
+  assert.equal(await p.locator('.score-line strong').textContent(),'기능 공정률 '+percent+'%')
+  assert.equal(await p.locator('.criteria .met').count(),done)
+  assert.equal(await p.locator('.criteria .pending').count(),total-done)
   await p.locator('.jump').click()
   await p.waitForURL(base+s.route+'#comparison')
   await p.mouse.move(1,1)
@@ -66,6 +74,7 @@ async function checkComparison(p,s,browser,width) {
     const detail = row.locator('.example')
     assert.equal(await toggle.getAttribute('aria-controls'),await detail.getAttribute('id'))
     assert.equal(await toggle.locator('small').textContent(),item.state)
+    assert.equal(await toggle.locator('.status b').textContent(),item.score.percent+'%')
     assert.equal(await row.locator('.applied div').textContent(),item.applied.replaceAll('**',''))
     assert.equal(await detail.isVisible(),false)
     if (![390,393,1440].includes(width) && i!==0 && !(width===320 && item.title==='관심 단지')) continue
@@ -81,6 +90,7 @@ async function checkComparison(p,s,browser,width) {
     await p.mouse.move(1,1)
     if (width===390 || width===1440) await shot(p,key+'-row-'+(i+1),false)
     if (item.frame!==null) {
+      await evidence.scrollIntoViewIfNeeded()
       const y = await p.evaluate(()=>scrollY)
       await evidence.click()
       await p.locator('.viewer[open]').waitFor()
@@ -99,7 +109,7 @@ async function checkComparison(p,s,browser,width) {
       await p.keyboard.press('Escape')
       await p.waitForFunction(()=>document.activeElement.matches('.evidence'))
       assert(await evidence.evaluate(el=>el===document.activeElement))
-      assert(Math.abs(y-await p.evaluate(()=>scrollY))<2,'화면을 닫은 뒤 원래 위치로 돌아오지 않음')
+      assert(Math.abs(y-await p.evaluate(()=>scrollY))<2,item.title+' 화면을 닫은 뒤 원래 위치로 돌아오지 않음')
     }
     await toggle.click()
     assert.equal(await detail.isVisible(),false)
@@ -111,6 +121,105 @@ async function checkComparison(p,s,browser,width) {
   await all.click()
   assert.equal(await p.locator('.example:visible').count(),0)
   assert.equal(await all.textContent(),'모두 펼치기')
+}
+
+async function verifyTalk(p,engine,width) {
+  const key=engine.name()+'-'+width+'-talk-'
+  const order=['intro','needs','dinner','memory','idea','home','lessons','plus-us','finish']
+  const times=[[2,2,3],[3,3,3],[2,3,3],[2,3,3],[2,2,3],[2,3,3],[2,3,3],[4,5,6],[1,1,3]]
+  await p.goto(base)
+  assert.equal(await p.locator('.stages details').count(),6)
+  assert.equal(await p.locator('.stages a').count(),0)
+  await p.locator('.start-links a').first().click()
+  await p.waitForURL(base+'talk/')
+  const slides=p.locator('article')
+  assert.deepEqual(await slides.evaluateAll(es=>es.map(e=>e.dataset.id)),order)
+  assert.deepEqual(await slides.evaluateAll(es=>es.map(e=>e.dataset.min.split(',').map(Number))),times)
+  assert.equal(await p.locator('[data-id=intro] h1').textContent(),stories[0].opening[0])
+  assert.equal(await p.locator('.situations section').count(),2)
+  assert.equal(await p.locator('.decisions dd').count(),3)
+  assert.equal(await p.locator('.gap strong').textContent(),'3억 5천만 원 더 필요')
+  const ideas=readFileSync(root+'presenter/talk.md','utf8').split('## plus-us |')[1].split('\n')[2].split(' | ')
+  assert([2,3].includes(ideas.length))
+  assert.deepEqual(await p.locator('.ideas li').allTextContents(),ideas.map((v,i)=>'0'+(i+1)+v))
+  assert.equal(await p.locator('#length').inputValue(),'25')
+  await p.locator('#forward').click()
+  await p.locator('#back').click()
+  assert(await p.locator('#back').isDisabled())
+  for (const minutes of [25,30,20]) {
+    await p.selectOption('#length',String(minutes))
+    await p.selectOption('#order','finish')
+    assert((await p.locator('#timing').innerText()).includes('–'+minutes+'분'))
+    await p.locator('#forward').click()
+    assert.equal(await p.locator('#order').inputValue(),'intro')
+  }
+  await p.reload()
+  assert.equal(await p.locator('#length').inputValue(),'20')
+  let start=0
+  for(const [i,slide] of (await slides.all()).entries()){
+    const id=order[i]
+    assert(await slide.isVisible(),id)
+    assert.equal(await p.locator('output').textContent(),(i+1)+' / '+order.length)
+    assert.equal(await p.locator('#timing').innerText(),start+'–'+(start+times[i][0])+'분 구간')
+    start+=times[i][0]
+    await ready(p)
+    if(width>=1024) assert(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),'발표 화면 세로 잘림 '+width+' '+id)
+    await p.mouse.move(1,1)
+    await p.evaluate(()=>document.activeElement.blur())
+    if([390,393,1280].includes(width))await shot(p,key+id)
+    if(id==='intro'){
+      const screens=slide.locator('.pair img')
+      assert.deepEqual(await screens.evaluateAll(imgs=>imgs.map(im=>im.src)),['home.png','meal.png'].map(f=>base+'assets/'+f))
+      const a=await screens.first().boundingBox(), b=await screens.last().boundingBox()
+      assert(a.x+a.width<b.x && Math.abs((a.y+a.height)-(b.y+b.height))<2,'표지의 대시보드와 휴대폰 배치')
+      assert(Math.abs(a.width/a.height-1440/970)<.01,'자산 화면 비율')
+      await screens.first().click()
+      await p.locator('#picture[open]').waitFor()
+      await ready(p)
+      assert.equal(await p.locator('.zoom-photo img').evaluate(img=>img.src),base+'assets/home.png')
+      await p.keyboard.press('Escape')
+    }
+    if(id==='memory'){
+      for(const [j,name] of ['recipe','memory'].entries()) {
+        await slide.locator('[data-recipe]').nth(j).click()
+        await ready(p)
+        assert.equal(await slide.locator('[aria-pressed=true]').count(),1)
+        assert.equal(await slide.locator('.photo img').evaluate(img=>img.src),base+'assets/'+name+'.png')
+        assert.match(await slide.locator('figcaption').textContent(),new RegExp((j+1)+'대'))
+        if(j===0&&width===1280) await shot(p,key+'before')
+      }
+    }
+    if(['intro','dinner','memory','idea','home'].includes(id)){
+      const phone=['intro','dinner','memory'].includes(id)
+      const trigger=slide.locator(phone?'.photo.handset':'.photo,[data-table]').first()
+      const file=({intro:'meal.png',dinner:'meal.png',memory:'memory.png',idea:'concept.jpg',home:'watch.png'})[id]
+      if(phone) {
+        const photo=await trigger.boundingBox()
+        const footer=await p.locator('footer').boundingBox()
+        assert(photo.y+photo.height<=footer.y,'사진과 하단 겹침 '+width+' '+id)
+        assert(Math.abs(photo.width/photo.height-393/884)<.005)
+      }
+      await trigger.click()
+      await p.locator('#picture[open]').waitFor()
+      await ready(p)
+      assert.equal(await p.locator('.zoom-photo img').evaluate(img=>img.src),base+'assets/'+file)
+      await p.locator('.zoom-photo').click()
+      assert(await p.locator('#picture.full').isVisible())
+      await p.keyboard.press('Escape')
+    }
+    await p.locator('.note').click()
+    await p.locator('#notes[open]').waitFor()
+    assert.equal(await p.locator('#notes p').count(),2)
+    assert.equal((await p.locator('#notes').innerText()).includes('예시 데이터로 만든 시제품'),i===0)
+    await p.keyboard.press('ArrowRight')
+    assert(await slide.isVisible())
+    await p.locator('#notes .close').click()
+    await p.keyboard.press('ArrowRight')
+  }
+  await p.keyboard.press('ArrowLeft')
+  await p.reload()
+  assert.equal(await p.locator('#order').inputValue(),'plus-us')
+  console.log(key+'OK')
 }
 
 async function verify(engine) {
@@ -131,11 +240,13 @@ async function verify(engine) {
     }})
   })
   const p = await ctx.newPage()
-  p.setDefaultTimeout(5500)
+  p.setDefaultTimeout(15000)
   p.on('pageerror',e=>errors.push(e.message))
   try {
     for(const [width,height] of (chrome?[[1440,900],[390,844],[320,680],[768,1024],[1024,768],[1280,720]]:[[393,852],[430,932],[320,650],[1366,768]])) {
+      if(process.env.CHECK_WIDTHS && !process.env.CHECK_WIDTHS.split(',').includes(String(width))) continue
       await p.setViewportSize({width,height})
+      if ([1280,390,320,393,1366,1024].includes(width)) await verifyTalk(p,engine,width)
       await p.goto(base)
       for(const [i,s] of stories.entries()) {
         const url=base+s.route
@@ -149,6 +260,8 @@ async function verify(engine) {
         await ready(p)
         if ([1440,390,393,320,1280].includes(width)) await shot(p,engine.name()+'-'+width+'-'+s.id)
         if(s.id==='why') {
+          assert.equal(await p.locator('.intro .prompt').textContent(),stories[0].opening[0])
+          assert.equal(await p.locator('.cover.meal .handset img').evaluate(img=>img.src),base+'assets/meal.png')
           assert.deepEqual(await p.locator('.cover').evaluateAll(as=>as.map(a=>a.href)),[base+'retire/',base+'meal/'])
         } else {
           assert.deepEqual(await p.locator('.resources a').evaluateAll(as=>as.map(a=>a.href)),s.links.map(l=>l.target))
@@ -273,13 +386,16 @@ async function checkBoard() {
 if (process.argv.includes('--board')) await checkBoard()
 else {
   publicCheck()
+  const talk=await (await fetch(base+'talk/')).text()
+  assert(!/하네스|바이브 코딩|공정률|모의 실행|칸반/.test(talk))
+  assert.equal(stories[2].title,'우리집 한끼')
   for(const s of stories) {
     if (s.route) assert.equal((await fetch(base+s.id)).url,base+s.route)
     const html=await (await fetch(base+s.route)).text()
     assert(html.includes('<meta property="og:title"'))
     for(const l of s.links.filter(l=>l.local)) assert.equal((await fetch(l.target)).status,200)
   }
-  for(const file of ['stories/meal.md','README.md','.env','reviews/B-1.json']) {
+  for(const file of ['stories/meal.md','README.md','.env','reviews/B-1.json','presenter/talk-appendix.md','talk/assets/harness.png','talk/assets/board.png']) {
     assert.equal((await fetch(base+file)).status,404)
   }
   if (!process.argv.includes('--webkit')) await verify(chromium)

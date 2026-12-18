@@ -1,63 +1,128 @@
 {
-  "revision": "2026-12-16-comparison-1",
-  "reviewedAt": "2026-12-16T12:08:13+09:00",
+  "revision": "2026-12-18-cover-ppt-1",
+  "reviewedAt": "2026-12-18T10:22:51+09:00",
   "reviewer": "Codex",
-  "url": "http://127.0.0.1:4280/retire/#comparison",
-  "environment": "로컬 · Chromium 320/390/768/1024/1280/1440px · WebKit 320/393/430/1366px · 가상 자산과 예시 가족",
-  "summary": "앱별 여섯 항목에 처음 기획, 실제 적용, 남은 일을 나란히 적었습니다. 비교표에서 가상 자료로 실행한 화면 아홉 장을 열 수 있습니다. 실제 기기와 공개 주소의 텔레그램 미리보기는 확인 전입니다.",
+  "url": "http://127.0.0.1:4280/talk/?minutes=20",
+  "environment": "로컬 · Chromium 320/390/768/1024/1280/1440px · WebKit 320/393/430/1366px · 가상 자산·예시 가족 · PPTX 1280×720 렌더링 및 macOS 미리보기(첫 장)",
+  "summary": "웹과 PowerPoint 첫 장에 가상 자산 대시보드와 닭다리구이 휴대폰을 다시 나란히 놓았습니다. 9장과 각 장의 발표자 노트를 확인했습니다. 8장의 아이디어는 직접 작성할 수 있습니다.",
   "blocked": false,
   "findings": [
-    "1280×720에서 앱별 여섯 행이 한 화면에 들어옵니다. 가운데 적용 열만 연한 파랑으로 구분했고 상태는 색과 글자로 표시했습니다.",
-    "390px에서 최초 시안이 설명과 표보다 먼저 나옵니다. 320px에서도 기획·적용·범위가 가로 스크롤 없이 차례로 보입니다.",
-    "돋보기로 확대한 가상 단지 표에서 추가 금액과 PIR이 나란히 보입니다. 세로로 긴 조리 화면은 휴대폰 너비에 맞아 대파 2대와 조리 문장을 함께 읽을 수 있습니다.",
-    "두 브라우저에서 직접 링크·새로고침, 개별·전체 접기, 키보드 조작, 화면 확대와 닫은 뒤 위치·초점 복귀를 확인했습니다. 공유 주소와 이미지도 확인했고 발송하지 않았습니다."
+    "웹은 PC와 모바일 모두 대시보드 오른쪽에 휴대폰이 보이고, 화면 아래 앱 이름이 탐색 버튼과 겹치지 않습니다. 각 이미지를 눌러 확대하고 닫으면 초점이 돌아옵니다.",
+    "20분 웹 발표에서 2~9장의 새 캡처는 표지 수정 전과 동일합니다. 20·25·30분 배정, 키보드 이동, 메모, 확대, 새로고침을 검사했습니다.",
+    "PowerPoint 9장을 다시 열어 렌더링한 결과, 제목이 잘리거나 사진과 겹치는 곳은 없었습니다. macOS 미리보기에서도 표지의 두 화면과 설명을 확인했습니다. Microsoft PowerPoint와 실제 발표 기기에서는 확인 전입니다.",
+    "PPT 4장에는 메모 적용 후의 조리 화면과 대파 1대 → 2대를 담았습니다. 5장은 최초 기획 시안, 6장은 이사에 더 필요한 금액입니다. 레시피 전환과 관심 단지 표 열기는 웹에서만 가능합니다.",
+    "파일 안에 9장 각각의 발표 노트와 세 가지 진행 시간이 들어 있습니다. 8장은 세 칸을 따로 편집할 수 있습니다. PPT 파일은 로컬 다운로드 폴더에만 전달했고 사이트 배포와 전송은 하지 않았습니다."
   ],
   "screenshots": [
     {
-      "file": "B-1/2026-12-16-comparison-1/chromium-1280-retire-compare.png",
-      "caption": "1280×720 · 둘이서 은퇴의 기획과 적용 범위 여섯 항목"
+      "file": "B-1/2026-12-18-cover-ppt-1/ppt-01.png",
+      "caption": "PowerPoint 표지 · 자산 대시보드와 간장 닭다리구이"
     },
     {
-      "file": "B-1/2026-12-16-comparison-1/chromium-1280-meal-compare.png",
-      "caption": "1280×720 · 오늘 한끼에서 쓰는 기능과 기록 검색 실험 구분"
+      "file": "B-1/2026-12-18-cover-ppt-1/chromium-1280-talk-intro.png",
+      "caption": "웹 1장 · 두 앱의 화면을 각각 확대"
     },
     {
-      "file": "B-1/2026-12-16-comparison-1/plan-390.png",
-      "caption": "390px · 최초 기획 시안과 경험을 먼저 보고 표로 이동"
+      "file": "B-1/2026-12-18-cover-ppt-1/webkit-393-talk-intro.png",
+      "caption": "모바일 웹 1장 · 두 화면과 앱 이름, 다음 장 버튼"
     },
     {
-      "file": "B-1/2026-12-16-comparison-1/chromium-1440-retire-row-4.png",
-      "caption": "1440px · 연금 재배분을 새 IRP부터 시도하려는 이유"
+      "file": "B-1/2026-12-18-cover-ppt-1/ppt-02.png",
+      "caption": "PowerPoint 2장 · 매일의 식사와 몇 년 뒤의 이사"
     },
     {
-      "file": "B-1/2026-12-16-comparison-1/chromium-1440-retire-screen-6.png",
-      "caption": "1440px · 가상 단지 3곳의 실거래가와 부족액"
+      "file": "B-1/2026-12-18-cover-ppt-1/ppt-03.png",
+      "caption": "PowerPoint 3장 · 간장 닭다리구이를 고르는 세 가지 단서"
     },
     {
-      "file": "B-1/2026-12-16-comparison-1/webkit-320-retire-zoom.png",
-      "caption": "WebKit 320px · 돋보기로 추가 금액과 소득 대비 집값을 함께 확인"
+      "file": "B-1/2026-12-18-cover-ppt-1/ppt-04.png",
+      "caption": "PowerPoint 4장 · 지난번 메모를 반영한 대파 2대"
     },
     {
-      "file": "B-1/2026-12-16-comparison-1/chromium-390-meal-row-5.png",
-      "caption": "390px · 지난번 메모를 적용하는 조건과 예시"
+      "file": "B-1/2026-12-18-cover-ppt-1/ppt-05.png",
+      "caption": "PowerPoint 5장 · 자동 연동 시안과 계좌 캡처 분류"
     },
     {
-      "file": "B-1/2026-12-16-comparison-1/chromium-390-meal-zoom.png",
-      "caption": "390px · 대파 2대와 두 번째 조리 단계를 확대한 화면"
+      "file": "B-1/2026-12-18-cover-ppt-1/ppt-06.png",
+      "caption": "PowerPoint 6장 · 이사에 더 필요한 금액"
     },
     {
-      "file": "B-1/2026-12-16-comparison-1/chromium-390-meal-row-6.png",
-      "caption": "390px · 아직 연결 전인 기록 검색과 가상 문답 예시"
+      "file": "B-1/2026-12-18-cover-ppt-1/ppt-07.png",
+      "caption": "PowerPoint 7장 · 지난번 선택을 다음 결정에 쓰는 두 사례"
+    },
+    {
+      "file": "B-1/2026-12-18-cover-ppt-1/ppt-08.png",
+      "caption": "PowerPoint 8장 · PLUS US 제안은 사용자 작성 필요"
+    },
+    {
+      "file": "B-1/2026-12-18-cover-ppt-1/ppt-09.png",
+      "caption": "PowerPoint 9장 · 어떤 순간에 다시 열지 토론"
+    },
+    {
+      "file": "B-1/2026-12-18-cover-ppt-1/chromium-1280-talk-needs.png",
+      "caption": "웹 2장 · 매일의 식사와 몇 년 뒤의 이사"
+    },
+    {
+      "file": "B-1/2026-12-18-cover-ppt-1/chromium-1280-talk-dinner.png",
+      "caption": "웹 3장 · 간장 닭다리구이를 고르는 세 가지 단서"
+    },
+    {
+      "file": "B-1/2026-12-18-cover-ppt-1/chromium-1280-talk-memory.png",
+      "caption": "웹 4장 · 지난번 메모를 반영한 대파 2대"
+    },
+    {
+      "file": "B-1/2026-12-18-cover-ppt-1/chromium-1280-talk-idea.png",
+      "caption": "웹 5장 · 자동 연동 시안과 계좌 캡처 분류"
+    },
+    {
+      "file": "B-1/2026-12-18-cover-ppt-1/chromium-1280-talk-home.png",
+      "caption": "웹 6장 · 이사에 더 필요한 금액"
+    },
+    {
+      "file": "B-1/2026-12-18-cover-ppt-1/chromium-1280-talk-lessons.png",
+      "caption": "웹 7장 · 지난번 선택을 다음 결정에 쓰는 두 사례"
+    },
+    {
+      "file": "B-1/2026-12-18-cover-ppt-1/chromium-1280-talk-plus-us.png",
+      "caption": "웹 8장 · PLUS US 제안은 사용자 작성 필요"
+    },
+    {
+      "file": "B-1/2026-12-18-cover-ppt-1/chromium-1280-talk-finish.png",
+      "caption": "웹 9장 · 어떤 순간에 다시 열지 토론"
+    },
+    {
+      "file": "B-1/2026-12-18-cover-ppt-1/chromium-1280-talk-before.png",
+      "caption": "웹 4장 비교용 · 기본 레시피의 대파 1대"
+    },
+    {
+      "file": "B-1/2026-12-18-cover-ppt-1/webkit-393-talk-dinner.png",
+      "caption": "웹 모바일 · 우리집 한끼 홈 목업"
+    },
+    {
+      "file": "B-1/2026-12-18-cover-ppt-1/webkit-393-talk-memory.png",
+      "caption": "웹 모바일 · 메모 적용과 재료 분량"
+    },
+    {
+      "file": "B-1/2026-12-18-cover-ppt-1/chromium-390-talk-idea.png",
+      "caption": "웹 모바일 · 초기 시안에서 자동 입력과 공유를 발췌"
+    },
+    {
+      "file": "B-1/2026-12-18-cover-ppt-1/share-393.png",
+      "caption": "웹 모바일 · 공유용 소개 문구와 링크 미리보기"
     }
   ],
   "checks": [
     {
-      "id": "comparison-story",
-      "label": "시안부터 비교표로 이어지는 순서와 각 앱에 적용한 내용이 제 경험에 맞아요."
+      "id": "ppt-ideas",
+      "label": "8장에 넣을 PLUS US 아이디어 두세 가지를 직접 정했어요."
     },
     {
-      "id": "comparison-visibility",
-      "label": "금융사·참고 자료 실명, 가족용 서비스 주소와 공개할 대상을 검토했어요."
+      "id": "ppt-device",
+      "label": "발표할 기기에서 표지와 한글 줄바꿈을 보고 발표 시간을 확인했어요."
+    },
+    {
+      "id": "ppt-audience",
+      "label": "발표와 외부 공유에 쓸 화면, 발표자 노트의 공개 범위를 정했어요."
     }
   ]
 }

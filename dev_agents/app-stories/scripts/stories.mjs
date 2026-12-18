@@ -25,10 +25,16 @@ function link(line) {
   return { label, target, note, local }
 }
 
+const cells = line => line.split('|').slice(1,-1).map(c=>c.trim())
+export function progress(checks) {
+  const done = checks.filter(c=>c.done).length
+  const total = checks.length
+  return {done,total,percent:total?Math.round(100*done/total):0}
+}
+
 function comparison(lines, frames) {
   if (!lines.length) return null
   const [intro, header, divider, ...body] = lines
-  const cells = line => line.split('|').slice(1,-1).map(c=>c.trim())
   const fields = cells(header)
   if (fields.length !== 6 || !divider.startsWith('|-')) throw new Error('비교표 머리글 확인')
   const notes = new Map()
@@ -44,15 +50,26 @@ function comparison(lines, frames) {
     else throw new Error('비교표 행 확인 '+line)
   }
   const items = rows.map(([title,state,goal,applied,limit,screen]) => {
-    const paragraphs = notes.get(title)
+    const details = notes.get(title) || []
+    const checks = details.filter(line=>line.startsWith('- ')).map(line=>{
+      const match = line.match(/^- \[([ x])\] (기본|고도화) · (.+)$/)
+      if (!match) throw new Error('공정률 체크 항목 확인 '+line)
+      return {done:match[1]==='x',scope:match[2],name:match[3]}
+    })
+    const score = progress(checks)
+    const paragraphs = details.filter(line=>!line.startsWith('- '))
     const frame = screen ? frames.findIndex(f=>f.label===screen) : null
     if (!paragraphs?.length || frame === -1 || !goal || !applied || !limit ||
         !['구현','일부 구현','실험 준비'].includes(state)) throw new Error('항목·설명·화면 확인 '+title)
     notes.delete(title)
-    return { title,state,goal,applied,limit,frame,paragraphs }
+    if(!score.total || (state==='구현')!==(score.done===score.total) ||
+      (state==='실험 준비')!==(score.done===0)) throw new Error('상태와 공정률이 다릅니다 '+title)
+    return { title,state,goal,applied,limit,frame,paragraphs,checks,score }
   })
   if (!items.length || notes.size) throw new Error('비교표 항목과 설명이 다릅니다.')
-  return {intro,fields,items}
+  const checks = items.flatMap(item=>item.checks)
+  const scopes = ['기본','고도화'].map(label=>({label,...progress(checks.filter(c=>c.scope===label))})).filter(s=>s.total)
+  return {intro,fields,items,score:progress(checks),scopes}
 }
 
 function story(id) {
@@ -71,6 +88,16 @@ function story(id) {
   const [share] = take('공유 문구')
   const [lesson] = take('만들며 배운 점')
   const [credit] = take('표지 사진')
+  const opening = take('발표 도입')
+  const [, ...needs] = take('다시 열 이유').filter(line=>!line.startsWith('|-')).map(cells)
+  if (id==='why' && (opening.length!==2 || needs.length!==2 || needs.some(row=>row.length!==4)))
+    throw Error('두 앱의 시작한 이유를 확인하세요.')
+  const lessons = take('함께 배운 점').filter(line=>!line.startsWith('|-')).map(cells)
+  const process = take('바이브 코딩으로 만든 과정').map(line=>{
+    const [,label,explanation] = line.match(/^\*\*(.+?)\*\* (.+)$/) || []
+    if (!label) throw new Error('과정 확인 '+line)
+    return {label,explanation}
+  })
   const screens = take('화면').map(picture)
   const extra = take('더 볼 화면').map(picture)
   const comparisonLines = take('기획과 구현 비교')
@@ -92,7 +119,7 @@ function story(id) {
   if (!share || !intro || !last || (id !== 'why' && (!lesson || !screens.length || !question))) {
     throw new Error('필수 문구 확인 '+id)
   }
-  return { id, title, first, last, intro, share, lesson, credit, aside,
+  return { id, title, first, last, intro, share, lesson, credit, aside, lessons, process, opening, needs,
     cover: cover && picture(cover), question, frames, initialFrame, galleryCount, compare, note, links: links.map(link),
     route: id === 'why' ? '' : id+'/' }
 }

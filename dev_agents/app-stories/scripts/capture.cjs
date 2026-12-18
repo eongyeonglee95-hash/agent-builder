@@ -29,29 +29,31 @@ async function capture(browser) {
     })
     return p
   }
-  const finance = await fresh(demo, 1440, 970, 1.5)
-  for (const id of ['home','property','pension']) {
-    await finance.goto(demo+'?presentation=1#'+id, { waitUntil:'networkidle' })
-    await finance.getByRole('region',{name:'시연 모드',exact:true}).waitFor()
-    assert((await finance.locator('body').innerText()).includes('가상 데이터'))
-    if (id === 'property') {
-      await finance.locator('summary').filter({hasText:'우리 집·자금 관리'}).click()
-    }
-    await shoot(finance,id)
-    if (id === 'property') {
-      await finance.getByRole('button',{name:'관심 단지',exact:true}).click()
-      // Show the comparison itself, without loading external map tiles.
-      const list = finance.locator('.research-list')
-      await list.getByText('가상 강남센트럴',{exact:true}).first().waitFor()
-      await list.getByText("PIR 11.5배").first().waitFor()
-      assert.match(await list.innerText(),/3억 5,000만원/)
-      await finance.evaluate(()=>document.fonts.ready)
-      await list.screenshot({path:out+'/watch.png',animations:'disabled'})
+  if (!process.argv.includes('--meal')) {
+    const finance = await fresh(demo, 1440, 970, 1.5)
+    for (const id of ['home','property','pension']) {
+      await finance.goto(demo+'?presentation=1#'+id, { waitUntil:'networkidle' })
+      await finance.getByRole('region',{name:'시연 모드',exact:true}).waitFor()
+      assert((await finance.locator('body').innerText()).includes('가상 데이터'))
+      if (id === 'property') {
+        await finance.locator('summary').filter({hasText:'우리 집·자금 관리'}).click()
+      }
+      await shoot(finance,id)
+      if (id === 'property') {
+        await finance.getByRole('button',{name:'관심 단지',exact:true}).click()
+        // Show the comparison itself, without loading external map tiles.
+        const list = finance.locator('.research-list')
+        await list.getByText('가상 강남센트럴',{exact:true}).first().waitFor()
+        await list.getByText("PIR 11.5배").first().waitFor()
+        assert.match(await list.innerText(),/3억 5,000만원/)
+        await finance.evaluate(()=>document.fonts.ready)
+        await list.screenshot({path:out+'/watch.png',animations:'disabled'})
+      }
     }
   }
 
   const kitchen = await fresh(food,393,884,2)
-  await kitchen.clock.setFixedTime(new Date('2026-12-16T17:30:00+09:00'))
+  await kitchen.clock.setFixedTime(new Date('2026-12-18T17:30:00+09:00'))
   await kitchen.goto(food+'index.html#home')
   await kitchen.getByText('간장 닭다리구이',{exact:true}).first().waitFor()
   await shoot(kitchen,'meal')
@@ -72,7 +74,7 @@ async function capture(browser) {
 
   // Separate browser context: keep the cooking progress out of the shopping example.
   const shopping = await fresh(food,393,884,2)
-  await shopping.clock.setFixedTime(new Date('2026-12-16T17:30:00+09:00'))
+  await shopping.clock.setFixedTime(new Date('2026-12-18T17:30:00+09:00'))
   await shopping.goto(food+'index.html#home')
   await shopping.locator('.decision a').first().click()
   await shopping.locator('[data-action=shopping-add][data-name=양파]').click()

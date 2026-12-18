@@ -1,3 +1,4 @@
+import { buildTalk } from './talk.mjs'
 import { cpSync, mkdirSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -38,15 +39,15 @@ function details(s,base,sections=s.aside) {
 
 function comparison(s) {
   if (!s.compare) return ''
-  const { intro,fields,items } = s.compare
+  const { intro,fields,items,score,scopes } = s.compare
   const columns = [fields[0],fields[2],fields[3],fields[4]]
-  const rows = items.map(({title,state,goal,applied,limit,paragraphs,frame},i) => {
+  const rows = items.map(({title,state,goal,applied,limit,paragraphs,frame,checks,score},i) => {
     const id = 'example-'+i
     const photo = s.frames[frame]
     return `<tbody>
       <tr class="feature">
         <th scope="row"><button type="button" aria-expanded="false" aria-controls="${id}">
-          <span>${esc(title)}</span><small data-state="${esc(state)}">${esc(state)}</small>${icon('down')}
+          <span>${esc(title)}</span><span class="status"><small data-state="${esc(state)}">${esc(state)}</small><b>${score.percent}%</b></span>${icon('down')}
         </button></th>
         <td class="goal"><span class="field">기획</span><div>${esc(goal)}</div></td>
         <td class="applied"><span class="field">적용</span><div>${emphasis(applied)}</div></td>
@@ -54,7 +55,9 @@ function comparison(s) {
       </tr>
       <tr class="example" id="${id}" hidden><td colspan="4">
         <div class="explanation">
-          <div>${prose(paragraphs)}</div>
+          <div><div class="criteria"><b>동작 ${score.done}/${score.total}개 확인</b>
+            <ul>${checks.map(c=>`<li class="${c.done?'met':'pending'}">${c.done?'확인':'남음'} · ${esc(c.name)}${c.scope==='고도화'?' (고도화)':''}</li>`).join('')}</ul>
+          </div>${prose(paragraphs)}</div>
           ${photo ? `<button type="button" class="evidence" data-illustration="${frame}" aria-haspopup="dialog">${icon('grow')}${esc(photo.label)} 보기</button>` : ''}
         </div>
       </td></tr>
@@ -64,26 +67,64 @@ function comparison(s) {
     <div class="table-heading"><h2 id="comparison-title">기획과 구현 비교</h2>
       <button type="button" class="expand-all">${icon('down')}<span>모두 펼치기</span></button>
     </div>
-    <p>${esc(intro)}</p>
+    <div class="score-line"><strong>기능 공정률 ${score.percent}%</strong>
+      <span>${score.total}개 중 ${score.done}개 확인${scopes.length>1?'　'+scopes.map(g=>g.label+' '+g.done+'/'+g.total).join(' · '):''}</span>
+      <span>${esc(intro)}</span>
+    </div>
     <table aria-labelledby="comparison-title">
       <thead><tr>${columns.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')}</tr></thead>
       ${rows}
     </table>
+    <p class="method">2026. 12. 17. 기준 · 구상한 동작을 하나씩 같은 비중으로 셌습니다. 각 행에서 확인 기준을 볼 수 있습니다. 개발 시간과 출시 준비도는 계산에서 뺐습니다.</p>
   </section>`
 }
 
-function start(s, base) {
-  const cards = stories.filter(t => t.cover).map(t=>`
-    <a class="cover ${t.id}" href="${base+t.route}">
-      <img src="${base+t.cover.path}" alt="${esc(t.cover.label)}" fetchpriority="high">
-      <div><h2>${esc(t.title)}</h2><p>${esc(t.question)}</p></div>
-      <span>${icon('arrow')}</span>
-    </a>`).join('')
+function learnings(s){
+  const [titles,...rows]=s.lessons
+  return `<table class="insights"><thead><tr>${titles.map(t=>'<th scope="col">'+esc(t)+'</th>').join('')}</tr></thead>
+    <tbody>${rows.map(([lesson,...cases])=>`<tr><th scope="row">${esc(lesson)}</th>
+      ${cases.map((c,i)=>`<td><span>${esc(titles[i+1])}</span>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+}
+
+function start(s, base, local) {
+  const cards = stories.filter(t => t.cover).map((t,i)=>{
+    const [name,,problem,reason]=s.needs[i]
+    if (name!==t.title) throw Error('앱별 시작한 이유의 순서를 확인하세요.')
+    return `<div class="origin">
+      <a class="cover ${t.id}" href="${base+t.route}">
+        <div class="art${t.id==='meal'?' handset':''}"><img src="${base+t.cover.path}" alt="${esc(t.cover.label)}" fetchpriority="high"></div>
+        <div class="cover-copy"><h2>${esc(t.title)}</h2><p>${esc(t.question)}</p></div>
+        <span>${icon('arrow')}</span>
+      </a>
+      <p>${esc(problem)} → <b>${esc(reason)}</b></p>
+    </div>`
+  }).join('')
   return `<section class="intro">
+    ${local?`<strong class="prompt">${esc(s.opening[0])}</strong>`:''}
     <h1>${esc(s.first)}<br>${esc(s.last)}</h1>
-    <p>${esc(s.intro)}</p>
+    <p>${esc(local?s.opening[1]:s.intro)}</p>
+    <div class="start-links">${local?`<a href="${base}talk/">아이디어 발표 9장 ${icon('arrow')}</a>`:''}
+      <a href="#lessons">두 앱을 만들며 배운 점 ${icon('down')}</a>
+      <a href="#making">바이브 코딩 과정 ${icon('down')}</a>
+    </div>
   </section>
   <section class="covers" aria-label="두 앱의 이야기">${cards}</section>
+  <section id="lessons" class="overview">
+    <h2>정보를 모은 다음, 무슨 결정을 도울까?</h2>
+    ${learnings(s)}
+    <div class="score-links">${stories.filter(app=>app.compare).map(app=>{
+      const {percent,done,total}=app.compare.score
+      return `<a href="${base+app.route}#comparison">${esc(app.title)} <b>${percent}%</b> <span>기능 ${done}/${total}</span>${icon('arrow')}</a>`
+    }).join('')}</div>
+  </section>
+  <section id="making" class="overview">
+    <h2>바이브 코딩으로 기획부터 배포까지</h2>
+    <p>혼자 여러 역할을 오가다 보니, 제가 한 일과 AI가 확인한 일을 구분해 둘 곳이 필요했습니다.</p>
+    <div class="stages">${s.process.map(({label,explanation},i)=>`<details name="stage"${i===0?' open':''}>
+      <summary><b>0${i+1}</b>${esc(label)}${icon('down')}</summary>
+      <div class="stage-text">${esc(explanation)}</div>
+    </details>`).join('')}</div>
+  </section>
   <section class="principles">${details(s,base)}</section>`
 }
 
@@ -91,7 +132,7 @@ function gallery(s,base) {
   const phones = s.id === 'meal'
   const frames = s.frames.map((f,i) => `
     <figure ${i >= s.galleryCount || (!phones && i !== s.initialFrame) ? 'hidden' : ''}>
-      <button class="frame" type="button" data-frame="${i}" aria-label="${esc(f.label)} 크게 보기" aria-haspopup="dialog">
+      <button class="frame${phones?' handset':''}" type="button" data-frame="${i}" aria-label="${esc(f.label)} 크게 보기" aria-haspopup="dialog">
         <img src="${base+f.path}" alt="${esc(f.caption)}"${i>=s.galleryCount?' loading="lazy"':''}>
         <span>${icon('grow')}</span>
       </button>
@@ -100,7 +141,7 @@ function gallery(s,base) {
   const picker = s.frames.slice(0,s.galleryCount).map((f,i)=>`<button type="button" data-pick="${i}" aria-pressed="${i===s.initialFrame}">${esc(f.label)}</button>`).join('')
   return `<section class="gallery ${phones?'phones':'desktop'}" aria-label="앱 화면">
     <div class="screens">${frames}</div>
-    ${phones?`<div class="phone-tools"><p class="caption">로컬 개발 화면 · 예시 가족과 시안 사진</p><button type="button" class="enlarge" aria-haspopup="dialog">${icon('grow')} 크게 보기</button></div>`:
+    ${phones?`<div class="phone-tools"><p class="caption">12월 18일 앱 화면 · 예시 가족과 시안 사진</p><button type="button" class="enlarge" aria-haspopup="dialog">${icon('grow')} 크게 보기</button></div>`:
     `<div class="picker" role="group" aria-label="비교할 화면">${picker}</div>
     <p class="caption" aria-live="polite">${esc(s.frames[s.initialFrame].caption)}</p>`}
   </section>
@@ -144,7 +185,7 @@ function template(s,origin) {
   const base = esc(origin.pathname)
   const url = new URL(s.route,origin).href
   const preview = 'assets/og-'+s.id+'.jpg'
-  const title = esc((s.id==='why'?brand+' · 둘이서 은퇴와 오늘 한끼':s.title+' · '+brand))
+  const title = esc((s.id==='why'?brand+' · 둘이서 은퇴와 우리집 한끼':s.title+' · '+brand))
   const share = esc(s.share)
   const telegram = 'https://t.me/share/url?url='+encodeURIComponent(url)+'&amp;text='+encodeURIComponent(s.share)
   const nav = stories.map(t=>`<a href="${base+t.route}" ${s===t?'aria-current="page"':''}>${esc(t.title)}</a>`).join('')
@@ -178,7 +219,7 @@ function template(s,origin) {
     <button type="button" class="telegram" aria-haspopup="dialog" aria-label="텔레그램 공유">${icon('plane')}<span>텔레그램 공유</span></button>
   </div>
 </div></header>
-<main>${s.id==='why'?start(s,base):project(s,base,local)}</main>
+<main>${s.id==='why'?start(s,base,local):project(s,base,local)}</main>
 <div class="toast" role="status"></div>
 <dialog class="share" aria-labelledby="share-title">
   <button type="button" class="close" aria-label="닫기">${icon('close')}</button>
@@ -202,6 +243,7 @@ export function build(origin,dir) {
     resources.add('assets/og-'+s.id+'.jpg')
   }
   for(const asset of resources) cpSync(root+'site/'+asset,join(dir,asset))
+  if (origin.hostname==='127.0.0.1' && origin.protocol==='http:') buildTalk(dir,resources)
   return new Set([...resources, ...stories.map(s=>s.route+'index.html')])
 }
 
