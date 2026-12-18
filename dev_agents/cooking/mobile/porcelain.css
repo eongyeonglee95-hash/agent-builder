@@ -123,6 +123,13 @@ h1,h2,h3,.header-title,.detail-title h1,.candidate-main h2,.recipe-row h3,.pantr
 }
 .photo-frame.original-portrait {mask-image:linear-gradient(black 74%,transparent)}
 .photo-frame.original-portrait::before {display:none}
+.lead-photo .waiting-photo {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding-bottom:8svh;color:#e3d5c5;font-size:14px;
+  background:radial-gradient(ellipse at 50% 41%,#41352d,#151211 72%)
+}
+.waiting-photo .icon {width:62px;height:62px;stroke-width:1.15}
+.waiting-photo::before {display:none}
 .lead-photo .original-portrait img {
   inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;
   transform:none;mask-image:none

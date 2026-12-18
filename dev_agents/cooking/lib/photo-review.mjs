@@ -58,7 +58,7 @@ function catalogue(site) {
     }
   }
   for(const row of groups.values())if(!row.areas.length)row.areas.push('보관');
-  return {rows:[...groups.values()],labels};
+  return {rows:[...groups.values()],labels,recipes:new Map(recipes.map(r=>[r.id,r]))};
 }
 
 export class PhotoReview {
@@ -100,32 +100,38 @@ export class PhotoReview {
     return this.blocked;
   }
   change(input){
+    this.db.exec('BEGIN IMMEDIATE');
+    try{
+      this.record(input);
+      this.db.exec('COMMIT');
+    }catch(e){this.db.exec('ROLLBACK');throw e;}
+    this.notify();
+  }
+  record(input){
     const {photos,status,reason='',note=''}=input||{};
     if(!['liked','excluded','pending'].includes(status)||!Array.isArray(photos)||photos.length<1||photos.length>100||
       typeof note!=='string'||note.length>300||
       (status==='excluded'?!['품질 저하','그릇·음식 잘림','메뉴 불일치','식기·배경','빛·질감','기타'].includes(reason):!!reason||!!note)||
       typeof reason!=='string'||(reason==='기타'&&!note.trim()))throw Error('invalid_request');
     const ids=new Set();
-    this.db.exec('BEGIN IMMEDIATE');
-    try{
-      const current=new Map(this.list().map(item=>[item.id,item]));
-      const write=this.db.prepare('INSERT INTO photo_review(id,status,reason,note,updated) VALUES (?,?,?,?,?)');
-      for(const target of photos){
-        const old=current.get(target?.id);
-        if(!old||ids.has(old.id))throw Error('invalid_request');
-        if(target.revision!==old.revision)throw Error('review_conflict');
-        if(old.status==='excluded'&&status!=='pending')throw Error('invalid_request');
-        ids.add(old.id);
-        write.run(old.id,status,reason,note.trim(),new Date().toISOString());
-      }
-      this.db.exec('COMMIT');
-    }catch(e){this.db.exec('ROLLBACK');throw e;}
+    const current=new Map(this.list().map(item=>[item.id,item]));
+    const write=this.db.prepare('INSERT INTO photo_review(id,status,reason,note,updated) VALUES (?,?,?,?,?)');
+    for(const target of photos){
+      const old=current.get(target?.id);
+      if(!old||ids.has(old.id))throw Error('invalid_request');
+      if(target.revision!==old.revision)throw Error('review_conflict');
+      if(old.status==='excluded'&&status!=='pending')throw Error('invalid_request');
+      ids.add(old.id);
+      write.run(old.id,status,reason,note.trim(),new Date().toISOString());
+    }
+  }
+  notify(){
     this.blocked=null;
     for(const send of this.listeners)send();
   }
-  stream(response){
+  stream(response,policy){
     response.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-store, no-transform','x-accel-buffering':'no'});
-    const send=()=>response.write('data: '+JSON.stringify([...this.excluded()])+'\n\n');
+    const send=()=>response.write('data: '+JSON.stringify(policy())+'\n\n');
     const timer=setInterval(()=>response.write(': alive\n\n'),25000);
     this.listeners.add(send);
     response.on('close',()=>{clearInterval(timer);this.listeners.delete(send);});

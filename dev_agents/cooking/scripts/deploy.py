@@ -13,7 +13,7 @@ import home_photo_audit
 
 ROOT = Path(__file__).resolve().parent.parent
 APP, VOLUME = "our-table", "hankki_data"
-FILES = ("Dockerfile", "fly.toml", "package.json", "server.mjs", "lib", "mobile", "scripts/dish-photo.mjs")
+FILES = ("Dockerfile", "fly.toml", "package.json", "server.mjs", "lib", "mobile", "scripts/dish-photo.mjs", "docs/home-photos/chicken-reference.jpg")
 MARKER = "hankki-release.txt"
 
 

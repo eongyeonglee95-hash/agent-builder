@@ -33,7 +33,8 @@ class DeployTest(unittest.TestCase):
             self.assertIn(f'source = "{volume}"', text)
             self.assertEqual((folder / "mobile" / deploy.MARKER).read_text(), f"{self.branch} {self.sha}\n")
             self.assertEqual({p.name for p in folder.iterdir()},
-                             {"mobile", "Dockerfile", "fly.toml", "package.json", "scripts", "lib", "server.mjs"})
+                             {"mobile", "Dockerfile", "fly.toml", "package.json", "scripts", "lib", "server.mjs", "docs"})
+            self.assertEqual([p.name for p in (folder / "docs").rglob("*") if p.is_file()], ["chicken-reference.jpg"])
             self.calls.append(self.branch)
             return subprocess.CompletedProcess(argv, 0)
         self.assertIn(argv[0], ["git", "tar", "node"])

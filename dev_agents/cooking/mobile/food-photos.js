@@ -3,15 +3,22 @@
   const market = 'assets/market/';
   const policyKey = 'hankki-photo-exclusions-v1';
   let excluded = new Set();
+  let replacements = new Map();
   if (typeof window !== 'undefined') {
-    try { excluded = new Set(JSON.parse(window.localStorage.getItem(policyKey) || '[]')); } catch {}
+    try { setExcluded(JSON.parse(window.localStorage.getItem(policyKey) || '[]')); } catch {}
   }
-  const allowed = src => excluded.has(src) ? '' : src;
-  function setExcluded(list) {
+  const allowed = src => excluded.has(src) ? '' : replacements.get(src) || src;
+  function setExcluded(policy) {
+    const list=Array.isArray(policy)?policy:policy?.excluded;
     if (!Array.isArray(list) || list.some(src=>typeof src!=='string')) return false;
-    if (excluded.size===list.length && list.every(src=>excluded.has(src))) return false;
+    const pairs=Object.entries(policy.replacements||{}).filter(([src,url])=>
+      /^(assets\/|api\/thumbnails\/|https:\/\/www\.foodsafetykorea\.go\.kr\/)/.test(src)&&
+      typeof url==='string'&&/^api\/photo-published\/[a-f0-9]{32}\.webp$/.test(url));
+    if (excluded.size===list.length && list.every(src=>excluded.has(src)) &&
+      replacements.size===pairs.length && pairs.every(([src,url])=>replacements.get(src)===url)) return false;
     excluded=new Set(list);
-    try { window.localStorage.setItem(policyKey,JSON.stringify(list)); } catch {}
+    replacements=new Map(pairs);
+    try { window.localStorage.setItem(policyKey,JSON.stringify({excluded:list,replacements:Object.fromEntries(pairs)})); } catch {}
     return true;
   }
   const ingredients = new Map();
@@ -97,7 +104,8 @@
       frame.classList.add('original-portrait');
       return;
     }
-    const [left,top,right,bottom] = bounds.get(src) || [0,0,100,100];
+    const portrait=src.startsWith('api/photo-published/')&&img.naturalHeight>img.naturalWidth;
+    const [left,top,right,bottom] = bounds.get(src) || (portrait?[0,10,100,82]:[0,0,100,100]);
     const style = frame.style;
     style.setProperty('--subject-x', (left + right) / 2 + '%');
     style.setProperty('--subject-y', (top + bottom) / 2 + '%');

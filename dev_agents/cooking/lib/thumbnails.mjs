@@ -41,15 +41,19 @@ export class Thumbnails {
       if (!this.env.OPENAI_API_KEY) throw Error('api_key_missing');
       if (this.pending.size >= 6) throw Error('thumbnail_busy');
       const dish = kind === 'dish' ? dishPhotoSpec(name,options) : null;
-      const day = new Date().toISOString().slice(0, 10);
-      const limit = Math.max(0, Math.floor(Number(this.env.THUMBNAIL_DAILY_LIMIT || 24)));
-      const count = this.db.prepare('SELECT count FROM daily WHERE day = ?').get(day)?.count || 0;
-      if (!(count < limit)) throw Error('thumbnail_limit');
-      this.db.prepare('INSERT INTO daily VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET count = count + 1').run(day);
+      this.reserve();
       this.pending.set(id, this.create(id, name.trim(), dish).finally(() => this.pending.delete(id)));
     }
     await this.pending.get(id);
     return url;
+  }
+
+  reserve() {
+    const day = new Date().toISOString().slice(0, 10);
+    const limit = Math.max(0, Math.floor(Number(this.env.THUMBNAIL_DAILY_LIMIT || 24)));
+    const count = this.db.prepare('SELECT count FROM daily WHERE day = ?').get(day)?.count || 0;
+    if (!(count < limit)) throw Error('thumbnail_limit');
+    this.db.prepare('INSERT INTO daily VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET count = count + 1').run(day);
   }
 
   async create(id, name, dish) {

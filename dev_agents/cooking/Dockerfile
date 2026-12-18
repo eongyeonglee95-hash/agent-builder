@@ -3,6 +3,7 @@ ENV NODE_ENV=production PORT=8080 HOST=0.0.0.0 DATA_DIR=/data
 WORKDIR /app
 COPY package.json ./
 COPY lib ./lib
+COPY docs/home-photos/chicken-reference.jpg ./docs/home-photos/chicken-reference.jpg
 COPY mobile ./mobile
 COPY server.mjs ./
 COPY scripts/dish-photo.mjs ./scripts/dish-photo.mjs
