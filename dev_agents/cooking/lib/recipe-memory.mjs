@@ -8,6 +8,11 @@ const str = value => typeof value === 'string' ? value.trim() : '';
 const key = value => str(value).replace(/\s/g, '').normalize('NFKC').toLowerCase();
 const genericIngredient = /드레싱|시판|혼합|믹스|가공품|제품|양념장|소스/;
 const wantsMenu = /추천|골라(?:\s*(?:줘|주|줄|봐|보)|[?.!]|$)|뭐.{0,4}(?:해\s*먹|먹(?:지|을|자|어)|만들)|무엇을?\s*(?:먹|만들)|메뉴.{0,4}있|어울리는\s*(?:메뉴|요리)|뭘\s*(?:먹|만들)/;
+// Pantry mentions express a preference unless the user explicitly rules out shopping.
+function stockPreference(question) {
+  if (/장\s*(?:보기\s*없이|보지\s*않고|안\s*보고)|(?:재료|있는\s*(?:것|거|걸)|보유한\s*것)(?:들)?\s*(?:로|으로)?만/.test(question)) return 'only';
+  return /냉장고|냉털|냉장실|찬장|재고|집에.{0,6}있|있는\s*재료|남은\s*재료|재료.{0,6}(?:먼저|부터|털)/.test(question) ? 'prefer' : 'any';
+}
 const wantsStock = /냉장고|양념\s*찬장|재고|재료.{0,8}(?:있|없|빠|부족|모자)|뭐.{0,5}(?:없|빠|부족)|장보기/;
 const wantsRestrictions = /피하[는던]|제외.{0,4}재료|알레르기|성분|(?:아이|애).{0,14}(?:먹어도|먹을 건데|괜찮)/;
 const wantsRecipe = /레시피|조리법|재료.{0,4}들어|고기.{0,6}들어/;
@@ -68,14 +73,21 @@ export function recipeAnswer(snapshot, question, now, searchHistory) {
       expired:ingredients.some(n=>expired.has(pantry.key(n)))};
   };
   const wantsHistory=/지난|반응|잘 먹|우리가|우리 집.{0,5}방식|했던/.test(question);
-  const requiresStock = wantsStock.test(question) || /집에.{0,5}있는|장보기 없이|있는 재료|재료만/.test(question);
-  if (recommendation && !named.length && !wantsHistory && !/저장한|저장된|내 레시피/.test(question)) {
-    const {menus,readyAlternative} = retrieveMenus(recipes,describe,search,weather,timing,requiresStock);
-    if (!menus.length) return {status:'missing',answer:'가족 설정과 재료 기한에 맞는 메뉴를 찾지 못했어요.',sources:[...pantrySources,familySource]};
+  const stockMode = stockPreference(question);
+  const savedOnly = /저장한|저장된|내 레시피/.test(question) && !/(?:저장한|저장된|내)\s*레시피.{0,5}없/.test(question);
+  if (recommendation && !named.length && !wantsHistory && !savedOnly) {
+    const {menus,readyAlternative} = retrieveMenus(recipes,describe,search,weather,timing,stockMode);
+    if (!menus.length) {
+      let answer='가족 설정과 재료 기한에 맞는 메뉴를 찾지 못했어요.';
+      if (stockMode==='only') answer=stock.ingredients.length || stock.staples.length
+        ? '등록된 재료만으로 모든 재료가 갖춰진 메뉴를 찾지 못했어요.'
+        : '냉장고와 찬장에 등록된 재료가 없어 집에 있는 것만으로 만들 메뉴를 확인하기 어려워요.';
+      return {status:'missing',answer,sources:[...pantrySources,familySource]};
+    }
     const sources = [];
     if (stock.ingredients.length || stock.staples.length) sources.push(...pantrySources);
     if (members.length) sources.push(familySource);
-    return {menus,sources,readyAlternative,questionDislikes};
+    return {menus,sources,readyAlternative,questionDislikes,stockMode};
   }
   let selected;
   if (named.length > 1) return {status:'partial', answer:'저장된 레시피가 여러 개예요. 하나를 골라 물어봐 주세요. '+named.map(r=>r.title).join(', '), sources:[]};

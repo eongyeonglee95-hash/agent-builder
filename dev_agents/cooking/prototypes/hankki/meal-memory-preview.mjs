@@ -25,7 +25,9 @@ export async function memoryPreview(port) {
       // Overlay only this browser's taste list on the synthetic household for this request.
       const store=new Store(':memory:');
       try {
-        if(input?.household!=='new')seedMemory(store,fixture);
+        if(input?.household==='partial') {
+          seedMemory(store,{...fixture,pantry:{ingredients:[{name:'두부'}],staples:[]}});
+        } else if(input?.household!=='new')seedMemory(store,fixture);
         const dislikedIngredients=family.ingredientList(input?.dislikedIngredients);
         if(dislikedIngredients.length){
           const {family:current}=store.read(['family']);

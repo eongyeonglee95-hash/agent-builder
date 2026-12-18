@@ -29,6 +29,12 @@ test('Korean calendar, notes from older versions, all meals on a date, and verba
   assert.ok(response.sources[0].fields.some(f => f.label === '다음에 기억할 점' && f.value === note.next));
   assert.ok(response.answer.includes(note.next));
   assert.ok(!citedAnswer({status:'found',ids:[1],quotes:['존재하지 않는 인용문']},recent).answer.includes('존재하지 않는'));
+  const why = citedAnswer({status:'partial',gap:'reason',ids:[1]},[
+    {...recent[0],fields:[{label:'남긴 말',value:'버섯이 질겨서 아이가 남겼다.'}]}
+  ],'아이가 버섯을 왜 남겼지?');
+  assert.equal(why.status,'partial');
+  assert.match(why.answer,/버섯이 질겨서 아이가 남겼다/);
+  assert.doesNotMatch(why.answer,/찾지 못했|적혀 있지/);
   assert.throws(()=>citedAnswer({status:'found',ids:[9]},recent),/memory_model_failed/);
 });
 
@@ -223,11 +229,41 @@ test('a dislike in the question filters this recommendation before AI selection 
     assert.deepEqual(mixed.menus.map(r=>r.recipe.id),['carrot']);
     assert.match(ask('가지냉국 추천해? 난 가지가 싫어').direct.answer,/이번 질문에서 빼 달라고/);
     assert.equal(ask('저장한 것 중에 가지 빼고 하나 추천해').direct.sources[0].type,'recipe');
-    const strict=ask('구운 가지로 내일 먹을 메뉴를 냉장고에서 추천해. 가지, 당근, 계란은 빼고').direct;
+    const strict=ask('구운 가지로 내일 먹을 메뉴를 냉장고 재료만으로 추천해. 가지, 당근, 계란은 빼고').direct;
     assert.equal(strict.status,'missing');
     store.write('recipes',1,[recipe('eggplant','가지구이',['구운 가지'])]);
     const alternative=ask(hot+'. 나는 가지를 안 좋아해').menu;
     assert.ok(alternative.menus.length && !alternative.readyAlternative);
     assert.deepEqual(store.read(['family']),profile);
+  } finally {store.close();}
+});
+
+test('pantry-first keeps suggestions with no or partial stock, while pantry-only requires a complete match', async () => {
+  const {Store}=await import('../lib/store.mjs');
+  const {planQuestion}=await import('../lib/meal-memory.mjs');
+  const {menuResult}=await import('../lib/menu-retrieval.mjs');
+  const store=new Store(':memory:');
+  try {
+    const ask=q=>planQuestion(store,q,now);
+    const query='날씨가 너무 덥다. 오이는 싫어 그거 말고 추천해봥. 집에 있는 재료 부터 털어서 먹을까';
+    const only='오이는 빼고 장보기 없이 있는 재료만으로 추천해줘';
+    const contrast=ask('오이는 싫지만 가지는 좋아해. 너무 더운데 뭐 먹지?').menu;
+    assert.deepEqual(contrast.questionDislikes,['오이']);
+    assert.ok(contrast.menus.every(r=>r.fit));
+    assert.ok(ask('저장한 레시피가 없어도 추천해 봐').menu.menus.length);
+    const empty=ask(query).menu;
+    assert.ok(empty.menus.length && empty.menus.every(r=>r.fit && !r.configured));
+    assert.deepEqual(empty.questionDislikes,['오이']);
+    assert.match(menuResult({choice:1},empty).answer,/등록된 재료가 없어/);
+    assert.match(ask(only).direct.answer,/등록된 재료가 없어/);
+    store.write('recipes',0,[{id:'mine',title:'가지냉국',ingredients:[{name:'가지'},{name:'식초'}]}]);
+    store.write('pantry',0,{ingredients:[{name:'가지'}]});
+    const partial=ask(query).menu;
+    assert.equal(partial.menus[0].recipe.id,'mine');
+    assert.match(menuResult({choice:1},partial).answer,/더 확인할 재료 · 식초/);
+    assert.equal(ask(only).direct.status,'missing');
+    store.write('pantry',1,{ingredients:[{name:'가지'}],staples:['식초']});
+    assert.ok(ask(query).menu.menus.every(r=>r.ready));
+    assert.ok(ask(only).menu.menus.every(r=>r.ready));
   } finally {store.close();}
 });

@@ -1,0 +1,738 @@
+{
+  "format": "answer-list",
+  "revision": "meal-6bcd2d901458",
+  "reviewedAt": "2026-12-18T08:39:36.111Z",
+  "reviewer": "Codex",
+  "environment": "개발기 · Qwen3-4B · 가상 가족 · 식사 기준일 2026-12-15",
+  "url": "http://127.0.0.1:4197/meal-memory",
+  "blocked": false,
+  "summary": "냉장고와 입맛 조건별로 실제 답변을 읽고 PASS 또는 FAIL을 골라 주세요.",
+  "findings": [
+    "가상 가족으로 냉장고 미등록, 두부만 등록, 예시 냉장고, 가지를 싫어한다고 저장한 경우를 비교했어요.",
+    "첫 질문의 세 답변 모두 오이를 제외했어요. 미등록일 때는 확인할 재료를, 두부만 있을 때는 더 필요한 재료를, 예시 가족에게는 등록된 재료로 만들 메뉴를 안내했어요.",
+    "기존 식사 기록 평가에서 필요한 근거 26건을 모두 인용했고, 기록이 없는 4건도 구분했어요.",
+    "390px 브라우저에서 첫 질문·답변·근거·판정 버튼이 한 화면에 보였어요. 320px, 390px, 1280px에서 카드 안에 가로 스크롤이 생기지 않았어요.",
+    "별도 시험용 보드에서 PASS와 FAIL을 각각 저장하고 새로고침한 뒤에도 유지되는지 확인했어요. FAIL을 PASS로 바꾸고 다음 미판정 질문으로 이동하는 동작도 확인했어요."
+  ],
+  "screenshots": [
+    {
+      "file": "D-3/meal-6bcd2d901458/board-390.png",
+      "caption": "390px · 칸반의 첫 질문, 실제 답변과 PASS / FAIL 버튼"
+    },
+    {
+      "file": "D-3/meal-6bcd2d901458/first-household-390.png",
+      "caption": "390px · 냉장고 미등록 사용자가 개발기에서 받은 답변"
+    }
+  ],
+  "checks": [
+    {
+      "id": "q01-new",
+      "questionId": "01",
+      "label": "날씨가 너무 덥다. 오이는 싫어 그거 말고 추천해봥. 집에 있는 재료 부터 털어서 먹을까",
+      "context": "첫 사용자 · 재료 미등록",
+      "answer": "더운 날엔 가지나물냉국 어때요?\n이번 추천에서 뺀 재료 · 오이\n냉장고에 등록된 재료가 없어 집에 무엇이 있는지 먼저 확인해 주세요.\n레시피에 적힌 재료 · 가지, 다진 청양고추, 다진 홍고추, 다진 실파, 다진 마늘, 국간장, 사과식초, 감식초, 소금, 통깨\n조리법 · 가지는 반 갈라 4등분하여 찜통에 5분간 찐 후 한 김 식혀준다.",
+      "status": "found",
+      "sources": [
+        {
+          "id": "fsk-678",
+          "title": "식품안전나라 · 가지나물냉국"
+        }
+      ]
+    },
+    {
+      "id": "q01-partial",
+      "questionId": "01",
+      "label": "날씨가 너무 덥다. 오이는 싫어 그거 말고 추천해봥. 집에 있는 재료 부터 털어서 먹을까",
+      "context": "냉장고에 두부만 등록 · 양념 없음",
+      "answer": "더운 날엔 간편콩국수 어때요?\n이번 추천에서 뺀 재료 · 오이\n집에 등록된 재료 · 두부\n더 확인할 재료 · 메밀면, 백일송이, 마늘기름, 통깨, 볶은소금, 애호박, 양파, 청고추, 홍고추, 두유\n조리법 · 두유와 두부를 믹서에 생수 100g을 넣고 갈아준다.",
+      "status": "found",
+      "sources": [
+        {
+          "id": "fsk-342",
+          "title": "식품안전나라 · 간편콩국수"
+        },
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        },
+        {
+          "id": "family:exclusions",
+          "title": "가족 설정"
+        }
+      ]
+    },
+    {
+      "id": "q01-fixture",
+      "questionId": "01",
+      "label": "날씨가 너무 덥다. 오이는 싫어 그거 말고 추천해봥. 집에 있는 재료 부터 털어서 먹을까",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "오늘은 달걀말이 어때요?\n이번 추천에서 뺀 재료 · 오이\n등록된 재료로 준비할 수 있어요. 사용할 분량은 확인해 주세요.\n먼저 쓸 재료 · 달걀, 당근, 식용유, 소금",
+      "status": "found",
+      "sources": [
+        {
+          "id": "R02",
+          "title": "저장한 레시피 · 달걀말이"
+        },
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        },
+        {
+          "id": "family:exclusions",
+          "title": "가족 설정"
+        }
+      ]
+    },
+    {
+      "id": "q02-new",
+      "questionId": "02",
+      "label": "오늘은 장보기 없이 집에 있는 재료만으로 뭐 해먹지?",
+      "context": "첫 사용자 · 재료 미등록",
+      "answer": "냉장고와 찬장에 등록된 재료가 없어 집에 있는 것만으로 만들 메뉴를 확인하기 어려워요.",
+      "status": "missing",
+      "sources": [
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        },
+        {
+          "id": "family:exclusions",
+          "title": "가족 설정"
+        }
+      ]
+    },
+    {
+      "id": "q02-fixture",
+      "questionId": "02",
+      "label": "오늘은 장보기 없이 집에 있는 재료만으로 뭐 해먹지?",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "오늘은 간장두부조림 어때요?\n등록된 재료로 준비할 수 있어요. 사용할 분량은 확인해 주세요.",
+      "status": "found",
+      "sources": [
+        {
+          "id": "R01",
+          "title": "저장한 레시피 · 간장두부조림"
+        },
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        },
+        {
+          "id": "family:exclusions",
+          "title": "가족 설정"
+        }
+      ]
+    },
+    {
+      "id": "q03-new",
+      "questionId": "03",
+      "label": "날씨가 너무 덥다. 뭐 먹지?",
+      "context": "첫 사용자 · 재료 미등록",
+      "answer": "더운 날엔 가지나물냉국 어때요?\n레시피에 적힌 재료 · 가지, 다진 청양고추, 다진 홍고추, 다진 실파, 다진 마늘, 국간장, 사과식초, 감식초, 소금, 통깨\n조리법 · 가지는 반 갈라 4등분하여 찜통에 5분간 찐 후 한 김 식혀준다.",
+      "status": "found",
+      "sources": [
+        {
+          "id": "fsk-678",
+          "title": "식품안전나라 · 가지나물냉국"
+        }
+      ]
+    },
+    {
+      "id": "q03-noEggplant",
+      "questionId": "03",
+      "label": "날씨가 너무 덥다. 뭐 먹지?",
+      "context": "첫 사용자 · 재료 미등록, 가지 싫어함 저장",
+      "answer": "더운 날엔 검은콩국수 어때요?\n레시피에 적힌 재료 · 검은콩, 메밀면, 오이, 방울토마토, 땅콩, 잣, 참깨\n조리법 · 검은콩은 깨끗이 씻어 약 12시간 정도 충분히 불린다.",
+      "status": "found",
+      "sources": [
+        {
+          "id": "fsk-644",
+          "title": "식품안전나라 · 검은콩국수"
+        },
+        {
+          "id": "family:exclusions",
+          "title": "가족 설정"
+        }
+      ]
+    },
+    {
+      "id": "q04-new",
+      "questionId": "04",
+      "label": "내일 비가 올꺼같네. 뭐 해먹지",
+      "context": "첫 사용자 · 재료 미등록",
+      "answer": "내일 비가 온다면 미역 미소국 어때요?\n레시피에 적힌 재료 · 건미역, 가다랑어포, 미소된장, 미향, 물\n조리법 · 건미역을 물에 불린다.",
+      "status": "found",
+      "sources": [
+        {
+          "id": "fsk-3013",
+          "title": "식품안전나라 · 미역 미소국"
+        }
+      ]
+    },
+    {
+      "id": "q04-fixture",
+      "questionId": "04",
+      "label": "내일 비가 올꺼같네. 뭐 해먹지",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "내일 비가 온다면 단호박전 어때요?\n집에 등록된 재료 · 소금, 식용유\n더 확인할 재료 · 단호박, 밀가루\n조리법 · 단호박은 껍질을 벗겨 속살은 그대로 두고 씨만 털어 낸다.\n집에 등록된 재료로만 고르면 달걀말이도 있어요.",
+      "status": "found",
+      "sources": [
+        {
+          "id": "fsk-813",
+          "title": "식품안전나라 · 단호박전"
+        },
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        },
+        {
+          "id": "family:exclusions",
+          "title": "가족 설정"
+        },
+        {
+          "id": "R02",
+          "title": "저장한 레시피 · 달걀말이"
+        }
+      ]
+    },
+    {
+      "id": "q05-new",
+      "questionId": "05",
+      "label": "오이랑 가지는 빼고, 오늘처럼 더운 날 먹을 메뉴 골라줘.",
+      "context": "첫 사용자 · 재료 미등록",
+      "answer": "더운 날엔 연두부 무순 냉국 어때요?\n이번 추천에서 뺀 재료 · 오이, 가지\n레시피에 적힌 재료 · 연두부, 무순, 대파, 청고추, 홍고추, 쑥갓, 통깨, 간장, 맛술, 식초, 설탕\n조리법 · 무순의 잡티를 제거한 뒤 물에 흔들어 씻어 물기를 뺀다.",
+      "status": "found",
+      "sources": [
+        {
+          "id": "fsk-1043",
+          "title": "식품안전나라 · 연두부 무순 냉국"
+        }
+      ]
+    },
+    {
+      "id": "q06-partial",
+      "questionId": "06",
+      "label": "오늘은 냉장고 재료부터 쓰고 싶어. 두부로 메뉴 추천해 줘.",
+      "context": "냉장고에 두부만 등록 · 양념 없음",
+      "answer": "오늘은 간장두부조림 어때요?\n집에 등록된 재료 · 두부\n더 확인할 재료 · 간장, 대파, 참기름",
+      "status": "found",
+      "sources": [
+        {
+          "id": "R01",
+          "title": "저장한 레시피 · 간장두부조림"
+        },
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        },
+        {
+          "id": "family:exclusions",
+          "title": "가족 설정"
+        }
+      ]
+    },
+    {
+      "id": "q06-fixture",
+      "questionId": "06",
+      "label": "오늘은 냉장고 재료부터 쓰고 싶어. 두부로 메뉴 추천해 줘.",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "오늘은 간장두부조림 어때요?\n등록된 재료로 준비할 수 있어요. 사용할 분량은 확인해 주세요.\n먼저 쓸 재료 · 두부, 간장, 대파, 참기름",
+      "status": "found",
+      "sources": [
+        {
+          "id": "R01",
+          "title": "저장한 레시피 · 간장두부조림"
+        },
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        },
+        {
+          "id": "family:exclusions",
+          "title": "가족 설정"
+        }
+      ]
+    },
+    {
+      "id": "q07-partial",
+      "questionId": "07",
+      "label": "내일 저녁에 장보기 없이 만들 메뉴 추천해 줘.",
+      "context": "냉장고에 두부만 등록 · 양념 없음",
+      "answer": "등록된 재료만으로 모든 재료가 갖춰진 메뉴를 찾지 못했어요.",
+      "status": "missing",
+      "sources": [
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        },
+        {
+          "id": "family:exclusions",
+          "title": "가족 설정"
+        }
+      ]
+    },
+    {
+      "id": "q07-fixture",
+      "questionId": "07",
+      "label": "내일 저녁에 장보기 없이 만들 메뉴 추천해 줘.",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "내일 메뉴로 달걀말이 어때요?\n등록된 재료로 준비할 수 있어요. 사용할 분량은 확인해 주세요.",
+      "status": "found",
+      "sources": [
+        {
+          "id": "R02",
+          "title": "저장한 레시피 · 달걀말이"
+        },
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        },
+        {
+          "id": "family:exclusions",
+          "title": "가족 설정"
+        }
+      ]
+    },
+    {
+      "id": "q08-fixture",
+      "questionId": "08",
+      "label": "오늘까지인 재료로 아이랑 먹을 반찬 하나 골라줘. 지난번 간도 알려줘.",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "오늘까지인 두부로 만들 수 있는 메뉴 · 간장두부조림\n간장두부조림에 필요한 재료 이름이 모두 등록돼 있어요. 사용할 분량은 따로 확인해 주세요.\n2026-12-11 간장두부조림 메모 · 남긴 말 “아이 몫은 간장을 반으로 줄였다. 이번엔 안 짜다고 했다.”",
+      "status": "found",
+      "sources": [
+        {
+          "id": "R01",
+          "title": "간장두부조림"
+        },
+        {
+          "id": "family:exclusions",
+          "title": "가족 설정"
+        },
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        },
+        {
+          "id": "M07",
+          "title": "간장두부조림"
+        }
+      ]
+    },
+    {
+      "id": "q09-fixture",
+      "questionId": "09",
+      "label": "오늘까지인 재료로 내일 만들 메뉴를 골라줘.",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "가족 설정과 재료 기한에 맞는 메뉴를 찾지 못했어요.",
+      "status": "missing",
+      "sources": [
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        },
+        {
+          "id": "family:exclusions",
+          "title": "가족 설정"
+        }
+      ]
+    },
+    {
+      "id": "q10-new",
+      "questionId": "10",
+      "label": "오늘 저녁 뭐 해먹지? 저장한 레시피가 없어도 추천해 봐.",
+      "context": "첫 사용자 · 재료 미등록",
+      "answer": "오늘은 팥죽 어때요?\n레시피에 적힌 재료 · 팥, 찹쌀가루, 찹쌀, 물, 설탕기호에따라\n조리법 · 찹쌀을 씻어 불린다.",
+      "status": "found",
+      "sources": [
+        {
+          "id": "fsk-793",
+          "title": "식품안전나라 · 팥죽"
+        }
+      ]
+    },
+    {
+      "id": "q11-new",
+      "questionId": "11",
+      "label": "오이는 싫지만 가지는 좋아해. 너무 더운데 뭐 먹지?",
+      "context": "첫 사용자 · 재료 미등록",
+      "answer": "더운 날엔 가지나물냉국 어때요?\n이번 추천에서 뺀 재료 · 오이\n레시피에 적힌 재료 · 가지, 다진 청양고추, 다진 홍고추, 다진 실파, 다진 마늘, 국간장, 사과식초, 감식초, 소금, 통깨\n조리법 · 가지는 반 갈라 4등분하여 찜통에 5분간 찐 후 한 김 식혀준다.",
+      "status": "found",
+      "sources": [
+        {
+          "id": "fsk-678",
+          "title": "식품안전나라 · 가지나물냉국"
+        }
+      ]
+    },
+    {
+      "id": "q12-new",
+      "questionId": "12",
+      "label": "가지를 싫어하지 않아. 날씨가 더운데 뭐 먹지?",
+      "context": "첫 사용자 · 재료 미등록",
+      "answer": "더운 날엔 가지나물냉국 어때요?\n레시피에 적힌 재료 · 가지, 다진 청양고추, 다진 홍고추, 다진 실파, 다진 마늘, 국간장, 사과식초, 감식초, 소금, 통깨",
+      "status": "found",
+      "sources": [
+        {
+          "id": "fsk-678",
+          "title": "식품안전나라 · 가지나물냉국"
+        }
+      ]
+    },
+    {
+      "id": "q13-partial",
+      "questionId": "13",
+      "label": "난 가지가 싫어. 지금 있는 재료만으로 추천해 줘.",
+      "context": "냉장고에 두부만 등록 · 양념 없음",
+      "answer": "등록된 재료만으로 모든 재료가 갖춰진 메뉴를 찾지 못했어요.",
+      "status": "missing",
+      "sources": [
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        },
+        {
+          "id": "family:exclusions",
+          "title": "가족 설정"
+        }
+      ]
+    },
+    {
+      "id": "q14-fixture",
+      "questionId": "14",
+      "label": "비가 오네. 국물 있는 메뉴 추천해 줘.",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "오늘 비가 온다면 김치찌개 어때요?\n집에 등록된 재료 · 두부\n더 확인할 재료 · 김치, 돼지고기\n집에 등록된 재료로만 고르면 간장두부조림도 있어요.",
+      "status": "found",
+      "sources": [
+        {
+          "id": "R06",
+          "title": "저장한 레시피 · 김치찌개"
+        },
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        },
+        {
+          "id": "family:exclusions",
+          "title": "가족 설정"
+        },
+        {
+          "id": "R01",
+          "title": "저장한 레시피 · 간장두부조림"
+        }
+      ]
+    },
+    {
+      "id": "q15-fixture",
+      "questionId": "15",
+      "label": "내일 날씨에 맞는 메뉴를 골라줘.",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "어떤 날씨에 맞춰 고를까요? “너무 덥다”나 “내일 비가 올 것 같아”처럼 알려주세요.",
+      "status": "scope",
+      "sources": []
+    },
+    {
+      "id": "q16-new",
+      "questionId": "16",
+      "label": "냉장고에 뭐 있어?",
+      "context": "첫 사용자 · 재료 미등록",
+      "answer": "냉장고 · 등록한 재료 없음\n양념 찬장 · 등록한 양념 없음",
+      "status": "found",
+      "sources": [
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        }
+      ]
+    },
+    {
+      "id": "q16-fixture",
+      "questionId": "16",
+      "label": "냉장고에 뭐 있어?",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "냉장고 · 두부 (2026-12-15까지), 달걀 (2026-12-18까지), 당근 (2026-12-19까지), 대파\n양념 찬장 · 간장, 참기름, 식용유, 소금",
+      "status": "found",
+      "sources": [
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        }
+      ]
+    },
+    {
+      "id": "q17-fixture",
+      "questionId": "17",
+      "label": "양념 찬장에 뭐가 있는지 보여줘.",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "양념 찬장 · 간장, 참기름, 식용유, 소금",
+      "status": "found",
+      "sources": [
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        }
+      ]
+    },
+    {
+      "id": "q18-fixture",
+      "questionId": "18",
+      "label": "달걀말이 재료 다 있어?",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "달걀말이에 필요한 재료 이름이 모두 등록돼 있어요. 사용할 분량은 따로 확인해 주세요.",
+      "status": "found",
+      "sources": [
+        {
+          "id": "R02",
+          "title": "달걀말이"
+        },
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        }
+      ]
+    },
+    {
+      "id": "q19-fixture",
+      "questionId": "19",
+      "label": "버섯솥밥 만들려면 우리 집에 어떤 재료가 빠져 있어?",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "버섯솥밥에 필요한 다음 재료가 등록되지 않았거나 부족해요. 쌀, 버섯",
+      "status": "found",
+      "sources": [
+        {
+          "id": "R03",
+          "title": "버섯솥밥"
+        },
+        {
+          "id": "pantry:ingredients",
+          "title": "냉장고"
+        },
+        {
+          "id": "pantry:staples",
+          "title": "양념 찬장"
+        }
+      ]
+    },
+    {
+      "id": "q20-fixture",
+      "questionId": "20",
+      "label": "두부샐러드에 아이가 피하는 재료가 들어가는지 확인해 줘.",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "두부샐러드 재료 목록에 두부, 시판 드레싱 항목이 있어요. 땅콩 포함 여부는 상세 재료와 제품 표시를 확인해야 해요.",
+      "status": "partial",
+      "sources": [
+        {
+          "id": "R05",
+          "title": "두부샐러드"
+        },
+        {
+          "id": "family:exclusions",
+          "title": "가족 설정"
+        }
+      ]
+    },
+    {
+      "id": "q21-fixture",
+      "questionId": "21",
+      "label": "땅콩두부무침은 아이랑 먹어도 괜찮아?",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "땅콩두부무침에 들어 있는 땅콩 때문에 가족 설정에 따라 추천에서 제외해요.",
+      "status": "found",
+      "sources": [
+        {
+          "id": "R04",
+          "title": "땅콩두부무침"
+        },
+        {
+          "id": "family:exclusions",
+          "title": "가족 설정"
+        }
+      ]
+    },
+    {
+      "id": "q22-fixture",
+      "questionId": "22",
+      "label": "내가 저장한 김치찌개 레시피엔 무슨 고기가 들어가?",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "김치찌개 재료 · 김치, 돼지고기, 두부",
+      "status": "found",
+      "sources": [
+        {
+          "id": "R06",
+          "title": "김치찌개"
+        }
+      ]
+    },
+    {
+      "id": "q23-fixture",
+      "questionId": "23",
+      "label": "어제 먹었다고 적어 둔 메뉴 전부 알려줘.",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "2026-12-14 달걀말이, 2026-12-14 오이무침",
+      "status": "found",
+      "sources": [
+        {
+          "id": "M10",
+          "title": "달걀말이"
+        },
+        {
+          "id": "M11",
+          "title": "오이무침"
+        }
+      ]
+    },
+    {
+      "id": "q24-fixture",
+      "questionId": "24",
+      "label": "지난번에 닭조림이 맵다고 했을 때 다음엔 어떻게 하자고 했지?",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "12월 5일 닭조림 메모 · 남긴 말 “아이가 매워했다. 다음에는 고춧가루를 절반만 쓰자.”",
+      "status": "found",
+      "sources": [
+        {
+          "id": "M02",
+          "title": "닭조림"
+        }
+      ]
+    },
+    {
+      "id": "q25-fixture",
+      "questionId": "25",
+      "label": "콩나물밥 물은 다음에 어떻게 하기로 했어?",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "12월 1일 콩나물밥 메모 · 남긴 말 “물이 많아서 밥이 질었다. 다음엔 물을 좀 줄이자.”",
+      "status": "found",
+      "sources": [
+        {
+          "id": "M01",
+          "title": "콩나물밥"
+        }
+      ]
+    },
+    {
+      "id": "q26-fixture",
+      "questionId": "26",
+      "label": "지난번에 아이가 버섯볶음을 왜 남겼지?",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "12월 13일 버섯볶음 메모 · 남긴 말 “버섯이 질겨서 아이가 남겼다.”",
+      "status": "partial",
+      "sources": [
+        {
+          "id": "M09",
+          "title": "버섯볶음"
+        }
+      ]
+    },
+    {
+      "id": "q27-fixture",
+      "questionId": "27",
+      "label": "지난번 달걀말이에 당근을 어떻게 넣으니 아이가 먹었지?",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "12월 14일 달걀말이 메모 · 남긴 말 “당근을 잘게 다졌더니 아이가 다 먹었다.”",
+      "status": "found",
+      "sources": [
+        {
+          "id": "M10",
+          "title": "달걀말이"
+        }
+      ]
+    },
+    {
+      "id": "q28-fixture",
+      "questionId": "28",
+      "label": "감자전 반죽에 물을 더 넣으랬나?",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "12월 12일 감자전 메모 · 남긴 말 “반죽에 물을 더 넣지 말자. 바삭해서 다들 좋아했다.”",
+      "status": "found",
+      "sources": [
+        {
+          "id": "M08",
+          "title": "감자전"
+        }
+      ]
+    },
+    {
+      "id": "q29-fixture",
+      "questionId": "29",
+      "label": "우리 집에서 지난주에 미역국 몇 번 끓였어?",
+      "context": "예시 가족 · 냉장고 4종, 양념 4종, 아이 땅콩 제외",
+      "answer": "2026-12-07 ~ 2026-12-13의 미역국 식사 기록은 0건이에요. 기록에 남긴 횟수만 셌어요.",
+      "status": "missing",
+      "sources": []
+    },
+    {
+      "id": "q30-new",
+      "questionId": "30",
+      "label": "처음 왔는데 지난번 우리 가족이 파스타 먹고 남긴 메모 있어?",
+      "context": "첫 사용자 · 재료 미등록",
+      "answer": "우리 집 식사 기록에서 질문에 맞는 메모를 찾지 못했어요.",
+      "status": "missing",
+      "sources": []
+    }
+  ]
+}

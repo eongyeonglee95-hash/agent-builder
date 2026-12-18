@@ -9,8 +9,8 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 
 | # | 할 일 | 담당 | 상태 | 건드리는 파일 | 단계 |
 |---|---|---|---|---|---|
-| A-5 | 요리 이름을 잊어도 우리 집 기록을 찾아 답하기 | Codex | 확인해 주세요 | lib/meal-memory.mjs · lib/recipe-memory.mjs · server.mjs · prototypes/hankki · reviews/A-5* | ✓ SQLite 식사 메모·저장 레시피·냉장고·가족 설정 연결 → ✓ 제외 재료·기한·수정·삭제와 가상 질문 30개 검증 → ✓ [첫 사용자 메뉴 추천](http://127.0.0.1:4197/meal-memory?household=new) · 공개 레시피 400개에서 더위·비 조건 검색, AI 선택과 조리일 기한 확인 → ✓ [가족별 싫어하는 재료](http://127.0.0.1:4197/#family) 저장·삭제와 AI 추천 변경 확인 → ✓ 질문에서 말한 싫은 재료도 이번 추천·대안에서 제외 → ✓ [개발기에서 질문과 출처 확인](http://127.0.0.1:4197/meal-memory) → 실제 표현으로 질문해 보기. 운영 모델·비용·가족 기록 처리 범위 결정 후 별도 배포 |
-| D-3 | 식사 기록 검색 결과를 30문제로 비교하기 | Codex | 테스트 | scripts/eval-meal-memory.mjs · docs/meal-memory-evaluation.md | ✓ 같은 가상 자료로 요리명 일치 검색과 개발기 비교 → ✓ 필요한 근거 26/26, 기록 없는 질문 4/4 → 실제 가족이 새로 작성한 질문과 운영 후보 모델 비교 |
+| A-5 | 요리 이름을 잊어도 우리 집 기록을 찾아 답하기 | Codex | 확인해 주세요 | lib/meal-memory.mjs · lib/recipe-memory.mjs · server.mjs · prototypes/hankki · reviews/A-5* | ✓ SQLite 식사 메모·저장 레시피·냉장고·가족 설정 연결 → ✓ 제외 재료·기한·수정·삭제와 가상 질문 30개 검증 → ✓ [첫 사용자 메뉴 추천](http://127.0.0.1:4197/meal-memory?household=new) · 공개 레시피 400개에서 더위·비 조건 검색, AI 선택과 조리일 기한 확인 → ✓ [가족별 싫어하는 재료](http://127.0.0.1:4197/#family) 저장·삭제와 AI 추천 변경 확인 → ✓ 질문에서 말한 싫은 재료도 이번 추천·대안에서 제외 → ✓ 재료 미등록·일부 등록·있는 재료만 요청 구분, D-3에서 답변 판정 → ✓ [개발기에서 질문과 출처 확인](http://127.0.0.1:4197/meal-memory) → 실제 표현으로 질문해 보기. 운영 모델·비용·가족 기록 처리 범위 결정 후 별도 배포 |
+| D-3 | 한끼 답변 검수 · 생활 질문 30개 | Codex | 확인해 주세요 | scripts/capture-meal-review.mjs · reviews/D-3.json · docs/meal-memory-evaluation.md | ✓ 기존 30문제 필수 근거 26/26, 기록 없음 4/4 → ✓ 개발기 생활 질문 30개·냉장고와 입맛별 실제 답변 38개 수집 → 카드에서 답변별 PASS / FAIL → FAIL 답변 수정 후 재검수 |
 | B-62 | 사진 검수 · 피드백으로 다시 만들고 비교 후 적용 | Codex | 확인해 주세요 | lib/ · server.mjs · mobile/ · scripts/deploy.py · Dockerfile · verify-photo* · PHOTO_GUIDE.md · DEPLOY.md · docs/home-photos/ · reviews/B-62* | ✓ 임시 DB에서 제외·재생성·승인·복원 시험 → ✓ [운영 v49](https://our-table.fly.dev/admin/photos?photo=be2c15a8b3aa08fc7fb90ded186969d56f2d39e7b83740d49b49a62be9712256) 배포와 마늘 대체 사진 제거 → ✓ [Stitch 비교 예시](https://stitch.google.com/projects/747046202736251583?node-id=node_5470490237800361351) → ✓ v50 인증 복구와 닭갈비볶음면 후보 생성 → ✓ 네 크기 검수 후 비공개 유지(AI FAIL) → 휴대폰에서 비교 확인 |
 | B-60 | 오늘 한끼 · 관리자 전용 사진 검수와 품질 제외 | Codex | 확인해 주세요 | server.mjs · lib/ · mobile/ · verify-photo-admin* · PHOTO_GUIDE.md · DEPLOY.md · reviews/B-60* | ✓ 전체 사진과 사용처 집계 → ✓ 관리자 인증과 품질 제외·복원 → ✓ 가족 화면 반영과 권한 검사 → ✓ [Stitch 예시](https://stitch.google.com/projects/747046202736251583?node-id=node_10112141138206329030) 동기화 → ✓ [운영 v48 사진 검수](https://our-table.fly.dev/admin/photos) · [502장 로딩과 권한 확인](reviews/B-60.json) → 관리자 실기기 확인 |
 | B-58 | 오늘 한끼 · 생성 기준 공유와 실제 추천 사진 점검 | Codex | 확인해 주세요 | AGENTS.md · CLAUDE.md · PHOTO_GUIDE.md · PLAN.md · DEPLOY.md · README.md · lib/dish-photo.mjs · scripts/ · package.json · verify-thumbnails.mjs · docs/home-photos/ · reviews/B-58* | ✓ 메인·서버 생성 기준 공유 → ✓ [사진 출처 검사](PHOTO_GUIDE.md#photo-audit)와 로컬 검수 → ✓ [운영 v47](https://our-table.fly.dev/#home)에 [69ba8a7](https://github.com/eongyeonglee95-hash/agent-builder/commit/69ba8a7e32138883ce9925404f0a6eec38ff19d6) 배포 · [추천 화면 검수](reviews/B-58.json) → 기존 FAIL 사진 3장 연결 10개 · 미검수 126개 · 휴대폰 확인 |
@@ -185,3 +185,7 @@ A-16 → A-17 → D-16 → B-2 → A-13 → A-14 → A-15 → A-5 → B-3 → B-
 - 앱 문구 다듬기 ("우리 집 레시피", "양념은" 등)
 - A-1 유통기한: 포장 날짜 입력, 보통 며칠로 "○월 ○일쯤까지", 피클·김치는 길게 (v19)
 - 원래 있던 기능: 가족 암호로 들어가기, 두 휴대폰에서 같이 보기, 사진으로 재료 넣기
+
+## 하네스 실행 기록
+
+- [D-3] 한끼 개발기 질문 평가 | 2026-12-18 · scripts/capture-meal-review.mjs · 실제 응답 38개 · reviews/D-3.json (meal-6bcd2d901458)

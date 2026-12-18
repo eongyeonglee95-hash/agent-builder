@@ -13,7 +13,7 @@ export function publicRecipes() {
 }
 
 // Read explicit exclusions before scoring mentions of ingredients as positive signals.
-const exclusionVerb = /싫어(?:해요|해|요)?|싫다|싫고|싫네|안\s*(?:좋아해?|먹어?)|못\s*먹어?|좋아하지\s*않아?|빼\s*(?:고|줘|주세요|서)|제외\s*(?:해|하고)|말고|없이|없는\s*(?=메뉴|요리|레시피)/;
+const exclusionVerb = /싫어(?:해요|해|요)?|싫다|싫고|싫네|싫지만|싫은데|안\s*(?:좋아해?|먹어?)|못\s*먹어?|좋아하지\s*않아?|빼\s*(?:고|줘|주세요|서)|제외\s*(?:해|하고)|말고|없이|없는\s*(?=메뉴|요리|레시피)/;
 const negatedEnding = /^(?:하지\s*않|하(?:는|진)\s*(?:게|건|것은|않)|(?:는\s*)?(?:게|건|것은)\s*아니|\s*싶지\s*않)/;
 
 export function mayStateMenuPreference(question) {
@@ -86,10 +86,10 @@ function weatherFit(recipe, weather) {
 }
 
 // All candidates sent to the model have already passed the same household and meal-date checks.
-export function retrieveMenus(saved, describe, question, weather, timing, requiresStock) {
+export function retrieveMenus(saved, describe, question, weather, timing, stockMode) {
   const rows = [];
-  const compact = s => s.replace(/\s/g, '');
-  const query = compact(question);
+  const phrase = s => s.trim().replace(/\s+/g, ' ');
+  const query = phrase(question);
   for (const [recipes, origin] of [[saved,'저장한 레시피'], [publicRecipes(),'식품안전나라']]) {
     for (const recipe of recipes) {
       const item = describe(recipe);
@@ -97,14 +97,16 @@ export function retrieveMenus(saved, describe, question, weather, timing, requir
       const {have, missing, configured} = item.availability;
       const fit = weatherFit(recipe, weather);
       const ready = configured && !missing.length;
-      if ((requiresStock && !ready) || (timing.dueRequired && (!ready || !item.due.length))) continue;
-      const terms = recipe.ingredients.map(i=>compact(i.name)).filter(n=>n.length>1 && query.includes(n));
-      const named = query.includes(compact(recipe.dish || recipe.title));
-      rows.push({recipe, origin, fit, ready, have, missing, configured, due:item.due, timing, weather,
+      if ((stockMode==='only' && !ready) || (timing.dueRequired && (!ready || !item.due.length))) continue;
+      const terms = recipe.ingredients.map(i=>phrase(i.name)).filter(n=>n.length>1 && query.includes(n));
+      const named = query.includes(phrase(recipe.dish || recipe.title));
+      // Prefer a complete dish, then a dish that uses some registered ingredients.
+      const stockRank = stockMode==='prefer' && configured ? Number(ready) + Number(have.length>0) : 0;
+      rows.push({recipe, origin, fit, ready, have, missing, configured, stockRank, due:item.due, timing, weather,
         relevance:terms.length + (named ? 5 : 0), personal:origin === '저장한 레시피'});
     }
   }
-  rows.sort((a,b)=>b.relevance-a.relevance || Number(b.fit)-Number(a.fit) || Number(b.ready)-Number(a.ready) ||
+  rows.sort((a,b)=>b.relevance-a.relevance || b.stockRank-a.stockRank || Number(b.fit)-Number(a.fit) || Number(b.ready)-Number(a.ready) ||
     Number(b.personal)-Number(a.personal) ||
     (!weather && !a.configured ? Number(b.recipe.course==='한끼')-Number(a.recipe.course==='한끼') : 0) ||
     a.missing.length-b.missing.length || b.have.length-a.have.length ||
@@ -112,7 +114,7 @@ export function retrieveMenus(saved, describe, question, weather, timing, requir
   const first = rows[0];
   if (!first) return {menus:[]};
   const readyAlternative = !first.ready && rows.find(r=>r.personal && r.ready);
-  const menus = rows.filter(r=>r.relevance===first.relevance && r.fit===first.fit && r.ready===first.ready && r.personal===first.personal).slice(0,3);
+  const menus = rows.filter(r=>r.relevance===first.relevance && r.stockRank===first.stockRank && r.fit===first.fit && r.ready===first.ready && r.personal===first.personal).slice(0,3);
   return {menus, readyAlternative};
 }
 
@@ -136,8 +138,14 @@ export function menuResult(selection, plan) {
   const lines = [intro+' '+recipe.title+' 어때요?'];
   if (plan.questionDislikes?.length) lines.push('이번 추천에서 뺀 재료 · '+plan.questionDislikes.join(', '));
   if (timing.dueRequired) lines.push(timing.dueLabel+'까지인 재료 · '+row.due.join(', '));
-  if (!configured) lines.push('레시피에 적힌 재료 · '+ingredients.join(', '));
-  else if (ready) lines.push('등록된 재료로 준비할 수 있어요. 사용할 분량은 확인해 주세요.');
+  if (!configured) {
+    if (plan.stockMode==='prefer') lines.push('냉장고에 등록된 재료가 없어 집에 무엇이 있는지 먼저 확인해 주세요.');
+    lines.push('레시피에 적힌 재료 · '+ingredients.join(', '));
+  }
+  else if (ready) {
+    lines.push('등록된 재료로 준비할 수 있어요. 사용할 분량은 확인해 주세요.');
+    if (plan.stockMode==='prefer') lines.push('먼저 쓸 재료 · '+have.join(', '));
+  }
   else {
     if (have.length) lines.push('집에 등록된 재료 · '+have.join(', '));
     lines.push('더 확인할 재료 · '+missing.join(', '));

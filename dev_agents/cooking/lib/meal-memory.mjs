@@ -116,13 +116,12 @@ JSON 형식은 {"status":"found","ids":[2],"gap":""}. ids에는 질문의 답을
 found: 질문한 사실, 반응 또는 다음번 계획을 확인할 수 있다. 계획을 물을 때 계획이 적혀 있으면 충분하다. 비교 질문은 필요한 기록을 모두 고른다.
 partial: 같은 식사 기록은 있지만 질문의 일부가 적혀 있지 않다. 양을 모르면 gap은 amount, 이유를 모르면 reason, 실제로 해본 결과를 모르면 outcome. 다른 음식으로 대체하지 않는다.
 missing: 해당 식사 기록이 없다. scope: 재고, 현재 레시피, 제외 재료나 추천 등 다른 자료가 필요하다. missing과 scope의 ids는 빈 배열이다.
-날짜, 사람, 요리 이름, 계획과 결과를 구분한다. 이유를 묻는 질문에서는 이유가 명시된 원문 구절을 reasonQuote에 그대로 넣는다. 행동만 있고 이유가 없으면 reasonQuote는 빈 문자열이고 status는 partial이다. 서로 다른 요리를 물으면 모든 해당 요리를 고른다. JSON만 반환한다.`;
+날짜, 사람, 요리 이름, 계획과 결과를 구분한다. 원인과 결과가 함께 적힌 문장도 이유의 근거다. 이유를 묻는 질문에서는 JSON에 reasonQuote 필드를 추가하고 해당 문장을 처음부터 마침표까지 글자 그대로 복사한다. 행동만 있고 이유가 없으면 reasonQuote는 빈 문자열이고 status는 partial이다. 서로 다른 요리를 물으면 모든 해당 요리를 고른다. JSON만 반환한다.`;
 const missing = () => ({ status: 'missing', answer: '우리 집 식사 기록에서 질문에 맞는 메모를 찾지 못했어요.', sources: [] });
 const unsupported = () => ({ status: 'scope', answer: '지난 식사 메모만 조회할 수 있어요. 이 질문에는 다른 자료도 필요해요.', sources: [] });
 
 const gaps = {
   amount: '정확한 양은 이 메모에 적혀 있지 않아요.',
-  reason: '그 이유는 이 메모에 적혀 있지 않아요.',
   outcome: '그렇게 해 본 결과는 이 메모에 적혀 있지 않아요.'
 };
 
@@ -147,7 +146,8 @@ export function citedAnswer(selection, records, question) {
   const asked = {amount:/얼마|몇|분량|양은|어느 정도/,reason:/왜|이유|까닭/,outcome:/했더니|했었|해\s*봤|넣었더니|결과/};
   const reason = text(selection.reasonQuote);
   if (asked.reason.test(question) && !(reason && sources.some(doc => doc.fields.some(f => f.value.includes(reason))))) {
-    lines.push('이유를 따로 설명한 문장은 찾지 못했어요.');
+    // A missing model quote does not establish that the family's note lacks a reason.
+    // Show the original note and keep the answer partial.
     return {status:'partial', answer:lines.join('\n'), sources};
   }
   const quotes = sources.flatMap(doc => doc.fields.map(f => f.value));
