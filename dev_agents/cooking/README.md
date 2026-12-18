@@ -92,7 +92,7 @@ python3 -m http.server 4175 --bind 127.0.0.1 --directory mobile
 npm run dev   # http://127.0.0.1:4175
 ```
 
-AI 키는 `../.env.local`의 `OPENAI_API_KEY`를 쓴다(english-daily와 공유). 모델 호출은 [lib/scan.mjs](lib/scan.mjs) 한 곳에만 있다. `SCAN_MODEL`로 모델, `SCAN_DAILY_LIMIT`(기본 30)로 하루 횟수를 바꾼다. 같은 와이파이의 휴대폰에서 보려면 `HOST=0.0.0.0`으로 연다.
+AI 키는 `../.env.local`의 `OPENAI_API_KEY`를 쓴다(english-daily와 공유). [사진 읽기](lib/scan.mjs)와 [새 썸네일 생성](lib/thumbnails.mjs)에서 API를 호출한다. `SCAN_MODEL`로 인식 모델을, `SCAN_DAILY_LIMIT`(기본 30)과 `THUMBNAIL_DAILY_LIMIT`(기본 24)으로 각각의 하루 횟수를 바꾼다. [메인 사진 점검](PHOTO_GUIDE.md#photo-audit)은 `npm run photo:audit`로 실행하며 API를 호출하지 않는다. 같은 와이파이의 휴대폰에서 보려면 `HOST=0.0.0.0`으로 연다.
 
 알려진 문제: `verify-pantry-mobile.cjs`는 가족 화면이 접힌 목록으로 바뀐(v6) 뒤로 `#member-allergy-2` 단계에서 멈춘다. 사진 기능과 무관하다.
 

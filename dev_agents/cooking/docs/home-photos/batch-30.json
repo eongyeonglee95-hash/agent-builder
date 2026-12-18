@@ -1,0 +1,256 @@
+{
+  "card": "B-57",
+  "pathBase": "dev_agents/cooking",
+  "referenceImages": [
+    "reviews/B-56/2026-12-17-r3/galbijjim-v03.png",
+    "docs/home-photos/chicken-reference.jpg"
+  ],
+  "promptTemplate": "Create one photorealistic premium Korean home-cooking hero photograph for {menu}, a 3:4 portrait. {food}\nUse the FIRST supplied photo only for the framing, table and scale, the SECOND for warm side window light, natural colors and deliciously crisp detail. Replace all food and adapt the vessel to the requested recipe. One single warm ivory, thin-rimmed ceramic vessel on deep dark brown wood, no utensils, other dishes, props, hands, labels, text, collage, watermark or graphics. \nCRITICAL: The ENTIRE round vessel, left and right edges, elliptical rim and base must be unbroken within the picture. Leave a small but clearly visible continuous strip of tabletop beyond BOTH sides. Pull back a little from the first reference, frame the bowl at 86-89% of the image width with a 6-7% gap of wood on each side. Center horizontally, center the food at 43 percent from top, some natural wood above and a stretch of dark empty wood below. Camera angle 42 degrees down, 3/4 perspective. Fill the vessel right up with generous, large, unmistakable main ingredients. Focus crisply on the delicious front-middle texture so it reads on a small phone. Lifelike food, naturally irregular shapes, warm directional daylight, luminous moist highlights, subdued shadows, subtle shallow depth of field, no fake plastic sheen. Show only the ingredients of the requested dish. Never copy the beef ribs, garnishes or chicken from references unless requested. Portrait, one dish only, no cropping of any part of the vessel.",
+  "transparentBackground": false,
+  "format": "1086×1448 WebP",
+  "photos": [
+    {
+      "candidate": 1,
+      "recipe": "house-beef-galbijjim",
+      "menu": "소갈비찜",
+      "version": "v03",
+      "file": "mobile/assets/home/recipes/house-beef-galbijjim.webp",
+      "priorRequest": "docs/home-photos/galbijjim-v03.json"
+    },
+    {
+      "candidate": 2,
+      "recipe": "house-yukgaejang",
+      "menu": "육개장",
+      "version": "v02",
+      "file": "mobile/assets/home/recipes/house-yukgaejang.webp",
+      "food": "Yukgaejang. A deep Korean soup bowl filled with naturally brick-red chili broth with fine red oil droplets. Hand-torn long strands of cooked beef brisket crossing a loose nest of wilted green and ivory scallion lengths, a few mung bean sprouts, oyster mushrooms and light golden cooked egg ribbons. A glimmer of steam. No noodles or top egg."
+    },
+    {
+      "candidate": 3,
+      "recipe": "fsk-651",
+      "menu": "돼지고기 숙주덮밥",
+      "version": "v02",
+      "file": "mobile/assets/home/recipes/fsk-651.webp",
+      "food": "Korean pork and mung-bean sprout rice bowl. Pearly white short-grain rice visible in the foreground below juicy pan-seared pork, six overlapping thin slices of lightly browned roast pork with caramelized edges and moist ivory interiors. Lots of pale white crisp mung sprouts visible both sides. Light soy dashi, thin cooked egg ribbons, sliced shiitake and enoki, translucent onion and a few green chive scallions. No fried egg, no raw meat, no deep broth."
+    },
+    {
+      "candidate": 4,
+      "recipe": "house-suyuk",
+      "menu": "수육",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/house-suyuk.webp",
+      "food": "Korean suyuk. Arrange juicy thick slices of tender boiled pork shoulder on an ivory round low plate, cut across the grain. Two loose overlapping fans of lean ivory tan meat with a narrow pearly band of translucent fat, fine grain, moist sliced surfaces. Red Napa kimchi modestly tucked at the back of the same plate. Boiled, no grill marks, no pouring sauce, no additional garnish."
+    },
+    {
+      "candidate": 5,
+      "recipe": "house-kimchijjim",
+      "menu": "김치찜",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/house-kimchijjim.webp",
+      "food": "Korean kimchi-jjim in a low wide bowl, richly braised tender pork collar chunks with visible fibers peeking through several folds of layered aged napa cabbage kimchi. Silky translucent orange-red kimchi leaves glistening from braising, a little red reduced cooking liquor, cooked onion and a few green onion lengths. Thick braise with pork and cabbage dominant. No tofu, not a soup."
+    },
+    {
+      "candidate": 6,
+      "recipe": "house-dakbokkeumtang",
+      "menu": "닭볶음탕",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/house-dakbokkeumtang.webp",
+      "food": "Dakbokkeumtang, spicy Korean chicken and potato stew braised with gochujang. A plump bone-in drumstick and two chicken chunks in lustrous red pepper glaze with large golden chunks of potato, orange carrots, onion and cooked scallion lengths. Thick red juices reduced on the bottom of a low bowl. No noodles."
+    },
+    {
+      "candidate": 7,
+      "recipe": "house-jjimdak",
+      "menu": "찜닭",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/house-jjimdak.webp",
+      "food": "Jjimdak. Brown soy braised chicken with a large drumstick and chicken chunks, caramel-colored potato and carrot, wilted onion, two small dried red chilies and scallion. A prominent tangle of glossy translucent Korean glass noodles lifted over the chicken. Deep mahogany brown soy glaze, no red sauce."
+    },
+    {
+      "candidate": 8,
+      "recipe": "house-gamjatang",
+      "menu": "감자탕",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/house-gamjatang.webp",
+      "food": "Gamjatang, spicy pork backbone and potato soup. Two large irregular pork vertebrae with generous tender attached shredded meat above deep rusty chili-doenjang broth with large smooth golden potatoes, silky dark napa outer leaves, bright green perilla leaf ribbons, scallion, light dusting of ground perilla seed. No other vegetables."
+    },
+    {
+      "candidate": 9,
+      "recipe": "house-galbitang",
+      "menu": "갈비탕",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/house-galbitang.webp",
+      "food": "Galbitang. A beautiful deep Korean soup bowl full of crystal clear golden beef broth. Three or four meaty boiled short rib cross-cuts, warm taupe, pale bone sections, translucent white radish squares and delicate glass noodles just below the broth surface, thin green scallion rings. Clear, clean, light. No egg, no red chili, no glaze."
+    },
+    {
+      "candidate": 10,
+      "recipe": "house-jangjorim",
+      "menu": "장조림",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/house-jangjorim.webp",
+      "food": "Jangjorim. Appetizing side dish of thin irregular hand-shredded cooked beef strands in shallow glossy dark soy broth, three whole small soy-marinated light brown quail eggs, slender wrinkled green shishito peppers and a few cooked whole garlic cloves, close enough to see the beef fibers. No large meat chunks."
+    },
+    {
+      "candidate": 11,
+      "recipe": "house-pork-galbijjim",
+      "menu": "돼지갈비찜",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/house-pork-galbijjim.webp",
+      "food": "Spicy dwaeji galbijjim with prominent meaty pork spare ribs in glossy deep vibrant chili red gochujang sauce, tender pork pulling from the rib bones, chunky golden potato, bright orange carrot, wilted onions, a few green scallions, a shallow glaze at bottom of the bowl. No mushroom, no radish, no noodles."
+    },
+    {
+      "candidate": 12,
+      "recipe": "house-baeksuk",
+      "menu": "닭백숙",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/house-baeksuk.webp",
+      "food": "Korean dak-baeksuk. Tender whole small poached chicken, one cooked ivory chicken with its two small legs tucked in, pale golden skin and a little pulled white breast meat visible. A clear light broth, whole garlic cloves and cooked scallion pieces in a deep round bowl, a faint wisp of steam. Soft, not roasted. No ginseng, dates, or rice toppings."
+    },
+    {
+      "candidate": 13,
+      "recipe": "house-dakhanmari",
+      "menu": "닭한마리",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/house-dakhanmari.webp",
+      "food": "Dakhanmari chicken hot pot in a round broad ivory soup bowl. Several generous CHOPPED bone-in poached chicken pieces including a drumstick, translucent pale golden clear broth, thick yellow potato discs, short white cylindrical rice cakes, long green and pale-leek scallion lengths, a few garlic cloves. No whole chicken, no spicy red soup, no noodles."
+    },
+    {
+      "candidate": 14,
+      "recipe": "house-bossam",
+      "menu": "보쌈",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/house-bossam.webp",
+      "food": "Korean Bossam meal on one large round ivory plate. Warm slices of succulent boiled pork belly with distinct lean and translucent fat layers, neatly fanned out in the foreground. Behind them, fresh pale yellow and green napa cabbage inner leaves and vibrant red julienned spicy radish salad, all on the same plate. No grilling, no bones, no separate plates."
+    },
+    {
+      "candidate": 15,
+      "recipe": "soy-tofu-10000",
+      "menu": "간장두부조림",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/soy-tofu-10000.webp",
+      "food": "Korean soy braised tofu. A layered stack of thick rectangular golden pan-seared tofu slabs, browned slightly craggy skins, tender white interiors and a small amount of sweet soy glaze pooling below them. A little minced garlic, finely chopped green and white scallion and toasted sesame on top, no red chili, no meat.",
+      "recipeSource": "https://www.10000recipe.com/recipe/6922919"
+    },
+    {
+      "candidate": 16,
+      "recipe": "seaweed-wtable",
+      "menu": "소고기미역국",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/seaweed-wtable.webp",
+      "food": "Korean seaweed and beef soup miyeok-guk. Generous folds of silky dark forest-green rehydrated miyeok seaweed glistening almost black-green in brownish translucent sesame-beef broth interleaved with numerous clearly visible small thin slices of tender cooked beef with moist fibers. Just these two ingredients in broth. No garnish, no scallions, no tofu.",
+      "recipeSource": "https://wtable.co.kr/recipes/Yg6T2drYTBBbrbMRGccZ2XX6"
+    },
+    {
+      "candidate": 17,
+      "recipe": "sprout-cooker",
+      "menu": "콩나물밥",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/sprout-cooker.webp",
+      "food": "Kongnamul bap. Korean steamed short grain white rice topped and mingled with plump soybean sprouts with clearly visible yellow bean heads and long pale ivory stems. Light touches of soy and sesame dressing with toasted sesame seeds and a hint of red ground chili on the center. Moist distinct shiny grains of rice. No meat, no extra herbs.",
+      "recipeSource": "https://www.10000recipe.com/recipe/7078149"
+    },
+    {
+      "candidate": 19,
+      "recipe": "fsk-37",
+      "menu": "된장국",
+      "version": "v02",
+      "file": "mobile/assets/home/recipes/fsk-37.webp",
+      "food": "Korean roasted oyster mushroom doenjang-guk. Deep ivory soup bowl of warm golden-tan fermented soybean soup with a smooth, opaque pureed base. The ONLY visible ingredients are generous large clusters of pan-seared baby oyster mushrooms (neutari), brown caps with caramelized edges and plump pale stems and a few fresh scallion rings and green scallion lengths, in the center of the warm soup. Visible specks of fermented soybean paste, shimmering highlights. All other ingredients have been pureed completely smooth. No solid chunks of any kind except mushrooms and green onion. Absolutely no cubes, no potato pieces, no onion pieces, no meat or tofu chunks."
+    },
+    {
+      "candidate": 20,
+      "recipe": "fsk-137",
+      "menu": "된장 두부찌개",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/fsk-137.webp",
+      "food": "Korean doenjang tofu jjigae. Creamy, softly grainy tan-orange soup made with ground silken tofu and doenjang, visible tender small cooked pork slices, washed napa kimchi, gently simmered, bright green and red fresh chili slices and chopped scallion rings. No solid tofu blocks; tofu is blended."
+    },
+    {
+      "candidate": 21,
+      "recipe": "fsk-28",
+      "menu": "새우 두부 계란찜",
+      "version": "v02",
+      "file": "mobile/assets/home/recipes/fsk-28.webp",
+      "food": "Korean steamed egg custard, saeu gyeranjjim, with four small curled peeled cooked pink shrimp embedded in a smooth cloud of pale buttery-yellow steamed egg custard. Very finely minced dark green spinach sprinkled lightly at the top like tiny green flecks. The ingredients have been thoroughly pureed together until completely smooth before steaming. Entirely uniform pale golden creamy yellow, delicately puffed, gently undulating, very fine soft velvety surface with a few small steam bubbles, no visible chunks, NO white cubes or white pieces at all, no squares, no lumps, no cheese, no soup or other ingredients. The only toppings are small pink shrimp and finely minced spinach."
+    },
+    {
+      "candidate": 22,
+      "recipe": "fsk-38",
+      "menu": "표고버섯 청경채국",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/fsk-38.webp",
+      "food": "Korean clear shiitake and bok choy soup. In clean clear amber anchovy broth several generously sized slices of brown shiitake mushroom caps and vibrant fresh cooked baby bok choy, emerald leaves still attached to glossy pale green stems. Gentle ripples. No noodles, no meat, no tofu or red spices."
+    },
+    {
+      "candidate": 23,
+      "recipe": "fsk-181",
+      "menu": "양배추감자전",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/fsk-181.webp",
+      "food": "Korean cabbage potato jeon, a few overlapping palm-sized golden pan fried cabbage potato pancakes on an ivory shallow round plate. Crisp lacy golden-brown edges with tender shredded cabbage, grated potato and flecks of finely diced carrot, green pepper, minced pork and tofu in egg batter. One torn edge to show tender interior. No extra dishes, no topping or drizzle."
+    },
+    {
+      "candidate": 24,
+      "recipe": "fsk-271",
+      "menu": "닭고기김치찌개",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/fsk-271.webp",
+      "food": "Korean chicken kimchi stew. Vivid red-brown kimchi broth with a prominent loose nest of poached ivory chicken breast strips, glossy napa kimchi folds, cubes of tofu, semicircles of green zucchini, oyster mushrooms and a few threads of softly cooked beaten egg, green minari stems and thin green chili rings. No pork, no seafood."
+    },
+    {
+      "candidate": 25,
+      "recipe": "fsk-274",
+      "menu": "오징어김치찌개",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/fsk-274.webp",
+      "food": "Korean squid and kimchi stew. A few large ivory squid mantle pieces with purple edges and sliced squid tentacles, folded kimchi in bright red broth, pale yellow sweet potato, tofu, soybean sprouts, enoki mushrooms, a few red chili slices and green crown daisy leaves. No shells or shrimp."
+    },
+    {
+      "candidate": 26,
+      "recipe": "fsk-275",
+      "menu": "해물김치찌개",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/fsk-275.webp",
+      "food": "Korean seafood kimchi stew with baby octopus. Small curls of cooked baby octopus tentacles cut to 4cm visibly dotted with suction cups on vibrant red kimchi stew, translucent white radish slices, soft kimchi cabbage, bright green parts of scallion, onion, flat tofu rectangles and a small tuft of enoki. No clams, shrimp or fish."
+    },
+    {
+      "candidate": 27,
+      "recipe": "fsk-276",
+      "menu": "맑은부대찌개",
+      "version": "v02",
+      "file": "mobile/assets/home/recipes/fsk-276.webp",
+      "food": "Clear Korean hot pot malgeun budae jjigae. Handmade light brown round pork and beef meatballs are the stars among neatly grouped oyster mushroom strips, creamy white tofu slices, pale napa cabbage, very thin ivory blanched bean sprout stems (completely trimmed of all tips, roots, heads and seeds), a few small white double-lobed joraengi rice cakes, clear glass noodles and vivid green boiled minari in clear golden broth. NO yellow beans or yellow sprout heads, no visible seeds of any kind, no processed sausage, ham, instant ramen or red spice. Only smooth pale thin white stems of the vegetables."
+    },
+    {
+      "candidate": 28,
+      "recipe": "fsk-278",
+      "menu": "삼계부대찌개",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/fsk-278.webp",
+      "food": "Korean samgye budae jjigae. Several pale hand-shaped steamed chicken breast meatballs speckled with orange minced carrot in warm reddish spicy herbal broth with shiitake caps, chopped kimchi, green zucchini, enoki, clear glass noodles, rice cake, mung bean sprouts, scallions and red and green chili slices, fresh crown daisy. No sausage, ham, ramen, chicken legs or ribs."
+    },
+    {
+      "candidate": 29,
+      "recipe": "fsk-280",
+      "menu": "들깨순두부찌개",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/fsk-280.webp",
+      "food": "Korean perilla seed soft tofu stew. Large silky ivory curds of extra soft soon tofu and plump steamed grey-beige shucked oysters glisten in a creamy light beige speckled perilla broth with sliced shiitake, oyster mushrooms, translucent radish and onion. A few sliced red chili rings, scallions and green minari. No shells, no egg, no red soup."
+    },
+    {
+      "candidate": 30,
+      "recipe": "fsk-282",
+      "menu": "버섯순두부찌개",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/fsk-282.webp",
+      "food": "Korean mushroom sundubu jjigae. Large tender broken silky curds of soft tofu among brown sliced shiitake mushrooms, green zucchini, potato and onion in a light tan thick perilla and mild doenjang broth. Plenty of bright green short cut chives, green scallion, green pepper rings and minari at center. No red sauce, no eggs, no seafood or meat."
+    },
+    {
+      "candidate": 31,
+      "recipe": "fsk-387",
+      "menu": "오징어구이",
+      "version": "v01",
+      "file": "mobile/assets/home/recipes/fsk-387.webp",
+      "food": "Ojingeo-gui, Korean spicy pan-grilled squid. Prominent substantial white squid mantle pieces cross-hatched into pinecone curls and a few sliced squid tentacles, lightly charred ridges coated in beautiful red garlic, tomato and gochujang glaze. A few small mini sweet pepper pieces, onion petals, red and green chili slices, scattered toasted brown rice grains. No broth at all, served on a shallow round ivory plate."
+    }
+  ]
+}

@@ -2,16 +2,20 @@
 import { readFile, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { dishReference, dishStyle } from '../lib/dish-photo.mjs';
+
+const {positionals, values} = parseArgs({options:{appearance:{type:'string'},main:{type:'boolean'},legacy:{type:'boolean'},request:{type:'boolean'}},allowPositionals:true});
+if (values.legacy && values.main) throw Error('--legacy와 --main은 함께 쓸 수 없습니다.');
+const main = !values.legacy;
 
 const appearances = new Map([
   ['달걀볶음밥', 'In a shallow off-white Korean ceramic bowl serve fluffy fried short-grain rice loosely mixed with tender scrambled egg curds, small cubes of pan-seared pink luncheon meat and fine scallion rings. Individual pearly rice grains, soft pale gold, no carrots or peas.'],
-  ['배추된장국', 'In a low dark earthenware Korean soup pot serve light tan, slightly cloudy doenjang broth with plenty of tender pale yellow and green napa cabbage leaves, translucent white cabbage stems, a few small tofu cubes and sliced scallion. The folded cabbage leaves are the focus. A light soup, no mushrooms, potatoes or chili.'],
+  ['배추된장국', 'In a low '+(main ? 'speckled ivory Korean soup bowl' : 'dark earthenware Korean soup pot')+' serve light tan, slightly cloudy doenjang broth with plenty of tender pale yellow and green napa cabbage leaves, translucent white cabbage stems, a few small tofu cubes and sliced scallion. The folded cabbage leaves are the focus. A light soup, no mushrooms, potatoes or chili.'],
   ['간장닭다리구이', 'On a shallow ivory stoneware plate serve pan-grilled boneless chicken thighs, sliced across the grain, browned and lightly glazed with a thin amber soy sauce, with a few charred lengths of green onion and softened onion wedges. Realistic caramelized edges and moist cooked meat. No rice on the plate.']
 ]);
 
-const {positionals, values} = parseArgs({options:{appearance:{type:'string'},main:{type:'boolean'},request:{type:'boolean'}},allowPositionals:true});
 const dish = positionals[0]?.trim();
-if (values.main) {
+if (main) {
   const trial = JSON.parse(await readFile(new URL('../docs/home-photos/trial-01.json',import.meta.url),'utf8'));
   for (const entry of trial.photos) appearances.set(entry.dish.replace(/\s+/g,''),entry.appearance);
 }
@@ -22,16 +26,18 @@ if (positionals.length !== 1 || !dish || !appearance) {
 }
 const source = new URL('../PHOTO_GUIDE.md', import.meta.url);
 const guide = await readFile(source,'utf8');
-const template = values.main
+const template = main
   ? guide.match(/^```home-photo-main\r?\n([\s\S]*?)^```\s*$/m)?.[1]
   : guide.match(/^```home-photo\r?\n([\s\S]*?)^```\s*$/m)?.[1];
-if (!template?.includes('{{dish}}') || !template.includes('{{appearance}}')) {
+if (!template?.includes('{{dish}}') || !template.includes('{{appearance}}') || (main && !template.includes('{{style}}'))) {
   throw Error('PHOTO_GUIDE.md의 home-photo 문단과 두 자리표시자를 확인하세요.');
 }
-const asset = values.main ? 'docs/home-photos/chicken-reference.jpg' : guide.match(/^!\[[^\]]*\]\((mobile\/assets\/[^)]+)\)/m)?.[1];
+const asset = main ? 'docs/home-photos/chicken-reference.jpg' : guide.match(/^!\[[^\]]*\]\((mobile\/assets\/[^)]+)\)/m)?.[1];
 if (!asset) throw Error('PHOTO_GUIDE.md에서 기준 사진을 찾지 못했습니다.');
-const reference = fileURLToPath(new URL(asset, source));
-await access(reference);
-const prompt = template.trim().replace(/{{(dish|appearance)}}/g, (_,key) => key==='dish' ? dish : appearance);
-const request = {prompt,referenced_image_paths:[reference],transparent_background:false};
-console.log(JSON.stringify(values.request ? request : {reference,prompt},null,2));
+const references = [fileURLToPath(new URL(asset, source))];
+if (main) references.unshift(dishReference);
+await Promise.all(references.map(path=>access(path)));
+const fields = {dish, appearance, style:dishStyle};
+const prompt = template.trim().replace(/{{(dish|appearance|style)}}/g, (_,key) => fields[key]);
+const request = {prompt,referenced_image_paths:references,transparent_background:false};
+console.log(JSON.stringify(values.request ? request : {reference:references[0],references,prompt},null,2));

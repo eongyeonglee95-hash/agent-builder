@@ -1,10 +1,12 @@
 // Isolated provider and storage. Concurrent requests and a server restart must reuse the same image.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Thumbnails } from './lib/thumbnails.mjs';
-import { dishPhotoSpec } from './lib/dish-photo.mjs';
+import { dishPhotoSpec, dishReference, dishStyle } from './lib/dish-photo.mjs';
 import photos from './mobile/food-photos.js';
 
 const dir = await mkdtemp(join(tmpdir(), 'table-thumbnails-'));
@@ -61,11 +63,25 @@ try {
   assert.equal(sent.body.get('output_format'),'webp');
   const image = sent.body.get('image');
   assert.equal(image.type,'image/jpeg');
-  assert.equal(image.name,'sprout-chives.jpg');
+  assert.equal(image.name,'egg-rice.jpg');
   assert.deepEqual(Buffer.from(await image.arrayBuffer()),await readFile(spec.reference));
-  assert.match(dishPhotoSpec('미역국',{course:'국'}).reference,/(seaweed-soup|tofu-stew|doenjang-soup)\.jpg$/);
-  assert.match(dishPhotoSpec('덮밥',{course:'한끼'}).reference,/(egg-rice|sprout-rice|chicken-rice)\.jpg$/);
-  assert.match(dishPhotoSpec('새 요리').reference,/collection\.jpg$/);
+  assert.equal(dishReference,fileURLToPath(new URL('./mobile/assets/home/egg-rice.jpg',import.meta.url)));
+  for (const course of ['국','반찬','한끼',undefined]) {
+    const auto = dishPhotoSpec('새 요리',{course});
+    assert.equal(auto.reference,dishReference);
+    assert.ok(auto.prompt.includes(dishStyle));
+  }
+  const brief = (...args) => JSON.parse(execFileSync(process.execPath,[
+    fileURLToPath(new URL('./scripts/home-photo.mjs',import.meta.url)),'--request',...args,'배추 된장국'
+  ],{encoding:'utf8'}));
+  const main = brief('--main');
+  assert.deepEqual(brief(),main);
+  assert.deepEqual(main.referenced_image_paths,[dishReference,
+    fileURLToPath(new URL('./docs/home-photos/chicken-reference.jpg',import.meta.url))]);
+  assert.ok(main.prompt.includes(dishStyle));
+  assert.match(main.prompt,/entire rim/);
+  assert.doesNotMatch(main.prompt,/dark wood|dark earthenware|\{\{/);
+  assert.match(brief('--legacy').referenced_image_paths[0],/beef-pot-rice\.webp$/);
   console.log('PASS presets, review lookup, shared concurrent generation, persistent reuse, kind isolation, failure and persisted daily budget');
 } finally {
   first.database?.close();second.database?.close();await rm(dir,{recursive:true,force:true});

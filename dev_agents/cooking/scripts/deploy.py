@@ -9,6 +9,8 @@ import tempfile
 from pathlib import Path
 from urllib.request import Request, urlopen
 
+import home_photo_audit
+
 ROOT = Path(__file__).resolve().parent.parent
 APP, VOLUME = "our-table", "hankki_data"
 FILES = ("Dockerfile", "fly.toml", "package.json", "server.mjs", "lib", "mobile", "scripts/dish-photo.mjs")
@@ -82,6 +84,8 @@ def run(action, branch, sha, reviewed=None):
             "운영 후보의 실행 파일이 로컬 검수본과 다릅니다.")
     with tempfile.TemporaryDirectory(prefix="hankki-") as tmp:
         prepare(Path(tmp), sha)
+        # Inspect the candidate, not a potentially different working copy. Keep review files out of Fly.
+        home_photo_audit.report(home_photo_audit.audit(Path(tmp)))
         print(action, branch, sha, APP, VOLUME, flush=True)
         if action == "plan":
             return

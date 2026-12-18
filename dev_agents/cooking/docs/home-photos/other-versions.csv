@@ -1,0 +1,4 @@
+메뉴명,레시피 ID,원본 경로,원본 SHA-256,사용자 판정,사용자 판정 시점
+닭갈비볶음면,fsk-305,https://www.foodsafetykorea.go.kr/uploadimg/cook/10_00305_2.png,,FAIL,2026-12-18 · 운영 v46 1번째 사진
+달걀볶음밥,egg-rice-wtable,../../mobile/assets/home/egg-rice.jpg,9f9a6920e0dfca00d154d88498d786df3a01dddc5cb76246418d7b6c961e24c8,PASS,2026-12-18 · 운영 v46 3번째 사진
+콩나물밥,,../../mobile/assets/tableware/sprout-rice.jpg,c75a18ab99843989239a6d2e2a354eda9e488120b587b9e4eb17b2f374b1b500,FAIL,2026-12-18 · 운영 v46 4번째 사진
