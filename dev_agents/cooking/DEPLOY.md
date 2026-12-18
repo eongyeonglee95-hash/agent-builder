@@ -21,6 +21,16 @@
 
 검수 이력과 썸네일 이름은 기존 `/data/food-photos.sqlite` 안에 각각 `photo_review`와 `photo_labels`로 저장한다. 제외와 복원은 접속 중인 가족 앱에 전달한다. 오프라인에서는 마지막으로 받은 목록을 쓴다. 이전 버전으로 되돌리면 해당 버전은 이 목록을 읽지 않는다. `node verify-photo-admin.cjs`는 임시 DB에서만 제외·복원과 권한 분리를 시험한다.
 
+## 2026년 12월 18일 · Fly v49 · 관리자 재생성과 요리 사진 대체 표시
+
+[닭갈비볶음면 검수](https://our-table.fly.dev/admin/photos?photo=be2c15a8b3aa08fc7fb90ded186969d56f2d39e7b83740d49b49a62be9712256) · [검증 기록](reviews/B-62.json) · [Stitch 비교 예시](https://stitch.google.com/projects/747046202736251583?node-id=node_5470490237800361351) · [사용법](PHOTO_GUIDE.md#관리자-재생성--b-62)
+
+- [main 429d587643f9761fe522538f719fa5088f756c3c](https://github.com/eongyeonglee95-hash/agent-builder/commit/429d587643f9761fe522538f719fa5088f756c3c)를 검수하고 배포했다. 기존 도쿄 머신 한 대와 암호화된 1GB 볼륨을 유지했다. 상태 검사와 로그인, 서버 파일 10개와 공개 파일 6개, 홈 사진 30장의 바이트가 일치했다. 서비스 워커 캐시는 v9이다.
+- 한 장의 ‘제외하고 다시 만들기’와 제외한 사진의 ‘사진 다시 만들기’를 추가했다. `/data/food-photos.sqlite`의 `photo_candidates`에 진행 상태, 버전, 피드백과 후보를 보관한다. 승인된 사진의 경로만 가족 앱에 전달한다. 기존 앱은 제외 목록만 보므로 열어 두었던 탭은 새로고침한다.
+- 후보는 기존 썸네일과 UTC 일일 요청 한도(기본 24회)를 공유한다. 실패 시에도 요청 횟수를 차감한다. 관리자 생성은 동시에 최대 두 건으로 제한한다. 생성 중 서버가 중단된 건은 5분 경과 후 실패로 표시한다. 자동 재시도하지 않는다.
+- 임시 DB와 모의 응답을 이용해 Chromium·WebKit에서 권한 분리, 중복과 한도, 제외·생성, 승인·폐기·되돌리기 및 동기화를 검증했다. 관리자 목록 502장을 확인했다. 실제 닭갈비볶음면 재생성은 운영 API 키 만료로 거절됐다. 원본과 제외 상태는 유지했다. 새 키로 실제 생성과 이미지 검수를 마쳐야 한다.
+- v49 이미지는 `registry.fly.io/our-table:deployment-01MA3FFH3EVTZ760DVHFSR8Y3D`, 직전 v48 복구 이미지는 `registry.fly.io/our-table:deployment-01MA3DH8PFRC4VJDX2AGH44MRB`이다. v48은 후보와 교체 경로를 읽지 않는다.
+
 ## 2026년 12월 18일 · Fly v48 · 관리자 사진 검수와 품질 제외
 
 [운영 검수 페이지](https://our-table.fly.dev/admin/photos) · [검수 결과](reviews/B-60.json) · [사진 검수 설명](PHOTO_GUIDE.md#관리자-사진-검수--b-60) · [Stitch 예시](https://stitch.google.com/projects/747046202736251583?node-id=node_10112141138206329030)
