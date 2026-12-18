@@ -21,6 +21,15 @@
 
 검수 이력과 썸네일 이름은 기존 `/data/food-photos.sqlite` 안에 각각 `photo_review`와 `photo_labels`로 저장한다. 제외와 복원은 접속 중인 가족 앱에 전달한다. 오프라인에서는 마지막으로 받은 목록을 쓴다. 이전 버전으로 되돌리면 해당 버전은 이 목록을 읽지 않는다. `node verify-photo-admin.cjs`는 임시 DB에서만 제외·복원과 권한 분리를 시험한다.
 
+## 2026년 12월 18일 · Fly v48 · 관리자 사진 검수와 품질 제외
+
+[운영 검수 페이지](https://our-table.fly.dev/admin/photos) · [검수 결과](reviews/B-60.json) · [사진 검수 설명](PHOTO_GUIDE.md#관리자-사진-검수--b-60) · [Stitch 예시](https://stitch.google.com/projects/747046202736251583?node-id=node_10112141138206329030)
+
+- [main 3b3345823248a77b30c227a3289f0f5861b16836](https://github.com/eongyeonglee95-hash/agent-builder/commit/3b3345823248a77b30c227a3289f0f5861b16836)의 실행 파일을 로컬에서 검수하고 동일 버전을 배포했다. 별도 관리자 암호를 등록했고 기존 가족 암호와 AI 키는 유지했다. 기존 도쿄 머신 한 대와 암호화된 1GB `hankki_data` 볼륨을 사용한다.
+- 운영에서 내장 80장, 외부 400장, 서버 생성 22장 등 502장을 모두 열었다. Chromium·WebKit에서 관리자 로그인과 로그아웃, 상세와 선택, 제외 전 확인창까지 검증했다. 운영 품질 판정을 바꾸지 않았다. 가족 앱의 등록 사진과 실제 기록도 열지 않았다.
+- 검수본에서 두 브라우저와 임시 DB로 관리자 권한, 동시 검수 충돌, 품질 제외와 복원, 접속 중인 가족 화면 반영 및 캐시 재사용 방지, 재시작 후 유지 여부를 확인했다. 운영의 기존 사진을 지우거나 재생성하지 않았다. 정적 파일 검사에는 사용자 FAIL 10개, 미검수 126개가 남아 있다.
+- 사진 30장, 공개 파일 6개, 서버의 관리자 및 동기화 파일을 대조했다. 서비스 워커 캐시는 v8이다. v48 이미지는 `registry.fly.io/our-table:deployment-01MA3DH8PFRC4VJDX2AGH44MRB`, 직전 v47 복구 이미지는 `registry.fly.io/our-table:deployment-01MA3BV9S15F0QT6Z2EJ0D0CF3`이다.
+
 ## 2026년 12월 18일 · Fly v47 · 오늘 한끼 생성 기준과 추천 사진 점검
 
 [운영 홈](https://our-table.fly.dev/#home) · [배포 표시](https://our-table.fly.dev/hankki-release.txt) · [B-58 검수](reviews/B-58.json) · [사진 점검 순서](PHOTO_GUIDE.md#photo-audit)
