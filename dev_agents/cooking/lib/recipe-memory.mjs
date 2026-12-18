@@ -1,19 +1,20 @@
 // Structured evidence from a family's saved recipes, exclusions and pantry.
 import pantry from '../mobile/pantry.js';
 import family from '../mobile/family.js';
+import { asksForecast, mealTiming, retrieveMenus, statedWeather } from './menu-retrieval.mjs';
 
 const list = value => Array.isArray(value) ? value : [];
 const str = value => typeof value === 'string' ? value.trim() : '';
 const key = value => str(value).replace(/\s/g, '').normalize('NFKC').toLowerCase();
-const koreanDate = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul'});
 const genericIngredient = /드레싱|시판|혼합|믹스|가공품|제품|양념장|소스/;
-const wantsMenu = /추천|골라(?:\s*(?:줘|주|줄|봐|보)|[?.!]|$)|뭐.{0,4}(?:해\s*먹|만들)|무엇을?\s*(?:먹|만들)|메뉴.{0,4}있/;
+const wantsMenu = /추천|골라(?:\s*(?:줘|주|줄|봐|보)|[?.!]|$)|뭐.{0,4}(?:해\s*먹|먹(?:지|을|자|어)|만들)|무엇을?\s*(?:먹|만들)|메뉴.{0,4}있|어울리는\s*(?:메뉴|요리)|뭘\s*(?:먹|만들)/;
 const wantsStock = /냉장고|양념\s*찬장|재고|재료.{0,8}(?:있|없|빠|부족|모자)|뭐.{0,5}(?:없|빠|부족)|장보기/;
 const wantsRestrictions = /피하[는던]|제외.{0,4}재료|알레르기|성분|(?:아이|애).{0,14}(?:먹어도|먹을 건데|괜찮)/;
 const wantsRecipe = /레시피|조리법|재료.{0,4}들어|고기.{0,6}들어/;
 
 export function isRecipeQuestion(question) {
   if (/(어제|그저께|지난주|지난번).{0,16}뭐.{0,5}(해\s*)?먹었/.test(question) && !wantsStock.test(question) && !wantsRecipe.test(question)) return false;
+  if (statedWeather(question) && !/어제|그저께|지난|먹었|했었/.test(question)) return true;
   return [wantsMenu, wantsStock, wantsRestrictions, wantsRecipe].some(pattern => pattern.test(question));
 }
 
@@ -23,7 +24,7 @@ function evidence(type, id, title, href, value) {
 
 function savedRecipes(raw) {
   return list(raw).filter(r => r && str(r.id) && str(r.title) && !r.external && !r.sample)
-    .map(r => ({id:r.id, title:str(r.title), dish:str(r.dish), servings:r.servings,
+    .map(r => ({id:r.id, title:str(r.title), dish:str(r.dish), course:str(r.course), servings:r.servings,
       ingredients:list(r.ingredients).filter(i=>i && str(i.name)),
       steps:list(r.steps).map(s=>str(s?.text)).filter(Boolean),
       contains:list(r.contains).filter(x=>typeof x==='string'), check:list(r.check).filter(x=>typeof x==='string')}));
@@ -35,10 +36,14 @@ export function recipeAnswer(snapshot, question, now, searchHistory) {
   const recipes = savedRecipes(snapshot.recipes?.data);
   const q = key(question);
   const named = recipes.filter(r=>[r.title,r.dish].some(n=>n && q.includes(key(n))));
-  const recommendation = wantsMenu.test(question);
-  const today = koreanDate.format(now);
-  const due = stock.ingredients.filter(i=>i.useBy===today).map(i=>pantry.key(i.name));
-  const expired = new Set(stock.ingredients.filter(i=>i.useBy && i.useBy < today).map(i=>pantry.key(i.name)));
+  const weather = statedWeather(question);
+  const recommendation = wantsMenu.test(question) || Boolean(weather);
+  const timing = mealTiming(question, now);
+  if (recommendation && (asksForecast(question) || (!weather && /날씨|예보/.test(question)))) {
+    return {status:'scope',answer:'어떤 날씨에 맞춰 고를까요? “너무 덥다”나 “내일 비가 올 것 같아”처럼 알려주세요.',sources:[]};
+  }
+  const due = stock.ingredients.filter(i=>i.useBy===timing.dueDate).map(i=>pantry.key(i.name));
+  const expired = new Set(stock.ingredients.filter(i=>i.useBy && i.useBy < timing.date).map(i=>pantry.key(i.name)));
   const members = profile.members;
   const exclusions = [...new Set(members.flatMap(m=>m.allergens))];
   const freeform = members.some(m=>str(m.note) && m.allergyStatus!=='none');
@@ -55,13 +60,22 @@ export function recipeAnswer(snapshot, question, now, searchHistory) {
     return {recipe, policy, ambiguous, availability, due:ingredients.filter(n=>due.includes(pantry.key(n))),
       expired:ingredients.some(n=>expired.has(pantry.key(n)))};
   };
+  const wantsHistory=/지난|반응|잘 먹|우리가|우리 집.{0,5}방식|했던/.test(question);
+  const requiresStock = wantsStock.test(question) || /집에.{0,5}있는|장보기 없이|있는 재료|재료만/.test(question);
+  if (recommendation && !named.length && !wantsHistory && !/저장한|저장된|내 레시피/.test(question)) {
+    const {menus,readyAlternative} = retrieveMenus(recipes,describe,question,weather,timing,requiresStock);
+    if (!menus.length) return {status:'missing',answer:'가족 설정과 재료 기한에 맞는 메뉴를 찾지 못했어요.',sources:[...pantrySources,familySource]};
+    const sources = [];
+    if (stock.ingredients.length || stock.staples.length) sources.push(...pantrySources);
+    if (members.length) sources.push(familySource);
+    return {menus,sources,readyAlternative};
+  }
   let selected;
   if (named.length > 1) return {status:'partial', answer:'저장된 레시피가 여러 개예요. 하나를 골라 물어봐 주세요. '+named.map(r=>r.title).join(', '), sources:[]};
   if (named.length) selected=describe(named[0]);
   else if (recommendation) {
-    const dueRequired=/오늘까지|기한.{0,5}오늘/.test(question);
     const choices=recipes.map(describe).filter(c=>c.availability.total && c.availability.configured && !c.availability.missing.length &&
-      !c.policy.blocked && !c.ambiguous && !c.expired && (!dueRequired || c.due.length));
+      !c.policy.blocked && !c.ambiguous && !c.expired && (!timing.dueRequired || c.due.length));
     choices.sort((a,b)=>b.due.length-a.due.length || a.recipe.title.localeCompare(b.recipe.title,'ko'));
     selected=choices[0];
     if (!selected) return {status:'missing',answer:'등록한 재료와 가족 설정으로 추천할 수 있는 저장 레시피를 찾지 못했어요.',sources:[...pantrySources,familySource]};
@@ -87,14 +101,14 @@ export function recipeAnswer(snapshot, question, now, searchHistory) {
   }
   if (recommendation || wantsStock.test(question)) {
     sources.push(...pantrySources);
-    if (recommendation && selected.expired) return {status:'partial',answer:'기한이 지난 재료가 등록되어 있어 이 메뉴를 추천에서 제외해요.',sources};
-    if (recommendation && /오늘까지/.test(question) && !selected.due.length) return {status:'missing',answer:'이 레시피에는 오늘까지로 등록한 재료가 없어요.',sources};
+    if (recommendation && selected.expired) return {status:'partial',answer:timing.label+' 요리할 때는 등록된 재료 기한이 지나서 이 메뉴를 추천하기 어려워요.',sources};
+    if (recommendation && timing.dueRequired && !selected.due.length) return {status:'missing',answer:'이 레시피에는 '+timing.dueLabel+'까지로 등록한 재료가 없어요.',sources};
     if (!availability.total) return {status:'partial',answer:recipe.title+'의 재료 목록을 먼저 확인해 주세요.',sources};
     if (availability.missing.length) {
       const missing=availability.missing.map(n=>availability.shortages[pantry.key(n)]?n+' ('+availability.shortages[pantry.key(n)]+' 부족)':n);
       lines.push(recipe.title+'에 필요한 다음 재료가 등록되지 않았거나 부족해요. '+missing.join(', '));
     } else {
-      if (recommendation) lines.push((selected.due.length?'오늘까지인 '+selected.due.join(', ')+'로 만들 수 있는 메뉴 · ':'추천 메뉴 · ')+recipe.title);
+      if (recommendation) lines.push((selected.due.length?timing.dueLabel+'까지인 '+selected.due.join(', ')+'로 만들 수 있는 메뉴 · ':'추천 메뉴 · ')+recipe.title);
       lines.push(recipe.title+'에 필요한 재료 이름이 모두 등록돼 있어요. 사용할 분량은 따로 확인해 주세요.');
     }
   }
@@ -106,7 +120,6 @@ export function recipeAnswer(snapshot, question, now, searchHistory) {
       recipeSource.fields.push({label:'조리 단계',value:steps});
     }
   }
-  const wantsHistory=/지난|반응|잘 먹|우리가|우리 집.{0,5}방식|했던/.test(question);
   if (wantsHistory) {
     const history=searchHistory(snapshot.entries.data,recipe,now);
     if (history) {

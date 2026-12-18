@@ -1,3 +1,4 @@
+import { menuInstruction, menuModelInput, menuResult } from './menu-retrieval.mjs';
 import { isRecipeQuestion, recipeAnswer } from './recipe-memory.mjs';
 
 // Search the currently synced meal entries. The local model selects evidence; IDs, quoted
@@ -205,7 +206,10 @@ function latestRecipeNote(entries, recipe, now) {
 export function planQuestion(store, question, now) {
   if (isRecipeQuestion(question)) {
     const snapshot = store.read(['entries', 'recipes', 'pantry', 'family']);
-    return { records: [], direct: recipeAnswer(snapshot, question, now, latestRecipeNote) };
+    const result = recipeAnswer(snapshot, question, now, latestRecipeNote);
+    if (!result.menus) return {records:[], direct:result};
+    const versions = Object.fromEntries(Object.entries(snapshot).map(([name,row])=>[name,row.version]));
+    return {records:[], direct:null, menu:result, versions};
   }
   const snapshot = store.read(['entries']).entries;
   return { ...prepareMealQuery(snapshot.data, question, now), version: snapshot.version };
@@ -233,12 +237,13 @@ export class MealMemory {
     if (!this.enabled || !store) throw new Error('memory_unavailable');
     if (this.busy) throw new Error('memory_busy');
     if (typeof question !== 'string' || !question.trim() || question.length > 500) throw new Error('invalid_request');
-    const { records, direct, version } = planQuestion(store, question, now);
+    const { records, direct, version, menu, versions } = planQuestion(store, question, now);
     if (direct) return direct;
     const candidates = records.map((doc, i) => ({
       record: i + 1, title: doc.title, date: doc.date,
       fields: doc.fields.map(f => ({ label: f.label, value: f.value }))
     }));
+    const input = menu ? {question, recipes:menuModelInput(menu.menus)} : {today:koreanDate.format(now), question, records:candidates};
     this.busy = true;
     let answer;
     try {
@@ -246,16 +251,18 @@ export class MealMemory {
         method: 'POST', redirect: 'error', signal: AbortSignal.timeout(45_000),
         headers: { 'content-type': 'application/json', ...(this.token ? {authorization:'Bearer '+this.token} : {}) },
         body: JSON.stringify({ model: this.model, temperature: 0, max_tokens: 320,
-          messages: [{ role: 'system', content: instruction }, { role: 'user', content: JSON.stringify({ today: koreanDate.format(now), question, records: candidates }) }] })
+          messages: [{ role: 'system', content: menu ? menuInstruction : instruction }, { role: 'user', content: JSON.stringify(input) }] })
       });
       if (!response.ok) throw new Error();
       const reply = (await response.json()).choices?.[0]?.message?.content;
       const json = text(reply).replace(/^```(?:json)?\s*|\s*```$/g, '');
-      answer = citedAnswer(JSON.parse(json), records, question);
+      const selection = JSON.parse(json);
+      answer = menu ? menuResult(selection, menu) : citedAnswer(selection, records, question);
     } catch {
       throw new Error('memory_model_failed');
     } finally { this.busy = false; }
-    if (store.versions().entries !== version) throw new Error('memory_changed');
+    const current = store.versions();
+    if (Object.entries(versions || {entries:version}).some(([name,v])=>current[name]!==v)) throw new Error('memory_changed');
     return answer;
   }
 }

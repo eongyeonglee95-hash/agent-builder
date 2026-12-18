@@ -15,11 +15,13 @@ details{margin:12px 0}summary{cursor:pointer;color:#355d3d;font-weight:600;min-h
 #sources{margin:0;padding:0;list-style:none}#sources li{padding:8px 0;border-top:1px solid #d7dcd3;overflow-wrap:anywhere}#sources small{display:block;color:#565e51;white-space:pre-line}
 </style></head><body><main>
 <a href="/#home">우리집 한끼 개발기</a>
-<h1>식사 기록에 물어보기</h1><p class="meta">예시 가족 · 2026년 12월 15일 기준</p>
+<h1>식사 기록에 물어보기</h1><p class="meta">예시 가족 · 2026년 12월 15일 기준 · <a href="?household=new">첫 사용자로 보기</a></p>
 <form><label for="question">질문</label>
 <textarea id="question" required maxlength="500" rows="2">애가 맵다고 했던 닭 요리, 다음엔 어떻게 하기로 했더라?</textarea>
 <button class="submit">물어보기</button></form>
 <details><summary>예시 질문</summary><div class="examples">
+<button>내일 비가 올꺼같네. 뭐 해먹지</button>
+<button>날씨가 너무 덥다</button>
 <button>오늘까지인 재료로 아이랑 먹을 반찬 하나만 골라 줘. 지난번 간은 어땠어?</button>
 <button>버섯솥밥 레시피랑 우리가 아이한테 준 방식이 달랐어?</button>
 <button>두부샐러드 드레싱에 아이가 피하는 재료가 없는지 알 수 있어?</button>
@@ -27,6 +29,12 @@ details{margin:12px 0}summary{cursor:pointer;color:#355d3d;font-weight:600;min-h
 <section id="result" hidden aria-live="polite"><h2>답변</h2><p id="answer"></p><details id="evidence" hidden><summary></summary><ul id="sources"></ul></details></section>
 </main><script>
 const form=document.querySelector('form'),input=document.querySelector('textarea'),submit=form.querySelector('button');
+const newHousehold=new URLSearchParams(location.search).get('household')==='new';
+if(newHousehold){
+  const meta=document.querySelector('.meta'),link=meta.querySelector('a');
+  meta.firstChild.textContent='첫 사용자 · 등록한 레시피와 재료 없음 · ';
+  link.href='/meal-memory';link.textContent='예시 가족으로 보기';input.value='날씨가 너무 덥다';
+}
 const result=document.querySelector('#result'),answer=document.querySelector('#answer'),evidence=document.querySelector('#evidence'),sources=document.querySelector('#sources');
 document.querySelector('.examples').addEventListener('click',e=>{
   if(!submit.disabled && e.target.matches('button')){input.value=e.target.textContent;form.requestSubmit();}
@@ -35,12 +43,17 @@ form.addEventListener('submit',async e=>{
   e.preventDefault();if(submit.disabled||!input.value.trim())return;
   submit.disabled=true;input.readOnly=true;result.hidden=false;sources.replaceChildren();evidence.hidden=true;evidence.open=false;answer.textContent='기록을 찾고 있어요…';
   try{
-    const res=await fetch('/api/meal-memory',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:input.value})});
+    const res=await fetch('/api/meal-memory',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:input.value,household:newHousehold?'new':'fixture'})});
     if(!res.ok)throw new Error(String(res.status));
     const data=await res.json();answer.textContent=data.answer;
     for(const s of data.sources){
       const li=document.createElement('li'),heading=document.createElement('strong'),fields=document.createElement('small');
-      heading.textContent=[s.date,s.title].filter(Boolean).join(' · ');fields.textContent=s.fields.map(f=>f.label+' · '+f.value).join('\n');
+      heading.textContent=[s.date,s.title].filter(Boolean).join(' · ');
+      if(s.type==='public-recipe'){
+        const link=document.createElement('a');link.href='/#recipe?id='+encodeURIComponent(s.id);
+        link.textContent=heading.textContent;heading.replaceChildren(link);
+      }
+      fields.textContent=s.fields.map(f=>f.label+' · '+f.value).join('\n');
       li.append(heading,fields);sources.append(li);
     }
     evidence.hidden=!data.sources.length;evidence.querySelector('summary').textContent='답에 쓴 기록 '+data.sources.length+'건';

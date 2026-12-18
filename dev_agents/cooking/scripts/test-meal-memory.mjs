@@ -98,3 +98,68 @@ test('saved recipes use the current pantry, family rules, and the most recent ma
     assert.throws(()=>new MealMemory({MEAL_MEMORY_MODEL_ORIGIN:'http://example.org'}));
   } finally { store.close(); }
 });
+
+test('first-use menu retrieval and meal-day constraints apply before AI selection', async () => {
+  const { Store } = await import('../lib/store.mjs');
+  const { planQuestion } = await import('../lib/meal-memory.mjs');
+  const { mealTiming, menuResult, statedWeather } = await import('../lib/menu-retrieval.mjs');
+  const { seedMemory, memoryFixture } = await import('./meal-memory-fixture.mjs');
+  const store = new Store(':memory:');
+  try {
+    const ask = question => planQuestion(store,question,now);
+    const hot = ask('날씨가 너무 덥다').menu;
+    assert.ok(hot.menus.length && hot.menus.length <= 3);
+    assert.ok(hot.menus.every(r=>!r.personal && r.fit && !r.configured && /냉|콩국수/.test(r.recipe.title)));
+    assert.ok(ask('뭐 먹지?').menu.menus.length);
+    const noStock = menuResult({choice:1,step:'없는 문장'},hot);
+    assert.deepEqual(noStock.sources.map(s=>s.type),['public-recipe']);
+    assert.doesNotMatch(noStock.answer,/없는 문장|등록된 재료로/);
+    assert.throws(()=>menuResult({choice:4},hot),/memory_model_failed/);
+    assert.equal(ask('내일 날씨에 맞는 메뉴 추천해 줘').direct.status,'scope');
+    assert.equal(ask('내일 비가 올까? 뭐 먹지?').direct.status,'scope');
+    assert.equal(statedWeather('비가 오지 않을 때'),'');
+    assert.equal(statedWeather('갈비가 오는 날'),'');
+    assert.equal(statedWeather('덥지 않아'),'');
+    const kstNewYear = new Date('2026-12-30T15:00:00Z');
+    assert.equal(mealTiming('내일 저녁',kstNewYear).date,'2027-01-01');
+    assert.equal(mealTiming('오늘까지인 재료로 내일 요리',kstNewYear).dueDate,'2026-12-31');
+    seedMemory(store,await memoryFixture());
+    const rainy = ask('내일 비가 올꺼같네. 뭐 해먹지').menu;
+    assert.ok(rainy.menus.every(r=>r.fit && !r.have.includes('두부')));
+    assert.equal(rainy.readyAlternative.recipe.id,'R02');
+    const readyOnly = ask('내일 냉장고 재료만으로 메뉴 추천해 줘').menu;
+    assert.ok(readyOnly.menus.every(r=>r.ready));
+    assert.equal(readyOnly.menus[0].recipe.id,'R02');
+    assert.equal(ask('오늘까지인 재료로 내일 메뉴 추천해 줘').direct.status,'missing');
+    assert.match(ask('내일 간장두부조림 추천해?').direct.answer,/기한/);
+    store.write('recipes',1,[{id:'green',title:'대파전',ingredients:[{name:'대파'},{name:'소금'}]},
+      {id:'blocked',title:'땅콩전',ingredients:[{name:'땅콩'}]}]);
+    store.write('pantry',1,{ingredients:[{name:'땅콩'},{name:'대파',useBy:'2026-12-16'}],staples:['소금']});
+    assert.deepEqual(ask('내일 비 오면 뭐 먹지?').menu.menus.map(r=>r.recipe.id),['green']);
+  } finally { store.close(); }
+});
+
+test('the AI receives only retrieved menu candidates, and changed household data invalidates its choice', async t => {
+  const { Store } = await import('../lib/store.mjs');
+  const { MealMemory } = await import('../lib/meal-memory.mjs');
+  const store = new Store(':memory:');
+  t.after(()=>store.close());
+  let concurrentEdit = false;
+  const model = createServer(async (req,res) => {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    const {recipes} = JSON.parse(JSON.parse(body).messages[1].content);
+    assert.equal(recipes.length,3);
+    assert.ok(recipes.every(r=>r.origin==='식품안전나라'));
+    const choice = recipes[1];
+    if (concurrentEdit) store.write('family',0,{members:[]});
+    res.end(JSON.stringify({choices:[{message:{content:JSON.stringify({choice:choice.choice,step:choice.steps[0]})}}]}));
+  });
+  model.listen(0,'127.0.0.1'); await once(model,'listening');
+  t.after(()=>{model.closeAllConnections();model.close()});
+  const memory = new MealMemory({MEAL_MEMORY_MODEL_PORT:model.address().port});
+  const first = await memory.ask(store,'날씨가 너무 덥다',now);
+  assert.ok(first.sources[0].fields.some(f=>f.label==='조리법' && first.answer.includes(f.value)));
+  concurrentEdit=true;
+  await assert.rejects(memory.ask(store,'너무 덥다',now),/memory_changed/);
+});

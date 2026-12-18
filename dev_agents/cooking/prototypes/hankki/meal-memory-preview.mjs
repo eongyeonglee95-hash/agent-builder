@@ -5,6 +5,7 @@ import {fixtureTime, memoryFixture, seedMemory} from '../../scripts/meal-memory-
 
 export async function memoryPreview(port) {
   const store=new Store(':memory:');
+  const newHousehold=new Store(':memory:');
   seedMemory(store, await memoryFixture());
   // Development questions always stay on this machine.
   const memory=new MealMemory({MEAL_MEMORY_MODEL_PORT:port});
@@ -22,7 +23,7 @@ export async function memoryPreview(port) {
       const chunks=[];let bytes=0;
       for await(const chunk of request){bytes+=chunk.length;if(bytes>4000)return json(413,{error:'too_large'});chunks.push(chunk)}
       const input=JSON.parse(Buffer.concat(chunks).toString());
-      return json(200,await memory.ask(store,input?.question,fixtureTime));
+      return json(200,await memory.ask(input?.household==='new'?newHousehold:store,input?.question,fixtureTime));
     } catch(error) {
       const code=error instanceof SyntaxError?'invalid_request':error.message;
       return json(memoryErrors[code] || 500,{error:memoryErrors[code]?code:'server_error'});
