@@ -14,6 +14,11 @@ const recipes = [
 const rows = recipes.filter(r => !r.sample && (!r.public || r.everyday)).map(r => {
   const name = r.dish || r.title;
   const src = FoodPhotos.homeSource(TableRecommendations.dishKey(r), name, FoodPhotos.thumbnail(r,r.photo), r.id) || '';
-  return {id:r.id, name, src};
+  const row={id:r.id,name,src};
+  if(process.argv.includes('--briefs')){
+    row.recipe={ingredients:r.ingredients.map(({name})=>({name})),external:r.external,
+      description:r.description,steps:r.external?undefined:r.steps?.map(({text})=>({text}))};
+  }
+  return row;
 });
 process.stdout.write(JSON.stringify(rows));

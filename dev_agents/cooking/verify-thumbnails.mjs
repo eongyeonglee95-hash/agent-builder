@@ -78,10 +78,10 @@ try {
   assert.deepEqual(brief(),main);
   assert.deepEqual(main.referenced_image_paths,[dishReference]);
   assert.ok(main.prompt.includes(dishStyle));
-  assert.match(main.prompt,/whole plate or bowl and let it fill nearly the full width/);
+  assert.match(main.prompt,/세로 3:4, 오늘 한끼 메인용/);
   for (const prompt of [main.prompt, sent.body.get('prompt')]) {
-    assert.match(prompt,/Keep the entire vessel, including its rim and any handles, and all food inside the frame/);
-    assert.match(prompt,/narrow strip of visible tabletop on both sides/);
+    assert.match(prompt,/음식과 그릇 테두리, 굽, 손잡이까지 상하좌우가 전부 보이/);
+    assert.match(prompt,/양옆 각각 약 \d+%는 실제 나무 식탁이 이어진다/);
     assert.doesNotMatch(prompt,/rim may extend|food itself fill nearly the full width/i);
   }
   assert.doesNotMatch(main.prompt,/second reference|egg-rice|\{\{/);

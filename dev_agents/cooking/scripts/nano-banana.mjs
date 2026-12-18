@@ -3,7 +3,7 @@ import {parseArgs} from 'node:util';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {soupPhoto} from '../lib/soup-photo.mjs';
+import {homePhotoBrief,mealPreset} from '../lib/dish-photo.mjs';
 
 const usage = 'npm run photo:nano -- "된장 두부찌개" [--appearance "완성 모습"] [--generate]';
 const model = 'gemini-nano-banana-3';
@@ -18,7 +18,10 @@ async function main() {
     return;
   }
   if (positionals.length !== 1) throw Error(usage);
-  const {reference,prompt} = soupPhoto(positionals[0],values);
+  const name=positionals[0].trim();
+  const description=values.appearance?.trim();
+  if(!name||name.length>120||(!description&&!mealPreset(name))||description?.length>1200)throw Error(usage);
+  const {references:[reference],prompt}=homePhotoBrief(name,description);
   const image = await readFile(reference);
   const preview = {model, aspect_ratio:'3:4', reference, prompt};
   if (!values.generate) {

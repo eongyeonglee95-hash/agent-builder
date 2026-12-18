@@ -1,0 +1,282 @@
+{
+  "reviewedAt": "2026-12-18T17:54:40+09:00",
+  "baseline": "6358f47c356e1b165546a5acf76c0a52f8bc6f28",
+  "source": "기존 원본 3장과 내장 ImageGen 후보 4장을 네 크기로 검수했다. 각 후보는 현재 배치와 여백 조정 시안 두 가지로 확인했다. 데스크톱은 1440×738에서 앱 영역 480×738을 기록했다. 운영 기본 사진의 기존 사용자 판정은 새 AI 검수와 분리했다.",
+  "items": [
+    {
+      "recipe": "sprout-cooker",
+      "candidate": "17",
+      "version": "v51",
+      "layout": "운영 기본",
+      "file": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/mobile/assets/home/recipes/sprout-cooker.webp",
+      "sha256": "5ad2277a75f753055617ef72a8fb4af64d660b23ace6e9103d4c44283ddcdd8e",
+      "blindReview": {
+        "id": "0d4dbffd328b",
+        "menu": "콩나물밥",
+        "status": "검수함",
+        "original": "폭 약 85%, 높이 52%로 밥과 콩나물이 크게 담겼다. 왼쪽과 오른쪽에 어두운 식탁이 좁게 보이고 위쪽 테두리와 밑면도 온전하다. 옆빛에 앞쪽 노란 콩과 반투명 줄기, 밥알 윤기가 선명하다. 가운데 깨와 붉은 가루가 올라가 있어 양념을 얹은 모습이며 따로 준비한 과정은 확인할 수 없다. 과한 반사·반복·왜곡·문자·워터마크는 없다.",
+        "screen": "320은 좌우 흐림 안쪽으로 그릇 전체가 보이고 콩과 길게 휜 줄기가 먼저 보인다. 390은 양끝 식탁이 좁고 430은 밥알과 깨가 또렷하다. 1440도 양쪽 테두리와 위아래가 이어진다. 모두 로고·아이콘과 AI 예시는 위쪽 테두리 밖, 문구·점·제목은 밑면 아래다. 아래 그라데이션이 가장자리를 어둡게 해도 음식은 선명하다.",
+        "verdict": "PASS",
+        "reason": "익은 콩나물과 밥의 결이 네 화면에서 선명하다. 양념이 얹힌 상태도 완성한 콩나물밥과 어울리며 잘림은 없다.",
+        "suggestion": "현재 배율과 위치를 유지하고 중앙 고명이 콩나물을 더 덮지 않게 한다."
+      },
+      "userVerdict": null,
+      "screens": {
+        "320": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/sprout-cooker-v51-5ad2277a75f7-320.png",
+        "390": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/sprout-cooker-v51-5ad2277a75f7-390.png",
+        "430": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/sprout-cooker-v51-5ad2277a75f7-430.png",
+        "1440": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/sprout-cooker-v51-5ad2277a75f7-1440.png"
+      }
+    },
+    {
+      "recipe": "sprout-cooker",
+      "candidate": "17",
+      "version": "v02",
+      "layout": "현재 배치",
+      "file": "reviews/B-69/2026-12-18-prompts/sprout-cooker-v02.png",
+      "sha256": "6b9a69cb533b9cdee928fad7b92499c1f5798889743268c1adafd9a36f37746f",
+      "blindReview": {
+        "id": "6e5590afda25",
+        "menu": "콩나물밥",
+        "status": "검수함",
+        "original": "폭 약 84%, 높이 39%에 밥과 콩나물이 모두 담겼다. 왼쪽은 좁게, 오른쪽은 조금 더 넓게 나뭇결이 보이고 위쪽 테두리·굽도 온전하다. 왼쪽 옆빛에 앞쪽 노란 콩과 부드럽게 휜 반투명 줄기, 촉촉한 밥알이 선명하다. 함께 지은 밥과 어울리며 별도 양념장은 보이지 않는다. 과한 반사·반복·왜곡·글자·워터마크는 없다.",
+        "screen": "320은 양쪽 흐린 띠 사이에서 밥 폭이 약 195px로 작아지지만 앞쪽 줄기와 콩이 구분된다. 390은 양끝에 식탁이 남고 430은 밥알의 윤기까지 잘 보인다. 1440은 흐린 띠가 넓어도 줄기 선과 굽이 이어진다. 모두 양쪽 테두리와 상하가 보인다. 로고·아이콘·AI 예시는 위에, 문구·점·제목은 아래에 있으며 하단 그라데이션은 굽만 약간 어둡게 한다.",
+        "verdict": "PASS",
+        "reason": "옅은 색의 밥과 콩나물이 작은 화면에서도 구분되고 그릇의 양끝과 굽이 온전하다.",
+        "suggestion": "320·1440에서는 양옆의 흐린 폭을 줄여 콩나물 줄기를 조금 더 크게 보여주고 굽 아래 여백을 유지한다."
+      },
+      "userVerdict": null,
+      "screens": {
+        "320": "reviews/B-69/2026-12-18-prompts/sprout-cooker-v02-6b9a69cb533b-320.png",
+        "390": "reviews/B-69/2026-12-18-prompts/sprout-cooker-v02-6b9a69cb533b-390.png",
+        "430": "reviews/B-69/2026-12-18-prompts/sprout-cooker-v02-6b9a69cb533b-430.png",
+        "1440": "reviews/B-69/2026-12-18-prompts/sprout-cooker-v02-6b9a69cb533b-1440.png"
+      }
+    },
+    {
+      "recipe": "sprout-cooker",
+      "candidate": "17",
+      "version": "v02",
+      "layout": "여백 조정",
+      "file": "reviews/B-69/2026-12-18-prompts/sprout-cooker-v02.png",
+      "sha256": "6b9a69cb533b9cdee928fad7b92499c1f5798889743268c1adafd9a36f37746f",
+      "blindReview": {
+        "id": "e8e5fbba14db",
+        "menu": "콩나물밥",
+        "status": "검수함",
+        "original": "폭 약 84%, 높이 39%의 밥과 콩나물은 사방이 온전하다. 그릇 왼쪽은 약 18px, 오른쪽은 약 36px의 식탁이 남고 위쪽 테두리부터 굽까지 보인다. 왼쪽 빛에 앞쪽 밥알과 콩의 갈라진 면, 휘어진 줄기의 윤기가 뚜렷해 함께 익힌 모습과 맞는다. 별도 양념장은 보이지 않는다. 과한 반사·반복·일그러짐·글자·워터마크는 없다.",
+        "screen": "320은 밥 폭이 약 265px로 좌우 식탁이 좁게 남고 문구와 점 사이에 굽이 온전히 보인다. 390과 430은 위쪽 테두리가 약간 어두워도 콩과 밥알이 크고 선명하다. 1440은 굽이 그라데이션 속에서 어두워지지만 밑선이 남는다. 모두 좌우 테두리와 음식 상하가 보인다. 로고·아이콘은 위, AI 예시는 오른쪽 아래, 제목은 굽 아래에 있어 음식을 가리지 않는다.",
+        "verdict": "PASS",
+        "reason": "양끝과 굽의 윤곽이 모두 이어진다. 밝은 밥알 사이로 콩나물 줄기의 결이 네 크기에서 잘 보인다.",
+        "suggestion": "현재 음식 크기를 유지한다. 1440에서는 아래 그라데이션이 짙어지는 위치를 조금 낮추면 굽이 더 또렷해진다."
+      },
+      "userVerdict": null,
+      "screens": {
+        "320": "reviews/B-69/2026-12-18-prompts/sprout-cooker-v02-6b9a69cb533b-fit-320.png",
+        "390": "reviews/B-69/2026-12-18-prompts/sprout-cooker-v02-6b9a69cb533b-fit-390.png",
+        "430": "reviews/B-69/2026-12-18-prompts/sprout-cooker-v02-6b9a69cb533b-fit-430.png",
+        "1440": "reviews/B-69/2026-12-18-prompts/sprout-cooker-v02-6b9a69cb533b-fit-1440.png"
+      }
+    },
+    {
+      "recipe": "egg-rice-wtable",
+      "candidate": "",
+      "version": "v51",
+      "layout": "운영 기본",
+      "file": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/mobile/assets/home/egg-rice.jpg",
+      "sha256": "9f9a6920e0dfca00d154d88498d786df3a01dddc5cb76246418d7b6c961e24c8",
+      "blindReview": {
+        "id": "b77f6cb64a35",
+        "menu": "달걀볶음밥",
+        "status": "검수함",
+        "original": "볶음밥은 폭 약 54%, 높이 65%다. 가운데 그릇 양옆으로 식탁과 천이 보이고 위쪽 테두리와 밑면도 온전하다. 부드러운 왼쪽 빛에 앞쪽 밥알과 달걀 주름, 파와 깍둑 조각의 구운 면이 선명하다. 상단 소스 그릇과 오른쪽 위 김치·접시는 사진 밖으로 잘렸다. 수저 반사가 음식에 닿지 않고 반복·왜곡·문자·워터마크는 없다.",
+        "screen": "320은 AI 예시 왼쪽 아래가 그릇 오른쪽 위 테두리를 일부 가린다. 390은 위아래 흐린 띠 사이에 밥알이 다소 부드럽고 430은 달걀과 파가 또렷하다. 1440은 위쪽 아이콘과 그라데이션이 배경 소품을 덮고 밑면은 어두워도 보인다. 모두 주 그릇 양옆과 아래가 남고 로고·문구·점·제목은 밥을 피한다. 위쪽 배경에 잘린 반찬 그릇이 일부 남는다.",
+        "verdict": "FAIL",
+        "reason": "원본 위와 오른쪽에서 곁들인 음식과 그릇이 잘렸다. 320에서는 AI 예시가 볶음밥 그릇 오른쪽 위 테두리에도 걸친다.",
+        "suggestion": "잘린 곁그릇을 구도에서 빼고 볶음밥 그릇 전체와 양옆의 좁은 식탁만 담는다. 320에서는 AI 예시를 그릇과 떨어진 여백으로 옮긴다."
+      },
+      "userVerdict": "PASS",
+      "screens": {
+        "320": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/egg-rice-wtable-v51-9f9a6920e0df-320.png",
+        "390": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/egg-rice-wtable-v51-9f9a6920e0df-390.png",
+        "430": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/egg-rice-wtable-v51-9f9a6920e0df-430.png",
+        "1440": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/egg-rice-wtable-v51-9f9a6920e0df-1440.png"
+      }
+    },
+    {
+      "recipe": "egg-rice-wtable",
+      "candidate": "",
+      "version": "v03",
+      "layout": "현재 배치",
+      "file": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v03.png",
+      "sha256": "b5eb7a71390aaa8e0e615e211751f227e9e0100c19bfe7240e05bfe89c1e2fb5",
+      "blindReview": {
+        "id": "5ea9a13cd6cb",
+        "menu": "달걀볶음밥",
+        "status": "검수함",
+        "original": "밥은 폭 약 82%, 높이 41%로 사방이 담겼다. 왼쪽 옆빛에 앞쪽 달걀 주름과 낱알 윤기, 햄 모양 조각의 구운 면, 파와 깨가 선명해 볶음밥과 맞는다. 그릇 왼쪽 중간은 흰 테두리가 사진 밖으로 끊긴다. 오른쪽은 식탁이 좁게 남고 위쪽 테두리와 굽은 온전하다. 과한 반사·반복·왜곡·문자·워터마크는 안 보인다.",
+        "screen": "320은 왼쪽 잘린 선이 흐린 배경에 섞이고 음식 폭이 약 190px라 달걀 결이 작다. 390·430은 밥알과 구운 면이 커져도 왼쪽 식탁이 없다. 1440도 양쪽 흐린 띠 사이에서 왼쪽 끝이 사라진다. 모두 오른쪽 테두리와 상하·굽은 보인다. 로고·아이콘·AI 예시는 위, 문구·점·제목은 아래에 있고 그라데이션은 굽만 살짝 어둡게 한다.",
+        "verdict": "FAIL",
+        "reason": "원본 왼쪽 가장자리에서 흰 테두리가 세로 약 50px에 걸쳐 잘렸다. 네 화면에서 흐린 배경이 잘린 자리에 이어진다.",
+        "suggestion": "그릇을 조금 오른쪽으로 옮기고 살짝 물러나 양옆에 좁은 식탁과 굽 전체가 보이게 다시 담는다. 320·1440에서는 흐린 띠를 줄여 음식 크기를 확보한다."
+      },
+      "userVerdict": null,
+      "screens": {
+        "320": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v03-b5eb7a71390a-320.png",
+        "390": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v03-b5eb7a71390a-390.png",
+        "430": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v03-b5eb7a71390a-430.png",
+        "1440": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v03-b5eb7a71390a-1440.png"
+      }
+    },
+    {
+      "recipe": "egg-rice-wtable",
+      "candidate": "",
+      "version": "v04",
+      "layout": "현재 배치",
+      "file": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v04.png",
+      "sha256": "9aa46aa83a2f7d3a4f44a0bd4abe4cd96f0a4b8a059768ea3c730c99449946bb",
+      "blindReview": {
+        "id": "79499b45e0ca",
+        "menu": "달걀볶음밥",
+        "status": "검수함",
+        "original": "밥은 폭 약 77%, 높이 38%로 온전히 담겼다. 양쪽에 실제 식탁이 좁게 남고 위쪽 테두리와 아래 굽도 이어진다. 따뜻한 왼쪽 옆빛으로 앞쪽 밥알과 달걀의 굴곡, 파·깨와 네모 조각의 갈색 면이 선명해 볶음밥과 맞는다. 그릇 오른쪽의 밝은 반사가 음식에 번지지 않으며 반복·왜곡·문자·워터마크는 없다.",
+        "screen": "320은 흐린 띠를 빼면 음식 폭이 약 180px로 작지만 노란 달걀과 밥알, 구운 조각이 구별된다. 390과 430은 양옆 식탁이 좁고 볶은 윤기가 또렷하다. 1440은 좌우 흐린 폭이 다시 넓어져도 달걀 결이 남는다. 모두 양끝·위쪽 테두리·굽이 보이며 로고·아이콘·AI 예시는 위에, 문구·점·제목은 아래에 있다. 그라데이션은 음식 밖에서 짙어진다.",
+        "verdict": "PASS",
+        "reason": "네 화면에 그릇 전체가 보인다. 가장 작은 320에서도 달걀 조각과 낱알 표면이 구분된다.",
+        "suggestion": "320·1440은 양쪽 식탁과 굽을 보존하면서 흐린 여백을 줄여 달걀과 밥알을 조금 더 크게 보여준다."
+      },
+      "userVerdict": null,
+      "screens": {
+        "320": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v04-9aa46aa83a2f-320.png",
+        "390": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v04-9aa46aa83a2f-390.png",
+        "430": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v04-9aa46aa83a2f-430.png",
+        "1440": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v04-9aa46aa83a2f-1440.png"
+      }
+    },
+    {
+      "recipe": "egg-rice-wtable",
+      "candidate": "",
+      "version": "v04",
+      "layout": "여백 조정",
+      "file": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v04.png",
+      "sha256": "9aa46aa83a2f7d3a4f44a0bd4abe4cd96f0a4b8a059768ea3c730c99449946bb",
+      "blindReview": {
+        "id": "f5d07c188a73",
+        "menu": "달걀볶음밥",
+        "status": "검수함",
+        "original": "폭 약 77%, 높이 38%를 채운 볶음밥이 사방 온전하다. 왼쪽과 오른쪽에 나뭇결이 좁게 남고 그릇 위쪽 테두리와 낮은 굽도 보인다. 왼쪽 빛에 앞쪽 밥알 윤기와 노란 달걀 결, 파·깨와 노릇한 네모 조각이 또렷하다. 오른쪽 안쪽 반사는 음식에 닿지 않는다. 인공적 반복·왜곡·글자·워터마크는 없다.",
+        "screen": "320은 좌우 식탁이 남고 약 245px 폭으로 달걀과 밥알이 크게 보인다. 390은 파와 볶은 면, 430은 낱알의 윤기까지 선명하다. 1440도 좌우 테두리가 온전하고 굽이 문구와 점 위에 보인다. 모두 위쪽 테두리와 음식 사방이 보이고 로고·아이콘은 위, AI 예시는 오른쪽 아래, 제목은 굽 아래다. 그라데이션이 굽을 약간 어둡게 해도 경계가 남는다.",
+        "verdict": "PASS",
+        "reason": "네 크기에서 볶은 달걀과 밥알이 뚜렷하고 양옆 식탁부터 굽까지 끊김이 없다.",
+        "suggestion": "현재 배율과 위치를 유지한다. 320·1440에서 굽 아래 간격을 더 줄이지 않는다."
+      },
+      "userVerdict": null,
+      "screens": {
+        "320": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v04-9aa46aa83a2f-fit-320.png",
+        "390": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v04-9aa46aa83a2f-fit-390.png",
+        "430": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v04-9aa46aa83a2f-fit-430.png",
+        "1440": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v04-9aa46aa83a2f-fit-1440.png"
+      }
+    },
+    {
+      "recipe": "egg-rice-wtable",
+      "candidate": "",
+      "version": "v03",
+      "layout": "여백 조정",
+      "file": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v03.png",
+      "sha256": "b5eb7a71390aaa8e0e615e211751f227e9e0100c19bfe7240e05bfe89c1e2fb5",
+      "blindReview": {
+        "id": "8b9fd8be9318",
+        "menu": "달걀볶음밥",
+        "status": "검수함",
+        "original": "폭 약 82%, 높이 41%의 밥과 달걀은 사방이 온전하다. 왼쪽 옆빛이 노란 달걀의 접힌 결, 앞쪽 밥알 윤기와 깍둑 조각의 갈색 면을 살린다. 파와 깨도 보여 팬에 볶은 모습과 맞는다. 그릇 왼쪽 볼록한 곳이 원본 끝에서 잘리고 오른쪽에는 식탁이 남는다. 위쪽 테두리·굽은 보인다. 과한 반사·부자연스러운 반복·왜곡·글자·워터마크는 없다.",
+        "screen": "320은 약 260px 폭으로 달걀과 밥이 크게 보이나 왼쪽 테두리가 화면 끝에서 끊기고 굽이 제목 바로 위까지 내려온다. 390·430도 왼쪽 식탁 없이 흰 테두리가 잘리며 밥알은 선명하다. 1440은 같은 잘림에 하단 그라데이션이 굽까지 거의 검게 덮는다. 네 화면 모두 오른쪽 식탁과 위쪽 테두리가 보이며 로고·아이콘, 오른쪽 AI 예시, 아래 문구·점·제목이 밥을 가리지는 않는다.",
+        "verdict": "FAIL",
+        "reason": "원본 왼쪽 테두리 잘림이 네 크기에 그대로 남는다. 1440에서는 굽의 끝도 분간하기 어렵다.",
+        "suggestion": "양옆에 좁은 식탁이 보이도록 그릇 전체를 중앙에 다시 담고 1440에서는 그릇을 위로 올려 굽과 어두운 부분을 분리한다."
+      },
+      "userVerdict": null,
+      "screens": {
+        "320": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v03-b5eb7a71390a-fit-320.png",
+        "390": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v03-b5eb7a71390a-fit-390.png",
+        "430": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v03-b5eb7a71390a-fit-430.png",
+        "1440": "reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v03-b5eb7a71390a-fit-1440.png"
+      }
+    },
+    {
+      "recipe": "soy-tofu-10000",
+      "candidate": "15",
+      "version": "v51",
+      "layout": "운영 기본",
+      "file": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/mobile/assets/home/recipes/soy-tofu-10000.webp",
+      "sha256": "6fc16485258378904f7804a568445414ca0102e19c1c984f8f6550fb3c5144b0",
+      "blindReview": {
+        "id": "9ae904d7876e",
+        "menu": "간장두부조림",
+        "status": "검수함",
+        "original": "폭 약 86%, 높이 53%에 겹쳐 담은 두부와 가장자리 조림장이 모두 들어온다. 왼쪽과 오른쪽에 좁은 식탁이 남고 그릇 위아래가 온전하다. 따뜻한 옆빛에 앞·중앙의 두부 단면과 노릇한 부침면, 파·깨가 선명하다. 갈색 양념의 반짝임은 강해도 결이 보인다. 눈에 띄는 복제·왜곡·문자·워터마크는 없다.",
+        "screen": "320은 흐린 좌우를 빼도 두부 층과 갈색 양념이 크게 보인다. 390은 좌우 테두리 밖에 식탁이 얇게 남고 430은 앞쪽 두부의 구멍까지 보인다. 1440도 좌우 흐린 띠 안에서 양끝과 밑면이 이어진다. 네 화면에서 로고·아이콘·AI 예시는 위쪽 테두리를 피하고 아래 문구·점·제목은 그릇과 떨어져 있다. 그라데이션에 밑면만 살짝 어두워진다.",
+        "verdict": "PASS",
+        "reason": "겹친 두부의 속살과 부쳐 조린 표면이 작은 화면에서도 분명하고 양념과 그릇이 사방 온전하다.",
+        "suggestion": "현재 구도와 밝기를 유지한다. 양념의 밝은 부분이 더 강해지지 않도록 한다."
+      },
+      "userVerdict": null,
+      "screens": {
+        "320": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/soy-tofu-10000-v51-6fc164852583-320.png",
+        "390": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/soy-tofu-10000-v51-6fc164852583-390.png",
+        "430": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/soy-tofu-10000-v51-6fc164852583-430.png",
+        "1440": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/soy-tofu-10000-v51-6fc164852583-1440.png"
+      }
+    },
+    {
+      "recipe": "soy-tofu-10000",
+      "candidate": "15",
+      "version": "v03",
+      "layout": "현재 배치",
+      "file": "reviews/B-69/2026-12-18-prompts/soy-tofu-10000-v03.png",
+      "sha256": "7ee9c95d3a54404bc009fd5b3cb014c923875af9728847c77fbe49bf1ec57211",
+      "blindReview": {
+        "id": "8980936fe0b5",
+        "menu": "간장두부조림",
+        "status": "검수함",
+        "original": "폭 약 79%, 높이 39%의 두부와 조림장이 사방 담겼다. 왼쪽 식탁은 약 5px로 가늘고 오른쪽은 약 19px 남는다. 접시 위아래도 온전하다. 왼쪽 빛에 앞쪽 두부의 구멍과 갈색 부침면, 파·깨 사이 양념 윤기가 선명하다. 뒤쪽은 부드럽고 과한 반사·반복·왜곡·글자·워터마크는 없다.",
+        "screen": "320은 좌우 흐린 띠 안쪽에서 왼쪽 테두리가 가늘지만 곡선이 이어지고 약 185px 폭 안에 두부 단면도 보인다. 390은 부친 면, 430은 파와 양념 윤기가 더 선명하다. 1440은 양쪽 흐림이 넓어도 왼쪽 테두리와 오른쪽 식탁이 구분된다. 모두 접시 상하와 양끝이 보인다. 로고·아이콘·AI 예시는 위, 문구·점·제목은 아래에 있고 그라데이션은 음식에 걸리지 않는다.",
+        "verdict": "PASS",
+        "reason": "실제 식탁이 얇게 남은 왼쪽 끝까지 확인된다. 네 화면에서 부친 면과 밝은 두부 속살이 구분된다.",
+        "suggestion": "왼쪽 경계를 더 분명하게 하려면 접시를 오른쪽으로 조금 옮기고 320·1440의 흐린 배경 폭을 줄인다."
+      },
+      "userVerdict": null,
+      "screens": {
+        "320": "reviews/B-69/2026-12-18-prompts/soy-tofu-10000-v03-7ee9c95d3a54-320.png",
+        "390": "reviews/B-69/2026-12-18-prompts/soy-tofu-10000-v03-7ee9c95d3a54-390.png",
+        "430": "reviews/B-69/2026-12-18-prompts/soy-tofu-10000-v03-7ee9c95d3a54-430.png",
+        "1440": "reviews/B-69/2026-12-18-prompts/soy-tofu-10000-v03-7ee9c95d3a54-1440.png"
+      }
+    },
+    {
+      "recipe": "soy-tofu-10000",
+      "candidate": "15",
+      "version": "v03",
+      "layout": "여백 조정",
+      "file": "reviews/B-69/2026-12-18-prompts/soy-tofu-10000-v03.png",
+      "sha256": "7ee9c95d3a54404bc009fd5b3cb014c923875af9728847c77fbe49bf1ec57211",
+      "blindReview": {
+        "id": "fb3292ed4924",
+        "menu": "간장두부조림",
+        "status": "검수함",
+        "original": "두부와 양념은 폭 약 79%, 높이 39%로 잘림이 없다. 왼쪽은 식탁 약 5px, 오른쪽은 약 19px가 남고 접시 뒤와 앞 가장자리도 완전하다. 따뜻한 왼쪽 빛에 앞쪽 두부 단면의 작은 구멍, 부친 표면과 졸인 양념의 윤기, 파와 깨가 선명하다. 과한 반사·기계적 반복·일그러짐·문자·워터마크는 없다.",
+        "screen": "320은 왼쪽 약 2px, 오른쪽 약 6px의 식탁이 테두리와 구분되고 약 250px 폭으로 두부 단면이 크게 보인다. 390과 430은 양끝이 가깝지만 온전하고 구운 면과 양념 결이 선명하다. 1440도 좌우 식탁이 남고 접시 아래가 점보다 위에 있다. 모두 위쪽 로고·아이콘, 오른쪽 아래 AI 예시, 문구·점·제목이 접시를 피한다. 그라데이션 아래에서도 앞쪽 테두리가 보인다.",
+        "verdict": "PASS",
+        "reason": "가장 좁은 왼쪽에도 실제 식탁이 보이며 네 화면에서 접시 전체와 두부의 구운 면, 단면이 선명하다.",
+        "suggestion": "현재 크기를 유지하고 확대는 피한다. 좌우 간격을 맞출 때만 접시를 약간 오른쪽으로 옮긴다."
+      },
+      "userVerdict": null,
+      "screens": {
+        "320": "reviews/B-69/2026-12-18-prompts/soy-tofu-10000-v03-7ee9c95d3a54-fit-320.png",
+        "390": "reviews/B-69/2026-12-18-prompts/soy-tofu-10000-v03-7ee9c95d3a54-fit-390.png",
+        "430": "reviews/B-69/2026-12-18-prompts/soy-tofu-10000-v03-7ee9c95d3a54-fit-430.png",
+        "1440": "reviews/B-69/2026-12-18-prompts/soy-tofu-10000-v03-7ee9c95d3a54-fit-1440.png"
+      }
+    }
+  ]
+}

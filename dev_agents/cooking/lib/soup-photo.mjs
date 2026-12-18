@@ -1,33 +1,42 @@
-import {fileURLToPath} from 'node:url';
-
-// B-67. Preserve the selected tofu brief. The beef soup has a new description after both samples were rejected.
-const reference = fileURLToPath(new URL('../docs/home-photos/chicken-reference.jpg', import.meta.url));
-const framing = '한식 집밥 사진 한 장을 만들어 줘. 첨부한 닭구이 사진의 짙은 호두나무 식탁, 왼쪽에서 비치는 창가 자연광, 반대편의 부드러운 그림자, 낮게 비스듬한 약 35도 시점과 앞쪽에 맞은 초점만 참고해. 닭구이와 그 접시, 깨, 장식은 완전히 빼고 따뜻한 백자 국그릇 하나에 아래 요리를 담아줘. 그릇이 화면 폭의 84% 정도, 중앙보다 약간 위. 그릇 테두리와 바닥까지 전부 보이고 양옆에 나무 식탁이 조금씩 남도록. 실제 한국 가정에서 국자로 막 한 그릇 떠낸 상태. 국물 속에 잠긴 부분과 살짝 드러난 재료 사이의 경계가 자연스럽고 앞쪽에서 익은 결이 선명하게 보여야 해. 재료를 장식으로 쌓거나 규칙적으로 배치하지 말고 모형 같은 코팅 광택, 과한 채도, 글씨, 손, 수저, 반찬, 다른 소품은 모두 없애줘. ';
-const groundTofu = '실제로 두부를 쌀뜨물에 곱게 갈아 넣는 한국 집밥 레시피야. 양념을 씻어 작게 썬 김치와 돼지고기를 함께 볶고 체에 거른 된장, 간 두부, 소량의 고춧가루와 홍고추, 청양고추를 넣고 끓인 뒤 대파를 조금 넣어 익힌다. 묽은 콩비지찌개와 비슷한 구수한 황갈색 국물에 붉은 기가 살짝 돌고, 크기가 들쭉날쭉한 작은 두부 입자들이 반투명하게 익은 배추와 야들야들한 돼지고기 사이에 고루 섞여 있는 모습. 국물이 보이고 앞쪽 김치와 고기의 결도 살아 있게. 두부 큐브, 긴 배추 잎, 고추 링 장식, 새빨간 김치찌개나 매끈한 크림수프처럼 보이지 않게.';
-
-const beefSeaweed = '소고기 양지와 불린 미역을 오래 끓인 맑은 미역국. 푹 익은 얇은 미역 잎 대부분이 옅은 갈색 국물에 자연스럽게 잠겨 있고 부드럽게 접힌 가장자리 몇 곳만 수면 위로 비친다. 잎 사이에 작은 양지 조각을 띄엄띄엄 흩어 담아. 앞쪽 한입 크기 고기의 촉촉한 결과 반투명한 미역 주름에 초점을 맞추고 그 사이로 국물이 드러나게 해. 통고기를 얹거나 고기를 실타래처럼 찢어 뭉치지 말고 잎을 위로 쌓지 마. 파나 고명은 넣지 마.';
-
-const recipes = new Map([
-  ['fsk-137', {name:'된장 두부찌개', food:groundTofu}],
-  ['seaweed-wtable', {name:'소고기미역국', food:beefSeaweed}]
+// Menu-specific cooking cues. Framing and reference handling live in dish-photo.mjs.
+const soups = new Map([
+  ['seaweed-wtable', {
+    name:'소고기미역국', profile:'seaweed',
+    food:[
+      '불린 미역과 양지를 오래 끓여 국자로 한 번 떠낸 국. 수면을 고르게 덮지 말고 맑은 국물이 앞쪽과 가운데에서 이어지게 한다.',
+      '미역 — 수면의 절반 정도. 작게 자른 얇은 잎이 푹 익어 국물에 자연스럽게 잠겨 있다. 부드러운 주름과 반투명한 끝이 낮게 드러난다.',
+      '양지 — 작은 양지 조각은 대부분 잠기고 결 따라 얇게 찢은 촉촉한 한두 가닥만 잎 사이로 보인다. 보이는 고기는 수면의 5% 이내.',
+      '국물 — 나머지 면적은 맑은 연갈색 육수다. 고운 기름방울 몇 점과 잎의 경계가 또렷하다.'
+    ],
+    avoid:'넓적한 미역 한 장이 수면을 덮거나 잎이 수북하게 솟지 않게 한다. 각진 고기, 고깃더미, 실처럼 뭉친 고기, 파와 고명은 뺀다.'
+  }],
+  ['fsk-137', {
+    name:'된장 두부찌개', profile:'stew',
+    food:[
+      '두부 한 모를 쌀뜨물에 곱게 갈아 넣고 망에 거른 된장과 함께 끓인다. 구수한 황갈색 국물에 붉은 기가 살짝 돈다.',
+      '두부 — 크기가 들쭉날쭉한 부드러운 두부 입자가 국물과 건더기 사이에 고루 풀려 있다.',
+      '김치와 돼지고기 — 양념을 씻어 작게 썬 김치를 고기와 볶는다. 앞쪽에 반투명한 배추의 겹과 야들야들한 돼지고기 단면이 드러난다.',
+      '고춧가루와 홍고추, 청양고추, 대파는 조금만 넣고 함께 익힌다. 건더기 둘레로 걸쭉한 국물이 보인다.'
+    ],
+    avoid:'두부 큐브, 긴 배추 잎, 늘어놓은 고추 링, 새빨간 김치찌개 색과 크림처럼 매끈한 표면을 피한다.'
+  }],
+  ['fsk-37', {
+    name:'된장국', profile:'soup',
+    food:[
+      '된장을 옅게 푼 구수한 국물 자체가 중심이다. 수면의 80% 이상은 연한 황갈색 국물이 보인다.',
+      '두부·감자·양파 — 익힌 뒤 모두 곱게 갈아 다시 끓인다. 국물 속 잔입자와 부드러운 농도로만 표현한다.',
+      '애느타리버섯 — 얇게 썰어 팬에 구운 뒤 국에 넣어 끓인다. 대부분 잠겨 있고 한쪽에 작은 단면만 보인다. 수면의 5% 이내.',
+      '대파 — 얇은 연둣빛 조각 몇 개가 국물에 자연스럽게 섞인다.'
+    ],
+    avoid:'중앙의 통버섯이나 부채꼴 버섯 장식, 건더기 더미, 네모난 두부, 레시피에 없는 고기·호박·고추는 뺀다.'
+  }]
 ]);
 
-export function soupNameForRecipe(id) {
-  return recipes.get(id)?.name;
-}
-
 export function soupPreset(name) {
-  const key = name?.replace(/\s+/g, '');
-  return [...recipes.values()].find(dish => dish.name.replace(/\s+/g, '') === key);
+  const key=name?.replace(/\s+/g,'');
+  return [...soups.values()].find(dish=>dish.name.replace(/\s+/g,'')===key);
 }
 
-export function soupPhoto(name, {square = false, appearance} = {}) {
-  const preset = soupPreset(name);
-  const dish = preset?.name || name.trim();
-  const food = appearance?.trim() || preset?.food;
-  if (!dish || !food || dish.length > 120 || food.length > 1200) {
-    throw Error('국이나 찌개 이름과 완성 모습을 입력해 주세요.');
-  }
-  const shape = square ? '정사각형 1:1' : '세로 3:4';
-  return {reference, prompt:shape+' '+framing+dish+'. '+food};
+export function soupForRecipe(id) {
+  return soups.get(id);
 }

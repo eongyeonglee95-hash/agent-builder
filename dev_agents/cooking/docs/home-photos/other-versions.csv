@@ -9,3 +9,5 @@
 소고기미역국,seaweed-wtable,../../mobile/assets/seaweed-soup.jpg,652e030316f303886c0f43c2519a080c29da44e4c6b1e3dc18142921f2462559,FAIL,2026-12-18 · B-64 3번 · 홈에서 양옆이 울고 합성처럼 보임
 콩나물밥,sprout-beef,../../mobile/assets/sprout-beef.jpg,e8d40e09d1eb8e9a9d5bd81109185daded97e9cd5631aae2022492db40d7956b,FAIL,2026-12-18 · B-64 4번 · 홈에서 양옆이 울고 합성처럼 보임
 달걀볶음밥,egg-rice-wtable,../../reviews/B-66/2026-12-18-r1/egg-rice-wtable.png,5786f4ede86ffdfe56a4f6f52d612d25b6dcbde32a9ff4b35487c494cc980497,,
+달걀볶음밥,egg-rice-wtable,../../reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v03.png,b5eb7a71390aaa8e0e615e211751f227e9e0100c19bfe7240e05bfe89c1e2fb5,,B-69 v03 · AI 검수는 reviews/B-69/2026-12-18-prompts/verdicts.json
+달걀볶음밥,egg-rice-wtable,../../reviews/B-69/2026-12-18-prompts/egg-rice-wtable-v04.png,9aa46aa83a2f7d3a4f44a0bd4abe4cd96f0a4b8a059768ea3c730c99449946bb,,B-69 v04 · AI 검수는 reviews/B-69/2026-12-18-prompts/verdicts.json
