@@ -1,0 +1,48 @@
+{
+  "menu": "소갈비찜",
+  "recipe": "house-beef-galbijjim",
+  "version": "v03",
+  "original": "reviews/B-56/2026-12-17-r3/galbijjim-v03.png",
+  "request": {
+    "prompt": "Make ONE high-end photorealistic Korean home-cooking photograph, vertical 3:4 portrait, of SO-GALBIJJIM, slow braised bone-in beef short ribs. Recompose the first two supplied photographs as a single new hero shot.\n\nFRAMING IS CRITICAL. Use the FIRST photograph as the reference for a WHOLE shallow ivory ceramic serving bowl on the same dark brown wooden table. Keep that full unbroken ellipse visible including the base, left edge and right edge. Leave a slim, plainly visible continuous strip of wood on BOTH sides at the widest part of the bowl (about 6% of frame width on each side, bowl spans x=6% to 94%). Center it exactly horizontally. No intersection with the frame at all. Bring the FOOD within the vessel much closer: use a thinner lip, narrower exposed rim and larger meat pieces that fill the bowl generously, almost to the rim. The food should look substantial even if the photo is seen at phone thumbnail size. Bowl centered around 42% down the image. A little space above and clean, darker wood below. 3/4 view, approximately 42 degrees looking down.\n\nThe SECOND photograph shows the appetizing scale and tenderness of the food to capture. Use fewer, much larger individual beef short ribs with big moist exposed fibers at the very front and center, one tender chunky rib pulling apart along its grain, visible juicy ridges and a couple of natural small bone ends. Several deep mahogany brown soy and pear braised ribs catching the warm daylight with a delicate shiny glaze and crisp details, the front rib is the focal point, a little reduced sauce pooling below. The large meat pieces cover most of the food area. Nestle a few translucent braised Korean radish and orange carrot pieces, one or two shiitake caps and a few fresh green scallion lengths around them. Authentic delicious home-style beef, naturally irregular and succulent, not dry, no excessive candy gloss. No rice, nuts, seeds, chili, potatoes or additional garnish.\n\nTHIRD reference only for the warm luminous side window light, highlights, natural rich colors and editorial photographic mood. No chicken. Soft diagonal wood grain, understated directional shadows, slight falloff into soft focus at back. Tack sharp focus on beef at front. Keep all of the bowl fully inside the frame with slim wood margins. One photograph only. No extra dishes, props, cloth, utensils, people, steam effects, text, borders, graphics, overlays, watermark or collage.",
+    "referenced_image_paths": [
+      "reviews/B-54/2026-12-17-trial/04-beef-wide.png",
+      "reviews/B-54/2026-12-17-trial/01-beef-galbijjim.png",
+      "docs/home-photos/chicken-reference.jpg"
+    ],
+    "transparent_background": false
+  },
+  "preview": {
+    "scope": "로컬 테스트 · 앱 파일과 운영 미변경",
+    "viewports": [
+      [
+        320,
+        640
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        430,
+        932
+      ],
+      [
+        1440,
+        738
+      ]
+    ],
+    "boundsPercent": [
+      1,
+      12,
+      98,
+      80
+    ],
+    "order": [
+      "left",
+      "top",
+      "right",
+      "bottom"
+    ]
+  }
+}

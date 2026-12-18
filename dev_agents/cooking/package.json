@@ -7,6 +7,7 @@
     "dev": "node server.mjs",
     "start": "node server.mjs",
     "photo:dish": "node scripts/dish-photo.mjs",
-    "photo:home": "node scripts/home-photo.mjs"
+    "photo:home": "node scripts/home-photo.mjs",
+    "photo:audit": "python3 scripts/home_photo_audit.py"
   }
 }

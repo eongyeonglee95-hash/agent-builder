@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘 한끼 · 30가지 요리</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171513;color:white;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.025em}
+main{margin:auto;max-width:1416px;padding:34px 38px 48px}header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #48423d;padding:0 0 20px;margin-bottom:28px}h1{font-size:30px;margin:0 0 8px}p{margin:0;color:#d0c6b8;font-size:16px}strong{color:#f4d777;font-size:16px;white-space:nowrap}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:25px 16px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none}
+button:focus-visible{outline:3px solid #f4d777;outline-offset:4px}
+.tile{text-align:left;font-weight:650;font-size:18px}
+.tile span{position:relative;display:block;overflow:hidden;aspect-ratio:1.08;border-radius:14px;margin-bottom:11px;background:#251e19}
+.tile img{width:100%;position:absolute;left:0;top:-19.5%;transition:filter .18s}
+.tile:hover img{filter:brightness(1.12)}.tile:hover{color:#f4d777}
+small{font-size:13px;margin-right:9px;font-weight:500;color:#b6a590;font-variant-numeric:tabular-nums}
+dialog{padding:0;border:0;background:#171513;color:white;border-radius:18px;max-width:96vw;max-height:98dvh;overflow:hidden}
+dialog::backdrop{background:#080604e6}
+#full{display:block;width:auto;height:auto;max-width:94vw;max-height:calc(96dvh - 62px);margin:auto;touch-action:pan-y}
+nav{padding:6px;gap:3px}nav button{font-size:15px;min-width:48px;height:44px;border-radius:25px}nav button:hover{background:#39332f}
+#counter{font-size:14px;padding:0 5px;color:#f4d777}
+@media(max-width:1000px){#grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){main{padding:24px 14px}h1{font-size:24px}p{font-size:14px}header{margin-bottom:18px}#grid{grid-template-columns:repeat(2,1fr);gap:18px 10px}.tile{font-size:15px}small{margin-right:6px;font-size:11px}}
+</style>
+<main><header><div><h1>오늘 한끼</h1><p>요리를 누르면 홈 화면에서 어떻게 보이는지 확인할 수 있어요.</p></div><strong>30가지 요리</strong></header>
+<section id="grid" aria-label="대표 사진 목록"></section></main>
+<dialog aria-label="오늘 한끼 홈 화면"><nav><button id="prev">이전</button><output id="counter"></output><button id="next">다음</button><button id="close">닫기</button></nav><img id="full" alt=""></dialog>
+<script>
+const photos = [
+ [
+  "소갈비찜",
+  "../../reviews/B-57/2026-12-18-r1/home/house-beef-galbijjim.webp"
+ ],
+ [
+  "육개장",
+  "../../reviews/B-57/2026-12-18-r1/home/house-yukgaejang.webp"
+ ],
+ [
+  "돼지고기 숙주덮밥",
+  "../../reviews/B-57/2026-12-18-r1/home/fsk-651.webp"
+ ],
+ [
+  "수육",
+  "../../reviews/B-57/2026-12-18-r1/home/house-suyuk.webp"
+ ],
+ [
+  "김치찜",
+  "../../reviews/B-57/2026-12-18-r1/home/house-kimchijjim.webp"
+ ],
+ [
+  "닭볶음탕",
+  "../../reviews/B-57/2026-12-18-r1/home/house-dakbokkeumtang.webp"
+ ],
+ [
+  "찜닭",
+  "../../reviews/B-57/2026-12-18-r1/home/house-jjimdak.webp"
+ ],
+ [
+  "감자탕",
+  "../../reviews/B-57/2026-12-18-r1/home/house-gamjatang.webp"
+ ],
+ [
+  "갈비탕",
+  "../../reviews/B-57/2026-12-18-r1/home/house-galbitang.webp"
+ ],
+ [
+  "장조림",
+  "../../reviews/B-57/2026-12-18-r1/home/house-jangjorim.webp"
+ ],
+ [
+  "돼지갈비찜",
+  "../../reviews/B-57/2026-12-18-r1/home/house-pork-galbijjim.webp"
+ ],
+ [
+  "닭백숙",
+  "../../reviews/B-57/2026-12-18-r1/home/house-baeksuk.webp"
+ ],
+ [
+  "닭한마리",
+  "../../reviews/B-57/2026-12-18-r1/home/house-dakhanmari.webp"
+ ],
+ [
+  "보쌈",
+  "../../reviews/B-57/2026-12-18-r1/home/house-bossam.webp"
+ ],
+ [
+  "간장두부조림",
+  "../../reviews/B-57/2026-12-18-r1/home/soy-tofu-10000.webp"
+ ],
+ [
+  "소고기미역국",
+  "../../reviews/B-57/2026-12-18-r1/home/seaweed-wtable.webp"
+ ],
+ [
+  "콩나물밥",
+  "../../reviews/B-57/2026-12-18-r1/home/sprout-cooker.webp"
+ ],
+ [
+  "된장국",
+  "../../reviews/B-57/2026-12-18-r1/home/fsk-37.webp"
+ ],
+ [
+  "된장 두부찌개",
+  "../../reviews/B-57/2026-12-18-r1/home/fsk-137.webp"
+ ],
+ [
+  "새우 두부 계란찜",
+  "../../reviews/B-57/2026-12-18-r1/home/fsk-28.webp"
+ ],
+ [
+  "표고버섯 청경채국",
+  "../../reviews/B-57/2026-12-18-r1/home/fsk-38.webp"
+ ],
+ [
+  "양배추감자전",
+  "../../reviews/B-57/2026-12-18-r1/home/fsk-181.webp"
+ ],
+ [
+  "닭고기김치찌개",
+  "../../reviews/B-57/2026-12-18-r1/home/fsk-271.webp"
+ ],
+ [
+  "오징어김치찌개",
+  "../../reviews/B-57/2026-12-18-r1/home/fsk-274.webp"
+ ],
+ [
+  "해물김치찌개",
+  "../../reviews/B-57/2026-12-18-r1/home/fsk-275.webp"
+ ],
+ [
+  "맑은부대찌개",
+  "../../reviews/B-57/2026-12-18-r1/home/fsk-276.webp"
+ ],
+ [
+  "삼계부대찌개",
+  "../../reviews/B-57/2026-12-18-r1/home/fsk-278.webp"
+ ],
+ [
+  "들깨순두부찌개",
+  "../../reviews/B-57/2026-12-18-r1/home/fsk-280.webp"
+ ],
+ [
+  "버섯순두부찌개",
+  "../../reviews/B-57/2026-12-18-r1/home/fsk-282.webp"
+ ],
+ [
+  "오징어구이",
+  "../../reviews/B-57/2026-12-18-r1/home/fsk-387.webp"
+ ]
+];
+const byId=id=>document.getElementById(id);
+const dialog=document.querySelector('dialog'), full=byId('full');
+let current=0,start;
+function show(index){
+  current=(index+photos.length)%photos.length;
+  const [name,src]=photos[current];
+  full.src=src;
+  full.alt=name+' · 390×844 홈 화면';
+  byId('counter').textContent=(current+1)+' / '+photos.length;
+  if(!dialog.open)dialog.showModal();
+}
+photos.forEach(([name,src],i)=>{
+  const button=document.createElement('button');
+  button.className='tile';
+  const frame=document.createElement('span'),img=new Image(),number=document.createElement('small');
+  number.textContent=String(i+1).padStart(2,'0');
+  img.src=src;img.alt='';frame.append(img);button.append(frame,number,name);
+  button.onclick=()=>show(i);
+  byId('grid').append(button);
+});
+byId('prev').onclick=()=>show(current-1);
+byId('next').onclick=()=>show(current+1);
+byId('close').onclick=()=>dialog.close();
+dialog.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')show(current+1);
+  if(e.key==='ArrowLeft')show(current-1);
+});
+full.addEventListener('pointerdown',e=>{start=e.clientX;full.setPointerCapture(e.pointerId)});
+full.addEventListener('pointerup',e=>{if(Math.abs(start-e.clientX)>45)show(current+(start>e.clientX?1:-1))});
+full.ondragstart=()=>false;
+</script></html>

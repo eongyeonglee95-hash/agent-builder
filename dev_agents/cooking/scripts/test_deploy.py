@@ -36,7 +36,10 @@ class DeployTest(unittest.TestCase):
                              {"mobile", "Dockerfile", "fly.toml", "package.json", "scripts", "lib", "server.mjs"})
             self.calls.append(self.branch)
             return subprocess.CompletedProcess(argv, 0)
-        self.assertIn(argv[0], ["git", "tar"])
+        self.assertIn(argv[0], ["git", "tar", "node"])
+        if argv[0] == "node":
+            self.assertEqual(Path(argv[1]).name, "home-photo-sources.cjs")
+            self.assertTrue((Path(kwargs["cwd"]) / "mobile" / deploy.MARKER).is_file())
         if argv[0] == "git":
             self.assertIn(argv[1], ["archive", "show", "ls-tree", "rev-parse", "diff"])
         return self.real_run(argv, **kwargs)

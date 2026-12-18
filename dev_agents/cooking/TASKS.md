@@ -9,6 +9,7 @@ Claude와 Codex(GPT)가 같이 보는 목록이다. 일을 시작할 때 "담당
 
 | # | 할 일 | 담당 | 상태 | 건드리는 파일 | 단계 |
 |---|---|---|---|---|---|
+| B-58 | 오늘 한끼 · 생성 기준 공유와 실제 추천 사진 점검 | Codex | 테스트 | AGENTS.md · CLAUDE.md · PHOTO_GUIDE.md · PLAN.md · DEPLOY.md · README.md · lib/dish-photo.mjs · scripts/ · package.json · verify-thumbnails.mjs · docs/home-photos/ | ✓ [사용자 판정](PHOTO_GUIDE.md#v46-feedback)과 사진 출처 확인 → ✓ 메인·서버용 요리 사진 문구와 기준 사진 공유 → ✓ [배포 전 검사](PHOTO_GUIDE.md#photo-audit)와 회귀 검사 → 운영 v46 기준 사용자 FAIL 3장이 10개 레시피에서 선택됨 · 검수본을 운영에 배포하고 추천 네 장 재확인 |
 | D-14 | 12월 30일까지 지인 3~5가구 무료 테스트 일정 | Codex | 확인해 주세요 | docs/beta-plan.md · PLAN.md · reviews/D-14* | ✓ [2주 일정](https://github.com/eongyeonglee95-hash/agent-builder/blob/main/dev_agents/cooking/docs/beta-plan.md)과 한 집 한 기기 범위 정리 → ✓ 24일 첫 초대·28일 확대·30일 평가 기준 작성 → 기기 한 대로 시작하는 방식 확인 |
 | D-15 | 가족용 운영 v45 · 휴대폰에서 오늘 한끼와 선반 넘기기 | Codex | 확인해 주세요 | DEPLOY.md · reviews/D-15* | ✓ 로컬 두 브라우저와 임시 DB 동기화 검사 → ✓ [운영 앱](https://our-table.fly.dev/#home)에 6cb48c4 배포 → ✓ 로그인 화면과 예시 가족으로 두 브라우저 검수 → 실기기 로그인과 가족 기록 확인 |
 | B-54 | 메인 대표 사진 · 닭다리구이 기준으로 만든 네 장 비교 | Codex | 확인해 주세요 | scripts/home-photo.mjs · PHOTO_GUIDE.md · docs/home-photos/ · reviews/B-54* | ✓ 닭다리구이 원본 첨부 → ✓ ① 소갈비찜 ② 육개장 ③ 돼지고기 숙주덮밥 ④ 소갈비찜 넓은 구도 생성 → [사진별 PASS·FAIL 확인](reviews/B-54.json) · 앱과 Stitch 미적용 |
