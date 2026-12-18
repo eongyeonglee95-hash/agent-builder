@@ -63,7 +63,7 @@ assert.equal(S.plan('recipes',{version:2,hash:h([]),base:{}},[],2,undefined),nul
     const action=(page,act)=>page.locator(`[data-fr="${act}"]`).click();
     const jars=page=>page.locator('.tile .jar span');
     const edit=async page=>{
-      await action(page,'search');
+      await action(page,'menu');await action(page,'search');
       await page.getByRole('button',{name:'간장 수정'}).click();
     };
     const add=async(page,names)=>{

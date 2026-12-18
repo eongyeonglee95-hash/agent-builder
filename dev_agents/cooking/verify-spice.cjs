@@ -30,11 +30,11 @@ function models(){
 
 models();
 run(async({p,$,tap,fr,stock,start,shot,frame})=>{
-  const edit=async name=>{await fr('search');await tap(`[aria-label="${name} 수정"]`)};
+  const edit=async name=>{await fr('menu');await fr('search');await tap(`[aria-label="${name} 수정"]`)};
   await start(fixture.pantry,'#cabinet?tab=spices');
   const size=await frame();
   await expect($('.tile')).toHaveCount(9);
-  await fr('filter');await tap('[data-filter="1"]');
+  await fr('menu');await tap('[data-filter="1"]');
   await expect($('.tile')).toHaveCount(1);await expect($('.attention')).toHaveText('조금 남음');
   await edit('간장');await shot('level');await fr('buy');await tap('[data-field=level][data-value="3"]');await fr('save');
   assert.deepEqual((await stock()).shopping.map(x=>x.name),['간장']);
@@ -55,7 +55,20 @@ run(async({p,$,tap,fr,stock,start,shot,frame})=>{
   const jars=Array.from({length:40},(_,i)=>'양념'+String.fromCharCode(44032+i));
   await start({ingredients:[],staples:jars,spiceStock:jars.map(name=>({name,level:'low'}))},'#cabinet?tab=spices');
   assert.deepEqual(await frame(),size);
-  await expect($('.attention')).toHaveCount(40);await expect($('.page')).toHaveCount(5);
+  await expect($('.attention')).toHaveCount(40);await expect($('.page')).toHaveCount(3);
+  await expect($('.page').first().locator('.tile')).toHaveCount(16);
+  const grid=await $('.page').first().evaluate(el=>[...el.children].map(tile=>{
+    const box=tile.getBoundingClientRect(),label=tile.querySelector('.attention').getBoundingClientRect();
+    return [Math.round(box.left),Math.round(box.top),label.bottom<=box.bottom+1,box.width>=44&&box.height>=44];
+  }));
+  assert.equal(new Set(grid.map(r=>r[0])).size,4);
+  assert.equal(new Set(grid.map(r=>r[1])).size,4);
+  assert(grid.every(r=>r[2]&&r[3]));
+  await shot('jars');await tap('[data-page="2"]');
+  await expect($('.page').last()).toBeInViewport();
+  await fr('menu');await tap('[data-filter="1"]');
+  await expect($('.category .filter')).toHaveText('부족한 양념');
+  await shot('jars-filtered');await fr('clear-filter');
   await fr('add');await tap('[data-choose=간장]');await fr('details');await fr('save');
   await expect($('#fridge-sheet [role=alert]')).toContainText('40개');
   assert.deepEqual((await stock()).pantry.staples,jars);

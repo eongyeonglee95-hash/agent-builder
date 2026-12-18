@@ -3,15 +3,15 @@ const {run,stamp,expect,assert}=require('./verify-cabinet.cjs');
 const names=Object.keys(require('node:vm').runInNewContext(require('node:fs').readFileSync('sites-source/hankki-pair/dist/food.js','utf8')+'\nartwork'));
 run(async({p,$,tap,fr,stock,start,shot,frame,width})=>{
   let size;
-  for(const n of [0,1,4,12,13,40,100]){
+  for(const n of [0,1,4,13,16,17,40,100]){
     const ingredients=names.slice(0,n).map((name,j)=>({name,quantity:'',useBy:stamp(j===1?1:7)}));
     await start({ingredients,staples:[]});
     const actual=await frame();
     if(!size)size=actual;
     assert.deepEqual(actual,size);
     await expect($('.tile')).toHaveCount(n);
-    await expect($('.page')).toHaveCount(Math.ceil(n/12));
-    await expect($('.page').first().locator('.tile')).toHaveCount(Math.min(n,12));
+    await expect($('.page')).toHaveCount(Math.ceil(n/16));
+    await expect($('.page').first().locator('.tile')).toHaveCount(Math.min(n,16));
     if(n){
       await p.evaluate(()=>document.fonts.ready);
       const issues=await $('.page').evaluateAll(pages=>pages.flatMap(page=>{
@@ -35,15 +35,18 @@ run(async({p,$,tap,fr,stock,start,shot,frame,width})=>{
     }
     if(n===100){
       assert.equal(await $('.cutout').count(),100);
-      await shot('hundred');await fr('pages');
-      await expect($('.jump')).toHaveCount(9);
+      await shot('hundred');await fr('menu');await tap('[data-filter="3"]');
+      await expect($('.category .filter')).toHaveText('실온');
+      await fr('menu');await expect($('[data-filter="3"]')).toHaveAttribute('aria-pressed','true');
+      await tap('[data-filter="0"]');await fr('pages');
+      await expect($('.jump')).toHaveCount(7);
       await expect($('.jump').last()).toContainText(names.slice(96).join(' · '));
-      await tap('[data-page="8"]');
-      await expect($('.page').last()).toBeInViewport();await expect($('.page-no')).toHaveText('9 / 9');
+      await tap('[data-page="6"]');
+      await expect($('.page').last()).toBeInViewport();await expect($('.page-no')).toHaveText('7 / 7');
       await shot('last');
-      await fr('search');await $('.query input').fill('새우');await tap('.look');
+      await fr('menu');await fr('search');await $('.query input').fill('새우');await tap('.look');
       await expect($('.tile[aria-label^="새우 "]')).toBeInViewport();
-      await expect($('.page-no')).toHaveText('2 / 9');
+      await expect($('.page-no')).toHaveText('2 / 7');
       await fr('add');await $('.query input').fill('피스타치오');await tap('.direct');await fr('details');await fr('save');
       await expect($('#fridge-sheet [role=alert]')).toContainText('100개');
       assert.equal((await stock()).pantry.ingredients.length,100);
@@ -59,8 +62,9 @@ run(async({p,$,tap,fr,stock,start,shot,frame,width})=>{
   assert(await $('.tile .attention').evaluateAll(labels=>labels.every(label=>
     label.scrollWidth<=label.clientWidth+1&&label.getBoundingClientRect().bottom<=label.closest('.tile').getBoundingClientRect().bottom+1)));
   await tap('.tile');await expect($('#sheet-title')).toHaveText('재고 수정');await fr('close');
-  await fr('filter');await tap('[data-filter="4"]');await expect($('.tile')).toHaveCount(2);
-  await tap('.switch');await expect($('.feature-title h3')).toHaveText('토마토');await shot('tomato');
+  await fr('menu');await tap('[data-filter="4"]');await expect($('.tile')).toHaveCount(2);
+  await expect($('[data-kind="0"] small')).toHaveText('2');
+  await shot('filtered');await fr('menu');await fr('today');await expect($('.feature-title h3')).toHaveText('토마토');await shot('tomato');
   await tap('[data-focus][aria-label="콩나물"]');await expect($('[data-fr=cook]')).toHaveText('기한 확인하기');
   await fr('cook');await expect($('#sheet-title')).toHaveText('재고 수정');await fr('close');
   if(width===390){

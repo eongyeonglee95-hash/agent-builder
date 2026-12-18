@@ -120,6 +120,8 @@ window.createFridge = function({get,commit,savePantry,renderApp,toast,esc,recipe
   const $=(s,root=document)=>root.querySelector(s);
   const all=(s,root=document)=>[...root.querySelectorAll(s)];
   const icons={
+    menu:'<g fill="currentColor" stroke="none"><circle cx="4" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="20" cy="12" r="1.8"/></g>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
     grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     search:'<circle cx="10" cy="10" r="6.8"/><path d="m15.4 15.4 5 5"/>',
     door:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M8.5 11v2m7-2v2"/>',
@@ -213,15 +215,17 @@ window.createFridge = function({get,commit,savePantry,renderApp,toast,esc,recipe
     const s=state[k];
     const tabs=categories.map((label,x)=>{
       const inTab=s.spice!==!!x&&[...s.picked].some(id=>byId(id)?.spice===!!x);
-      return `<button data-kind="${x}" aria-pressed="${s.spice===!!x}">${label} <small>${group(!!x).length}</small>${inTab?'<i aria-label="선택함"></i>':''}</button>`;
+      const count=s.spice===!!x&&s.filter!=='전체'?current(k).length:group(!!x).length;
+      return `<button data-kind="${x}" aria-pressed="${s.spice===!!x}">${label} <small>${count}</small>${inTab?'<i aria-label="선택함"></i>':''}</button>`;
     }).join('');
-    const filter=k==='today'&&!s.spice?'':action('filter',esc(s.filter)+icon('down'),'filter');
-    return `<div class="category" role="group" aria-label="종류">${tabs}${filter}${action('search','관리','manage')}</div>`;
+    const filter=s.filter==='전체'?'':`<button class="filter" data-fr="clear-filter" aria-label="${esc(s.filter)} 필터 해제">${esc(s.filter)}${icon('close')}</button>`;
+    const menu=k==='today'&&!s.spice?'':`<button class="tool" data-fr="menu" aria-label="더보기" aria-haspopup="dialog" aria-controls="fridge-sheet">${icon('menu')}</button>`;
+    return `<div class="category" role="group" aria-label="종류">${tabs}<div class="tools">${filter}${menu}</div></div>`;
   }
-  const pageSize=spice=>spice?9:12;
+  const pageSize=16;
   function grid(k){
     const s=state[k],list=current(k);
-    const size=pageSize(s.spice),pages=Math.ceil(list.length/size);
+    const pages=Math.ceil(list.length/pageSize);
     s.page=Math.min(s.page,Math.max(0,pages-1));
     const tiles=list.map(i=>{
       const stamp=soon(i)?`<small class="attention">${i.spice?(i.level===3?'다 씀':'조금 남음'):due(i)}</small>`:'';
@@ -229,7 +233,7 @@ window.createFridge = function({get,commit,savePantry,renderApp,toast,esc,recipe
         ${photo(i)}<span class="caption">${i.spice?'':`<b${i.name.length>5?' class="long"':''}>${short(i.name,7)}</b>`}${stamp}</span>${check}</button>`;
     });
     let html='';
-    for(let i=0;i<list.length;i+=size)html+=`<div class="page">${tiles.slice(i,i+size).join('')}</div>`;
+    for(let i=0;i<list.length;i+=pageSize)html+=`<div class="page">${tiles.slice(i,i+pageSize).join('')}</div>`;
     if(!list.length)return `<div class="empty-state"><img src="assets/fridge/bowl.svg" alt="">${s.filter==='전체'?'아직 담아 둔 '+(s.spice?'양념이':'재료가')+' 없어요.':'여기에 해당하는 항목이 없어요.'}${s.filter==='전체'?'':action('clear-filter','전체 보기','soft')}</div>`;
     return `<div class="rail">${html}</div>
       <div class="pages">${pages<2?'':pages<=5?Array.from({length:pages},(_,n)=>`<button aria-label="${n+1}쪽" data-page="${n}" aria-pressed="${s.page===n}"><span></span></button>`).join(''):
@@ -270,9 +274,8 @@ window.createFridge = function({get,commit,savePantry,renderApp,toast,esc,recipe
     const k=anchor,door=k==='door',s=state[k],i=focusItem();
     const spicy=params.get('tab')==='spices';
     if(s.spice!==spicy)Object.assign(s,{spice:spicy,page:0,filter:'전체'});
-    const title=door?'우리집 냉장고':s.spice?'함께 쓸 양념':'먼저 쓸 재료';
-    const toggle=door?`<a class="switch" href="${url('today',false)}">먼저 쓸 재료${icon('down')}</a>${tool('shut','door','자개문 닫기')}`:
-      `<a class="switch" href="${url('door',s.spice)}">${icon('grid')}전체 보기</a>`;
+    const back=`<a class="switch" href="${url('door',s.spice)}">${icon('grid')}전체 보기</a>`;
+    const heading=door||s.spice?'':`<div class="heading"><h2>먼저 쓸 재료</h2>${back}</div>`;
     const summary=!door&&s.spice&&i&&available(i)?action('include',photo(i)+short(i.name,8)+' 함께 쓰기'+check,'include'):'';
     const cabinet=door?`<button class="doors" title="달밤의 학 · AI 예시" data-fr="open" ${opened?'inert':''} aria-label="자개문 열기">
       <span class="leaf"></span><span class="leaf"></span>
@@ -283,8 +286,9 @@ window.createFridge = function({get,commit,savePantry,renderApp,toast,esc,recipe
         <feComponentTransfer><feFuncA type="linear" slope="1.18" intercept="-0.15"/></feComponentTransfer></filter></defs></svg>
       <div class="screen ${opened||!door?'opened':''} ${s.spice?'spice':''}">
         <div class="inside ${door?'ivory':''}" ${door&&!opened?'inert':''}>
-          <div class="heading"><h2>${title}</h2>${toggle}</div>
-          ${categoryBar(k)}${message?`<p class="alert" role="status">${esc(message)}</p>`:''}${summary}${door||s.spice?grid(k):hero()}${notice}${footer(k)}
+          ${heading}${categoryBar(k)}${message?`<p class="alert" role="status">${esc(message)}</p>`:''}
+          ${!door&&s.spice?`<div class="pairing">${summary}${back}</div>`:''}
+          ${door||s.spice?grid(k):hero()}${notice}${footer(k)}
         </div>${cabinet}
       </div></section>
       ${orderDialog()}<div hidden>${scanBlock()}</div>`;
@@ -349,6 +353,20 @@ window.createFridge = function({get,commit,savePantry,renderApp,toast,esc,recipe
     modal(title,`<div class="results scroller">${options.map((label,n)=>`<button class="jump" data-${data}="${n}" aria-pressed="${n===idx}">${esc(label)}${n===idx?icon('check'):''}</button>`).join('')}</div>`);
   }
   const filters=()=>state[anchor].spice?['전체','부족한 양념']:['전체','냉장','냉동','실온','3일 이내','7일 이내','기한 지남'];
+  function showMenu(){
+    const s=state[anchor],kind=s.spice?'양념':'식재료';
+    const choices=filters().map((label,n)=>`<button data-filter="${n}" aria-pressed="${s.filter===label}">${label}</button>`);
+    const row=(name,glyph,label)=>action(name,icon(glyph)+label,'menu-row');
+    modal(kind+' 보기',`<div class="stock-menu scroller">
+      <div class="filter-set" role="group" aria-label="${s.spice?'남은 양':'보관 장소와 기한'}">
+        <div>${choices.slice(0,4).join('')}</div>
+        ${s.spice?'':`<div>${choices.slice(4).join('')}</div>`}
+      </div>
+      ${anchor==='door'?row('today','clock','먼저 쓸 재료'):''}
+      ${row('search','edit',kind+' 관리')}
+      ${anchor==='door'?row('shut','door','자개문 닫기'):''}
+    </div>`);
+  }
   function searchBox(hint){
     return `<label class="query">${icon('search')}<input type="search" autocomplete="off" placeholder="${hint}" aria-label="${hint}" maxlength="60"></label>`;
   }
@@ -356,7 +374,7 @@ window.createFridge = function({get,commit,savePantry,renderApp,toast,esc,recipe
     if(!i)return browse();
     const s=state[anchor];
     history.replaceState(history.state,'',url(anchor,i.spice));
-    Object.assign(s,{spice:i.spice,filter:'전체',page:Math.max(0,Math.floor(group(i.spice).indexOf(i)/pageSize(i.spice)))});
+    Object.assign(s,{spice:i.spice,filter:'전체',page:Math.max(0,Math.floor(group(i.spice).indexOf(i)/pageSize))});
     if(anchor==='today'&&!i.spice)focusId=i.id;
     sheet.close();
     render();
@@ -628,7 +646,7 @@ window.createFridge = function({get,commit,savePantry,renderApp,toast,esc,recipe
     card.classList.toggle('opened',open);
     $('.inside',card).inert=!open;
     $('.doors',card).inert=open;
-    $(open?'[data-fr="shut"]':'.doors',card).focus({preventScroll:true});
+    $(open?'[data-fr="menu"]':'.doors',card).focus({preventScroll:true});
   }
   // Release the catalog images and old inventory snapshot after dismissing a sheet.
   sheet.addEventListener('close',()=>{
@@ -687,16 +705,17 @@ window.createFridge = function({get,commit,savePantry,renderApp,toast,esc,recipe
       case 'pin':save(true);break;
       case 'undo':if(undo?.after===get().pantry&&savePantry(undo.before)){undo=null;render()}break;
       case 'open':cabinet(true);break;
-      case 'shut':cabinet(false);break;
+      case 'menu':showMenu();break;
+      case 'today':sheet.close();location.hash=url('today',false);break;
+      case 'shut':sheet.close();cabinet(false);break;
       case 'search':browse();break;
       case 'add':startAdd();break;
       case 'include':s.include=s.include===false;render();break;
       case 'close':sheet.close();break;
-      case 'filter':optionList(s.spice?'남은 양':'보관 장소',filters(),filters().indexOf(s.filter),'filter');break;
       case 'clear-filter':s.filter='전체';s.page=0;render();break;
       case 'pages':{
-        const list=current(anchor),size=pageSize(s.spice);
-        const labels=Array.from({length:Math.ceil(list.length/size)},(_,n)=>`${n+1}쪽　`+list.slice(n*size,(n+1)*size).map(i=>i.name).join(' · '));
+        const list=current(anchor);
+        const labels=Array.from({length:Math.ceil(list.length/pageSize)},(_,n)=>`${n+1}쪽　`+list.slice(n*pageSize,(n+1)*pageSize).map(i=>i.name).join(' · '));
         optionList('쪽 선택',labels,s.page,'page');break;
       }
       case 'details':details();break;

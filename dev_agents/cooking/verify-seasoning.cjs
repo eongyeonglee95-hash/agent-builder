@@ -34,7 +34,7 @@ assert.ok(SE.find('다진마늘'));
   await bulk();await expect(shelf).toHaveCount(24);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await undo.click();await expect(shelf).toHaveCount(before);
-  await fr('add');await bulk();await fr('search');
+  await fr('add');await bulk();await fr('menu');await fr('search');
   await page.getByRole('button',{name:'굴소스 수정'}).click();
   await fr('delete');await fr('confirm');
   await expect(page.locator('.tile[aria-label^="굴소스 "]')).toHaveCount(0);
@@ -47,7 +47,7 @@ assert.ok(SE.find('다진마늘'));
   await expect(page.locator('.category')).toContainText('양념 25');
   const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).pantry.staples,KEY);
   assert.ok(saved.includes('굴소스')&&saved.includes('올리브유')&&saved.includes('다시마'));
-  await page.reload();await expect(page.locator('.page')).toHaveCount(3);
+  await page.reload();await expect(page.locator('.page')).toHaveCount(2);
   await expect(shelf).toHaveCount(25);
   for(const w of [320,430]){await page.setViewportSize({width:w,height:800});const over=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.ok(over<=0,`overflow at ${w}: ${over}`);}
   assert.deepEqual(errors,[]);await browser.close();console.log('PASS: moon jars — bulk add, undo, shelf remove, re-add, custom staple, saved, no overflow.');
