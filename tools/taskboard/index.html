@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>내 에이전트</title>
+<title>내 칸반</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{--bg:#f2f4f6;--card:#fff;--ink:#191f28;--sub:#4e5968;--muted:#8b95a1;--line:#e5e8eb;--blue:#3182f6;--blue-soft:#e8f3ff;--hover:#f9fafb;
@@ -142,8 +142,130 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;back
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;z-index:11}
 .toast.show{opacity:1}
 .review-summary{font-size:15px;line-height:1.6}.review-shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.review-shots figure{margin:0}.review-shots img{width:100%;height:180px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:8px}.review-shots figcaption{font-size:12px;line-height:1.5;margin-top:5px}.review-check{display:flex;gap:10px;align-items:start;padding:12px 0;font-size:15px;line-height:1.5;cursor:pointer}.review-check input{margin-top:4px;flex-shrink:0;width:20px;height:20px;accent-color:#36543f}.review-complete{margin-top:14px;min-height:44px}.review-complete:disabled{opacity:.45;cursor:not-allowed}.review-meta{font-size:12px;color:var(--muted);line-height:1.5}.review-findings{font-size:14px;line-height:1.7;padding-left:20px}.review-blocked{color:#a13d30}
-.board-link{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:16px 18px;background:var(--blue-soft);border-radius:16px;color:var(--blue);font-weight:700}
-.board-link small{display:block;color:var(--sub);font-size:13px;font-weight:400}
+/* The main view shows just one project. Detailed kanban columns remain available. */
+.workspace{--focus:#17624e;--soft:#e0efe9;max-width:1080px;padding:0 32px 50px;margin:auto;word-break:keep-all;overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){.workspace{--focus:#98dfc8;--soft:#1f3833}}
+.workspace-top,.workspace-name,.workspace-top nav,.workspace-title,.workspace-links,.focus-row{display:flex;align-items:center}
+.workspace-top,.workspace-title{justify-content:space-between;gap:10px}
+.workspace-top{border-bottom:1px solid var(--line);min-height:74px}
+.workspace-name{font-size:19px;font-weight:700;gap:10px;letter-spacing:-.04em}
+.workspace-name svg,.workspace a span{color:var(--focus)}
+.workspace-top nav,.workspace-links{gap:22px;color:var(--sub);font-size:14px;font-weight:500}
+.workspace a{display:inline-flex;gap:5px;align-items:center;min-height:44px}
+.workspace a:hover,.expand-group:hover{color:var(--focus);text-decoration:underline;text-underline-offset:4px}
+.workspace-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:64px;margin-top:28px}
+.projects-head{font-size:14px;color:var(--sub);padding:7px 14px 12px}
+.projects a{display:flex;border-radius:10px;padding:9px 14px;margin-bottom:3px}
+.projects a:hover{background:var(--hover);text-decoration:none}
+.projects a[aria-current]{color:var(--focus);background:var(--soft);font-weight:650}
+.workspace-title h1{margin:0;font-size:29px;letter-spacing:-.04em}
+.project-picker{display:none}
+.workspace .full-project{font-size:14px;font-weight:600;color:var(--focus)}
+.workspace-links{margin-bottom:-6px}
+.workspace-links:empty{display:none}
+.work-tools,.work-views,.only-mine,.ticket-group summary,.ticket{display:flex;align-items:center}
+.work-tools{margin-top:15px;border-bottom:1px solid var(--line);gap:18px;font-size:14px;color:var(--sub)}
+.work-views{gap:23px;margin-right:auto}
+.work-views a{padding:0 2px;justify-content:center;min-width:40px;margin-bottom:-1px;border-bottom:2px solid transparent;font-size:16px}
+.work-views a[aria-current=page]{color:var(--focus);border-color:currentColor;font-weight:650}
+.only-mine,#toggle-groups{font:inherit;min-height:44px;cursor:pointer}
+.only-mine{gap:6px}
+.only-mine input{accent-color:var(--focus);height:16px;width:16px;margin:0;cursor:pointer}
+#toggle-groups{background:none;padding:0;border:0}
+#toggle-groups:hover,.only-mine:hover{color:var(--focus)}
+.tickets{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ticket-group+.ticket-group{border-top:1px solid var(--line)}
+.ticket-group summary{gap:12px;padding:11px 20px;min-height:54px;list-style:none;cursor:pointer;font-weight:600}
+.ticket-group summary::-webkit-details-marker{display:none}
+.ticket-group summary:before{content:"";flex:0 0 7px;height:7px;border:solid var(--sub);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin-right:5px}
+.ticket-group[open] summary:before{transform:rotate(45deg) translateY(-2px)}
+.ticket-group summary:hover,.ticket:hover{background:var(--hover)}
+.ticket-group :is(button,summary):focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.group-no,.ticket-id,.ticket-date,.group-size{font-variant-numeric:tabular-nums;color:var(--sub);font-weight:400;font-size:13px}
+.group-no,.ticket-id{font-family:ui-monospace,Menlo,monospace;letter-spacing:-.03em}
+.group-no{color:var(--focus);font-weight:550}
+.group-size{margin-left:auto;white-space:nowrap}
+.ticket-group ul{list-style:none;margin:0;padding:0 0 9px}
+.ticket-group li{position:relative}
+.ticket-group li:before{content:"";position:absolute;left:24px;top:0;bottom:0;border-left:1px solid var(--line);pointer-events:none}
+.ticket-group li:last-child:before{bottom:50%}
+.ticket-group li:after{content:"";position:absolute;left:24px;top:50%;width:13px;border-top:1px solid var(--line);pointer-events:none}
+.ticket{width:100%;min-height:46px;padding:9px 20px 9px 49px;gap:14px;border:none;background:transparent;text-align:left;cursor:pointer;font-size:15px;line-height:1.45;letter-spacing:-.015em}
+.ticket-id{min-width:3.5em;flex-shrink:0}
+.ticket-name{flex:1;min-width:0}
+.ticket-status{white-space:nowrap;font-size:12px;font-weight:550;color:var(--sub);background:var(--bg);padding:3px 9px;border-radius:6px}
+.ticket-status[data-state=review]{background:var(--soft);color:var(--focus)}
+.ticket-status:is([data-state=build],[data-state=test],[data-state=plan]){background:#eeeafa;color:#594d98}
+.ticket-status[data-state=fix]{background:#fbe8ee;color:#9a2647}
+@media(prefers-color-scheme:dark){
+ .ticket-status:is([data-state=build],[data-state=test],[data-state=plan]){background:#302947;color:#d3c8ff}
+ .ticket-status[data-state=fix]{background:#512232;color:#ffb5c5}
+}
+@media(max-width:620px){
+ .work-tools{gap:14px;margin-top:8px;font-size:13px}
+ .work-views{gap:12px}
+ .work-views a{font-size:15px}
+ .tickets{margin-top:10px}
+ .ticket-group summary{padding:10px 13px;gap:9px;min-height:50px;font-size:15px}
+ .ticket-group li:before,.ticket-group li:after{left:17px}
+ .ticket-group li:after{width:9px}
+ .ticket{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:8px 12px 8px 33px;font-size:14px}
+ .ticket-name{grid-row:2;grid-column:1}
+ .ticket-id,.ticket-date{grid-area:1/1;font-size:12px}
+ .ticket-date{margin-left:45px}
+ .ticket-status{grid-area:1/2/3/3;justify-self:end;padding:3px 6px}
+}
+.focus-group{margin-top:25px}
+.focus-group h2{font-size:17px;font-weight:650;letter-spacing:-.025em;margin:0 0 10px}
+.focus-group h2 span{font-size:15px;margin-left:3px;color:var(--sub);font-weight:500}
+.focus-group:first-of-type h2 span{color:var(--focus)}
+.focus-list{background:var(--card);border-radius:14px;overflow:hidden}
+.focus-list button{background:none;border:none;text-align:left;width:100%;cursor:pointer;line-height:1.45;letter-spacing:-.01em}
+.focus-list button+button{border-top:1px solid var(--line)}
+.focus-list button:hover{background:var(--hover)}
+.focus-list button:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.focus-row{padding:14px 20px;gap:12px;min-height:60px}
+.focus-text{flex:1;min-width:0;font-weight:550}
+.focus-row small{display:block;font-size:14px;color:var(--sub);font-weight:400;margin-top:3px}
+.focus-row .work-state{font-size:13px;color:var(--sub)}
+.focus-list .expand-group{text-align:center;min-height:46px;font-size:14px;color:var(--focus);font-weight:550}
+.focus-empty{font-size:15px;color:var(--sub);padding:16px 18px;margin:0}
+.back-simple,.sim-link{font-weight:550;font-size:14px;white-space:nowrap}
+.back-simple{display:inline-flex;align-items:center;min-height:44px;color:var(--sub);margin-right:10px}
+.home-detail{margin-top:20px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.home-detail summary{cursor:pointer;min-height:48px;padding:15px 0;font-size:15px;color:var(--sub)}
+.drawer .evidence-link{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.drawer .review-shots img{object-fit:contain;object-position:center;background:var(--hover)}
+.drawer .review-shots .landscape{grid-column:1/-1}
+.drawer .review-shots .landscape img{height:auto;display:block}
+.drawer.simple .review-shots{margin-top:12px}
+.drawer.simple h4{color:var(--sub);margin:18px 0 4px}
+.drawer.simple .review-check{padding:9px 0}
+.drawer.simple .review-complete{margin:8px 0}
+.drawer.simple .review-summary{margin:6px 0}
+@media(max-width:810px){
+ .workspace{padding:0 17px 40px}
+ .workspace-top{min-height:60px}
+ .workspace-grid{display:block;margin-top:18px}
+ .workspace-title h1,.projects{display:none}
+ .project-picker{display:block;position:relative;max-width:calc(100% - 96px)}
+ .project-picker:after{content:"";pointer-events:none;position:absolute;right:7px;top:16px;width:8px;height:8px;border:solid var(--sub);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+ .workspace-title select{appearance:none;-webkit-appearance:none;display:block;font:inherit;font-size:22px;min-height:44px;font-weight:650;color:var(--ink);border:none;background:transparent;padding:0 24px 0 0;max-width:100%}
+ .workspace-top nav{gap:16px}
+ .focus-group{margin-top:20px}
+ .focus-row{padding:13px 14px;gap:7px}
+ .focus-text{font-size:15px}
+ .focus-row small{font-size:13px}
+ .workspace-name{gap:7px;font-size:17px}
+ .workspace-top a{font-size:13px}
+}
+@media(max-width:360px){
+ .workspace{padding-inline:12px}
+ .workspace-top nav{gap:11px}
+ .workspace-name svg{display:none}
+ .workspace-title select{font-size:20px}
+}
+
 .board-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
 .board-tools label{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:14px}
 .board-tools select{min-height:42px;padding:8px 34px 8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
@@ -164,12 +286,16 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;back
 @media(max-width:899px){.page.wide{width:100%;min-width:0}.kanban{grid-template-columns:minmax(0,1fr);min-width:0;width:100%;overflow-x:visible}.col,.list,.task,.agg-task{min-width:0;max-width:100%;width:100%}.agg-task .tt{display:block;overflow-wrap:anywhere}.board-summary{margin-inline:-4px}.review-shots{grid-template-columns:repeat(2,minmax(0,1fr))}.review-shots img{height:150px}}
 @media(max-width:520px){.board-tools{display:grid;grid-template-columns:1fr;gap:8px}.board-tools label{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;min-width:0}.board-tools select{width:100%;min-width:0}.board-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.board-summary span{white-space:nowrap}.agg-task .tt span{min-width:0;overflow-wrap:anywhere}}
 </style>
+<link rel="stylesheet" href="/desk.css">
+<meta name="board-session" content="BOARD_SESSION">
 </head>
 <body>
 <div id="app"></div>
 <div class="shade" id="shade"></div>
 <aside class="drawer" id="drawer" aria-hidden="true"></aside>
 <div class="toast" id="toast"></div>
+<dialog id="editor"></dialog>
+<script src="/desk.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const whoCls=w=>/claude/i.test(w||'')?'claude':/codex|gpt/i.test(w||'')?'codex':'';
@@ -189,28 +315,152 @@ const backIcon='<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><pat
 const COLORS={cooking:['#fff4e6','#e8590c'],'retire-together':['#e8f3ff','#1b64da'],'english-daily':['#e6fcf5','#0ca678'],saju:['#fff0f0','#e03131'],tarot:['#f3f0ff','#7048e8']};
 const TAG={A:'기능',B:'디자인',C:'직접 할 일',D:'정리'};
 const STAGES=[['todo','할 일','위에서부터 차례로'],['plan','기획','어떻게 할지 정하는 중'],['build','만드는 중','고치는 중'],['test','테스트','눌러 보며 확인 중'],['review','확인해 주세요','보고 괜찮으면 완료로'],['done','완료','']];
-const today=new Date().toISOString().slice(0,10);
+const today=dayKorea();
 const when=d=>!d?'':d===today?'오늘 수정':`${Number(d.slice(5,7))}월 ${Number(d.slice(8,10))}일 수정`;
 const short=t=>{let a=t||'',b='';const m=a.match(/^(.*?)\s*\(([^()]*)\)\s*$/);if(m){a=m[1];b=m[2]}const k=a.indexOf('. ');if(k>0){b=(a.slice(k+2)+' '+b).trim();a=a.slice(0,k)}const c=a.indexOf(': ');if(c>0&&c<14){b=(a.slice(c+2)+' '+b).trim();a=a.slice(0,c)}return[a,b]};
 const progress=t=>{const s=t.steps||[],ok=s.filter(x=>x.startsWith('✓')).length,cur=s.find(x=>!x.startsWith('✓'));return{n:s.length,ok,cur:cur?cur.replace(/\[([^\]\n]+)\]\(https?:\/\/[^\s()<>"]+\)/g,'$1').replace(/^\[결정\]\s*/,'').replace(/\s*\([^)]*\)\s*$/,''):''}};
 const avatar=a=>{const [bg,fg]=COLORS[a.dir]||['#f2f4f6','#4e5968'];return `<span class="avatar" style="background:${bg};color:${fg}">${esc(a.name[0])}</span>`};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)}
-const route=()=>{const h=location.hash.slice(1);if(h.startsWith('/board')){const q=new URLSearchParams(h.split('?')[1]||'');return{page:'board',assignee:q.get('assignee')||'all',project:q.get('project')||'all'}}const m=h.match(/^\/agent\/([^?]+)(?:\?(.+))?/);if(!m)return{page:'home'};const q=new URLSearchParams(m[2]||'');return{page:'agent',dir:m[1],tab:q.get('tab')||'tasks',open:q.get('open')||''}};
+function route(){
+  const h=location.hash.slice(1), q=new URLSearchParams(h.split('?')[1]||'');
+  if(h.startsWith('/board'))return {page:'board',assignee:q.get('assignee')||'all',project:q.get('project')||'all'};
+  const agent=h.match(/^\/agent\/([^?]+)/);
+  if(agent)return {page:'agent',dir:agent[1],tab:q.get('tab')||'tasks',open:q.get('open')||''};
+  return {page:'home',project:q.get('project'),view:['summary','wbs','harness','tickets'].includes(q.get('view'))?q.get('view'):'kanban'};
+}
 let cache={},openTask=null,dragging=null,dragFrom=null,moved=false,showAllDone=false;
 
 // ---------- 첫 화면 ----------
-function home(list){
-  const checks=[];
-  for(const a of list){if(a.counts?.review)checks.push({a,text:`확인해 주세요 ${a.counts.review}개`});if(a.nextMine)checks.push({a,text:short(a.nextMine)[0]})}
-  const sub=a=>{if(!a.counts)return `${a.owner?`${a.owner} 담당 · `:''}할 일 목록 없음 · ${when(a.lastDate)}`;const c=a.counts,parts=[];
-    if(c.doing)parts.push(`<b>진행 중 ${c.doing}</b>`);if(c.review)parts.push(`<b>확인 ${c.review}</b>`);parts.push(`할 일 ${c.todo}`);return parts.join(' · ')+` · ${when(a.lastDate)}`};
-  return `<div class="page"><div class="topbar"><span class="t"></span><span class="time" id="time"></span></div>
-    <h1>에이전트 작업 보드</h1><p class="lead">프로젝트별 진행과 담당자별 작업을 한곳에서 봐요.</p>
-    <a class="board-link" href="#/board"><span>전체 작업 모아보기<small>모든 에이전트의 카드를 상태·담당별로 모아요</small></span>${chev}</a>
-    <section class="card"><div class="card-title">오늘 확인할 것<span>${checks.length}</span></div>
-      ${checks.length?checks.slice(0,6).map(x=>`<a class="row alert-row" href="#/agent/${x.a.dir}"><span class="dot"></span><div class="main"><div class="sub" style="color:var(--muted);font-size:13px">${esc(x.a.name)}</div><div style="font-weight:600">${plain(x.text)}</div></div>${chev}</a>`).join(''):'<p class="empty-line">지금은 없어요.</p>'}</section>
-    <section class="card"><div class="card-title">에이전트</div>
-      ${list.map(a=>`<a class="row" href="#/agent/${a.dir}">${avatar(a)}<div class="main"><div class="name">${esc(a.name)}</div><div class="sub">${sub(a)}</div></div>${chev}</a>`).join('')}</section></div>`;
+const expanded=new Set();
+const homeLink = (dir,view=route().view) => '#/?project='+encodeURIComponent(dir)+(view&&view!=='kanban'?'&view='+view:'');
+const projectBoard = dir => '#/agent/'+encodeURIComponent(dir)+'?tab=tasks';
+
+function activeGroups(tasks) {
+  const folded=foldedIds(tasks);
+  const visible=t=>t.id && t.stage!=='done' && !folded.has(t.id);
+  const cards=(tasks?.tasks||[]).filter(visible);
+  // A decision in BACKLOG.md can also occur in the personal list.
+  const review=cards.filter(t=>t.stage==='review');
+  const ids=new Set(review.map(t=>t.id));
+  for(const t of tasks?.mine||[]){
+    if(visible(t)&&!ids.has(t.id)){ review.push(t); ids.add(t.id); }
+  }
+  const doing=cards.filter(t=>['build','test','plan'].includes(t.stage));
+  const todo=cards.filter(t=>t.stage==='todo'&&!t.hold);
+  const next=tasks?.order?.map(id=>todo.find(t=>t.id===id)).find(Boolean)||todo[0];
+  return {review,doing,next,all:[...cards,...review.filter(t=>!cards.includes(t))]};
+}
+
+// The hierarchy only changes presentation. All actions still use the source ticket ID.
+function ticketGroups(tasks,items){
+  const remaining=new Map(items.map(t=>[t.id,t])),groups=new Map();
+  function take(name,id){
+    const ticket=remaining.get(id);
+    if(!ticket)return;
+    if(!groups.has(name))groups.set(name,[]);
+    groups.get(name).push(ticket);
+    remaining.delete(id);
+  }
+  for(const line of tasks.decisions||[]){
+    const match=line.match(/^\[티켓 묶음\]\s+(.+?)\s+·\s+(.+)$/);
+    if(match)for(const id of match[2].trim().split(/\s+/))take(match[1],id);
+  }
+  // Unassigned tickets and projects without grouping rules still appear.
+  for(const t of remaining.values())take(t.group||TAG[t.cat]||'기타',t.id);
+  return Array.from(groups,([name,rows],index)=>({name,rows,number:String(index+1).padStart(2,'0')}));
+}
+
+const ticketState=new Map();
+const needsReview=t=>t.stage==='review'||t.stage==='mine';
+function ticketRow(t,review){
+  const {state,label}=ticketStatus(t,cache.cur);
+  const title=taskName(t);
+  const date=dateRange(t);
+  return `<li><button class="ticket" type="button" data-open="${esc(t.id)}">
+    <span class="ticket-id">${esc(t.id)}</span><span class="ticket-name">${plain(title)}</span>
+    ${date?`<span class="ticket-date">${esc(date)}</span>`:''}
+    <span class="ticket-status" data-state="${esc(state)}">${label}</span>
+  </button></li>`;
+}
+
+function projectWork(a){
+  const {all,review,doing,next}=activeGroups(a.tasks);
+  const view=route().view;
+  const views=deskTabs(a);
+  if(view==='kanban')return views+canvas(a,all);
+  if(view==='wbs')return views+wbsView(a,all);
+  if(view==='harness')return views+harnessView(a,all);
+  if(view==='summary')return views+
+    homeGroup('review','내가 확인할 일',review)+homeGroup('doing','진행 중',doing)+homeGroup('next','다음 작업',next?[next]:[]);
+  if(!ticketState.has(a.dir))ticketState.set(a.dir,{mine:false,open:new Map()});
+  const state=ticketState.get(a.dir);
+  const groups=ticketGroups(a.tasks,all);
+  const shown=groups.map((g,i)=>{
+    const rows=state.mine?g.rows.filter(needsReview):g.rows;
+    const open=state.open.get(state.mine+'|'+g.name)??(state.mine||i===0||groups.length===1);
+    return {...g,rows,open};
+  }).filter(g=>g.rows.length);
+  const list=shown.map(g=>`<details class="ticket-group" data-group="${esc(g.name)}" ${g.open?'open':''}>
+    <summary><span class="group-no">${g.number}</span>${esc(g.name)}<span class="group-size">${g.rows.length}건</span></summary>
+    <ul>${g.rows.map(t=>ticketRow(t,a.reviews?.[t.id])).join('')}</ul>
+  </details>`).join('');
+  return views+nextPanel(a,all)+`<div class="work-tools"><span class="list-count">열린 티켓 ${all.length}</span>
+    <label class="only-mine"><input type="checkbox" id="only-mine" ${state.mine?'checked':''}>내 확인만</label>
+    ${shown.length?`<button type="button" id="toggle-groups">${shown.every(g=>g.open)?'모두 접기':'모두 펼치기'}</button>`:''}
+  </div>
+  <section class="tickets" aria-label="작업별 티켓">${list||`<p class="focus-empty">${state.mine?'지금 확인할 일이 없어요.':'열린 티켓이 없어요.'}</p>`}</section>`;
+}
+
+function homeRow(t,group) {
+  const stage={build:'개발 중',test:'테스트 중',plan:'기획 중'}[t.stage];
+  const r=cache.cur.reviews?.[t.id];
+  const checked=r?.checks?.length && r.checks.every(c=>r.checked?.[c.id]);
+  let action=progress(t).cur;
+  if(group==='review'&&checked&&!r.blocked) action='확인을 마쳤어요. 완료로 옮겨 주세요.';
+  if(group==='review'&&r?.blocked) action='수정이 필요해요';
+  const note=group==='next'||action===t.title?'':action;
+  return `<button type="button" class="focus-row" data-open="${esc(t.id)}">
+    <span class="focus-text">${plain(t.title)}${note?`<small>${plain(note)}</small>`:''}</span>
+    ${stage?`<span class="work-state">${stage}</span>`:''}${chev}</button>`;
+}
+
+function homeGroup(key,label,rows) {
+  if(!rows.length && key!=='review')return '';
+  const count=rows.length, visible=expanded.has(key)?rows:rows.slice(0,3);
+  return `<section class="focus-group" aria-label="${label}">
+    <h2>${label} ${key==='next'?'':`<span>${count}</span>`}</h2>
+    <div class="focus-list" id="group-${key}">
+      ${count?visible.map(t=>homeRow(t,key)).join(''):'<p class="focus-empty">지금 확인할 일은 없어요.</p>'}
+      ${count>3?`<button type="button" class="expand-group" data-expand="${key}" aria-controls="group-${key}" aria-expanded="${expanded.has(key)}">${expanded.has(key)?'접기 ↑':`나머지 ${count-3}개 보기 ↓`}</button>`:''}
+    </div>
+  </section>`;
+}
+
+function home(list) {
+  const a=cache.cur;
+  if(!a)return '<main class="page"><h1>등록된 프로젝트가 없어요.</h1></main>';
+  const appLink=(url,label)=>url?`<a href="${esc(url)}" target="_blank" rel="noopener">${label} <span aria-hidden="true">↗</span></a>`:'';
+  return `<div class="workspace">
+    <div class="workspace-grid">
+      <nav class="projects" aria-label="프로젝트">
+        <div class="workspace-name"><span class="brand">${icon('board')}</span>내 칸반</div>
+        <a href="#/board">${icon('layers')}전체 칸반</a>
+        <a href="${homeLink(a.dir,'harness')}">${icon('pulse')}개발 하네스</a>
+        <div class="projects-head">프로젝트</div>
+        ${list.map(x=>`<a href="${homeLink(x.dir)}" ${x.dir===a.dir?'aria-current="page"':''}>${projectMark(x)}${esc(x.name)}</a>`).join('')}
+        <div class="side-info"><span class="online-dot"></span>로컬 연결 <span id="time"></span></div>
+      </nav>
+      <main>
+        <div class="workspace-title"><h1>${projectMark(a)}${esc(a.name)}</h1>
+          <div class="workspace-links">${appLink(a.live,'운영 앱')}${appLink(a.local,'개발기')}${appLink(a.preview,'목업')}${originHTML(a)}</div>
+          <div class="project-picker"><select id="choose-project" aria-label="프로젝트 선택">${list.map(x=>`<option value="${esc(x.dir)}" ${x.dir===a.dir?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+          ${a.tasks?.editable===false?(a.hub?.direct?'<span class="desk-caption">백로그 연동</span>':'<span class="desk-caption">읽기 전용</span>'):'<button class="act primary newbtn" data-do="create">＋ 새 티켓</button>'}
+        </div>
+
+        ${projectWork(a.tasks?a:{...a,tasks:{editable:true,decisions:[],tasks:[],mine:[]}})}
+      </main>
+    </div>
+  </div>`;
 }
 
 // ---------- 에이전트 화면 ----------
@@ -246,7 +496,7 @@ function tasksTab(a,folded){
       <div class="list" data-col="${k}">${items.length?items.map((x,i)=>taskCard(x,k==='todo'?{num:i+1,first:i===0}:{})).join(''):'<p class="none">비어 있어요</p>'}${k==='done'&&total>8&&!showAllDone?`<button class="more" data-more>${total-8}개 더 보기</button>`:''}</div></section>`}).join('')}</div>`;
 }
 function infoTab(a){
-  const docUrl=f=>`https://github.com/eongyeonglee95-hash/agent-builder/blob/main/dev_agents/${a.dir}/${f}`;
+  const docUrl=f=>a.blob?a.blob+f.split('/').map(encodeURIComponent).join('/'):'#';
   const server=a.fly?`<a class="kv" href="https://fly.io/apps/${esc(a.fly)}" target="_blank" rel="noopener"><span class="k">서버</span><span class="v">Fly · ${esc(a.fly)}</span>${chev}</a>`:'';
   const addresses=a.dir==='cooking'?'':`<section class="card"><div class="card-title">주소</div>
       ${a.live?`<a class="kv" href="${esc(a.live)}" target="_blank" rel="noopener"><span class="k">우리 앱</span><span class="v"><span class="st" data-ping="${esc(a.live)}"></span> ${esc(a.live.replace('https://',''))}</span>${chev}</a>`:'<div class="kv"><span class="k">우리 앱</span><span class="v" style="color:var(--muted)">아직 올린 주소가 없어요</span></div>'}
@@ -285,7 +535,7 @@ function agentPage(a,tab){
   const tabs=folded.size?[['tasks','현재 개발'],['all','전체 작업']]:[['tasks','할 일']];
   tabs.push(['info','개발 정보']);
   if(!tabs.some(([key])=>tab===key))tab='tasks';
-  return `<div class="page ${tab!=='info'?'wide':''}"><div class="topbar"><a class="back" href="#/" aria-label="뒤로">${backIcon}</a><span class="t">${esc(a.name)}</span><span class="time" id="time"></span></div>
+  return `<div class="page ${tab!=='info'?'wide':''}"><div class="topbar"><a class="back-simple" href="${homeLink(a.dir)}">‹ 간단히 보기</a><span class="t">${esc(a.name)}</span><span class="time" id="time"></span></div>
     <div class="hero"><div style="display:flex;gap:14px;align-items:center">${avatar(a)}<div><h1>${esc(a.name)}${a.owner?`<span class="owner ${whoCls(a.owner)}">${esc(a.owner)} 담당</span>`:''}</h1><div class="lead" style="margin:0">${esc(a.desc)}</div></div>
       ${a.dir==='cooking'?'<button type="button" class="copy copy-links" data-copy="#all-urls" aria-label="주소 전체 복사">주소 전체 복사</button>':''}</div>
       ${a.dir==='cooking'?cookingLinks(a):`<div class="actions">${a.live?`<a class="btn primary" href="${esc(a.live)}" target="_blank" rel="noopener"><span class="st" data-ping="${esc(a.live)}"></span>우리 앱 열기</a>`:''}${a.local?`<a class="btn" href="${esc(a.local)}" target="_blank" rel="noopener"><span class="st" data-ping="${esc(a.local)}"></span>고치는 중인 앱</a>`:''}${a.preview?`<a class="btn project-preview" href="${esc(a.preview)}" target="_blank" rel="noopener">목업 보기</a>`:''}<a class="btn" href="${esc(a.repo)}" target="_blank" rel="noopener">깃허브</a></div>`}</div>
@@ -305,7 +555,7 @@ function aggregatePage(data,assignee,project){
     p.dir==='cooking'&&p.local?`<a class="btn" href="${esc(p.local)}" target="_blank" rel="noopener">${esc(p.name)} 개발기</a>`:'',
     p.preview?`<a class="btn project-preview" href="${esc(p.preview)}" target="_blank" rel="noopener">${esc(p.name)} 목업</a>`:''
   ].join('')).join('');
-  return `<div class="page wide"><div class="topbar"><a class="back" href="#/" aria-label="에이전트 목록">${backIcon}</a><span class="t">전체 작업 보드</span><span class="time" id="time"></span></div>
+  return `<div class="page wide"><div class="topbar"><a class="back-simple" href="#/">‹ 간단히 보기</a><span class="t">전체 작업 보드</span><span class="time" id="time"></span></div>
     <div class="hero"><h1>모든 에이전트의 작업</h1><div class="lead" style="margin:0">카드는 각 프로젝트의 원본 할 일과 검수 이미지로 이어져요.</div><div class="actions">${links}</div></div>
     <div class="board-tools"><label>담당<select id="board-assignee">${opts(agentOptions,assignee)}</select></label><label>프로젝트<select id="board-project">${opts(projectOptions,project)}</select></label></div>
     <div class="board-summary">${STAGES.map(([k,name])=>`<span><b>${counts[k]}</b> ${name}</span>`).join('')}<span><b>${shown.length}</b> 전체 카드</span></div>
@@ -313,39 +563,119 @@ function aggregatePage(data,assignee,project){
 }
 
 // ---------- 카드 자세히 ----------
-function reviewHTML(a,t){const r=a.reviews?.[t.id];if(!r)return '';const shots=(r.screenshots||[]).map(x=>{const url='/review-assets/'+encodeURIComponent(a.dir)+'/'+x.file.split('/').map(encodeURIComponent).join('/');return `<figure><a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="${esc(x.caption)}" loading="lazy"></a><figcaption>${esc(x.caption)}</figcaption></figure>`}).join('');if(t.stage==='archive')return `<section class="review-section"><h4>당시 검수 기록</h4><p class="review-meta">${esc(r.reviewedAt)} · ${esc(r.environment)}</p><p class="review-summary">${esc(r.summary)}</p><div class="review-shots">${shots}</div></section>`;const complete=!r.blocked&&r.checks?.length&&r.checks.every(c=>r.checked?.[c.id]);return `<section class="review-section"><h4>검수 사항</h4><p class="review-meta">${esc(r.reviewer)} · ${esc(r.reviewedAt)}<br>${esc(r.environment)}</p><p class="review-summary ${r.blocked?'review-blocked':''}">${esc(r.summary)}</p><div class="review-shots">${shots}</div><ul class="review-findings">${(r.findings||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><h4>직접 확인해 주세요</h4>${(r.checks||[]).map(c=>`<label class="review-check"><input type="checkbox" data-review-check="${esc(c.id)}" ${r.checked?.[c.id]?'checked':''} ${t.stage==='done'?'disabled':''}><span>${esc(c.label)}</span></label>`).join('')}<button class="btn primary review-complete" data-review-complete ${!complete||t.stage==='done'?'disabled':''}>${t.stage==='done'?'확인 완료됨':'확인 완료 · 완료로 옮기기'}</button></section>`}
+function reviewHTML(a,t){const r=a.reviews?.[t.id];if(!r)return '';const shots=(r.screenshots||[]).map(x=>{const url='/review-assets/'+encodeURIComponent(a.dir)+'/'+x.file.split('/').map(encodeURIComponent).join('/');return `<figure${x.wide===true?' class="landscape"':''}><a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="${esc(x.caption)}" loading="lazy"></a><figcaption>${esc(x.caption)}</figcaption></figure>`}).join('');if(t.stage==='archive')return `<section class="review-section"><h4>당시 검수 기록</h4><p class="review-meta">${esc(r.reviewedAt)} · ${esc(r.environment)}</p><p class="review-summary">${esc(r.summary)}</p><div class="review-shots">${shots}</div></section>`;const complete=!r.blocked&&r.checks?.length&&r.checks.every(c=>r.checked?.[c.id]);return `<section class="review-section"><h4>검수 사항</h4><p class="review-meta">${esc(r.reviewer)} · ${esc(r.reviewedAt)}<br>${esc(r.environment)}</p><p class="review-summary ${r.blocked?'review-blocked':''}">${esc(r.summary)}</p><div class="review-shots">${shots}</div><ul class="review-findings">${(r.findings||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><h4>직접 확인해 주세요</h4>${(r.checks||[]).map(c=>`<label class="review-check"><input type="checkbox" data-review-check="${esc(c.id)}" ${r.checked?.[c.id]?'checked':''} ${t.stage==='done'?'disabled':''}><span>${esc(c.label)}</span></label>`).join('')}<button class="btn primary review-complete" data-review-complete ${!complete||t.stage==='done'?'disabled':''}>${t.stage==='done'?'확인 완료됨':'확인 완료 · 완료로 옮기기'}</button></section>`}
 let reviewBusy=false;
-async function saveReview(input){if(reviewBusy)return;reviewBusy=true;const r=cache.cur.reviews?.[openTask];try{const res=await fetch(`/api/agents/${encodeURIComponent(cache.cur.dir)}/reviews/${encodeURIComponent(openTask)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({revision:r.revision,...input})});if(!res.ok)throw Error();toast(input.action==='complete'?'확인 완료로 옮겼어요':'확인 내용을 저장했어요');await load(true);}catch{toast('저장하지 못했어요. 최신 검수 내용을 다시 확인해 주세요.');await load(true)}finally{reviewBusy=false}}
+async function saveReview(input){if(reviewBusy)return;reviewBusy=true;const r=cache.cur.reviews?.[openTask];try{const res=await fetch(`/api/agents/${encodeURIComponent(cache.cur.dir)}/reviews/${encodeURIComponent(openTask)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({revision:r.revision,...input})});if(!res.ok)throw Error((await res.json()).error);toast(input.action==='complete'?'확인 완료로 옮겼어요':'확인 내용을 저장했어요');await load(true);}catch(e){toast(e.message||'최신 검수 내용을 다시 확인해 주세요.');await load(true)}finally{reviewBusy=false}}
 document.addEventListener('change',e=>{if(e.target.matches('[data-review-check]'))saveReview({checkId:e.target.dataset.reviewCheck,checked:e.target.checked})});
+// The simple home shows the decision and screenshots before technical details.
+function simplifyDrawer(a,t) {
+  const drawer=$('#drawer'),section=drawer.querySelector('.review-section');
+  const details=document.createElement('details');
+  details.className='home-detail';
+  details.innerHTML='<summary>작업 과정과 검수 기록</summary>';
+  const title=drawer.querySelector('h3');
+  const original=Array.from(drawer.children).filter(el=>el!==title && el!==section && !el.matches('.x,.cap'));
+  const review=a.reviews?.[t.id];
+  const action=progress(t).cur;
+  if(!section||!review?.checks?.length){
+    if(action && action!==t.title && t.stage!=='todo'){
+      details.append(...original);
+      const p=document.createElement('p');
+      p.className='desc';
+      p.textContent=action;
+      title.after(p);
+      drawer.append(details);
+    }
+    return;
+  }
+  details.append(...original);
+  for(const el of section.querySelectorAll('h4:first-child,.review-meta,.review-summary:not(.review-blocked),.review-findings'))details.append(el);
+  const checkTitle=section.querySelector('h4');
+  if(checkTitle)checkTitle.textContent='내가 확인할 일';
+  const shots=section.querySelector('.review-shots');
+  const complete=section.querySelector('[data-review-complete]');
+  if(complete && shots)complete.before(shots);
+  drawer.append(details);
+}
+
+function addReviewLink(review){
+  const section=$('#drawer .review-section');
+  if(!section||!review)return;
+  const shots=section.querySelector('.review-shots');
+  if(/^https:\/\/|^http:\/\/127\.0\.0\.1:\d+\//.test(review.url)){
+    const link=document.createElement('a');
+    link.href=review.url;
+    link.className='evidence-link';
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    link.textContent=link.pathname==='/photo-review/'?'원본과 홈 사진 비교하기 ↗':link.pathname==='/harness/'?'하네스 시뮬레이션 열기 ↗':'관련 화면 열기 ↗';
+    if(shots)shots.before(link);
+    else section.append(link);
+  }
+}
+
 function openDrawer(id){
+  const isNew=id!==openTask;
   const a=cache.cur,t=[...(a.tasks?.tasks||[]),...(a.tasks?.mine||[]),...(a.tasks?.archive||[])].find(x=>x.id===id);if(!t)return closeDrawer();openTask=id;
-  const [title,extra]=short(t.title),p=progress(t),si=STAGES.findIndex(s=>s[0]===t.stage),ci=(t.steps||[]).findIndex(x=>!x.startsWith('✓'));
+  const [title,extra]=short(taskName(t)),p=progress(t),si=STAGES.findIndex(s=>s[0]===t.stage),ci=(t.steps||[]).findIndex(x=>!x.startsWith('✓'));
   $('#drawer').innerHTML=`<button class="back x" data-close aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <div class="cap">${esc(a.name)} · ${t.group?esc(t.group):TAG[t.cat]||''}${t.id?` · ${esc(t.id)}`:''}${t.who&&!/추천/.test(t.who)?` · 담당 ${esc(t.who)}`:''}</div>
     <h3>${plain(title)}</h3>${extra?`<p class="desc">${plain(extra)}</p>`:''}
     ${t.stage==='archive'?'<h4>이전 시안</h4>':t.stage!=='mine'?`<h4>지금 어느 단계</h4><div class="track">${STAGES.map(([k,n],i)=>`<div class="${i<si?'past':i===si?'cur':''}">${n}</div>`).join('')}</div>`:''}
     ${p.n&&t.stage!=='archive'?`<h4>세부 단계 · ${p.n}개 중 ${p.ok}개 끝남</h4><ol class="steps">${t.steps.map((x,i)=>`<li class="${x.startsWith('✓')?'ok':i===ci?'cur':''}">${stepLinks(x.replace(/^✓\s*/,''))}${i===ci?'<span class="tag-now">지금</span>':''}</li>`).join('')}</ol>`:t.stage==='todo'?'<h4>세부 단계</h4><p class="desc">아직 시작 전이에요. 시작하면 여기에 단계가 생겨요.</p>':''}
     ${t.note&&!t.group?`${t.stage==='archive'?'':'<h4>메모</h4>'}<p class="desc">${plain(t.note)}</p>`:''}${t.files&&t.stage!=='archive'?`<h4>고치는 곳</h4><p class="desc">${plain(t.files)}</p>`:''}${reviewHTML(a,t)}`;
+  const simple=route().page==='home';
+  $('#drawer').classList.toggle('simple',simple);
+  if(simple)simplifyDrawer(a,t);
+  if(t.stage!=='archive')addReviewLink(a.reviews?.[t.id]);
+  mountActions(a,t);
+  if(isNew)$('#drawer').scrollTop=0;
   $('#drawer').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');$('#shade').classList.add('on');
 }
 function closeDrawer(){openTask=null;$('#drawer').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true');$('#shade').classList.remove('on')}
 
 // ---------- 불러오기 ----------
-let lastKey='';
+let lastKey='',loadId=0;
 async function load(force){
-  const r=route();
+  const r=route(), request=++loadId;
+  const get=async url=>{
+    const response=await fetch(url,{cache:'no-store'});
+    if(!response.ok)throw new Error('board unavailable');
+    return response.json();
+  };
   try{
-    const endpoint=r.page==='home'?'/api/agents':r.page==='board'?'/api/board':`/api/agents/${encodeURIComponent(r.dir)}`;
-    const data=await (await fetch(endpoint,{cache:'no-store'})).json();
-    const key=JSON.stringify([r,data,showAllDone]);
-    if(key!==lastKey||force){lastKey=key;if(dragging)return;
-      if(r.page==='home')$('#app').innerHTML=home(data);
-      else if(r.page==='board')$('#app').innerHTML=aggregatePage(data,r.assignee,r.project);
+    let data,project;
+    if(r.page==='home'){
+      data=await get('/api/agents');
+      const selected=data.find(a=>a.dir===r.project)||data.find(a=>a.dir==='cooking')||data[0];
+      if(selected)project=await get('/api/agents/'+encodeURIComponent(selected.dir));
+    }else{
+      data=await get(r.page==='board'?'/api/board':'/api/agents/'+encodeURIComponent(r.dir));
+    }
+    if(request!==loadId||dragging||(!force && ($('#editor').open||document.activeElement?.matches('#find-ticket,#board-find')||document.querySelector('.source[open]')||pickedCard)))return;
+    const key=JSON.stringify([r,data,project,showAllDone]);
+    if(key!==lastKey||force){
+      lastKey=key;
+      if(r.page==='home'){
+        cache.cur=project;
+        cache.list=data;
+        const scroll=saveScroll();
+        $('#app').innerHTML=home(data);
+        restoreScroll(scroll);
+        syncDesk();
+        if(openTask&&project)openDrawer(openTask);
+      }else if(r.page==='board')$('#app').innerHTML=aggregatePage(data,r.assignee,r.project);
       else{cache.cur=data;$('#app').innerHTML=agentPage(data,r.tab);if(r.open)openDrawer(r.open);else if(openTask)openDrawer(openTask)}
-      ping();}
+      ping();
+    }
     const t=$('#time');if(t)t.textContent=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 기준';
-  }catch{$('#app').innerHTML='<div class="page"><h1>못 불러왔어요</h1><p class="lead">저장소 폴더에서 node tools/taskboard/server.mjs 를 켜 주세요.</p></div>'}
+  }catch{
+    if(request!==loadId)return;
+    lastKey='';
+    $('#app').innerHTML='<div class="page"><h1>칸반을 열지 못했어요</h1><p class="lead">잠시 뒤 다시 연결할게요.</p><a class="btn" href="#/">메인으로</a></div>';
+  }
 }
+
 const pinged={};
 async function ping(){
   for(const d of document.querySelectorAll('[data-ping]')){
@@ -362,9 +692,29 @@ async function ping(){
 setInterval(()=>{for(const k in pinged)delete pinged[k]},60000);
 
 // ---------- 이벤트 ----------
-window.addEventListener('hashchange',()=>{closeDrawer();showAllDone=false;window.scrollTo(0,0);load(true)});
+document.addEventListener('toggle',e=>{
+  if(!e.target.matches?.('.ticket-group')||!e.target.isConnected)return;
+  const state=ticketState.get(cache.cur.dir);
+  if(!state || !$('#toggle-groups'))return;
+  state.open.set(state.mine+'|'+e.target.dataset.group,e.target.open);
+  $('#toggle-groups').textContent=$('.ticket-group:not([open])')?'모두 펼치기':'모두 접기';
+},true);
+window.addEventListener('hashchange',()=>{$('#editor').close();closeDrawer();expanded.clear();showAllDone=false;window.scrollTo(0,0);load(true)});
 document.addEventListener('click',async e=>{
+  if(e.target.id==='toggle-groups'){
+    const open=!!$('.ticket-group:not([open])');
+    document.querySelectorAll('.ticket-group').forEach(g=>g.open=open);
+    return;
+  }
   if(e.target.closest('[data-close]')||e.target.id==='shade')return closeDrawer();
+  const more=e.target.closest('[data-expand]');
+  if(more){
+    const key=more.dataset.expand;
+    if(expanded.has(key))expanded.delete(key);else expanded.add(key);
+    $('#app').innerHTML=home(cache.list);
+    document.querySelector('[data-expand="'+key+'"]').focus({preventScroll:true});
+    return;
+  }
   const tab=e.target.closest('[data-tab]');if(tab){const r=route();location.hash=`#/agent/${r.dir}?tab=${tab.dataset.tab}`;return}
   if(e.target.closest('[data-more]')){showAllDone=true;return load(true)}
   if(e.target.closest('[data-review-complete]'))return saveReview({action:'complete'});
@@ -372,11 +722,18 @@ document.addEventListener('click',async e=>{
   const o=e.target.closest('.task,[data-open]');if(o&&!moved&&!o.classList.contains('agg-task')){const id=o.dataset.id||o.dataset.open;if(id)openDrawer(id)}
 });
 document.addEventListener('change',e=>{
+  if(e.target.id==='only-mine'){
+    ticketState.get(cache.cur.dir).mine=e.target.checked;
+    $('#app').innerHTML=home(cache.list);
+    $('#only-mine').focus({preventScroll:true});
+    return;
+  }
+  if(e.target.id==='choose-project'){location.hash=homeLink(e.target.value);return}
   if(!e.target.matches('#board-assignee,#board-project'))return;
   const r=route(),assignee=e.target.id==='board-assignee'?e.target.value:r.assignee,project=e.target.id==='board-project'?e.target.value:r.project;
   location.hash=`#/board?assignee=${encodeURIComponent(assignee)}&project=${encodeURIComponent(project)}`;
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();if(e.key==='Enter'&&e.target.classList?.contains('task'))openDrawer(e.target.dataset.id)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#editor').open)closeDrawer();if(e.key==='Enter'&&e.target.classList?.contains('task'))openDrawer(e.target.dataset.id)});
 document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.task');if(!c||c.draggable!==true&&c.getAttribute('draggable')!=='true')return;moved=true;dragging=c.dataset.id;dragFrom=c.closest('.list').dataset.col;c.classList.add('dragging')});
 document.addEventListener('dragend',e=>{e.target.closest?.('.task')?.classList.remove('dragging');document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));dragging=null;setTimeout(()=>moved=false,50)});
 document.addEventListener('dragover',e=>{const l=e.target.closest?.('.list');if(!l||!dragging)return;if(dragging[0]==='C'&&l.dataset.col!=='done')return;
@@ -392,7 +749,7 @@ document.addEventListener('drop',async e=>{const l=e.target.closest?.('.list');i
     const merged=original.map(key=>visible.has(key)?order[i++]:key);
     order=merged.concat(order.slice(i));
   }
-  try{const res=await fetch(`/api/agents/${encodeURIComponent(r.dir)}/move`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,to:col,order})});if(!res.ok)throw 0;toast(`${STAGES.find(s=>s[0]===col)[1]} 칸으로 옮겼어요`)}catch{toast('옮기지 못했어요')}
+  try{const res=await fetch(`/api/agents/${encodeURIComponent(r.dir)}/move`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,to:col,order,version:cache.cur.tasks.tasks.find(x=>x.id===id)?.version})});if(!res.ok)throw 0;toast(`${STAGES.find(s=>s[0]===col)[1]} 칸으로 옮겼어요`)}catch{toast('옮기지 못했어요')}
   load(true)});
 load();setInterval(()=>load(),5000);
 </script>
