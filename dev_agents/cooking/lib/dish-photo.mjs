@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { soupPreset, soupPhoto } from './soup-photo.mjs';
 
 // Shared by the main photo brief and the server's square dish generator.
 export const dishReference = fileURLToPath(new URL('../mobile/assets/home/egg-rice.jpg',import.meta.url));
@@ -10,10 +11,12 @@ export const dishStyle = [
   'No text, logos, people or distracting props.'
 ].join(' ');
 
-export function dishPhotoSpec(name, {course, appearance} = {}) {
+export function dishPhotoSpec(name, {course, appearance, matchByName = true} = {}) {
   if (typeof name !== 'string' || !name.trim() || name.length > 120) throw Error('invalid_request');
   if (course !== undefined && !['반찬','국','한끼'].includes(course)) throw Error('invalid_request');
   if (appearance !== undefined && (typeof appearance !== 'string' || appearance.length > 400)) throw Error('invalid_request');
+
+  if (matchByName && !appearance?.trim() && soupPreset(name)) return soupPhoto(name,{square:true});
 
   const prompt = [
     'Create one square editorial photograph of a finished Korean home-cooked dish.',
@@ -32,6 +35,10 @@ export const homeTemplate = `Create a portrait food photograph of {{dish}} for a
 Use the second reference only for appetizing textures and the direction of the daylight. Do not copy the chicken or sauce. Serve only the requested dish. Preserve the ingredients and cooking method.
 Keep the entire vessel, its rim and the food inside the frame. Show a narrow continuous strip of tabletop beyond both the left and right edges. Fill the vessel generously and show the main ingredient large enough for its texture to be clear on a small phone screen. Never crop either side of the vessel. Use a 3:4 portrait composition, ideally 1200 by 1600 pixels or larger. Center the food slightly above the middle. Leave the top and bottom clear for interface elements. No text, logos, hands, decorations or extra dishes.`;
 export function homePhotoBrief(dish, appearance) {
+  if (!appearance?.trim() && soupPreset(dish)) {
+    const {reference,prompt} = soupPhoto(dish);
+    return {references:[reference],prompt};
+  }
   const fields={dish,appearance,style:dishStyle};
   return {prompt:homeTemplate.replace(/{{(dish|appearance|style)}}/g,(_,key)=>fields[key]),references:[dishReference,chickenReference]};
 }
