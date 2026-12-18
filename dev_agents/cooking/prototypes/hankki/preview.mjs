@@ -108,15 +108,22 @@ createServer(async(req,res)=>{
     res.end(body);
   };
   try{
-    const path=new URL(req.url,'http://127.0.0.1').pathname;
+    const url=new URL(req.url,'http://127.0.0.1'),path=url.pathname;
     if(path==='/api/config')return send(200,'{"sharing":false}','application/json');
     if(!['GET','HEAD'].includes(req.method)||path.startsWith('/api/'))return send(404);
+    if(['/family/','/family/looks.js','/family/looks.css'].includes(path)){
+      const file=path==='/family/'?'index.html':path.slice('/family/'.length);
+      return send(200,await readFile(new URL('../family/'+file,import.meta.url)),mime[extname(file)]);
+    }
     if(path==='/')return send(200,phone,mime['.html']);
     const file=resolve(mobile,'.'+decodeURIComponent(path));
     const type=mime[extname(file)];
     if(!file.startsWith(resolve(mobile)+sep)||!type)return send(404);
     if(path==='/index.html'){
-      const html=await readFile(file,'utf8');
+      let html=await readFile(file,'utf8');
+      if(['a','b','c','d'].includes(url.searchParams.get('look'))){
+        html=html.replace('</head>','<link rel="stylesheet" href="/family/looks.css"><script src="/family/looks.js" defer></script></head>');
+      }
       return send(200,html.replace('<head>',`<head><script>(${seedPreview})(${JSON.stringify(examplePhoto)});</script>`),type);
     }
     if(path==='/weekend-recipes.js'){

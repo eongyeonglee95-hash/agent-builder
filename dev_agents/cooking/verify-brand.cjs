@@ -46,6 +46,12 @@ async function verifyHeader(p){
       assert.equal(info.top,0);
       assert.equal(info.height,tab==='home'?78:height<500?46:60);
       if(height>=500)assert(info.aligned,tab+' footer offset at '+width);
+      if(tab==='family'){
+        await expect(header).toHaveCSS('background-color','rgb(243, 244, 251)');
+        await expect(header.locator('.brand-words')).toHaveCSS('font-weight','600');
+        await expect(header.locator('.brand-words')).toHaveCSS('font-size','16px');
+        continue;
+      }
       const pixels=await header.locator('.brand').screenshot({animations:'disabled'});
       if(tab==='home')continue; // The photo header has a white wordmark.
       if(!reference)reference=pixels;

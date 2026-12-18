@@ -1,4 +1,17 @@
-# 우리집 한끼 · 지인 3~5가구 무료 테스트
+# 우리집 한끼 · 베타 사용자용 MVP
+
+<a id="linear"></a>
+## [베타 사용자용 MVP 개발](https://linear.app/eongyeonglee/issue/EON-5/베타-사용자용-mvp-개발)
+
+휴대폰에서 재료 등록부터 메뉴 선택, 식사 기록까지 이어진다. 다시 열면 우리 집 재료와 기록만 보인다.
+
+1. [냉장고 재료·소비기한 관리](https://linear.app/eongyeonglee/issue/EON-3/냉장고-재료소비기한-관리)
+2. [오늘 한끼 추천](https://linear.app/eongyeonglee/issue/EON-4/오늘-한끼-추천)
+3. [한 줄 식사 기록·취향 반영](https://linear.app/eongyeonglee/issue/EON-2/한-줄-식사-기록취향-반영)
+
+[Linear 프로젝트](https://linear.app/eongyeonglee/project/우리집-한끼-9f49bb4d28d2)에는 개발할 기능만 적는다. 아래 일정과 집계 기준은 운영자가 참고한다. 기존 칸반과 Linear는 자동으로 동기화되지 않는다.
+
+## 지인 3~5가구 무료 테스트
 
 **2026년 12월 17일 목요일 → 12월 30일 수요일**　[칸반 D-14](http://127.0.0.1:4176/#/agent/cooking?tab=tasks&open=D-14) · [한눈에 보는 일정](../reviews/D-14/2026-12-17-plan/schedule.png)
 

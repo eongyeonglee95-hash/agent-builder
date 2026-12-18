@@ -60,6 +60,7 @@ function saveButton(m){
   return `<button class="bookmark" data-act="save" data-id="${m.id}" aria-pressed="${saved}" aria-label="${m.name} ${saved?'저장 취소':'저장'}">${icon('save',20)}${saved?'저장됨':'저장'}</button>`
 }
 function photo(m,showSource=true){
+  if(!m.file&&!trialPhotos.has(m.id))return '<span class="photo">완성 사진 준비 중</span>'
   const src=trialPhotos.get(m.id)||'assets/'+m.file+'.jpg'
   return `<span class="photo ${trialPhotos.has(m.id)?'trial':m.id}"><img src="${src}"  alt="${m.name}" draggable="false">${showSource?`<small>${m.source&&!trialPhotos.has(m.id)?'식품의약품안전처':'AI 예시'}</small>`:''}</span>`
 }

@@ -1,7 +1,7 @@
 // Only catalogue artwork and the generated thumbnail cache belong here.
 // This module deliberately has no connection to the household's recipe / meal store.
 import {createHash} from 'node:crypto';
-import {readFileSync,readdirSync} from 'node:fs';
+import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {createContext,runInContext} from 'node:vm';
 import {join} from 'node:path';
 
@@ -13,7 +13,7 @@ const ingredientNames={
 };
 const extraNames={'soy-chicken':'간장 닭조림','sprout-rice':'콩나물밥','egg-rice':'달걀볶음밥',
   'kimchi-cabbage':'김치양배추볶음','soy-tofu':'간장두부조림','seaweed-soup':'소고기미역국',
-  'doenjang-soup':'된장국','grilled-mackerel':'고등어구이','chicken-rice':'닭고기볶음밥','tofu-stew':'된장두부찌개'};
+  'doenjang-soup':'된장국','grilled-mackerel':'고등어구이','chicken-rice':'닭고기볶음밥'};
 
 function catalogue(site) {
   // Execute the same bundled data and selectors as the mobile page, in an isolated window.
@@ -39,7 +39,10 @@ function catalogue(site) {
   }
   for(const r of recipes){
     const name=r.dish||r.title,thumb=F.thumbnail(r,r.photo);
-    if(!r.sample&&(!r.public||r.everyday))add(F.homeSource(w.TableRecommendations.dishKey(r),name,thumb,r.id),name,'오늘 한끼',r);
+    if(!r.sample&&(!r.public||r.everyday)){
+      const cover=F.homeSource(w.TableRecommendations.dishKey(r),name,thumb,r.id);
+      add(cover||F.homeCandidate(name,thumb),name,cover?'오늘 한끼':'홈 후보',r);
+    }
     add(thumb,name,'레시피',r);
     if(r.public||!thumb)add(F.preset('dish',name),name,'레시피',r);
     add(r.photo,name,null,r);
@@ -49,6 +52,7 @@ function catalogue(site) {
   for(const [file,name] of Object.entries(ingredientNames))add('assets/market/'+file+'.jpg',name,'식재료');
   // Include archived food files even if they aren't currently chosen by the app.
   for(const dir of ['','home/','home/recipes/','market/','tableware/']){
+    if(dir==='home/recipes/'&&!existsSync(join(site,'assets',dir)))continue;
     for(const file of readdirSync(join(site,'assets',dir))){
       if(!/\.(?:jpg|png|webp)$/.test(file))continue;
       if(!dir&&/^(icon-|spices-|family\.|moon-|peony\.)/.test(file))continue;

@@ -25,7 +25,7 @@ const second = new Thumbnails(env,dir,provider);
 try {
   assert.equal(await first.resolve('ingredient',' 계란 '),'assets/market/eggs.jpg');
   assert.equal(await first.resolve('dish','달걀 볶음밥'),'assets/tableware/egg-rice.jpg');
-  assert.equal(await first.resolve('dish','된장 두부찌개',false),'assets/tableware/tofu-stew.jpg');
+  assert.equal(await first.resolve('dish','된장 두부찌개',false),null);
   assert.equal(await first.resolve('dish','고등어구이',false),'assets/tableware/grilled-mackerel.jpg');
   assert.deepEqual(['간장 두부조림','고등어구이','김치양배추볶음'].map(photos.tableSurface),['apricot','sage','sky']);
   assert.equal(photos.tableSurface('달걀 볶음밥'),photos.tableSurface('계란볶음밥'));
@@ -63,9 +63,9 @@ try {
   assert.equal(sent.body.get('output_format'),'webp');
   const image = sent.body.get('image');
   assert.equal(image.type,'image/jpeg');
-  assert.equal(image.name,'egg-rice.jpg');
+  assert.equal(image.name,'chicken-reference.jpg');
   assert.deepEqual(Buffer.from(await image.arrayBuffer()),await readFile(spec.reference));
-  assert.equal(dishReference,fileURLToPath(new URL('./mobile/assets/home/egg-rice.jpg',import.meta.url)));
+  assert.equal(dishReference,fileURLToPath(new URL('./docs/home-photos/chicken-reference.jpg',import.meta.url)));
   for (const course of ['국','반찬','한끼',undefined]) {
     const auto = dishPhotoSpec('새 요리',{course});
     assert.equal(auto.reference,dishReference);
@@ -76,12 +76,16 @@ try {
   ],{encoding:'utf8'}));
   const main = brief('--main');
   assert.deepEqual(brief(),main);
-  assert.deepEqual(main.referenced_image_paths,[dishReference,
-    fileURLToPath(new URL('./docs/home-photos/chicken-reference.jpg',import.meta.url))]);
+  assert.deepEqual(main.referenced_image_paths,[dishReference]);
   assert.ok(main.prompt.includes(dishStyle));
-  assert.match(main.prompt,/entire rim/);
-  assert.doesNotMatch(main.prompt,/dark wood|dark earthenware|\{\{/);
-  assert.match(brief('--legacy').referenced_image_paths[0],/beef-pot-rice\.webp$/);
+  assert.match(main.prompt,/whole plate or bowl and let it fill nearly the full width/);
+  for (const prompt of [main.prompt, sent.body.get('prompt')]) {
+    assert.match(prompt,/Keep the entire vessel, including its rim and any handles, and all food inside the frame/);
+    assert.match(prompt,/narrow strip of visible tabletop on both sides/);
+    assert.doesNotMatch(prompt,/rim may extend|food itself fill nearly the full width/i);
+  }
+  assert.doesNotMatch(main.prompt,/second reference|egg-rice|\{\{/);
+  assert.deepEqual(brief('--legacy').referenced_image_paths,[dishReference]);
   console.log('PASS presets, review lookup, shared concurrent generation, persistent reuse, kind isolation, failure and persisted daily budget');
 } finally {
   first.database?.close();second.database?.close();await rm(dir,{recursive:true,force:true});

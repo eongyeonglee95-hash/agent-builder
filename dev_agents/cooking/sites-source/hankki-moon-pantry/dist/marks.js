@@ -29,7 +29,7 @@ export const icon = name => `<svg aria-hidden="true" class="icon" viewBox="0 0 2
 export const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const btn = (action,content,cls='',attrs='') => `<button type="button" data-act="${esc(action)}" class="${cls}" ${attrs}>${content}</button>`;
 export const only = (act,glyph,label,cls='',attrs='')=>btn(act,icon(glyph),'icon-btn '+cls,`aria-label="${esc(label)}" title="${esc(label)}" ${attrs}`);
-export const art = r=>`<img class="dish-photo" src="assets/food/${r.photo}.jpg" alt="${esc(r.name)}" draggable="false">`;
+export const art = r=>!r.photo?'<span class="dish-photo" aria-hidden="true"></span>':`<img class="dish-photo" src="assets/food/${r.photo}.jpg" alt="${esc(r.name)}" draggable="false">`;
 export const jar = (name,cls='')=>{
   const value=String(name),count=value.replace(/\s/g,'').length;
   const chunks=value.trim().split(/\s+/);

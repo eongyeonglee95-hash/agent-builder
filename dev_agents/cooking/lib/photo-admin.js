@@ -7,7 +7,7 @@ const make=(tag,text,cls)=>{
   return el;
 };
 const states={pending:'미검수',liked:'좋아요',excluded:'제외됨'};
-const areas=['전체','오늘 한끼','레시피','식재료','서버 생성','보관'];
+const areas=['전체','오늘 한끼','홈 후보','레시피','식재료','서버 생성','보관'];
 let all=[],shown=[],area='전체',current,action,targets=[],timer,working=false;
 const selected=new Set(),failed=new Set();
 const compact=s=>s.replace(/\s/g,'').toLowerCase();
@@ -284,7 +284,7 @@ function studio(undo=false){
     running?'닫아도 계속 만들어요. 완료 후 ‘새 후보’에서 확인하세요.':
     item.areas.includes('식재료')?'식재료 전체가 보이도록 한 장을 만들어요.':
     item.areas.includes('이전 생성')?'이름과 사진 종류를 확인해 주세요.':
-    '달걀볶음밥의 식기와 리넨, 닭구이의 옆빛과 질감을 참고해요. 그릇 양끝을 모두 담아요.';
+    '그릇 양끝까지 담고 식탁 여백을 줄여 음식이 크게 보이게 해요.';
   if(editing){
     const legacy=item.areas.includes('이전 생성');
     $('#unknown').hidden=!legacy;$('#subject').required=legacy;

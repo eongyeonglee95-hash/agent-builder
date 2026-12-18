@@ -1,0 +1,46 @@
+/* Local comparison only. Keep the chicken frame and the original photo proportions. */
+.lead-dish:has(.photo-frame.sample){background:#000}
+.lead-photo:has(.photo-frame.sample){mask-image:none}
+.photo-frame.sample{mask-image:linear-gradient(#000 72%,transparent 97%)}
+.photo-frame.sample::before{content:none}
+.lead-photo .photo-frame.sample img{
+  width:100cqw;top:min(46cqh,60cqw);transform:translate(-50%,-45%);
+  mask-image:none
+}
+.lead-photo:has(.photo-frame.sample)::after{
+  background:linear-gradient(#000b,#0005 52px,#0001 92px,transparent 130px)
+}
+@media(max-height:724px) {
+  .photo-frame.sample + .cover-source {top:calc(68px + env(safe-area-inset-top));right:10px}
+  .lead-photo .photo-frame.sample img{top:min(42cqh,60cqw)}
+}
+/* Scale only inside the measured margins of these three full-frame masters. */
+@media(min-height:761px){
+  .lead-photo .photo-frame.sample.whole img{width:110cqw}
+}
+@media(max-height:760px){
+  .photo-frame.sample.near + .cover-source{top:calc(var(--photo-height) * .653);right:9px}
+  .lead-photo .photo-frame.sample.near img{top:min(46cqh,60cqw);transform:translate(-50%,-44%)}
+}
+@media(max-height:760px) and (min-width:821px) {
+  .photo-frame.sample.near + .cover-source{top:calc(var(--photo-height) * .726)}
+}
+/* Low three-quarter angle. Keep the near rim above the title on short screens. */
+.lead-photo .photo-frame.sample.side img{top:min(45cqh,60cqw);transform:translate(-50%,-47%)}
+@media(max-height:760px) {
+  .lead-photo .photo-frame.sample.side img{top:min(44cqh,60cqw)}
+}
+@media(max-height:760px) and (min-width:821px) {
+  .lead-photo .photo-frame.sample.side img{top:47.8cqh}
+}
+/* Near edge of the round bowls stays visible below the front bite. */
+.lead-photo .photo-frame.sample.round img{top:min(49cqh,63.9cqw);transform:translate(-50%,-48%)}
+.photo-frame.sample.round{mask-image:linear-gradient(#000 74%,#000e 82%,transparent 98%)}
+@media(max-height:760px) {
+  .photo-frame.sample.round + .cover-source{top:calc(var(--photo-height) * .653);right:9px}
+  .lead-photo .photo-frame.sample.round img{top:min(44.7cqh,60cqw)}
+}
+@media(max-height:760px) and (min-width:821px) {
+  .photo-frame.sample.round + .cover-source{top:calc(var(--photo-height) * .726)}
+  .lead-photo .photo-frame.sample.round img{top:48.3cqh}
+}

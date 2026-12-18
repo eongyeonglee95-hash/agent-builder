@@ -1,0 +1,34 @@
+{
+  "project": "cooking",
+  "goal": "지인 3~5가구가 각자 저녁을 고르고 한 줄을 남긴다.",
+  "limit": 16,
+  "maxFailures": 3,
+  "leaseSeconds": 900,
+  "jobs": [
+    {
+      "id": "A-16", "role": "data", "title": "가족용 저장소와 테스트 기록 분리",
+      "writes": ["mobile/sync.js", "verify-pilot-storage.cjs"],
+      "check": "빈 상태, 재접속, 초기화 뒤에도 다른 집의 기록과 가족 API 요청이 없어야 한다."
+    },
+    {
+      "id": "A-17.test", "role": "ui", "title": "처음 쓰는 집의 테스트 준비",
+      "writes": ["verify-first-meal.cjs", "tests/first-meal"],
+      "check": "예시 재료를 넣고 메뉴를 고른 뒤 한 줄을 남기는 과정을 가상 자료로 재현한다."
+    },
+    {
+      "id": "A-17", "role": "ui", "title": "재료 등록부터 식사 기록까지 연결",
+      "after": ["A-16", "A-17.test"], "writes": ["mobile/app.js", "mobile/porcelain.css"],
+      "check": "두 브라우저에서 실제 흐름을 확인한다. 다시 열면 기록이 남고 제외한 재료는 다음 추천에 나오지 않는다."
+    },
+    {
+      "id": "D-16.test", "role": "data", "title": "다섯 가구의 검증 자료 준비",
+      "after": ["A-16"], "writes": ["tests/pilot-households", "verify-pilot-households.cjs"],
+      "check": "재고·제외 재료·어제 먹은 메뉴가 다른 다섯 가구를 만들고 결과를 독립적으로 대조한다."
+    },
+    {
+      "id": "D-16", "role": "human", "title": "실제 휴대폰과 초대 범위 확인",
+      "after": ["A-17", "D-16.test"], "writes": [],
+      "check": "지인용 주소의 분리와 실제 휴대폰 첫 사용을 확인한다. 초대는 운영자가 직접 진행한다."
+    }
+  ]
+}

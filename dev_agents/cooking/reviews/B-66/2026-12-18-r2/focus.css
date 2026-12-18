@@ -1,0 +1,15 @@
+/* TD-01 local framing proof. Use one continuous photograph behind the controls. */
+.lead-dish:has(.photo-frame.focus){background:#000}
+.lead-photo:has(.photo-frame.focus){mask-image:none}
+.photo-frame.focus{mask-image:linear-gradient(#000 67%,#000 70%,#000e 76%,#0008 83%,#0001 92%,transparent 96%)}
+.photo-frame.focus::before{content:none}
+.lead-photo .photo-frame.focus img{
+ width:min(var(--fit-width),var(--fit-height)); height:auto;
+ top:46%;mask-image:none; max-width:none;
+}
+.lead-photo:has(.photo-frame.focus)::after{background:linear-gradient(#000a 0, #0005 52px, #0001 90px, transparent 134px)}
+.photo-frame.focus+.cover-source{top:calc(66px + env(safe-area-inset-top));right:16px}
+@media(max-height:724px){
+ .lead-photo .photo-frame.focus img{top:42%;width:min(var(--fit-width),calc(var(--fit-height)*.82))}
+ .photo-frame.focus+.cover-source{top:calc(var(--photo-height) * .653);right:9px}
+}

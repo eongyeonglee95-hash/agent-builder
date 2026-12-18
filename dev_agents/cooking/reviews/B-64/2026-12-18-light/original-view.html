@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘 한끼 · 사진 비교</title>
+<style>
+@media(min-width:821px){main header{padding-block:12px}main .heading{padding-block:14px}main footer{margin-top:13px;padding-top:12px}}
+*{box-sizing:border-box}
+body{margin:0;background:#f8f8f7;color:#242322;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:-.025em}
+main{max-width:1290px;padding:0 clamp(16px,4vw,54px) 28px;margin:auto}
+header,.tools,nav,footer,.choices,.heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:18px 0;border-bottom:1px solid #dddcd9;font-size:14px}
+header span,figcaption,small,p,summary{color:#63615d}
+button,select,a{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;text-decoration:none}
+button,select{padding:7px 13px;border:1px solid #d9d7d3;border-radius:8px;background:transparent}
+button:hover,a:hover,summary:hover{color:#964026}
+button[aria-pressed=true]{background:#282521;color:#fff;border-color:#282521}
+nav{gap:4px}
+nav a{width:36px;line-height:36px;text-align:center;border-radius:50%;font-variant-numeric:tabular-nums}
+nav a:first-child{width:auto;border-radius:8px;padding-inline:12px;margin-right:5px}
+nav a[aria-current]{background:#2f2b28;color:white}
+nav a.marked:not([aria-current]){text-decoration:underline;text-underline-offset:5px}
+.heading{padding:20px 0 15px}
+h1{margin:0;line-height:1.28;font-size:clamp(23px,2.2vw,33px);font-weight:520;letter-spacing:-.05em}
+h1 b{font:italic 1.1em Georgia;color:#9a533e;margin-right:12px}
+p{font-size:14px;margin:5px 0 0}
+figure{margin:0;min-width:0}
+figcaption{font-size:13px;margin-bottom:7px;display:flex;justify-content:space-between;gap:5px}
+img{display:block;width:100%;height:auto;border-radius:5px}
+.tools,footer{font-size:14px}
+#gallery{display:grid;gap:clamp(10px,1.9vw,25px);align-items:start;justify-content:center;grid-template-columns:minmax(0,1.64fr) repeat(2,minmax(0,1fr));max-width:min(100%,calc((100svh - 304px) * var(--ratio) * 3.64 + 44px));margin:auto}
+#gallery.ref{grid-template-columns:repeat(2,minmax(0,1fr));max-width:min(100%,calc((100svh - 304px) * var(--ratio) * 2 + 22px))}
+#gallery.all{grid-template-columns:repeat(5,minmax(0,1fr));max-width:none;gap:16px}
+.all img{transition:transform .18s}
+.all a:hover img{transform:translateY(-3px)}
+figcaption em{font-style:normal;color:#934527}
+#original{display:block}
+#original p{line-height:1.65;margin-top:12px}
+#original small{display:block;font-size:12px;margin-top:7px}
+#original a{display:block}
+footer{margin-top:20px;border-top:1px solid #dddcd9;padding-top:14px;flex-wrap:wrap}
+.choices{gap:6px;justify-content:flex-start}
+footer>a{font-size:15px}
+#result{margin-left:auto}
+#status{min-height:20px;font-size:13px}
+#copy{background:white}
+#compare{display:none}
+#gallery.reference #original{display:none}
+[hidden]{display:none!important}
+@media(max-width:820px){
+#gallery,#gallery.ref{max-width:620px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#gallery.all{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+#gallery:not(.reference) .chicken{display:none}
+#compare{display:inline-block}
+.heading{flex-wrap:wrap;padding-block:16px}
+header{flex-wrap:wrap;padding-block:10px}
+nav{margin-left:auto}
+#original p{font-size:13px;line-height:1.5}
+.tools,footer{font-size:13px}
+.tools{width:100%;justify-content:flex-start}
+.tools select{margin-left:auto}
+#result{margin:0}
+#status{max-width:100%}
+figcaption{font-size:12px}
+}
+@media(max-width:500px){
+nav{justify-content:space-between;margin:0;width:100%}
+header{gap:7px}
+p{font-size:13px}
+.choices{flex:1}
+button,select{padding:8px 10px}
+#copy{order:3}
+#result{order:2;min-width:55%}
+footer>a{font-size:14px;white-space:nowrap}
+}
+@media(max-height:680px) and (min-width:821px){#gallery,#gallery.ref{max-width:760px} #gallery.all{max-width:none}}
+</style>
+<main>
+<header><span>우리집 한끼　/　사진 검수</span><nav aria-label="메뉴 선택"></nav></header>
+<div class="heading">
+<div><h1></h1><p id="note"></p></div>
+<div class="tools"><button id="compare">닭구이와 비교</button>
+<select id="width" aria-label="앱 캡처 크기">
+<option value="320">320 × 640</option><option value="390" selected>390 × 844</option>
+<option value="430">430 × 932</option><option value="1440">1440 × 738</option>
+</select></div></div>
+<section id="gallery" aria-label="사진 비교"></section>
+<footer>
+<div class="choices"><button>PASS</button><button>FAIL</button><button>보류</button></div>
+<a id="next"></a>
+<span id="result"></span><button id="copy">결과 복사</button>
+</footer>
+<p id="status" role="status"></p>
+</main>
+<script>
+const $=sel=>document.querySelector(sel);
+const menu=['간장 닭다리구이','간장두부조림','달걀볶음밥','소고기미역국','콩나물밥'];
+const notes=['대파와 닭 껍질에 닿는 빛을 봐 주세요. 접시 양끝은 원본부터 잘려 있어요.',
+'앞쪽 두부의 구운 면과 파 사이로 보이는 간장 양념의 윤기를 비교해 보세요.',
+'밥알과 달걀의 경계가 작은 화면에서도 보이는지 살펴보세요.',
+'그릇이 어두워지는 윗부분과 앞쪽 미역의 결을 비교해 보세요.',
+'솥 양옆의 손잡이와 오른쪽 위 양념 종지에 표시가 겹치는지 살펴보세요.'];
+const root=location.protocol==='file:'?'../../':'/review-assets/cooking/';
+const dir=root+'B-64/2026-12-18-light/';
+const fileKey='hankki-B64-light-1';
+let votes={},n='all',compare=false;
+try{votes=JSON.parse(localStorage.getItem(fileKey)||'{}')||{}}catch{}
+const choices=Array.from(document.querySelectorAll('.choices button'));
+const saved=i=>choices.some(b=>b.textContent===votes[i])?votes[i]:'';
+function state(){
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('marked',!!saved(a.hash.slice(1))));
+  choices.forEach(b=>b.setAttribute('aria-pressed',String(saved(n)===b.textContent)));
+  $('#result').textContent=[1,2,3,4].filter(saved).length+' / 4 선택';
+  $('#status').textContent='선택은 이 브라우저에만 남아요. 결과를 복사해 대화에 붙여 넣으면 돼요.';
+}
+function render(){
+  n=/^#[0-4]$/.test(location.hash)?Number(location.hash.slice(1)):'all';
+  const all=n==='all',w=$('#width').value,pc=w==='1440';
+  const label=i=>i?'0'+i:'기준';
+  $('nav').innerHTML=['all',0,1,2,3,4].map(i=>'<a href="#'+i+'" '+(i===n?'aria-current="page"':'')+' aria-label="'+(menu[i]||'한눈에')+'">'+(i==='all'?'한눈에':label(i))+'</a>').join('');
+  $('h1').innerHTML=all?'오늘 한끼 사진 비교':'<b>'+label(n)+'</b>'+menu[n];
+  $('#note').textContent=(all?'닭구이는 기존 홈 사진이에요. 나머지는 목록용 사진을 넣어 본 시안이에요.':n?'목록용 사진을 홈에 넣어 본 시안이에요.':'기존 홈 사진이에요. 빛과 질감만 참고해요.')+(pc?' PC는 중앙 앱 영역만 표시해요.':'');
+  const gallery=$('#gallery');
+  gallery.className=all?'all':n===0?'ref':compare?'reference':'';
+  gallery.style.setProperty('--ratio',({320:.5,390:.462,430:.461,1440:.65})[w]);
+  const shot=i=>dir+i+'-'+w+'.png';
+  const frame=(i,title,css='')=>'<figure class="'+css+'"><figcaption>'+title+'</figcaption><a target="_blank" rel="noopener" href="'+shot(i)+'"><img src="'+shot(i)+'" alt="'+menu[i]+' 홈 캡처"></a></figure>';
+  if(all)gallery.innerHTML=menu.map((name,i)=>'<a href="#'+i+'"><figure><figcaption><span>'+label(i)+'　'+name+'</span><em>'+saved(i)+'</em></figcaption><img src="'+shot(i)+'" alt="'+name+' 비교 열기"></figure></a>').join('');
+  else gallery.innerHTML='<figure id="original"><div><figcaption>앱 원본 <span>'+(n?'720 × 720':'286 × 512')+'</span></figcaption><a href="'+dir+n+'.jpg" target="_blank" rel="noopener"><img src="'+dir+n+'.jpg" alt="'+menu[n]+' 원본"></a></div><div><p>'+notes[n]+'</p><small>사진을 누르면 크게 열려요.</small></div></figure>'+frame(n,'오늘 한끼 · '+(pc?'PC':w+'px'))+(n?frame(0,'기준 · 간장 닭다리구이','chicken'):'');
+  $('#compare').hidden=all||!n;
+  $('#compare').textContent=compare?'원본과 비교':'닭구이와 비교';
+  $('.choices').hidden=all||!n;
+  $('#next').textContent=all||!n?'첫 사진 보기 →':n===4?'한눈에 보기 →':'다음 사진 →';
+  $('#next').href='#'+(all?1:n===4?'all':n+1);
+  state();
+}
+choices.forEach(b=>b.onclick=()=>{
+  if(saved(n)===b.textContent)delete votes[n];else votes[n]=b.textContent;
+  state();
+  try{localStorage.setItem(fileKey,JSON.stringify(votes))}catch{$('#status').textContent='현재 창에서만 유지돼요. 닫기 전에 결과를 복사해 주세요.'}
+});
+$('#copy').onclick=async()=>{
+ const text='오늘 한끼 B-64 · '+[1,2,3,4].map(i=>i+' '+menu[i]+' '+(saved(i)||'미선택')).join(' / ');
+ try{await navigator.clipboard.writeText(text);$('#status').textContent='복사했어요. '+text}
+ catch{$('#status').textContent=text}
+};
+$('#compare').onclick=()=>{compare=!compare;render()};
+$('#width').onchange=render;
+window.onhashchange=()=>{compare=false;render();scrollTo(0,0)};
+render();
+</script>
+</html>

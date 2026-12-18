@@ -14,17 +14,17 @@ const directory=mkdtempSync(join(tmpdir(),'photo-check-'));
 const admin=randomBytes(24).toString('hex'),family=randomBytes(24).toString('hex');
 const generated=createHash('sha256').update('dish/소갈비찜').digest('hex');
 const thumb='api/thumbnails/'+generated+'.webp';
-const file='assets/home/recipes/house-beef-galbijjim.webp';
-const src=readFileSync(join('mobile',file));
+const file='assets/home/chicken.jpg';
+const src=Buffer.from('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA','base64');
 const mock=join(directory,'mock.mjs');
 writeFileSync(mock,`
 import {readFileSync,appendFileSync} from 'node:fs';
 globalThis.fetch=async(url,{body})=>{
-  if(!url.endsWith('/images/edits')||body.getAll('image[]').map(f=>f.name).join(',')!=='egg-rice.jpg,chicken-reference.jpg'
+  if(!url.endsWith('/images/edits')||body.getAll('image[]').map(f=>f.name).join(',')!=='chicken-reference.jpg'
     ||body.get('n')!=='1'||body.get('size')!=='1152x1536'||body.get('quality')!=='high')throw Error('unexpected');
   appendFileSync(process.env.DATA_DIR+'/requests',JSON.stringify(body.get('prompt'))+'\\n');
   await new Promise(r=>setTimeout(r,350));
-  return Response.json({data:[{b64_json:readFileSync('mobile/${file}').toString('base64')}]});
+  return Response.json({data:[{b64_json:'${src.toString('base64')}'}]});
 };`);
 const db=new DatabaseSync(join(directory,'food-photos.sqlite'));
 db.exec('CREATE TABLE photos (id TEXT PRIMARY KEY, image BLOB NOT NULL)');
@@ -67,21 +67,21 @@ async function review(){
   assert.equal((await a.request.post(post,{headers:{Origin:'https://example.com'},data:{}})).status(),405);
   const items=await photo(a),generatedItem=items.find(i=>i.src===thumb),dish=items.find(i=>i.src===file);
   assert.equal(items.length,new Set(items.map(i=>i.src)).size);
-  assert.equal(items.find(i=>i.src==='assets/tableware/sprout-rice.jpg').recipes.length,8);
-  assert.equal(items.filter(i=>i.areas.includes('오늘 한끼')).length,159);
+  assert.equal(items.find(i=>i.src==='assets/tableware/sprout-rice.jpg').recipes.length,9);
+  assert.equal(items.filter(i=>i.areas.includes('오늘 한끼')).length,1);
   assert.equal(items.filter(i=>i.source==='외부').length,400);
   assert.ok(generatedItem&&dish);
   assert.deepEqual(await (await user.request.get(base+'/'+thumb)).body(),src);
   await user.clock.setFixedTime(new Date('2026-12-19T17:30:00+09:00'));
   await user.addInitScript(()=>{
     const family={example:true,members:[{kind:'adult',name:'나'}],maxMinutes:120};
-    const pantry={ingredients:['소갈비','무','당근','표고버섯','대파'].map(name=>({name,useBy:'2026-12-20'})),staples:[]};
+    const pantry={ingredients:['닭다리살','대파','양파','간장','설탕','물','참기름'].map(name=>({name,useBy:'2026-12-20'})),staples:[]};
     localStorage.setItem('today-table-mobile-v1',JSON.stringify({version:1,recipes:[],entries:[],saved:[],selections:[],active:null,draft:{},feedback:{},family,pantry,shopping:[]}));
   });
   await user.goto(base+'/#home');
   const cover=user.locator('.lead-photo img');
   await expect(cover).toHaveAttribute('src',file);
-  await a.fill('#search','house-beef-galbijjim');await a.click('.view');await a.click('#like');
+  await a.fill('#search','house-grilled-chicken');await a.click('.view');await a.click('#like');
   await expect(a.locator('.flag')).toHaveText('좋아요');
   await expect(cover).toHaveAttribute('src',file);
   const set=(photos,status,reason='')=>a.request.post(post,{data:{photos:photos.map(({id,revision})=>({id,revision})),status,reason}});
@@ -93,7 +93,7 @@ async function review(){
   await expect(a.locator('.flag')).toHaveText('제외됨');
   await expect(cover).toHaveCount(0);
   await expect(user.locator('.waiting-photo')).toBeVisible();
-  await expect(user.locator('.lead-dish h2')).toContainText('소갈비찜');
+  await expect(user.locator('.lead-dish h2')).toContainText('간장 닭다리구이');
   assert.deepEqual(await (await user.request.get(base+'/api/photo-exclusions')).json(),[file]);
   assert.equal((await set([generatedItem],'excluded','품질 저하')).status(),200);
   assert.equal((await user.request.get(base+'/'+thumb)).status(),404);
@@ -137,6 +137,7 @@ async function review(){
   assert.equal((await set([restored],'pending')).status(),200);
   await expect(cover).toHaveAttribute('src',file);
   const noodle=items.find(i=>i.recipes.some(r=>r.id==='fsk-305'));
+  assert(noodle.areas.includes('홈 후보'));
   assert.equal((await set([noodle],'excluded','메뉴 불일치')).status(),200);
   await a.goto(base+'/admin/photos?photo='+noodle.id);
   await a.click('#redo');await a.fill('#correction','닭고기 결');await a.click('#generate');
@@ -149,9 +150,14 @@ async function review(){
   const requests=readFileSync(join(directory,'requests'),'utf8').trim().split('\n');
   assert.equal(requests.length,2);
   assert.match(requests[0],/윤기 줄이기/);
+  for(const prompt of requests){
+    assert.match(prompt,/Keep the entire vessel, including its rim and any handles, and all food inside the frame/);
+    assert.match(prompt,/narrow strip of visible tabletop on both sides/);
+    assert.match(prompt,/whole plate or bowl and let it fill nearly the full width/);
+  }
   for(const word of ['닭갈비볶음면','닭가슴살','삶은 라면','메뉴 불일치','닭고기 결'])assert.ok(requests[1].includes(word));
   await a.goto(base+'/admin/photos');await a.waitForSelector('#library');
-  await a.selectOption('#status','');await a.fill('#search','소갈비찜');
+  await a.selectOption('#status','');await a.fill('#search','닭');
   for(const box of (await a.locator('.tile input').all()).slice(0,2))await box.check();
   await a.click('#bulk-action');await a.click('#submit');await expect(a.locator('.excluded')).toHaveCount(2);
   await a.click('#out');await expect(a.locator('#login')).toBeVisible();

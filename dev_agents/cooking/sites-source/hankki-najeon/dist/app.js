@@ -48,7 +48,7 @@ const jars='소금 설탕 간장 참기름 고추장 된장 후추 식초 맛술
 const meals=[
   ['콩나물밥','sprout-rice-thumb','콩나물 쌀 대파 간장 참기름','쌀 위에 콩나물을 올려 밥을 짓고 대파를 다져 넣은 양념간장을 곁들여요.'],
   ['간장 닭다리구이','chicken','닭다리살 대파 간장 설탕 후추 맛술','닭다리살을 노릇하게 구운 뒤 간장과 맛술로 만든 양념을 입혀 속까지 익혀요.'],
-  ['배추 된장국','cabbage-soup','배추 버섯 대파 두부 된장','된장을 푼 국물에 배추와 버섯을 넣고 끓여요. 두부와 대파를 넣어 마무리해요.'],
+  ['배추 된장국',null,'배추 버섯 대파 두부 된장','된장을 푼 국물에 배추와 버섯을 넣고 끓여요. 두부와 대파를 넣어 마무리해요.'],
   ['간장두부조림','soy-tofu','두부 대파 간장 참기름 설탕','물기를 뺀 두부를 앞뒤로 지진 뒤 간장과 대파를 넣고 자작하게 졸여요.'],
   ['달걀볶음밥','egg-rice','달걀 대파 쌀 소금 간장','대파를 볶아 향을 낸 팬에 달걀을 풀어 익히고 밥을 넣어 고슬고슬하게 볶아요.']
 ];
@@ -196,7 +196,7 @@ function find(){
     name,pic,idea,matched:items.filter(i=>ingredients.split(' ').includes(i.name)).map(i=>i.name)
   })).filter(r=>r.matched.length).sort((a,b)=>b.matched.length-a.matched.length);
   dialog('이 재료로 만드는 요리','<div class="results recipes">'+(recipes.length?recipes.map(({name,pic,idea,matched})=>
-    '<details><summary><img alt="" src="assets/meals/'+pic+'.jpg"><span><b>'+name+'</b><small>'+matched.join(' · ')+'</small></span></summary><p>'+idea+'</p></details>').join('')+'<p class="credit">예시 메뉴 5종 중 재료가 겹치는 요리예요. 사진은 AI 예시예요.</p>':
+    '<details><summary>'+(pic?'<img alt="" src="assets/meals/'+pic+'.jpg">':'<span aria-hidden="true"></span>')+'<span><b>'+name+'</b><small>'+matched.join(' · ')+'</small></span></summary><p>'+idea+'</p></details>').join('')+'<p class="credit">예시 메뉴 5종 중 재료가 겹치는 요리예요. 사진은 AI 예시예요.</p>':
     '<p class="message">고른 재료를 쓰는 예시 요리가 없어요.</p><button class="find" data-act="all-meals">전체 재료로 다시 찾기</button>')+'</div>');
 }
 function pageList(key,slot){

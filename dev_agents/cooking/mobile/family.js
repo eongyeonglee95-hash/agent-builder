@@ -1,10 +1,27 @@
 /* Conservative ingredient flags, never an allergy safety certification. */
 (function(root){
   const ALLERGENS=['대두','밀','우유','달걀','땅콩','호두','잣','기타 견과류','참깨','새우','게','생선','조개류','오징어','메밀','복숭아','토마토','돼지고기','닭고기','쇠고기','아황산류'];
+  const AVATARS={bob:'단발',glasses:'동그란 안경',curls:'곱슬머리',buns:'양갈래',grandma:'할머니',grandpa:'할아버지',knot:'올림머리',cap:'야구 모자'};
   const empty=()=>({members:[],maxMinutes:30,equipment:'전체',preferences:[],example:false});
   function normalize(input){
     if(!input || !Array.isArray(input.members))return empty();
-    return {members:input.members.filter(m=>m&&typeof m==='object'&&!Array.isArray(m)).slice(0,8).map((m,i)=>({id:typeof m.id==='string'?m.id:`member-${i}`,name:String(m.name||'가족').slice(0,24),kind:m.kind==='child'?'child':'adult',age:m.age===''||m.age==null?null:Math.max(0,Math.min(m.kind==='child'?17:100,Number(m.age)||0)),allergens:Array.isArray(m.allergens)?m.allergens.filter(a=>ALLERGENS.includes(a)):[],allergyStatus:['unknown','none','specified'].includes(m.allergyStatus)?m.allergyStatus:'unknown',note:String(m.note||'').slice(0,500)})),maxMinutes:[20,30,60,120].includes(Number(input.maxMinutes))?Number(input.maxMinutes):30,equipment:['전체','밥솥','냄비','팬'].includes(input.equipment)?input.equipment:'전체',preferences:Array.isArray(input.preferences)?input.preferences.filter(p=>['양념 따로','덜 달게','맵지 않게'].includes(p)):[],example:input.example===true};
+    const members=input.members.filter(m=>m&&typeof m==='object'&&!Array.isArray(m)).slice(0,8).map((m,i)=>({
+      id:typeof m.id==='string'?m.id:`member-${i}`,
+      ...(typeof m.avatar==='string'&&Object.hasOwn(AVATARS,m.avatar)?{avatar:m.avatar}:{}),
+      name:String(m.name||'가족').slice(0,24),
+      kind:m.kind==='child'?'child':'adult',
+      age:m.age===''||m.age==null?null:Math.max(0,Math.min(m.kind==='child'?17:100,Number(m.age)||0)),
+      allergens:Array.isArray(m.allergens)?m.allergens.filter(a=>ALLERGENS.includes(a)):[],
+      allergyStatus:['unknown','none','specified'].includes(m.allergyStatus)?m.allergyStatus:'unknown',
+      note:String(m.note||'').slice(0,500)
+    }));
+    return {
+      members,
+      maxMinutes:[20,30,60,120].includes(Number(input.maxMinutes))?Number(input.maxMinutes):30,
+      equipment:['전체','밥솥','냄비','팬'].includes(input.equipment)?input.equipment:'전체',
+      preferences:Array.isArray(input.preferences)?input.preferences.filter(p=>['양념 따로','덜 달게','맵지 않게'].includes(p)):[],
+      example:input.example===true
+    };
   }
   function signals(r){
     const contains=new Set(r.contains||[]),check=new Set(r.check||[]);
@@ -40,7 +57,7 @@
     if(r.sauceSeparate)result.push('양념장을 따로 곁들여요');
     return result.length?result:[r.external?'원문 조리법을 비교해 보세요':'재료와 만드는 방법을 살펴보세요'];
   }
-  const api={ALLERGENS,empty,normalize,signals,assess,reasons};
+  const api={ALLERGENS,AVATARS,empty,normalize,signals,assess,reasons};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.TableFamily=api;
 })(typeof window==='undefined'?null:window);

@@ -39,7 +39,7 @@
   const tableDishes=new Map(Object.entries({
     간장두부조림:['soy-tofu','apricot'], 고등어구이:['grilled-mackerel','sage'], 김치양배추볶음:['kimchi-cabbage','sky'],
     표고버섯쇠고기찜:['shiitake-beef','apricot'], 콩나물부추볶음:['sprout-chives','sage'],
-    된장국:['doenjang-soup','sage'], 된장두부찌개:['tofu-stew','sky'], 소고기미역국:['seaweed-soup','apricot'],
+    된장국:['doenjang-soup','sage'], 소고기미역국:['seaweed-soup','apricot'],
     달걀볶음밥:['egg-rice','sky'], 닭고기볶음밥:['chicken-rice','apricot'], 콩나물밥:['sprout-rice','sage']
   }));
   const tableKey=name=>key(name).replace(/^계란볶음밥$/,'달걀볶음밥').replace(/^배추된장국$/,'된장국');
@@ -60,41 +60,23 @@
     if (kind === 'ingredient') return ingredients.get(k) || '';
     return tableSample(name) || (k === '간장닭조림' ? 'assets/soy-chicken-thumb.jpg' : '');
   }
-  const examples = new Map([
-    ['간장닭다리구이','assets/home/chicken.jpg'], ['소고기버섯솥밥','assets/beef-pot-rice.webp'],
-    ['배추된장국','assets/home/cabbage-soup.jpg'], ['달걀볶음밥','assets/home/egg-rice.jpg']
-  ]);
   const localPublicPhotos = new Set(['fsk-37','fsk-137','fsk-873','fsk-216','fsk-329']);
   const hasLocalPhoto = id => localPublicPhotos.has(id);
   function thumbnail(r, photo) {
     if (r.public && hasLocalPhoto(r.id)) return 'assets/market/'+r.id+'.jpg';
     return r.sample || r.photo==='assets/soy-chicken.png' ? 'assets/soy-chicken-thumb.jpg' : photo;
   }
-  // Bounds of the main serving in the original photograph, as percentages.
-  // Key by file, not dish name. A new family photo must not inherit someone else's crop.
-  const bounds = new Map([
-    ['assets/beef-pot-rice.webp', [45,6,90,96]],
-    ['assets/home/cabbage-soup.jpg', [12,7,89,96]],
-    ['assets/home/egg-rice.jpg', [14,9,87,96]],
-    ['https://www.foodsafetykorea.go.kr/uploadimg/20230309/20230309031030_1678342230794.jpg', [15,45,75,86]]
-  ]);
-  // TD-01: different recipes with the same title can have different toppings.
-  // All these full-frame portraits were reviewed together. Keep framing keyed by file.
-  const homeRecipes = new Map([
-    'house-beef-galbijjim', 'house-yukgaejang', 'fsk-651', 'house-suyuk', 'house-kimchijjim',
-    'house-dakbokkeumtang', 'house-jjimdak', 'house-gamjatang', 'house-galbitang', 'house-jangjorim',
-    'house-pork-galbijjim', 'house-baeksuk', 'house-dakhanmari', 'house-bossam', 'soy-tofu-10000',
-    'seaweed-wtable', 'sprout-cooker', 'fsk-37', 'fsk-137', 'fsk-28',
-    'fsk-38', 'fsk-181', 'fsk-271', 'fsk-274', 'fsk-275',
-    'fsk-276', 'fsk-278', 'fsk-280', 'fsk-282', 'fsk-387',
-  ].map(id => [id, 'assets/home/recipes/' + id + '.webp']));
+  // TD-01 uses only curated originals or an explicitly published replacement.
+  // Listing photos are source IDs for review, never automatic covers.
+  const homeRecipes = new Map([['house-grilled-chicken','assets/home/chicken.jpg']]);
   const homeFiles = Array.from(homeRecipes.values());
-  for (const file of homeFiles) bounds.set(file, [1,12,98,80]);
-  // The cabbage leaves rise higher than the rim.
-  bounds.set(homeRecipes.get('house-bossam'), [1,10,98,80]);
-
+  function homeCandidate(dish, thumbnail) {
+    return tableSample(dish) || thumbnail || '';
+  }
   function homeSource(dishKey, dish, thumbnail, recipeId) {
-    return homeRecipes.get(recipeId) || examples.get(dishKey) || tableSample(dish) || thumbnail;
+    if (homeRecipes.has(recipeId)) return homeRecipes.get(recipeId);
+    const source = homeCandidate(dish,thumbnail);
+    return replacements.has(source) ? source : '';
   }
   function framePhoto(img) {
     const frame = img.parentElement;
@@ -105,7 +87,7 @@
       return;
     }
     const portrait=src.startsWith('api/photo-published/')&&img.naturalHeight>img.naturalWidth;
-    const [left,top,right,bottom] = bounds.get(src) || (portrait?[0,10,100,82]:[0,0,100,100]);
+    const [left,top,right,bottom] = portrait?[0,10,100,82]:[0,0,100,100];
     const style = frame.style;
     style.setProperty('--subject-x', (left + right) / 2 + '%');
     style.setProperty('--subject-y', (top + bottom) / 2 + '%');
@@ -114,7 +96,7 @@
     style.setProperty('--fit-height', 68 / ((bottom - top) / 100) * img.naturalWidth / img.naturalHeight + 'cqh');
     style.setProperty('--scene', 'url(' + JSON.stringify(src) + ')');
   }
-  const api = { key, preset, tableSample, tableSurface, hasLocalPhoto, thumbnail, homeSource, homeFiles, framePhoto, allowed, setExcluded, basket: market + 'basket.jpg' };
+  const api = { key, preset, tableSample, tableSurface, hasLocalPhoto, thumbnail, homeCandidate, homeSource, homeFiles, framePhoto, allowed, setExcluded, basket: market + 'basket.jpg' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.FoodPhotos = api;
 })(typeof window !== 'undefined' ? window : typeof self !== 'undefined' ? self : null);

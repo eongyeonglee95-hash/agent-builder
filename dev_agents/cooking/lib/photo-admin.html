@@ -61,7 +61,7 @@
       <label for="why">제외 사유</label>
       <select id="why"><option>품질 저하</option><option>그릇·음식 잘림</option><option>메뉴 불일치</option><option>식기·배경</option><option>빛·질감</option><option>기타</option></select>
       <label for="note">다음 사진에서 고칠 점</label>
-      <textarea id="note" maxlength="300" rows="3" placeholder="예) 그릇 양끝을 살리고 식탁을 더 밝게"></textarea>
+      <textarea id="note" maxlength="300" rows="3" placeholder="예) 그릇 전체가 보이도록 식탁 여백을 좁게"></textarea>
     </div>
     <p id="decision-error" role="alert"></p>
     <div class="actions"><button type="button" class="close">취소</button><button class="solid" id="submit"></button></div>
@@ -85,7 +85,7 @@
       <input id="subject" maxlength="120"><select id="kind" aria-label="사진 종류"><option value="dish">요리</option><option value="ingredient">식재료</option></select>
     </div>
     <label for="correction">다음 사진에서 고칠 점</label>
-    <textarea id="correction" rows="3" maxlength="300" placeholder="예) 그릇 양끝은 남기고, 구운 닭고기와 면이 선명하게 보이게 해 주세요."></textarea>
+    <textarea id="correction" rows="3" maxlength="300" placeholder="예) 접시 양끝을 살리고 닭고기의 구운 면과 면발을 선명하게 담아 주세요."></textarea>
     <small>이전 피드백과 입력한 내용을 AI에 보내요. 개인정보는 적지 마세요.</small>
     <button id="generate" class="solid">후보 1장 만들기 · 유료</button>
   </form>

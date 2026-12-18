@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 100" role="img" aria-label="단발, 동그란 안경, 곱슬머리, 양갈래, 올림머리, 야구 모자">
+  <defs>
+      <symbol id="face-bob" viewBox="0 0 80 84">
+        <g stroke="#472f28" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path fill="#ffce62" d="M16 80Q19 62 40 62T64 80Z"/>
+          <path stroke="#ffffed" stroke-width="3" d="M23 71h34M20 77h40"/>
+          <path d="M33 56v9q7 8 14 0v-9" fill="#ffe1c3"/>
+          <g transform="rotate(-5 40 42)">
+            <path d="M11 60C16 48 4 17 30 9C57-1 72 17 71 38Q70 53 76 59Q61 69 45 62Q22 70 11 60Z" fill="#694537"/>
+            <path fill="#ffe1c3" d="M18 35C8 31 7 47 18 47Q21 62 40 63Q59 62 62 47C73 47 72 31 62 35Q61 18 40 17Q19 18 18 35Z"/>
+            <path d="M17 40Q13 14 37 12Q65 9 66 39C56 35 49 29 45 19Q38 33 17 40Z" stroke="none" fill="#694537"/>
+            <path stroke="#ab7656" stroke-width="2.2" d="M20 28q3-8 12-11m-5 9 2-3"/>
+            <g fill="#ff9986" opacity=".8" stroke="none">
+              <ellipse cx="25" cy="47.5" rx="5" ry="3.3"/><ellipse cx="55" cy="47.5" rx="5" ry="3.3"/>
+            </g>
+            <path d="M29 39v2m22-2v2" stroke-width="3.8"/>
+            <path d="M34 49q6 7 12-1"/>
+          </g>
+        </g>
+      </symbol>
+      <symbol id="face-glasses" viewBox="0 0 80 84">
+        <g stroke="#472f28" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path fill="#8cc5b3" d="M16 80Q19 62 40 62T64 80Z"/>
+          <path fill="white" d="M24 68l5-5 11 5-8 7zM56 68l-5-5-11 5 8 7z"/><path stroke="#427769" d="M40 69v10"/>
+          <path d="M33 56v9q7 8 14 0v-9" fill="#ffdbb9"/>
+          <g transform="rotate(4 40 42)">
+            <path d="M17 44Q6 31 16 19Q13 12 27 13Q34 4 53 8Q67 10 64 19Q76 21 64 45Z" fill="#483733"/>
+            <path fill="#ffdbb9" d="M18 35C8 31 7 47 18 47Q21 62 40 63Q59 62 62 47C73 47 72 31 62 35Q61 18 40 17Q19 18 18 35Z"/>
+            <path d="M16 39Q9 16 32 13Q67 3 65 39L58 36L54 24Q43 30 26 27L21 37Z" stroke="none" fill="#483733"/>
+            <path stroke="#7c5d49" d="M22 21q5-2 8-2m4-2 5-2"/>
+            <g fill="#ff9986" opacity=".8" stroke="none">
+              <ellipse cx="25" cy="47.5" rx="5" ry="3.3"/><ellipse cx="55" cy="47.5" rx="5" ry="3.3"/>
+            </g>
+            <path d="M29 39v2m22-2v2" stroke-width="3.8"/>
+            <g stroke-width="2.3"><circle cx="29" cy="40" r="8.5"/><circle cx="51" cy="40" r="8.5"/><path d="M38 40q2-2 4 0m-22-1-4-2m44 2 4-2M35 51q5 2 10-1"/></g>
+          </g>
+        </g>
+      </symbol>
+      <symbol id="face-curls" viewBox="0 0 80 84">
+        <g stroke="#472f28" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path fill="#ffe4a5" d="M16 80Q19 62 40 62T64 80Z"/>
+          <path fill="#82acd4" d="M24 80V68l5-3v8h22v-8l5 3v12Z"/><path stroke="#fff4c4" d="M28 76h.1m24 0h.1"/>
+          <path d="M33 56v9q7 8 14 0v-9" fill="#ffdfbd"/>
+          <g transform="rotate(-6 40 42)">
+            <path d="M15 44Q5 41 11 31Q4 20 17 17Q17 5 30 10Q39 0 48 9Q60 5 63 17Q76 18 69 30Q76 42 64 44Z" fill="#945b37"/>
+            <path fill="#ffdfbd" d="M18 35C8 31 7 47 18 47Q21 62 40 63Q59 62 62 47C73 47 72 31 62 35Q61 18 40 17Q19 18 18 35Z"/>
+            <path d="M17 39Q8 25 17 21Q19 11 33 13Q46 4 61 19Q70 20 63 39Q57 36 57 30Q51 35 46 29Q41 36 34 29Q25 35 23 30Q22 37 17 39Z" stroke="none" fill="#945b37"/>
+            <path stroke="#d08a52" d="M16 25q-1-3 3-3m4-5q1-3 6-2m9-2q4-3 7 0"/>
+            <g fill="#ff9986" opacity=".8" stroke="none">
+              <ellipse cx="25" cy="47.5" rx="5" ry="3.3"/><ellipse cx="55" cy="47.5" rx="5" ry="3.3"/>
+            </g>
+            <path d="M25 41q4-6 8 0m14 0q4-6 8 0"/>
+            <path fill="#e67563" d="M33 48q7 2 14 0c-1 9-12 9-14 0Z"/>
+          </g>
+        </g>
+      </symbol>
+      <symbol id="face-buns" viewBox="0 0 80 84">
+        <g stroke="#472f28" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path fill="#f28a78" d="M16 80Q19 62 40 62T64 80Z"/>
+          <path fill="white" d="M29 63q-6 12 5 11 5 0 6-6 2 7 8 6 8-1 3-11Z"/>
+          <path d="M33 56v9q7 8 14 0v-9" fill="#ffe1ca"/>
+          <g transform="rotate(6 40 42)">
+            <path d="M14 39Q5 35 6 24Q8 14 20 16Q36 0 57 14Q72 9 74 23Q75 34 66 36Q67 56 56 57H23Q13 56 14 39Z" fill="#603f31"/>
+            <path fill="#ffe1ca" d="M18 35C8 31 7 47 18 47Q21 62 40 63Q59 62 62 47C73 47 72 31 62 35Q61 18 40 17Q19 18 18 35Z"/>
+            <path d="M15 40C10 3 69 1 65 40Q59 35 58 26L55 32L46 31L44 24L42 32L27 32L25 26L21 36Z" stroke="none" fill="#603f31"/>
+            <path stroke="#a77650" d="M10 24q0-4 4-4m50-2q5 0 5 5m-42-1 3-3"/>
+            <g fill="#ff9986" opacity=".8" stroke="none">
+              <ellipse cx="25" cy="47.5" rx="5" ry="3.3"/><ellipse cx="55" cy="47.5" rx="5" ry="3.3"/>
+            </g>
+            <path d="M29 39v2" stroke-width="3.8"/><path d="M47 42q4-5 8-1" stroke-width="2.6"/>
+            <path d="M35 49q6 5 11-1"/><path stroke="#ff9f8f" stroke-width="3.5" d="M16 25l5-6m38-1 6 6"/>
+          </g>
+        </g>
+      </symbol>
+      <symbol id="face-knot" viewBox="0 0 80 84">
+        <g stroke="#472f28" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path fill="#b5a6d9" d="M16 80Q19 62 40 62T64 80Z"/>
+          <path fill="white" d="M29 64l11 5 11-5-11 14Z"/>
+          <path d="M33 56v9q7 8 14 0v-9" fill="#ffe1c4"/>
+          <g transform="rotate(3 40 42)">
+            <path d="M16 43Q5 24 29 14Q27 2 41 3Q54 3 51 15Q75 21 63 46Z" fill="#815447"/>
+            <path fill="#ffe1c4" d="M18 35C8 31 7 47 18 47Q21 62 40 63Q59 62 62 47C73 47 72 31 62 35Q61 18 40 17Q19 18 18 35Z"/>
+            <path d="M16 39Q12 15 38 15Q69 13 64 39Q47 35 38 24Q35 33 16 39Z" stroke="none" fill="#815447"/>
+            <path stroke="#bf8562" d="M21 28q3-6 8-6m6-12q3-3 7-2"/>
+            <g fill="#ff9986" opacity=".8" stroke="none">
+              <ellipse cx="25" cy="47.5" rx="5" ry="3.3"/><ellipse cx="55" cy="47.5" rx="5" ry="3.3"/>
+            </g>
+            <path d="M29 39v2m22-2v2" stroke-width="3.8"/>
+            <path d="M35 50q6 3 11-2M25 35l6-2m17 0 6 1"/><path stroke="#ecc45b" d="M34 15q6-2 13 0"/><circle cx="16" cy="48" r="3" fill="white"/><circle cx="64" cy="48" r="3" fill="white"/>
+          </g>
+        </g>
+      </symbol>
+      <symbol id="face-cap" viewBox="0 0 80 84">
+        <g stroke="#472f28" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path fill="#93c5e9" d="M16 80Q19 62 40 62T64 80Z"/>
+          <path stroke="white" d="M22 69l10 4v7m25-11-10 4v7"/>
+          <path d="M33 56v9q7 8 14 0v-9" fill="#ffdab1"/>
+          <g transform="rotate(-4 40 42)">
+            <path d="M18 44Q5 31 18 22Q20 6 39 6Q65 6 64 32L63 45Z" fill="#564238"/>
+            <path fill="#ffdab1" d="M18 35C8 31 7 47 18 47Q21 62 40 63Q59 62 62 47C73 47 72 31 62 35Q61 18 40 17Q19 18 18 35Z"/>
+            <path d="M17 39Q14 10 38 11Q62 10 63 39L55 28L26 27Z" stroke="none" fill="#564238"/>
+            <g fill="#ff9986" opacity=".8" stroke="none">
+              <ellipse cx="25" cy="47.5" rx="5" ry="3.3"/><ellipse cx="55" cy="47.5" rx="5" ry="3.3"/>
+            </g>
+            <path d="M29 39v2m22-2v2" stroke-width="3.8"/>
+            <path d="M34 50q8 3 13-2"/><path fill="#efa253" d="M16 31Q16 7 39 6Q61 6 63 24Z"/><path fill="#ffc467" d="M16 31Q21 21 63 23L72 29Q72 33 62 32Q38 28 16 31Z"/><path stroke="#bc692f" d="M38 8q8 5 8 13"/>
+          </g>
+        </g>
+      </symbol>
+  </defs>
+  <rect width="600" height="100" fill="#ffffff"/>
+  <use href="#face-bob" x="10" y="8" width="80" height="84"/>
+  <use href="#face-glasses" x="110" y="8" width="80" height="84"/>
+  <use href="#face-curls" x="210" y="8" width="80" height="84"/>
+  <use href="#face-buns" x="310" y="8" width="80" height="84"/>
+  <use href="#face-knot" x="410" y="8" width="80" height="84"/>
+  <use href="#face-cap" x="510" y="8" width="80" height="84"/>
+</svg>

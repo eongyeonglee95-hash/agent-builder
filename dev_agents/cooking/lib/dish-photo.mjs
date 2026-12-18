@@ -2,12 +2,12 @@ import { fileURLToPath } from 'node:url';
 import { soupPreset, soupPhoto } from './soup-photo.mjs';
 
 // Shared by the main photo brief and the server's square dish generator.
-export const dishReference = fileURLToPath(new URL('../mobile/assets/home/egg-rice.jpg',import.meta.url));
+export const dishReference = fileURLToPath(new URL('../docs/home-photos/chicken-reference.jpg',import.meta.url));
 export const dishStyle = [
-  'Match the first reference for fine speckled warm ivory stoneware, a subtle tan rim, light beige linen and soft warm side light.',
-  'Keep the same table setting and oblique camera angle across dishes. Use a deeper matching bowl for soups and noodles.',
-  'Replace the food completely with the requested recipe. Do not copy rice, eggs or garnishes unless the recipe calls for them.',
-  'Show a generous portion in sharp focus, natural texture and restrained highlights. Keep the entire rim and food visible with a narrow strip of table on both sides.',
+  'The sole reference is the soy-grilled chicken photograph. Match its low oblique angle, sculpting side light, deep shadows and naturally lit food textures.',
+  'Use clean ivory ceramic on a quiet dark tabletop. Choose a deep bowl for soup or noodles. Plate the food generously and deliberately, with the principal ingredients clearly visible.',
+  'Use only the ingredients and cooking method of the requested dish. Do not import chicken, glaze, green onion or sesame from the reference unless called for.',
+  'Do not copy the cropped plate in the reference. Keep the entire vessel, including its rim and any handles, and all food inside the frame. Leave a narrow strip of visible tabletop on both sides. Focus on the texture of the front ingredients with restrained highlights.',
   'No text, logos, people or distracting props.'
 ].join(' ');
 
@@ -29,16 +29,14 @@ export function dishPhotoSpec(name, {course, appearance, matchByName = true} = {
 }
 
 // Shared by the production reviewer and the local TD-01 brief.
-export const chickenReference = fileURLToPath(new URL('../docs/home-photos/chicken-reference.jpg',import.meta.url));
 export const homeTemplate = `Create a portrait food photograph of {{dish}} for a Korean family dinner app. {{appearance}}
 {{style}}
-Use the second reference only for appetizing textures and the direction of the daylight. Do not copy the chicken or sauce. Serve only the requested dish. Preserve the ingredients and cooking method.
-Keep the entire vessel, its rim and the food inside the frame. Show a narrow continuous strip of tabletop beyond both the left and right edges. Fill the vessel generously and show the main ingredient large enough for its texture to be clear on a small phone screen. Never crop either side of the vessel. Use a 3:4 portrait composition, ideally 1200 by 1600 pixels or larger. Center the food slightly above the middle. Leave the top and bottom clear for interface elements. No text, logos, hands, decorations or extra dishes.`;
+Center the whole plate or bowl and let it fill nearly the full width. Minimize empty space on the plate so the main ingredient reads immediately on a small phone screen. Use a 3:4 portrait composition, ideally 1200 by 1600 pixels or larger. Center the food slightly above the middle. Leave the top and bottom clear for interface elements. No text, logos, hands, decorations or extra dishes.`;
 export function homePhotoBrief(dish, appearance) {
   if (!appearance?.trim() && soupPreset(dish)) {
     const {reference,prompt} = soupPhoto(dish);
     return {references:[reference],prompt};
   }
   const fields={dish,appearance,style:dishStyle};
-  return {prompt:homeTemplate.replace(/{{(dish|appearance|style)}}/g,(_,key)=>fields[key]),references:[dishReference,chickenReference]};
+  return {prompt:homeTemplate.replace(/{{(dish|appearance|style)}}/g,(_,key)=>fields[key]),references:[dishReference]};
 }

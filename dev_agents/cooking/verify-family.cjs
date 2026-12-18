@@ -15,6 +15,14 @@ assert.equal(F.assess(sprout,family(kid(['땅콩']))).blocked,false,'Do not equa
 assert.equal(F.assess(sprout,family(kid(['대두']),{id:'adult',name:'나',allergens:[],allergyStatus:'none'}),['adult']).blocked,false,'Only selected eaters determine conflicts');
 assert.deepEqual(F.normalize({members:[null,1,'bad']}).members,[]);
 assert.equal(F.normalize(family(kid([]))).members[0].age,7);
+for(const avatar of Object.keys(F.AVATARS)){
+  const profile=F.normalize(family({...kid(['대두']),avatar}));
+  assert.equal(F.normalize(profile).members[0].avatar,avatar);
+  assert.equal(F.assess(sprout,profile).blocked,true);
+}
+for(const avatar of [null,{},'toString','__proto__','<svg>']){
+  assert.equal(F.normalize(family({...kid([]),avatar})).members[0].avatar,undefined);
+}
 for(const allergen of F.ALLERGENS){
   for(const name of [allergen,`${allergen} 100g`,`(${allergen})`,`${allergen}2개`]){
     assert.equal(F.assess({ingredients:[{name}]},family(kid([allergen]))).blocked,true,`Explicit excluded ingredient: ${name}`);
@@ -23,4 +31,4 @@ for(const allergen of F.ALLERGENS){
 for(const [allergen,name] of [['밀','메밀'],['게','들깨'],['게','게맛살'],['밀','밀크티']]){
   assert.equal(F.assess({ingredients:[{name}]},family(kid([allergen]))).blocked,false,`No unsupported substring inference: ${name}/${allergen}`);
 }
-console.log('PASS: 100 family ingredient/unknown-state/selected-eater and literal-boundary cases. No safety certification.');
+console.log('PASS: avatar persistence, unknown avatars and family ingredient/unknown-state/selected-eater and literal-boundary cases. No safety certification.');

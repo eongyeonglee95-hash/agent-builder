@@ -1,0 +1,44 @@
+<!doctype html><html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 가족 · 네 가지 시안</title>
+<style>
+@font-face{font-family:Pretendard;src:url(/assets/webfonts/PretendardVariable.woff2) format('woff2');font-weight:100 900}
+*{box-sizing:border-box}
+body{margin:0;padding:22px clamp(12px,2vw,36px) 30px;background:#eff2f6;color:#202839;font:500 15px/1.4 Pretendard,sans-serif;letter-spacing:-.02em}
+main{max-width:1620px;margin:auto}
+header,.label{display:flex;align-items:center;gap:10px}
+header{margin-bottom:20px;justify-content:space-between}
+h1{font-size:24px;letter-spacing:-.035em;margin:0;font-weight:730}
+header span{font-size:14px;color:#5c687c}
+section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.3vw,20px)}
+article{min-width:0}
+a{color:inherit;text-decoration:none}
+.label{min-height:44px;margin:0 0 6px;font-size:17px;font-weight:660}
+.label b{display:grid;place-items:center;background:var(--tint);color:var(--tone);border-radius:10px;width:31px;height:31px;font-size:17px}
+.label svg{margin-left:auto;width:16px;color:#67738a}
+.label:hover{text-decoration:underline}
+.frame{position:relative;overflow:hidden;aspect-ratio:390/844;border-radius:24px;box-shadow:0 0 0 1px #1d2f4310,0 4px 16px #1d2f4308;background:white}
+iframe{display:block;width:390px;height:844px;border:0;transform-origin:top left}
+@media(max-width:990px){section{grid-template-columns:repeat(2,minmax(0,1fr))}main{max-width:800px}}
+@media(max-width:590px){body{padding:12px 10px 18px}header{margin-bottom:6px;align-items:baseline}h1{font-size:18px}header span{font-size:12px}.label{font-size:13px;gap:4px;margin-bottom:0}.label b{font-size:14px;width:23px;height:23px;border-radius:6px}.label svg{width:12px}.frame{border-radius:12px}iframe{pointer-events:none}}
+</style>
+<main>
+<header><h1>우리 가족</h1><span>시안 이름을 누르면 크게 열려요</span></header>
+<section></section>
+</main>
+<script>
+const designs=[['순백 · 한 줄로','white','#305cb5'],['하늘 · 두 명씩','#d6ecff','#175e9d'],['연보라 · 목록','#e8defe','#6b499d'],['민트 · 식탁','#d2f1e7','#146153']];
+const resize=new ResizeObserver(entries=>entries.forEach(({target,contentRect})=>{
+  target.firstElementChild.style.transform='scale('+contentRect.width/390+')';
+}));
+designs.forEach(([name,tint,tone],i)=>{
+  const code='ABCD'[i],url='/index.html?look='+code.toLowerCase()+'#family';
+  const article=document.createElement('article');
+  article.innerHTML='<a class="label" style="--tint:'+tint+';--tone:'+tone+'" href="'+url+'" target="_blank" rel="noopener"><b>'+code+'</b>'+name+'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a><div class="frame"><iframe title="'+code+' '+name+'" src="'+url+'"></iframe></div>';
+  document.querySelector('section').append(article);
+  const frame=article.querySelector('.frame');
+  frame.onclick=()=>{if(matchMedia('(max-width:590px)').matches)article.querySelector('a').click()};
+  resize.observe(frame);
+});
+</script>
+</html>

@@ -164,13 +164,18 @@ async function verify(){
       for(let i=0;i<number;i++){
         await at(i);
         if(i!==more){
-          const frame=await $('.lead-photo img').evaluate(async img=>{
-            await document.fonts.ready;await img.decode();
-            const box=img.closest('.photo-frame').getBoundingClientRect();
-            const image=img.getBoundingClientRect();
-            const distorted=Math.abs(image.width/image.height-img.naturalWidth/img.naturalHeight)>.01;
-            if(!image.width || !image.height || (distorted && getComputedStyle(img).objectFit!=='cover'))
-              throw Error('Missing or distorted photo');
+          if(i===0)await expect($('.lead-photo img')).toBeVisible();
+          else await expect($('.waiting-photo')).toHaveText('완성 사진 준비 중');
+          const frame=await $('.lead-photo .photo-frame').evaluate(async el=>{
+            await document.fonts.ready;
+            const box=el.getBoundingClientRect(),img=el.querySelector('img');
+            if(img){
+              await img.decode();
+              const image=img.getBoundingClientRect();
+              const distorted=Math.abs(image.width/image.height-img.naturalWidth/img.naturalHeight)>.01;
+              if(!image.width || !image.height || (distorted && getComputedStyle(img).objectFit!=='cover'))
+                throw Error('Missing or distorted photo');
+            }
             return [box.top,box.height,...['.pick-heading','.lead-dish h2','.decision'].map(q=>document.querySelector(q).getBoundingClientRect().top)];
           });
           assert(frame[1]>0);
@@ -306,7 +311,7 @@ async function verify(){
     await expect($('.allergy-alert')).toBeVisible();
     await shot('excluded');
     assert.deepEqual(errors,[]);
-    console.log('PASS',engine.name(),'B-51 swipe, mouse, 4 photos + pantry, B-48 recipe, return, sizes, shopping, quantities, sheet sections, home-cooked labels, step edits, cooking, reload and exclusion.');
+    console.log('PASS',engine.name(),'B-51 swipe, mouse, 4 picks + pantry, B-48 recipe, return, sizes, shopping, quantities, sheet sections, home-cooked labels, step edits, cooking, reload and exclusion.');
   }finally{await b.close()}
 }
 verify().catch(e=>{console.error(e);process.exitCode=1});

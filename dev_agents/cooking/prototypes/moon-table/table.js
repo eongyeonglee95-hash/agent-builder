@@ -13,7 +13,7 @@ const paths = {
 };
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="${paths[name]}"/></svg>`;
 const asset = '../../mobile/assets/';
-const photo = (src,cls='') => `<figure class="photo ${cls}"><img alt="" src="${asset}${src}.jpg"><figcaption>AI 예시</figcaption></figure>`;
+const photo = (src,cls='') => !src ? `<figure class="photo ${cls}">사진 준비 중</figure>` : `<figure class="photo ${cls}"><img alt="" src="${asset}${src}.jpg"><figcaption>AI 예시</figcaption></figure>`;
 const dish = (name,img,time,ingredients,pantry,steps) => ({name,img,time,ingredients,pantry,steps});
 const book = {
   soy:dish('간장두부조림','soy-tofu',20,['tofu','leek'],'간장 2숟갈 · 물 4숟갈 · 식용유',[
@@ -24,7 +24,7 @@ const book = {
     '두부 반 모는 깍둑썰기하고 대파는 어슷하게 썬다.',
     '냄비에 물을 붓고 된장을 풀어 끓인다.',
     '두부를 넣고 한소끔 끓인 뒤 대파를 더한다.']),
-  stew:dish('배추두부찌개','tableware/tofu-stew',25,['cabbage','tofu','leek'],'된장 1숟갈 · 물 2컵',[
+  stew:dish('배추두부찌개',null,25,['cabbage','tofu','leek'],'된장 1숟갈 · 물 2컵',[
     '배추와 두부 반 모를 한입 크기로 자른다.',
     '냄비에 물과 된장을 풀고 배추를 넣어 끓인다.',
     '두부와 송송 썬 대파를 넣고 한소끔 더 끓인다.']),

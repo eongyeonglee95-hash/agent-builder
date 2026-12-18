@@ -5,7 +5,6 @@
   const {key,today}=window.TablePantry;
   const rice={
     id:'house-beef-pot-rice',title:'소고기 버섯솥밥',dish:'소고기 버섯솥밥',course:'한끼',minutes:45,servings:4,equipment:'냄비',
-    photo:'assets/beef-pot-rice.webp',
     description:'밥을 짓는 동안 버섯과 소고기를 볶아 고명으로 올려요.',
     ingredients:[['소고기',300,'g'],['버섯',5,'개'],['쌀',2,'컵'],['당근',1/3,'개'],['대파',0.5,'대'],
       ['간장',3,'큰술'],['설탕',1,'작은술'],['참기름',2,'작은술'],['참깨',1,'작은술']].map(([name,amount,unit])=>({name,amount,unit})),

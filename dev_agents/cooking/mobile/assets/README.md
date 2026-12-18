@@ -1,5 +1,7 @@
 # 시안 이미지
 
+12월 18일 사용자 요청으로 오늘 한끼 대표 사진은 [간장 닭다리구이](home/chicken.jpg) 한 장만 유지한다. 아래 과거 시안의 사진 표는 이력이다.
+
 **B-30부터 오늘 한끼와 식사 기록에는 가족이 첨부한 사진을 쓴다.** 사진이 없을 때는 그림을 채우지 않는다. [공용 사진 규약](../../PHOTO_GUIDE.md)이 우선이며 아래 자료는 검색·레시피 화면 또는 과거 시안의 이력이다.
 
 `soy-chicken.png`는 2026-12-07 내장 image_gen 도구로 생성한 독창적인 시안용 사진이다. 실재 전문가의 레시피·사진을 전재하지 않았다. 원본은 1584×992px이며 모바일 화면에서 비율을 유지해 표시한다.
@@ -91,7 +93,7 @@
 
 ## 소고기 버섯솥밥 · B-28
 
-`beef-pot-rice.webp`는 사용자가 지정한 [달항아리 시안](https://hankki-dalhangari.eongyeonglee95.chatgpt.site) v1의 `assets/sot.webp` 원본이다. 1983×793 이미지를 홈과 레시피북에서 그릇 중심으로 배치하고 ‘AI 예시’로 표시한다. 전문가 원문에 실린 사진으로 소개하지 않는다.
+`beef-pot-rice.webp`는 사용자가 지정한 [달항아리 시안](https://hankki-dalhangari.eongyeonglee95.chatgpt.site) v1의 `assets/sot.webp` 원본이다. 삭제 전 1983×793 이미지를 홈과 레시피북에서 그릇 중심으로 배치하고 ‘AI 예시’로 표시한다. 전문가 원문에 실린 사진으로 소개하지 않는다.
 
 ## 오늘 한끼 대표 사진 · B-29
 
@@ -99,10 +101,10 @@
 
 | 요리 | 오늘 한끼 파일 | 레시피 ID |
 |---|---|---|
-| 간장 닭다리구이 | [soy-chicken.jpg](home/soy-chicken.jpg) | `preview-chicken` |
-| 소고기 버섯솥밥 | [beef-pot-rice.webp](beef-pot-rice.webp) · 기준 사진 유지 | `house-beef-pot-rice` |
-| 배추 된장국 | [cabbage-soup.jpg](home/cabbage-soup.jpg) | `preview-cabbage` |
-| 달걀볶음밥 | [egg-rice.jpg](home/egg-rice.jpg) | `egg-rice-wtable` |
+| 간장 닭다리구이 | soy-chicken.jpg (삭제) | `preview-chicken` |
+| 소고기 버섯솥밥 | beef-pot-rice.webp (삭제) | `house-beef-pot-rice` |
+| 배추 된장국 | cabbage-soup.jpg (삭제) | `preview-cabbage` |
+| 달걀볶음밥 | egg-rice.jpg (삭제) | `egg-rice-wtable` |
 
 새 사진 세 장은 1586×992 PNG에서 1120×700 JPEG로 내보냈다. B-29의 대표 사진과 추천 목록에서 ‘AI 예시’로 표시했다. B-30부터 홈의 연결과 세 장의 사전 캐시를 해제했다. 파일과 프롬프트는 보존한다.
 
