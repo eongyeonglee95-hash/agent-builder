@@ -196,3 +196,38 @@ test('disliked ingredients filter public and saved menu candidates, including pa
     assert.equal(sources(hot).menu.menus[0].recipe.id,'mine');
   } finally {store.close();}
 });
+
+test('a dislike in the question filters this recommendation before AI selection and leaves the family profile untouched', async () => {
+  const {Store} = await import('../lib/store.mjs');
+  const {planQuestion} = await import('../lib/meal-memory.mjs');
+  const {menuResult} = await import('../lib/menu-retrieval.mjs');
+  const store=new Store(':memory:');
+  const ask=q=>planQuestion(store,q,now);
+  const hot='날씨가 너무 덥다';
+  try {
+    const first=ask(hot+'. 난 가지가 싫어').menu;
+    assert.deepEqual(first.questionDislikes,['가지']);
+    assert.ok(first.menus.length && first.menus.every(r=>r.fit && r.recipe.id!=='fsk-678'));
+    assert.match(menuResult({choice:1},first).answer,/이번 추천에서 뺀 재료 · 가지/);
+    assert.equal(store.versions().family,0);
+    assert.ok(ask(hot).menu.menus.some(r=>r.recipe.id==='fsk-678'));
+    assert.deepEqual(ask(hot+'. 가지는 싫어하지 않아').menu.questionDislikes,[]);
+    const recipe=(id,title,names)=>({id,title,ingredients:names.map(name=>({name})),steps:[]});
+    store.write('recipes',0,[recipe('eggplant','가지냉국',['구운 가지']),recipe('cuke','오이냉국',['오이']),
+      recipe('egg','달걀냉국',['달걀']),recipe('carrot','당근냉국',['당근'])]);
+    store.write('family',0,{members:[{name:'가족',dislikedIngredients:['오이']}]});
+    store.write('pantry',0,{ingredients:['구운 가지','오이','달걀','당근'].map(name=>({name}))});
+    const profile=store.read(['family']);
+    const mixed=ask(hot+'. 가지랑 계란은 빼 줘. 당근은 좋아해').menu;
+    assert.deepEqual(mixed.questionDislikes,['가지','계란']);
+    assert.deepEqual(mixed.menus.map(r=>r.recipe.id),['carrot']);
+    assert.match(ask('가지냉국 추천해? 난 가지가 싫어').direct.answer,/이번 질문에서 빼 달라고/);
+    assert.equal(ask('저장한 것 중에 가지 빼고 하나 추천해').direct.sources[0].type,'recipe');
+    const strict=ask('구운 가지로 내일 먹을 메뉴를 냉장고에서 추천해. 가지, 당근, 계란은 빼고').direct;
+    assert.equal(strict.status,'missing');
+    store.write('recipes',1,[recipe('eggplant','가지구이',['구운 가지'])]);
+    const alternative=ask(hot+'. 나는 가지를 안 좋아해').menu;
+    assert.ok(alternative.menus.length && !alternative.readyAlternative);
+    assert.deepEqual(store.read(['family']),profile);
+  } finally {store.close();}
+});

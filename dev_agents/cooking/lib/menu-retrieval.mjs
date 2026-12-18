@@ -12,6 +12,47 @@ export function publicRecipes() {
   return catalogue;
 }
 
+// Read explicit exclusions before scoring mentions of ingredients as positive signals.
+const exclusionVerb = /싫어(?:해요|해|요)?|싫다|싫고|싫네|안\s*(?:좋아해?|먹어?)|못\s*먹어?|좋아하지\s*않아?|빼\s*(?:고|줘|주세요|서)|제외\s*(?:해|하고)|말고|없이|없는\s*(?=메뉴|요리|레시피)/;
+const negatedEnding = /^(?:하지\s*않|하(?:는|진)\s*(?:게|건|것은|않)|(?:는\s*)?(?:게|건|것은)\s*아니|\s*싶지\s*않)/;
+
+export function mayStateMenuPreference(question) {
+  return exclusionVerb.test(question) && !/어제|그저께|지난|예전|기억|왜|싫어했/.test(question);
+}
+const listSeparator = /\s*(?:[,，、·]|이랑|랑|하고|와|과|및)\s*/;
+
+export function questionPreferences(question, saved, stock) {
+  const excluded = new Set();
+  if (!exclusionVerb.test(question)) return {search:question, excluded:[]};
+
+  const names = new Set();
+  function consider(name) {
+    if (typeof name === 'string' && name && question.includes(name)) names.add(name);
+  }
+  for (const recipe of [...publicRecipes(), ...saved]) {
+    for (const {name} of recipe.ingredients) {
+      consider(name);
+      for (const word of name.match(/[가-힣]+/g) || []) consider(word);
+    }
+  }
+  for (const {name} of stock.ingredients) consider(name);
+  for (const name of stock.staples) consider(name);
+  if (!names.size) return {search:question, excluded:[]};
+
+  const literals = [...names].sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  const item = '(?:'+literals.join('|')+')';
+  const separator = listSeparator.source;
+  const end = /(?:[은는이가을를도만])?\s*(?:(?:들어간\s*)?(?:요리|음식|메뉴|건)(?:는|은|가|를|도)?\s*)?(?:(?:너무|정말|별로|썩)\s*)?/;
+  const phrase = new RegExp('(?<![\\p{L}\\d])('+item+'(?:'+separator+item+')*)'+end.source+'(?:'+exclusionVerb.source+')','gu');
+  const eachName = new RegExp('('+item+')(?:(?:'+separator+')|$)','gy');
+  const search = question.replace(phrase, (match, group, offset)=>{
+    if (negatedEnding.test(question.slice(offset+match.length))) return match;
+    for (const match of group.matchAll(eachName)) excluded.add(match[1]);
+    return ' ';
+  });
+  return {search, excluded:[...excluded]};
+}
+
 const hot = /(?:더워|덥(?:다|네|고|겠|지|구나|습니다)|더운(?:데|\s*날)|더울\s*(?:때|것|거)|무더위|폭염|푹푹\s*찌)/;
 const rain = /(?:^|[^가-힣])(?:장마|비(?:가|는|도)?\s*(?:올|오(?:는|면|니|고|겠|네)|와|내리|내릴))/;
 const hotDish = /냉국|냉면|냉채|콩국수|냉모밀|메밀소바|냉우동|냉파스타|냉수프|물회/;
@@ -93,6 +134,7 @@ export function menuResult(selection, plan) {
   const intro = weather==='heat' && fit ? (timing.label==='오늘'?'더운 날엔':timing.label+'도 덥다면') :
     weather==='rain' && fit ? timing.label+' 비가 온다면' : timing.label+(timing.label==='오늘'?'은':' 메뉴로');
   const lines = [intro+' '+recipe.title+' 어때요?'];
+  if (plan.questionDislikes?.length) lines.push('이번 추천에서 뺀 재료 · '+plan.questionDislikes.join(', '));
   if (timing.dueRequired) lines.push(timing.dueLabel+'까지인 재료 · '+row.due.join(', '));
   if (!configured) lines.push('레시피에 적힌 재료 · '+ingredients.join(', '));
   else if (ready) lines.push('등록된 재료로 준비할 수 있어요. 사용할 분량은 확인해 주세요.');

@@ -1,7 +1,7 @@
 // Structured evidence from a family's saved recipes, exclusions and pantry.
 import pantry from '../mobile/pantry.js';
 import family from '../mobile/family.js';
-import { asksForecast, mealTiming, retrieveMenus, statedWeather } from './menu-retrieval.mjs';
+import { asksForecast, mayStateMenuPreference, mealTiming, questionPreferences, retrieveMenus, statedWeather } from './menu-retrieval.mjs';
 
 const list = value => Array.isArray(value) ? value : [];
 const str = value => typeof value === 'string' ? value.trim() : '';
@@ -15,6 +15,7 @@ const wantsRecipe = /레시피|조리법|재료.{0,4}들어|고기.{0,6}들어/;
 export function isRecipeQuestion(question) {
   if (/(어제|그저께|지난주|지난번).{0,16}뭐.{0,5}(해\s*)?먹었/.test(question) && !wantsStock.test(question) && !wantsRecipe.test(question)) return false;
   if (statedWeather(question) && !/어제|그저께|지난|먹었|했었/.test(question)) return true;
+  if (mayStateMenuPreference(question)) return true;
   return [wantsMenu, wantsStock, wantsRestrictions, wantsRecipe].some(pattern => pattern.test(question));
 }
 
@@ -34,10 +35,13 @@ export function recipeAnswer(snapshot, question, now, searchHistory) {
   const stock = pantry.normalize(snapshot.pantry?.data);
   const profile = family.normalize(snapshot.family?.data);
   const recipes = savedRecipes(snapshot.recipes?.data);
-  const q = key(question);
-  const named = recipes.filter(r=>[r.title,r.dish].some(n=>n && q.includes(key(n))));
   const weather = statedWeather(question);
-  const recommendation = wantsMenu.test(question) || Boolean(weather);
+  const menuRequested = wantsMenu.test(question) || Boolean(weather);
+  const {search,excluded:questionDislikes} = menuRequested || mayStateMenuPreference(question)
+    ? questionPreferences(question, recipes, stock) : {search:question, excluded:[]};
+  const recommendation = menuRequested || (questionDislikes.length>0 && !wantsRecipe.test(question) && !wantsStock.test(question));
+  const q = key(search);
+  const named = recipes.filter(r=>[r.title,r.dish].some(n=>n && q.includes(key(n))));
   const timing = mealTiming(question, now);
   if (recommendation && (asksForecast(question) || (!weather && /날씨|예보/.test(question)))) {
     return {status:'scope',answer:'어떤 날씨에 맞춰 고를까요? “너무 덥다”나 “내일 비가 올 것 같아”처럼 알려주세요.',sources:[]};
@@ -57,7 +61,7 @@ export function recipeAnswer(snapshot, question, now, searchHistory) {
   ];
   const describe = recipe => {
     const ingredients = recipe.ingredients.map(i=>i.name);
-    const policy = family.assess(recipe, profile);
+    const policy = family.assess(recipe, profile, [], questionDislikes);
     const ambiguous = !ingredients.length || freeform || (exclusions.length>0 && (ingredients.some(n=>genericIngredient.test(n)) || policy.checks.some(c=>c.reason==='양념 제품 확인')));
     const availability = pantry.match(recipe, stock);
     return {recipe, policy, ambiguous, availability, due:ingredients.filter(n=>due.includes(pantry.key(n))),
@@ -66,12 +70,12 @@ export function recipeAnswer(snapshot, question, now, searchHistory) {
   const wantsHistory=/지난|반응|잘 먹|우리가|우리 집.{0,5}방식|했던/.test(question);
   const requiresStock = wantsStock.test(question) || /집에.{0,5}있는|장보기 없이|있는 재료|재료만/.test(question);
   if (recommendation && !named.length && !wantsHistory && !/저장한|저장된|내 레시피/.test(question)) {
-    const {menus,readyAlternative} = retrieveMenus(recipes,describe,question,weather,timing,requiresStock);
+    const {menus,readyAlternative} = retrieveMenus(recipes,describe,search,weather,timing,requiresStock);
     if (!menus.length) return {status:'missing',answer:'가족 설정과 재료 기한에 맞는 메뉴를 찾지 못했어요.',sources:[...pantrySources,familySource]};
     const sources = [];
     if (stock.ingredients.length || stock.staples.length) sources.push(...pantrySources);
     if (members.length) sources.push(familySource);
-    return {menus,sources,readyAlternative};
+    return {menus,sources,readyAlternative,questionDislikes};
   }
   let selected;
   if (named.length > 1) return {status:'partial', answer:'저장된 레시피가 여러 개예요. 하나를 골라 물어봐 주세요. '+named.map(r=>r.title).join(', '), sources:[]};
@@ -99,6 +103,8 @@ export function recipeAnswer(snapshot, question, now, searchHistory) {
       const conflicts=[...new Set(policy.conflicts.map(c=>c.allergen))];
       return {status:'found',answer:recipe.title+'에 들어 있는 '+conflicts.join(', ')+' 때문에 가족 설정에 따라 추천에서 제외해요.',sources};
     }
+    const excludedHere = questionDislikes.filter(name=>policy.disliked.includes(name));
+    if (recommendation && excludedHere.length) return {status:'found',answer:recipe.title+'에 이번 질문에서 빼 달라고 한 재료가 들어 있어요. 해당 재료 · '+excludedHere.join(', '),sources};
     if (recommendation && policy.disliked.length) return {status:'found',answer:recipe.title+'에 가족이 싫어하는 재료가 들어 있어 이번 추천에서 뺐어요. 해당 재료 · '+policy.disliked.join(', '),sources};
     if (ambiguous) return {status:'partial',answer:recipe.title+' 재료 목록에 '+(names.join(', ') || '상세 재료 미입력')+' 항목이 있어요. '+(exclusions.length?exclusions.join(', ')+' 포함 여부는 ':'')+'상세 재료와 제품 표시를 확인해야 해요.',sources};
     if (!recommendation) lines.push('레시피 재료 목록 · '+(names.join(', ')||'미입력')+'. 제외 재료는 실제 제품 표시도 확인해 주세요.');

@@ -6,8 +6,8 @@
     const items=typeof value==='string'?value.split(/[,，、\n]/):Array.isArray(value)?value:[];
     return [...new Set(items.filter(i=>typeof i==='string').map(i=>i.trim().normalize('NFKC')).filter(Boolean))];
   }
-  function dislikedIn(recipe,members){
-    const dislikes=ingredientList(members.flatMap(m=>m.dislikedIngredients||[]));
+  function dislikedIn(recipe,members,questionDislikes){
+    const dislikes=ingredientList([...members.flatMap(m=>m.dislikedIngredients||[]),...questionDislikes]);
     if(!dislikes.length)return [];
     const pantry=root?.TablePantry||(typeof require==='function'?require('./pantry.js'):null);
     const names=new Set();
@@ -49,7 +49,7 @@
     for(const a of contains)check.delete(a);
     return {contains:[...contains],check:[...check],complete:false};
   }
-  function assess(r,family,selected=[]){
+  function assess(r,family,selected=[],questionDislikes=[]){
     const f=normalize(family),members=f.members.filter(m=>!selected.length||selected.includes(m.id)),s=signals(r);
     const conflicts=[],checks=[];
     for(const m of members)for(const a of m.allergens){
@@ -57,7 +57,7 @@
       if(group.some(x=>s.contains.includes(x)))conflicts.push({name:m.name,allergen:a});
       else checks.push({name:m.name,allergen:a,reason:group.some(x=>s.check.includes(x))?'양념 제품 확인':'전체 재료·제품 표시 확인'});
     }
-    return {members,conflicts,checks,disliked:dislikedIn(r,members),signals:s,blocked:conflicts.length>0,unknown:members.length===0||members.some(m=>m.allergyStatus==='unknown'),label:conflicts.length?'피할 재료 포함':members.some(m=>m.allergens.length)?'원문·제품 표시 확인':members.length?'재료 확인 필요':'가족 입맛 아직 안 적음'};
+    return {members,conflicts,checks,disliked:dislikedIn(r,members,questionDislikes),signals:s,blocked:conflicts.length>0,unknown:members.length===0||members.some(m=>m.allergyStatus==='unknown'),label:conflicts.length?'피할 재료 포함':members.some(m=>m.allergens.length)?'원문·제품 표시 확인':members.length?'재료 확인 필요':'가족 입맛 아직 안 적음'};
   }
   function reasons(r,family){
     const f=normalize(family),result=[];
