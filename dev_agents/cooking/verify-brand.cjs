@@ -17,7 +17,7 @@ async function verifyHeader(p){
     for(const tab of ['home','cabinet','cabinet?tab=spices','notes','shelf','family','pantry']){
       await p.goto(base+'#'+tab);
       await expect(p.locator('body')).toHaveAttribute('data-page',tab.split('?')[0]);
-      if(tab.includes('spices'))await expect(p.locator('.moon-cupboard')).toBeVisible();
+      if(tab.includes('spices'))await expect(p.locator('.fr-jars')).toBeVisible();
       await expect(p.locator('h1')).toHaveCount(1);
       await expect(header.getByRole('heading',{level:1})).toHaveAccessibleName('우리집 한끼');
       await expect(header.locator('.brand')).toHaveAccessibleName('우리집 한끼');

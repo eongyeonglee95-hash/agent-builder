@@ -1,260 +1,120 @@
+// Run with the app's normal mobile files or the isolated sample preview.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium,webkit,expect}=require(process.env.PLAYWRIGHT_MODULE||'../retire-together/web/node_modules/@playwright/test');
-const assert=require('node:assert/strict');
-const base=process.argv[2]||process.env.BASE_URL||'http://127.0.0.1:4263/';
-const out=process.argv[3];
-const widths=process.argv.slice(4).map(Number);
-(async()=>{
- const safari=process.env.BROWSER==='webkit';
- const browser=await (safari?webkit:chromium).launch(safari?{headless:true}:{headless:true,channel:'chromium-headless-shell'});
- try{
-  for(const width of widths.length?widths:[390,320,430]){
-   const ctx=await browser.newContext({viewport:{width,height:width===390?844:width===320?740:932},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion:width===390?'no-preference':'reduce',timezoneId:'Asia/Seoul'});
-   const errors=[];
-   await ctx.route('**/*',route=>{
-     const req=route.request(),url=req.url();
-     if(url===base+'api/config')return route.fulfill({json:{sharing:false}});
-     if(!url.startsWith(base)||url.startsWith(base+'api/')||req.method()!=='GET')return route.abort();
-     return route.continue();
-   });
-   const pg=await ctx.newPage();
-   pg.on('pageerror',err=>errors.push(err.message));
-   pg.setDefaultTimeout(6500);
-   await pg.addInitScript(()=>{
-     const key='today-table-mobile-v1';
-     if(localStorage.getItem(key))return;
-     const ingredients=[['두부','반 모',1],['콩나물','한 봉',1],['배추','반 통',3],['대파','두 대',5],['달걀','여섯 알',12]].map(([name,quantity,left])=>{
-       const d=new Date();d.setDate(d.getDate()+left);
-       return {name,quantity,useBy:[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-     });
-     localStorage.setItem(key,JSON.stringify({version:1,recipes:[],entries:[],saved:[],pantry:{ingredients,staples:['소금','간장','참기름']}}));
-   });
-   const $=s=>pg.locator(s);
-   async function shot(name){
-     await pg.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].filter(i=>i.loading!=='lazy'||i.getBoundingClientRect().top<innerHeight).map(i=>i.decode().catch(()=>{})))});
-     await pg.evaluate(()=>Promise.allSettled(document.getAnimations().filter(a=>['transform','grid-template-rows'].includes(a.transitionProperty)).map(a=>a.finished)));
-     assert(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+name);
-     await pg.evaluate(async()=>{
-       const el=document.querySelector('.lacquer');
-       if(el){
-         const style=getComputedStyle(el,'::before');
-         if(style.content==='none'||!style.backgroundImage.includes('.png'))throw Error('missing cabinet door artwork');
-         await Promise.all([...document.querySelectorAll('.inlay .porcelain img')].map(img=>img.decode()));
-       }
-     });
-     if(out)await pg.screenshot({path:out+'/'+name+'-'+width+'.png',animations:'disabled'});
-   }
-   await pg.goto(base+'#home');
-   await $('#navigation a[href="#cabinet"]').click();
-   await expect($('.moon-tide')).toBeVisible();
-   await expect($('.cabinet-tabs')).toContainText('식재료 5');
-   await pg.evaluate(()=>Promise.all(['moon-tide','peony'].map(name=>{const img=new Image();img.src='assets/'+name+'.png';return img.decode()})));
-   const closed=async()=>expect($('.inlay .lacquer')).toHaveAttribute('aria-expanded','false');
-   const opened=async n=>{
-     await expect($('.inlay .lacquer')).toHaveAttribute('aria-expanded','true');
-     await expect($('.cabinet-contents :is(.fridge-chip, .inlay-shelf li a)')).toHaveCount(n);
-     await expect($('.cabinet-contents')).not.toHaveAttribute('inert','');
-   };
-   await closed();
-   await expect($('.fridge-chip,.cabinet-row')).toHaveCount(0);
-   await expect($('.cabinet-contents')).toHaveAttribute('inert','');
-   await shot('closed');
-   const enter=await $('.cabinet-enter').boundingBox();
-   if(width<=430)assert(enter.y+enter.height<=(await $('#navigation').boundingBox()).y,'covered button at '+width);
-   const rect=await $('.cabinet-art').boundingBox();
-   await pg.mouse.move(rect.x+80,rect.y-10);
-   await opened(5);
-   assert(pg.url().endsWith('#cabinet'));
-   await expect($('.cabinet-contents')).toContainText('반 모');
-   const tofu=$('.fridge-chip[aria-label="두부"]');
-   await expect(tofu).toBeVisible();
-   await shot('inside');
-   assert.equal((await $('.cabinet-art').boundingBox()).width,rect.width);
-   await $('.cabinet-enter').tap();
-   await closed();
-   await $('.cabinet-art .moon-tide').tap();
-   await opened(5);
-   await shot('reopened');
-   await $('[data-action=due-filter][data-value="3"]').tap();
-   await opened(3);
-   await expect($('.fridge-name')).toHaveText(['콩나물','두부','배추']);
-   await $('[data-action=due-filter][data-value="0"]').tap();
-   await opened(5);
-   await tofu.tap();
-   await expect($('.fridge-panel')).toContainText('반 모');
-   await $('[data-action=pantry-edit]').tap();
-   await $('#pantry-edit-quantity').fill('한 모');
-   await $('#pantry-edit-form [type=submit]').tap();
-   await expect(tofu).toContainText('한 모');
-   await $('[data-action=pantry-place][data-value=freezer]').tap();
-   await expect($('.fridge-comp-freezer .fridge-name')).toHaveText('두부');
-   await $('[data-action=pantry-remove]').tap();
-   await opened(4);
-   await $('[data-action=pantry-undo]').tap();
-   await opened(5);
-   await $('.fridge-comp-freezer .fridge-chip').tap();
-   await $('.food-recipes').tap();
-   await expect($('.results-heading')).toContainText('두부');
-   await pg.getByRole('link',{name:'이전 화면'}).click();
-   await closed();
-   await $('.food-search').tap();
-   await expect($('.results-heading')).toContainText('냉털 메뉴');
-   await pg.getByRole('link',{name:'이전 화면'}).click();
-   await closed();
-   await pg.goto(base+'#pantry');
-   await expect($('.spice-closed')).toBeVisible();
-   await shot('pantry');
-   await $('.cabinet-art').tap();
-   await opened(3);
-   await expect($('.inlay.jars .quick-jar .jar-name')).toHaveText('설탕');
-   await shot('fridge-peek');
-   await $('#navigation a[href="#cabinet"]').click();
-   await $('.cabinet-tabs a').last().click();
-   const moonClosed=async()=>expect($('.peony-doors')).toHaveAttribute('aria-expanded','false');
-   await moonClosed();
-   await expect($('.open-shelves [data-moon="jar"] .jar-name')).toHaveText(['소금','간장','참기름']);
-   await expect($('.open-shelves [data-moon="suggest"] .jar-name')).toHaveText(['설탕','고추장','된장']);
-   await expect($('.moon-tabs')).toContainText('양념 3');
-   await shot('peony');
-   await $('.door-link').tap();
-   await expect($('.hidden-shelf')).not.toHaveAttribute('inert','');
-   await expect($('.hidden-shelf [data-moon="suggest"] .jar-name')).toHaveText(['후추','식초','맛술']);
-   assert(pg.url().endsWith('#cabinet?tab=spices'));
-   await shot('jars');
-   await $('.moon-add').tap();
-   await expect($('.moon-grid .pick')).toHaveCount(21);
-   await shot('spices');
-   await $('[data-moon="bulk"]').tap();
-   await expect($('.moon-cupboard [data-moon="jar"]')).toHaveCount(24);
-   await $('[data-moon="undo"]').tap();
-   await expect($('.open-shelves [data-moon="jar"]')).toHaveCount(3);
-   await expect($('.open-shelves [data-moon="suggest"]')).toHaveCount(3);
-   await pg.reload();
-   await moonClosed();
-   await $('.cabinet-tabs a').first().click();
-   await $('.cabinet-enter').tap();
-   await opened(5);
-   await expect($('.fridge-comp-freezer .fridge-chip')).toContainText('한 모');
-   await pg.goto(base+'#pantry');
-   await expect($('.moon-sheet')).not.toBeVisible();
-   await $('.spice-closed').click();
-   await expect($('.open-shelves [data-moon="jar"]')).toHaveCount(3);
-   await expect($('.open-shelves [data-moon="suggest"]')).toHaveCount(3);
-   await $('#navigation a[href="#home"]').click();
-   await $('#navigation a[href="#cabinet"]').click();
-   await expect($('.cabinet-art .moon-tide')).toBeVisible();
-   await $('.cabinet-tabs a').last().click();
-   await pg.reload();
-   await moonClosed();
-   await expect($('.moon-sheet')).not.toBeVisible();
-   await $('.cabinet-tabs a').first().click();
-   await $('.moon-tabs [data-action="cabinet-add"]').click();
-   await $('#pantry-name').fill('양파');
-   await $('#pantry-form [type=submit]').click();
-   await expect($('.fridge-chip')).toHaveCount(6);
-   assert(pg.url().endsWith('#cabinet'));
-   await $('[data-action=pantry-add-close]').tap();
-   await opened(6);
-   await pg.reload();
-   await expect($('.cabinet-tabs')).toContainText('식재료 6');
-   await closed();
-   await $('.cabinet-art').tap();
-   await opened(6);
-   await expect($('.cabinet-contents')).toContainText('양파');
-   await shot('six');
-   await $('.cabinet-tabs a').last().tap();
-   await moonClosed();
-   await pg.goBack();
-   await closed();
-   if(width!==430&&!safari){
-     await pg.evaluate(()=>{
-       const key='today-table-mobile-v1', data=JSON.parse(localStorage.getItem(key));
-       data.pantry.ingredients.push(...['우유','쌀','감자','버섯','오이','사과','당근'].map(name=>({name})));
-       data.pantry.staples=window.TableSeasoning.ITEMS.map(x=>x.name);
-       localStorage.setItem(key,JSON.stringify(data));
-     });
-     await pg.reload();
-     await closed();
-     const session=await ctx.newCDPSession(pg);
-     const swipe=async (from,to)=>{
-       for(let i=0;i<=6;i++){
-         const x=from[0]+(to[0]-from[0])*i/6,y=from[1]+(to[1]-from[1])*i/6;
-         await session.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x,y}]});
-       }
-       await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-     };
-     await swipe([130,342],[130,275]);
-     await opened(13);
-     await expect($('.food .fridge-shelf')).toHaveCount(4);
-     await expect($('.food .shelf-pager')).toHaveCount(0);
-     if(width===390){
-       await pg.evaluate(()=>{
-         const moves=document.querySelector('.lacquer').getAnimations({subtree:true}).filter(a=>a.transitionProperty==='transform');
-         if(moves.length!==2)throw Error('both doors must swing');
-         for(const move of moves){move.pause();move.currentTime=475;}
-       });
-       // Pausing the animation advances its clock, not the network. Wait for the first shelf's images.
-       if(out){
-         await pg.evaluate(()=>Promise.all([...document.querySelectorAll('.food .fridge-chip img')].map(i=>i.decode())));
-         await pg.screenshot({path:out+'/opening-390.png'});
-       }
-       await pg.evaluate(()=>document.querySelector('.lacquer').getAnimations({subtree:true}).forEach(a=>a.play()));
-     }
-     await shot('first-shelf');
-     const inside=await $('.cabinet-contents').evaluate(el=>{
-       // Each page must fit its own shelf. Only the interior can scroll vertically.
-       const frame=el.getBoundingClientRect();
-       return el.scrollWidth<=el.clientWidth&&[...el.querySelectorAll('.fridge-chip')].every(chip=>{
-         const r=chip.getBoundingClientRect(),row=chip.closest('.fridge-chips').getBoundingClientRect();
-         return r.top>=frame.top-1&&r.bottom<=frame.top+el.scrollHeight+1&&
-           r.left>=row.left-1&&r.right<=row.right+1&&row.width<=frame.width+1;
-       });
-     });
-     assert(inside,'Every ingredient must fit inside a single cabinet.');
-     await $('.fridge-comp-room .fridge-chip').last().tap();
-     await expect($('.fridge-comp-room .fridge-panel')).toBeInViewport();
-     await expect.poll(()=>pg.evaluate(()=>document.querySelector('.fridge-panel').getBoundingClientRect().bottom<=document.querySelector('#navigation').getBoundingClientRect().top)).toBeTruthy();
-     await shot('last-shelf');
-     await $('.cabinet-tabs a').last().tap();
-     await moonClosed();
-     await $('.peony-doors').tap();
-     await expect($('.open-shelves .shelf-jar')).toHaveCount(6);
-     await expect($('.hidden-shelf .shelf-jar')).toHaveCount(18);
-     await expect($('.hidden-shelf .inner-rail')).toBeVisible();
-     await shot('many-jars');
-     await $('.cabinet-tabs a').first().tap();
-     await closed();
-     await $('.cabinet-enter').tap();
-     await opened(13);
-     await pg.goto(base+'#pantry');
-     await expect($('.fridge-chip')).toHaveCount(13);
-     await $('.cabinet-art').tap();
-     await opened(24);
-     await shot('compact-many');
-     await $('[data-action="next-shelf"]').tap();
-     await expect($('.shelf-pager span')).toHaveText('2 / 6');
-     await expect.poll(()=>$('.cabinet-contents').evaluate(el=>Math.abs(el.scrollLeft-el.clientWidth))).toBeLessThan(1);
-     await swipe([width-60,200],[50,200]);
-     await expect($('.shelf-pager span')).toHaveText('3 / 6');
-     await session.detach();
-     console.log('PASS',width,'touch gesture, next button, horizontal swipe, 13 ingredients and 24 jars');
-   }
-   assert.deepEqual(errors,[]);
-   console.log('PASS',width,'closed cabinet, actual pantry and seasoning controls, undo, reload, back, add, no overflow');
-   if(width===390){
-     await pg.evaluate(()=>localStorage.removeItem('today-table-mobile-v1'));
-     const fresh=await ctx.newPage();
-     await fresh.goto(base+'#cabinet');
-     await expect(fresh.locator('.cabinet-tabs')).toContainText('식재료 0');
-     await expect(fresh.locator('.cabinet-art .moon-tide')).toBeVisible();
-     if(out)await fresh.screenshot({path:out+'/empty-390.png',animations:'disabled'});
-     await fresh.locator('.cabinet-art').tap();
-     await expect(fresh.locator('.inlay-empty')).toContainText('담아 둔 재료가 없어요');
-     if(out)await fresh.screenshot({path:out+'/empty-inside-390.png',animations:'disabled'});
-     await fresh.locator('.inlay-empty button').tap();
-     await expect(fresh.locator('#pantry-name')).toBeVisible();
-     console.log('PASS empty cabinet and first ingredient');
-   }
-   await ctx.close();
+const engine=process.env.BROWSER==='webkit'?webkit:chromium;
+const BASE=process.argv[2]||process.env.BASE_URL||'http://127.0.0.1:4197/';
+const out=process.argv[3],KEY='today-table-mobile-v1';
+const stamp=offset=>{const d=new Date();d.setDate(d.getDate()+offset);return require('./mobile/pantry.js').today(d)};
+async function run(tests){
+  const browser=await engine.launch();
+  try{
+    for(const [width,height] of [[390,844],[320,568],[375,667],[393,884],[430,932]]){
+      const ctx=await browser.newContext({viewport:{width,height},hasTouch:true,isMobile:true,serviceWorkers:'block',locale:'ko-KR',timezoneId:'Asia/Seoul',reducedMotion:width===390?'no-preference':'reduce'});
+      const errors=[];
+      const p=await ctx.newPage();
+      p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+      p.setDefaultTimeout(4500);
+      await p.route('**/*',r=>{
+        const req=r.request(),url=req.url();
+        if(url===BASE+'api/config')return r.fulfill({json:{sharing:false}});
+        if(req.method()!=='GET'||!url.startsWith(BASE)||url.startsWith(BASE+'api/'))return r.abort();
+        return r.continue();
+      });
+      const $=s=>p.locator(s),tap=async s=>$(s).first().tap(),fr=a=>tap(`[data-fr="${a}"]`);
+      const stock=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY);
+      const start=async (pantry,hash='#cabinet')=>{
+        if(!p.url().startsWith(BASE))await p.goto(BASE+'index.html'+hash);
+        await p.evaluate(([key,pantry])=>localStorage.setItem(key,JSON.stringify({version:1,pantry,entries:[],shopping:[],saved:[],recipes:[]})),[KEY,pantry]);
+        await p.goto(BASE+'index.html'+hash);
+        await p.reload();await expect($('.fr-stock')).toBeVisible();
+      };
+      const shot=async name=>{
+        await p.evaluate(async()=>{await document.fonts.ready;await Promise.allSettled([...document.images].filter(i=>i.loading!=='lazy').map(i=>i.decode()));await Promise.allSettled(document.getAnimations().map(a=>a.finished))});
+        assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow');
+        if(out){
+          fs.mkdirSync(out,{recursive:true});
+          await p.screenshot({path:path.join(out,`${engine.name()}-${width}-${name}.png`),animations:'disabled'});
+        }
+      };
+      const frame=async()=>{
+        const props=await p.evaluate(()=>{
+          const rect=s=>document.querySelector(s).getBoundingClientRect();
+          return [rect('.screen').height,rect('.fr-stock .actions').top,rect('.fr-stock .actions .primary').bottom,rect('#navigation').top,document.documentElement.scrollHeight];
+        });
+        assert(props[2]+6<=props[3]&&props[4]===height,'dock '+width+' '+props);
+        return props;
+      };
+      await tests({p,$,tap,fr,stock,start,shot,frame,width,height});
+      assert.deepEqual(errors,[]);
+      console.log('PASS',engine.name(),width,height);
+      await ctx.close();
+    }
+  }finally{await browser.close()}
+}
+module.exports={run,stamp,expect,assert};
+
+if(require.main===module)run(async({p,$,tap,fr,stock,start,shot,frame,width})=>{
+  const ingredients='콩나물 두부 우유 달걀 닭다리살 배추 오이 토마토 버섯 대파 당근 쌀 감자'.split(' ').map((name,n)=>({name,quantity:'',useBy:stamp([1,3,6,20,1,2,4,4,4,6,9,12,20][n])}));
+  const staples='소금 설탕 간장 참기름 고추장 된장 후추 식초 맛술'.split(' ');
+  await start({ingredients,staples,spiceStock:[{name:'간장',level:'low'}]});
+  const size=await frame();
+  await expect($('.page')).toHaveCount(2);await shot('all');
+  await fr('shut');await expect($('.doors')).toBeVisible();await shot('door');
+  await fr('open');await expect($('.doors')).toBeHidden();
+  await tap('[data-page="1"]');await expect($('.page').last()).toBeInViewport();
+  await tap('[data-page="0"]');await tap('.tile[aria-label^="두부 "]');
+  await tap('[data-kind="1"]');await expect($('.fr-jars')).toBeVisible();
+  await shot('spice');
+  await tap('.tile[aria-label^="간장 "]');
+  await expect($('[data-fr=cook]')).toContainText('두부 + 간장');
+  await shot('combo');await fr('cook');
+  await expect($('.dish').first()).toBeVisible();await shot('dishes');
+  await tap('.dish');await expect($('body')).toHaveAttribute('data-page','recipe');
+  await p.goBack();await expect($('.fr-jars')).toBeVisible();
+  await tap('[data-kind="0"]');await expect($('.tile[aria-pressed=true]')).toHaveCount(1);
+  await tap('.switch');await expect($('.feature-title h3')).toHaveText('콩나물');
+  await shot('today');await tap('[data-focus][aria-label=두부]');
+  await expect($('[data-fr=cook]')).toContainText('두부로');
+  const hero=await $('.portrait').boundingBox();
+  await p.mouse.move(width*.75,hero.y+hero.height/2);await p.mouse.down();await p.mouse.move(width*.25,hero.y+hero.height/2);await p.mouse.up();
+  await expect($('.feature-title h3')).not.toHaveText('두부');
+  await tap('[data-kind="1"]');await expect($('.include')).toBeVisible();
+  await tap('.include');await expect($('.include')).toHaveAttribute('aria-pressed','false');
+  await tap('[data-kind="0"]');await expect($('.feature')).toBeVisible();
+  await fr('add');await tap('[data-choose="소고기"]');await shot('quick');
+  await fr('save');await expect($('.feature-title h3')).toHaveText('소고기');
+  await tap('.switch');await expect($('.rail')).toBeVisible();
+  await fr('add');await tap('[data-choose="양파"]');await tap('[data-choose="마늘"]');
+  await tap('[data-addkind="1"]');await tap('[data-choose="들기름"]');await shot('batch');
+  await fr('details');await $('input[data-field=qty]').first().fill('한 망');
+  await $('input[data-field=date]').first().fill(stamp(2));
+  await tap('fieldset:nth-child(2) [data-value="2"]');
+  await tap('[data-field=level][data-value="1"]');await shot('details');await fr('save');
+  await p.reload();await expect($('.fr-stock')).toBeVisible();
+  let pantry=(await stock()).pantry;
+  assert.equal(pantry.ingredients.length,16);
+  assert.equal(pantry.ingredients[0].quantity,'한 망');
+  assert.equal(pantry.ingredients[0].useBy,stamp(2));
+  assert.equal(pantry.ingredients[1].place,'freezer');
+  assert(pantry.staples.includes('들기름')&&pantry.spiceStock.find(i=>i.name==='들기름').level==='mid');
+  await fr('search');await $('#fridge-sheet input').fill('양파');await tap('#fridge-sheet [data-edit]');
+  await $('[data-field=qty]').fill('2개');await fr('save');
+  assert.equal((await stock()).pantry.ingredients[0].quantity,'2개');
+  await fr('add');await tap('[data-choose=양파]');await fr('delete');await fr('confirm');
+  assert.equal((await stock()).pantry.ingredients.length,15);await fr('undo');
+  assert.equal((await stock()).pantry.ingredients.length,16);
+  await fr('filter');await tap('[data-filter="2"]');await expect($('.tile')).toHaveCount(1);
+  await fr('filter');await tap('[data-filter="0"]');assert.deepEqual(await frame(),size);
+  await tap('[data-moon=search]');await $('.moon-search').fill('두부');await expect($('.moon-recipe').first()).toBeVisible();await tap('[data-moon=close]');
+  if(width===390){
+    await fr('add');await $('.query input').fill('양파, 달래, 냉이, 달래');
+    await fr('paste');await expect($('.cart button')).toHaveCount(2);await fr('close');
+    await fr('add');const chooser=p.waitForEvent('filechooser');await fr('scan');assert((await chooser).isMultiple());
+    await fr('orders');
+    if(await $('[data-action=order-example]').count()){
+      await tap('[data-action=order-example]');await expect($('.scan-review')).toBeVisible();
+      await tap('#scan-apply');await expect($('.fr-stock')).toBeVisible();
+      assert((await stock()).pantry.ingredients.some(i=>i.name==='무'));
+    }
   }
- }finally{await browser.close()}
-})().catch(err=>{console.error(err);process.exitCode=1});
+}).catch(e=>{console.error(e);process.exitCode=1});

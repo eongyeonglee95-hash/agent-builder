@@ -183,6 +183,8 @@
       <label class="scan-amount"><span>수량</span><input class="input scan-quantity" data-scan-index="${n}" data-scan-key="quantity" maxlength="60" value="${esc(i.quantity)}" placeholder="양" aria-label="${esc(i.name)} 양" autocomplete="off"></label></div></li>`;
   }
   function recipePantry(){
+    if(['cabinet','spice'].includes(route().params.get('from')))
+      return {...state.pantry,ingredients:state.pantry.ingredients.filter(i=>!(P.freshness(i)?.left<0))};
     return ['home','shelf'].includes(route().params.get('from'))?R.mealPantry(state.pantry,nextMeal(new Date()).target):state.pantry;
   }
   function pantryMatch(r,full=false){
@@ -427,36 +429,16 @@
     if(scrollY>0&&performance.now()<scrollIntent)approachCabinet(-100,-100,true);
   },{passive:true});
   window.addEventListener('pageshow',e=>{if(e.persisted)setDoors(document.querySelector('.inlay'),false);});
-  const moon=window.createMoonSpice({
+  const cabinetTools={
     get:()=>state,commit,render,toast,esc,icon,recipeTime,
     recipes:()=>all().filter(r=>!F.assess(r,state.family,eaters).blocked),
     recipePhoto:r=>window.FoodPhotos.allowed((r.public&&window.FoodPhotos.tableSample(r.dish||r.title))||thumbnail(r)||window.FoodPhotos.preset('dish',r.dish||r.title))
-  });
+  };
+  const moon=window.createMoonSpice(cabinetTools);
+  const fridge=window.createFridge({...cabinetTools,renderApp:render,savePantry,orderDialog,scanBlock});
   function cabinetPage(){
-    const p=state.pantry;
-    if(route().params.get('tab')==='spices')return moon.page(p);
     if(scan.status==='busy'||scan.status==='review')return pantryPage();
-    const has=p.ingredients.length>0;
-    return `<section class="cabinet food-cabinet" data-day="${P.today()}">
-      <h2 class="sr-only">우리집 냉장고</h2>
-      ${moon.tabs(p,false,pantryAdding)}
-      ${pantryAdding?`<div class="food-add">
-        <div class="pantry-actions">${orderLink()}${scanBlock()}</div>${orderDialog()}${pantryAddForm()}${quickChips(new Set(P.names(p).map(P.key)))}
-      </div>`:''}
-      ${scan.message?`<p class="help" role="status">${esc(scan.message)}</p>`:''}
-      <div class="inlay food">
-        <div class="cabinet-top">
-          <button type="button" class="cabinet-enter" data-action="cabinet-open" aria-controls="cabinet-contents" aria-expanded="false">${moon.doorIcon}<b>문 열기</b></button>
-          ${has?expiryFilters(inventoryRows(p)):''}
-        </div>
-        <div class="cabinet-art">
-          <div id="cabinet-contents" class="cabinet-contents" role="region" aria-label="식재료 찬장 안쪽" inert></div>
-          <button type="button" class="lacquer moon-tide" data-action="peek" aria-label="식재료 찬장 열기" aria-expanded="false" aria-controls="cabinet-contents"></button>
-        </div>
-        <small class="cabinet-caption">달밤의 학 · AI 예시</small>
-      </div>
-      ${has?`<button type="button" class="button food-search" data-action="pantry-search">${pantryLimit?'전체':'이'} 재료로 요리 찾기</button>`:''}
-    </section>`;
+    return fridge.page(state.pantry,route().params,scan.message);
   }
   function orderLink(){
     return `<button type="button" class="shop-link" data-action="order-open" aria-label="쇼핑몰 연동" aria-haspopup="dialog" aria-controls="order-dialog">${icon('chain')}연동</button>`;
@@ -1316,6 +1298,7 @@
     }else if(page==='cabinet'){
       search=`<button type="button" class="icon-button" data-moon="search" aria-label="요리 검색" aria-haspopup="dialog">${icon('search')}</button>`;
       shopping=params.get('tab')==='spices'?'#shopping?from=spice':'#shopping?from=cabinet';
+      if(params.get('view')==='today')shopping+='&view=today';
     }
     return `<h1 class="brand-title"><a class="brand" href="#home" aria-label="우리집 한끼">${brandMark.innerHTML}</a></h1>
       ${search}<a class="icon-button bag-link" href="${shopping}" aria-label="장볼 것 ${state.shopping.length}개">${icon('bag')}${state.shopping.length?`<span aria-hidden="true">${state.shopping.length}</span>`:''}</a>`;
@@ -1331,6 +1314,8 @@
     if(page==='record'&&params.has('calendar'))back.record='#notes';
     if(params.get('from')==='spice')back.recipe=back.shopping='#cabinet?tab=spices';
     if(params.get('from')==='cabinet')back.results=back.recipe=back.shopping='#cabinet';
+    if(params.get('view')==='today'&&['spice','cabinet'].includes(params.get('from')))
+      back.recipe=back.shopping='#cabinet?view=today'+(params.get('from')==='spice'?'&tab=spices':'');
     const previousSearch=page==='home' && document.querySelector('#TD-01 #search-form:not([hidden])');
     document.body.classList.toggle('today-home',page==='home');
     const header=document.querySelector('#header');
@@ -1339,7 +1324,6 @@
     header.innerHTML=top?brandHeader(page,params,Boolean(previousSearch))
       :`<a class="icon-button" href="${back[page]||'#home'}" aria-label="이전 화면">${icon('back')}</a><div class="header-title">${titles[page]||'우리집 한끼'}</div><a class="icon-button" href="#home" aria-label="요리 찾기 홈">${icon('search')}</a>`;
     const expandedStep=!scroll&&document.querySelector('.step-history[open]');
-    const moonPosition=!scroll&&moon.snapshot();
     const keepDoorsOpen=!scroll&&(document.querySelector('.inlay.is-open')||
       (page==='cabinet'&&document.querySelector('.scan-review, .scan-progress')));
     document.querySelector('#main').innerHTML=`${readError?`<p class="storage-warning" role="alert">${esc(readError)}</p>`:''}${(pages[page]||notFound)()}`;
@@ -1372,7 +1356,7 @@
       }
       connectHome();
     }
-    moon.mount(moonPosition);
+    fridge.mount();
     if(keepDoorsOpen)setDoors(main.querySelector('.inlay'),true);
     window.FoodPhotos.observe(main);
     const active=['notes','entry','feedback','record'].includes(page)?'notes':['shelf','create'].includes(page)?'shelf':['shopping','cabinet'].includes(page)?'pantry':['family','pantry'].includes(page)?page:'home';
@@ -1805,14 +1789,15 @@
       const files=Array.from(event.target.files||[]);if(!files.length||scan.status==='busy')return;
       if(window.TABLE_SAMPLE_ORDERS){
         event.target.value='';
-        toast('미리보기에서는 연동 메뉴의 예시 주문을 이용해 주세요.');
+        if(document.querySelector('#fridge-sheet[open]'))document.querySelector('#order-dialog').showModal();
+        else toast('미리보기에서는 연동 메뉴의 예시 주문을 이용해 주세요.');
         return;
       }
       if(files.length>5){toast('사진은 한 번에 5장까지 골라 주세요.');event.target.value='';return;}
       const items=scan.items.map(i=>({...i})),failures=[];
       let duplicates=0,read=0;
       scan={status:'busy',items,current:1,total:files.length,message:`사진 1 / ${files.length} 읽는 중…`};
-      const reading=()=>route().page==='pantry'||(route().page==='cabinet'&&route().params.get('tab')!=='spices');
+      const reading=()=>route().page==='pantry'||route().page==='cabinet';
       const repaint=()=>{if(reading())render({focus:false,scroll:false});};
       repaint();
       for(let n=0;n<files.length;n++){
@@ -1871,13 +1856,13 @@
     const finish=document.querySelector('.finish-time');
     if(finish)finish.textContent=Meals.dinnerTime(now,Number(finish.dataset.minutes));
     shelfTimer=setTimeout(refreshShelfDate,Math.min(next-now,60000-(+now%60000)));
-    const shelf=document.querySelector('.fridge-unit[data-day], .cabinet[data-day], #TD-01[data-day], .meal-log[data-day]');
+    const shelf=document.querySelector('.fridge-unit[data-day], .fr-stock[data-day], #TD-01[data-day], .meal-log[data-day]');
     if(shelf && shelf.dataset.day!==P.today(now))return showShared();
     if(shelf?.dataset.meal&&shelf.dataset.meal!==nextMeal(now).meal)showShared();
   }
   document.addEventListener('visibilitychange',refreshShelfDate);
   window.addEventListener('pageshow',refreshShelfDate);
-  // A reload, restored tab or history entry must start at a closed door.
+  // Old links to pantry doors now open the corresponding inventory directly.
   function closeRestoredDoors(){
     const {page,params}=route();
     if(page!=='pantry'||!params.has('door'))return false;

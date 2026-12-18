@@ -82,7 +82,7 @@
     for(const item of Array.isArray(input.spiceStock)?input.spiceStock:[]){
       const name=clean(item?.name),k=key(name);
       if(!k||tracked.has(k))continue;
-      if((item.level==='low'&&active.has(k))||(item.level==='out'&&!seen.has(k))){
+      if(((item.level==='low'||item.level==='mid')&&active.has(k))||(item.level==='out'&&!seen.has(k))){
         const entry={name,level:item.level};
         if(item.level==='out'&&Number.isInteger(item.slot)&&item.slot>=0&&item.slot<40)entry.slot=item.slot;
         stock.push(entry);tracked.add(k);
@@ -110,7 +110,7 @@
       if(p.staples.length>=40)return null;
       p.staples.splice(slot??p.staples.length,0,clean(name));
     }
-    if(level==='low'||level==='out')p.spiceStock.push({name:clean(name),level,slot});
+    if(level==='low'||level==='mid'||level==='out')p.spiceStock.push({name:clean(name),level,slot});
     return normalize(p);
   }
   // Only compare explicit numeric amounts. "한 봉지" or a range cannot tell us a weight.
