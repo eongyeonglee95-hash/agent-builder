@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5f4">
+  <title>우리집 한끼 · 냉장고 세 가지</title>
+  <meta name="description" content="같은 식재료로 자개문, 자개 포인트, 오늘의 재료를 직접 써 보세요.">
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/PretendardVariable.woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/food/fresh.webp">
+  <link rel="stylesheet" href="style.css">
+  <script src="food.js" defer></script>
+  <script src="inventory.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0">
+    <defs><filter id="clean-edge" color-interpolation-filters="sRGB">
+      <feComponentTransfer><feFuncA type="linear" slope="1.18" intercept="-0.15"/></feComponentTransfer>
+    </filter></defs>
+  </svg>
+  <header class="top">
+    <div class="wrap tools">
+      <h1><img src="mark.svg" alt="" width="23" height="25">우리집 한끼 <span>냉장고 비교</span></h1>
+      <nav aria-label="시안 전환" id="tabs"></nav>
+      <div class="samples">
+        <span>예시 재료</span>
+        <button class="counter" aria-expanded="false" aria-controls="choices"></button>
+        <div id="choices" role="group" aria-label="예시 재료 개수">
+          <button data-count="13">13개</button>
+          <button data-count="40">40개</button>
+          <button data-count="100">100개</button>
+          <button data-action="reset" aria-label="시안 초기화" title="시안 초기화"></button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="stage" class="wrap"></main>
+  <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+  <p id="status" role="status" class="sr"></p>
+  <noscript>이 시안은 자바스크립트가 필요합니다.</noscript>
+</body>
+</html>

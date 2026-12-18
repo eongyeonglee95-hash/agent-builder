@@ -4,6 +4,20 @@
 
 [달항아리 네 시안과 자개문](moon-table.md) · [직접 눌러 보기](http://127.0.0.1:4176/prototypes/moon-table/)
 
+## 냉장고 세 가지 · B-59 · 2026년 12월 18일
+
+[문을 연 상태로 비교](https://hankki-fridge.eongyeonglee95.chatgpt.site/#inside) · [세 안을 한 장으로 보기](../reviews/B-59/2026-12-18-fridge/chromium-1390-door13.png) · [화면 검수](../reviews/B-59.json) · [시안 소스](../sites-source/hankki-fridge/)
+
+자개농을 열고 나면 장식과 정보가 많아 보인다는 의견에서 출발했다. 같은 식재료를 쓰되 자개의 비중과 한 번에 고르는 재료 수를 바꿨다. 휴대폰에서는 상단 탭으로 전환한다. 컴퓨터에서는 제목 옆 확대 버튼으로 한 안만 보거나 비교 화면으로 돌아온다.
+
+| 시안 | 직접 해 볼 일 | 장점과 한계 |
+| --- | --- | --- |
+| [자개문](https://hankki-fridge.eongyeonglee95.chatgpt.site/#door) · [문 안쪽](https://hankki-fridge.eongyeonglee95.chatgpt.site/#ivory) | 문을 열고 보관 위치를 고른 뒤 달걀과 토마토를 함께 누른다. 옆으로 밀거나 아래 쪽 번호를 눌러 이동한다. | 사진으로 아홉 가지를 훑기 좋다. 닫힌 상태에서 한 번 더 눌러야 한다. |
+| [자개 포인트](https://hankki-fridge.eongyeonglee95.chatgpt.site/#pearl) | 3일 이내를 눌러 남은 양과 기한을 확인한다. 기한순을 누르면 이름순으로 바뀐다. | 냉장고 전체를 관리하기 쉽다. 한눈에 보는 개수는 격자보다 적다. |
+| [오늘의 재료](https://hankki-fridge.eongyeonglee95.chatgpt.site/#today) | 큰 사진을 옆으로 밀거나 아래 네 가지 중 하나를 누른다. 오른쪽 위 전체에서 나머지 재료를 검색한다. | 먼저 쓸 한 가지가 뚜렷하다. 여러 가지를 동시에 고르는 용도는 앞의 두 안이 맡는다. |
+
+첫 두 안은 선택을 공유한다. 세 번째 안은 현재 보고 있는 한 가지로 요리를 찾는다. 상단에서 13·40·100종을 바꾸면 선택이 초기화된다. 사진·수량·날짜는 예시이며 요리 찾기는 시안에 담은 15가지 메뉴에서 고른다. [확대용 식재료 그림과 생성 문구](../sites-source/hankki-fridge/food-art.json)는 기존 100종 중 네 가지를 새로 만든 기록이다. 운영 앱, 가족 기록, Stitch는 변경하지 않았다.
+
 ## 자개농 안쪽 세 가지 비교 · B-55 · 2026년 12월 17일
 
 [비공개 Sites](https://hankki-najeon.eongyeonglee95.chatgpt.site) · [세 안을 나란히 보기](../reviews/B-55/2026-12-17-food/chromium-1420-shelf13.png) · [재료 그림 100종](../reviews/B-55/2026-12-17-food/chromium-contact.png) · [이전 시안](../reviews/B-55/2026-12-17-sites/chromium-1420-shelf13.png) · [검수](../reviews/B-55.json) · [사이트 소스](../sites-source/hankki-najeon/dist/)

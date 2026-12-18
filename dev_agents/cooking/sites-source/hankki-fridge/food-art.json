@@ -1,0 +1,19 @@
+{
+  "created": "2026-12-18",
+  "tool": "OpenAI ImageGen (built-in)",
+  "usage": "B-59 냉장고 비교 시안. 실제 가족이 찍은 음식이나 재고와 연결하지 않았다.",
+  "file": "dist/assets/food/fresh.webp",
+  "width": 1254,
+  "height": 1254,
+  "encoding": "WebP · quality 93 · alpha",
+  "transparent_background": true,
+  "names": [
+    "토마토",
+    "콩나물",
+    "오이",
+    "두부"
+  ],
+  "coordinates": "dist/food.js",
+  "prompt": "Create ONE production-quality square RGBA transparent FOOD SPRITE SHEET asset for a Korean home-cooking app. Exactly 2 by 2 grid with FOUR separate food cutouts. Each single quadrant has one compact food group centered with a consistent scale, occupying about 84 percent of that quadrant, centered at 25/25%, 75/25%, 25/75%, 75/75%. Preserve a clean, completely transparent band between the quadrants and along the entire outer margin. Absolutely no contact or overlapping across quadrants. No grid lines, no labels, no dishes, no holders, no hands, no background, no texture outside the food, no haze, ground, shadows, glow, drop shadow or outlines.\nStyle: crisp photorealistic premium editorial studio food photography. Warm fresh natural colours. Soft natural daylight from the upper left. Real surface details, natural variations, very sharp focus throughout, gentle self shadows. Camera three-quarter view about 28 degrees above horizontal. Balanced and bright.\nTOP LEFT: A gorgeous compact cluster of THREE plump ripe vermilion-red cherry tomatoes still connected by one fresh green forked vine, with a few tiny sparkling droplets of water on the smooth skins, one tomato slightly higher behind two in front, naturally irregular. \nTOP RIGHT: A small fluffy, natural mound of crisp ivory-white Korean soybean sprouts with visible bright golden yellow soybean heads, long graceful curved thin pale shoots.\nBOTTOM LEFT: One beautiful Korean green cucumber on a diagonal bottom left to top right, with three neatly cut round pale green cucumber slices in front of its cut end, distinctive dark green bumpy skin with dewdrops and translucent pale centers.\nBOTTOM RIGHT: A fresh ivory rectangular block of Korean tofu, with two rectangular slices fanned flat in front, subtle porous surface texture and clean cut edges. No topping. The sheet must have TRUE transparent alpha.",
+  "other_ingredients": "../hankki-najeon/food-art.json"
+}
