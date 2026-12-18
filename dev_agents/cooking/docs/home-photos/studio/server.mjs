@@ -2,6 +2,7 @@
 import {createServer} from 'node:http';
 import {readFileSync,writeFileSync,renameSync,existsSync,statSync} from 'node:fs';
 import {join,extname} from 'node:path';
+import {candidateBrief} from '../../../lib/photo-candidates.mjs';
 import {catalog,store,rounds} from './catalog.mjs';
 
 const port=Number(process.env.STUDIO_PORT||4202);
@@ -18,7 +19,8 @@ let stamp,items;
 function refresh(){
   const changed=rounds.map(dir=>statSync(join(dir,'generation.json')).mtimeMs).join(':');
   if(stamp===changed)return;
-  const next=catalog().map(({id,name,versions})=>{
+  const next=catalog().map(({id,name,versions,recipe})=>{
+    const nextPrompt=candidateBrief({areas:['오늘 한끼'],recipes:[{id}]},recipe,name,'dish').prompt;
     const photos=versions.map(({digest,original,version,prefix,baseline})=>{
       const file=key=>prefix+'-'+key+'.png';
       const keys=[320,390,430,1440];
@@ -35,7 +37,7 @@ function refresh(){
     const pair=photos.length===1?photos:[photos[0],photos.at(-1)];
     const keyFor=versions=>[id,...versions.map(p=>p.digest)].join(':');
     const past=photos.slice(1,-1).map(photo=>({version:photo.version,key:keyFor([photos[0],photo])}));
-    return {id,name,photos:pair,key:keyFor(pair),past,prompt:versions.at(-1).prompt};
+    return {id,name,photos:pair,key:keyFor(pair),past,nextPrompt,prompt:versions.at(-1).prompt};
   });
   items=next;stamp=changed;
 }

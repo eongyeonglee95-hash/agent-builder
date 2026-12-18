@@ -84,12 +84,17 @@ try{
     }
     assert.match(await p.innerText('#save'),/3개 함께 저장/);
     assert.deepEqual(await ledger(),prev);
-    await p.selectOption('#menu',records[3].id);await ensure(2);
+    await p.selectOption('#menu',records.find(r=>r.photos.length===1).id);await ensure(2);
     await tabs.first().click();await p.reload();
     await p.locator('#save:not(:disabled)').waitFor();
     assert.match(await p.innerText('#save'),/3개 함께 저장/);
     await p.click('#script>summary');await p.click('#copyPrompt');
+    assert.equal(await p.evaluate(()=>window.picked),records[0].nextPrompt);
+    assert.match(records[0].nextPrompt,/약 30도/);
+    assert.equal(await p.locator('#prompt h3').count(),8);
+    await p.click('#originalBrief');await p.click('#copyPrompt');
     assert.equal(await p.evaluate(()=>window.picked),records[0].prompt);
+    await p.click('#nextBrief');
     await p.click('#ref');await p.locator('#zoom img').evaluate(i=>i.decode());await p.keyboard.press('Escape');
     await p.click('#gemini summary');await shot('script');
     assert((await (await fetch(url+'/reference/seaweed.txt')).text()).includes('precisely 76%'));
@@ -115,6 +120,19 @@ try{
     assert.equal(await p.locator('#batch button[data-state="saved"]').count(),3);
     await tabs.nth(1).click();assert.equal(await p.inputValue('#note'),'의견 1');
     assert.equal(await p.getAttribute('#normal','aria-pressed'),'true');
+    assert(records.every(r=>r.nextPrompt.includes('[카메라 높이와 각도]')&&!r.nextPrompt.includes('undefined')));
+    await p.goto(url+'/admin/photos?prompt=next#fsk-37');
+    await p.locator('#script[open]').waitFor();
+    await p.getByText('된장을 옅게 푼 구수한 국물 자체가 중심이다.',{exact:false}).waitFor();
+    await ensure(4);await shot('mobile-prompt');
+    await p.setViewportSize({width:1366,height:900});await shot('broth');
+    await p.click('#script>summary');
+    for(let i=3;i<6;i++){
+      await tabs.nth(i).click();await ensure(4);await shot('dish'+(i+1));
+      await p.click('#script>summary');await p.click('#originalBrief');
+      await p.click('#copyPrompt');assert.equal(await p.evaluate(()=>window.picked),records[i].prompt);
+      await p.click('#script>summary');
+    }
     console.log('PASS three drafts, refresh, one atomic write, saved choices, prompt + reference, invalid/stale batches');
     assert.deepEqual(errors,[]);
     console.log('PASS',engine.name(),'33 original pairs, 4 sizes, zoom, note, save, reload, copy and undo');

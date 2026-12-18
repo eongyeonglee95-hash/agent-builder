@@ -60,6 +60,7 @@ try{
     await page.evaluate(()=>document.fonts.ready);
     assert.equal((await page.locator('.lead-dish h2').innerText()).replace(/\s/g,''),menu.name.replace(/\s/g,''));
     assert.equal(await img.getAttribute('src'),asset);
+    if(process.env.FIT&&version.offset)await img.evaluate((i,offset)=>i.style.setProperty('--lift',offset+'cqw'),version.offset);
     if(process.env.FIT)await page.addStyleTag({content:readFileSync(new URL('./fit.css',import.meta.url),'utf8')});
     const observed={};
     for(const [width,height] of sizes){

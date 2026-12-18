@@ -4,7 +4,7 @@
 .lead-photo .photo-frame{mask-image:linear-gradient(black 77%,#000e 84%,transparent 100%)}
 .lead-photo .photo-frame::before{display:none}
 .lead-photo .photo-frame:not(.original-portrait) img{
-  top:0;width:100cqw;height:auto;transform:translateX(-50%);
+  top:0;width:100cqw;height:auto;transform:translate(-50%,calc(-1 * var(--lift,0px)));
   mask-image:linear-gradient(black 82%,transparent 100%)
 }
 .lead-photo:has(.photo-frame)::after{

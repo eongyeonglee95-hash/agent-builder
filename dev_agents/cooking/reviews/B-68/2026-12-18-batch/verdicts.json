@@ -26,7 +26,10 @@
         "390": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/seaweed-wtable-v51-1ab7cbdd6a98-390.png",
         "430": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/seaweed-wtable-v51-1ab7cbdd6a98-430.png",
         "1440": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/seaweed-wtable-v51-1ab7cbdd6a98-1440.png"
-      }
+      },
+      "userFeedback": "기존 사진은 소고기가, 새 후보는 미역이 지나치게 많다. 맑은 국물까지 균형 있게 담는다.",
+      "viewedLayout": "fit",
+      "choiceTime": "2026-12-18T08:44:30.384Z"
     },
     {
       "recipe": "seaweed-wtable",
@@ -45,13 +48,16 @@
         "reason": "원본에 잘림은 없다. 320에서는 좌우 흐린 여백으로 음식이 작아져 미역 아래에 일부만 보이던 앞쪽 고기의 섬유와 국물 경계가 묻힌다.",
         "suggestion": "320에서 흐린 양옆을 줄이고 양쪽 식탁과 그릇 전체가 남도록 배율을 높여 중앙에 맞춘다. 앞쪽 미역 사이로 고기 단면과 국물이 더 보이게 담는다."
       },
-      "userVerdict": null,
+      "userVerdict": "FAIL",
       "screens": {
         "320": "reviews/B-68/2026-12-18-batch/seaweed-wtable-v09-a61c46045314-320.png",
         "390": "reviews/B-68/2026-12-18-batch/seaweed-wtable-v09-a61c46045314-390.png",
         "430": "reviews/B-68/2026-12-18-batch/seaweed-wtable-v09-a61c46045314-430.png",
         "1440": "reviews/B-68/2026-12-18-batch/seaweed-wtable-v09-a61c46045314-1440.png"
-      }
+      },
+      "userFeedback": "기존 사진은 소고기가, 새 후보는 미역이 지나치게 많다. 맑은 국물까지 균형 있게 담는다.",
+      "viewedLayout": "fit",
+      "choiceTime": "2026-12-18T08:44:30.384Z"
     },
     {
       "recipe": "seaweed-wtable",
@@ -70,13 +76,16 @@
         "reason": "고기가 일부만 드러나지만 네 화면에서 결을 식별할 수 있다. 미역과 맑은 국물이 구별되며 테가 끊기지 않는다.",
         "suggestion": "가로 배율을 유지한다. 앞쪽 잎 한 장을 옆으로 덜어 고기 단면과 국물을 조금 더 드러내면 좋다."
       },
-      "userVerdict": null,
+      "userVerdict": "FAIL",
       "screens": {
         "320": "reviews/B-68/2026-12-18-batch/seaweed-wtable-v09-a61c46045314-fit-320.png",
         "390": "reviews/B-68/2026-12-18-batch/seaweed-wtable-v09-a61c46045314-fit-390.png",
         "430": "reviews/B-68/2026-12-18-batch/seaweed-wtable-v09-a61c46045314-fit-430.png",
         "1440": "reviews/B-68/2026-12-18-batch/seaweed-wtable-v09-a61c46045314-fit-1440.png"
-      }
+      },
+      "userFeedback": "기존 사진은 소고기가, 새 후보는 미역이 지나치게 많다. 맑은 국물까지 균형 있게 담는다.",
+      "viewedLayout": "fit",
+      "choiceTime": "2026-12-18T08:44:30.384Z"
     },
     {
       "recipe": "fsk-137",
@@ -120,13 +129,16 @@
         "reason": "옆 배경의 번짐이 왼쪽 테에 일부 닿지만 윤곽이 이어진다. 320에서도 고기 결과 두부, 김치가 국물과 분리돼 보인다.",
         "suggestion": "320과 1440은 좌우 흐림을 그릇 밖으로 좁히고 양쪽 식탁을 남기는 범위에서 음식 표시 폭을 조금 키운다."
       },
-      "userVerdict": null,
+      "userVerdict": "PASS",
       "screens": {
         "320": "reviews/B-68/2026-12-18-batch/fsk-137-v08-6b5e8d15a70b-320.png",
         "390": "reviews/B-68/2026-12-18-batch/fsk-137-v08-6b5e8d15a70b-390.png",
         "430": "reviews/B-68/2026-12-18-batch/fsk-137-v08-6b5e8d15a70b-430.png",
         "1440": "reviews/B-68/2026-12-18-batch/fsk-137-v08-6b5e8d15a70b-1440.png"
-      }
+      },
+      "userFeedback": "간 두부가 섞인 새 후보 v08을 여백 조정 화면에서 선택했다.",
+      "viewedLayout": "fit",
+      "choiceTime": "2026-12-18T08:44:53.469Z"
     },
     {
       "recipe": "fsk-137",
@@ -145,13 +157,16 @@
         "reason": "음식과 그릇이 잘리지 않으면서 작은 화면에서도 두부 입자와 김치, 고기 단면이 크게 보인다.",
         "suggestion": "가로 배율을 유지하고 1440에서 하단 그라데이션을 조금 낮춰 굽과 식탁의 대비를 높인다."
       },
-      "userVerdict": null,
+      "userVerdict": "PASS",
       "screens": {
         "320": "reviews/B-68/2026-12-18-batch/fsk-137-v08-6b5e8d15a70b-fit-320.png",
         "390": "reviews/B-68/2026-12-18-batch/fsk-137-v08-6b5e8d15a70b-fit-390.png",
         "430": "reviews/B-68/2026-12-18-batch/fsk-137-v08-6b5e8d15a70b-fit-430.png",
         "1440": "reviews/B-68/2026-12-18-batch/fsk-137-v08-6b5e8d15a70b-fit-1440.png"
-      }
+      },
+      "userFeedback": "간 두부가 섞인 새 후보 v08을 여백 조정 화면에서 선택했다.",
+      "viewedLayout": "fit",
+      "choiceTime": "2026-12-18T08:44:53.469Z"
     },
     {
       "recipe": "fsk-37",
@@ -176,7 +191,10 @@
         "390": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/fsk-37-v51-f4eadef53e0c-390.png",
         "430": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/fsk-37-v51-f4eadef53e0c-430.png",
         "1440": ".data/photo-studio/6358f47c356e1b165546a5acf76c0a52f8bc6f28/fsk-37-v51-f4eadef53e0c-1440.png"
-      }
+      },
+      "userFeedback": "기존 사진과 새 후보 모두 버섯이 주재료처럼 보인다. 된장국 자체와 실제 조리법을 우선한다.",
+      "viewedLayout": "fit",
+      "choiceTime": "2026-12-18T08:45:35.459Z"
     },
     {
       "recipe": "fsk-37",
@@ -195,7 +213,7 @@
         "reason": "3배 캡처를 원본과 대조하니 320의 왼쪽 테가 가장 바깥으로 나오는 지점에도 식탁이 가늘게 남아 있다. 네 화면 모두 음식과 그릇이 잘리지 않고 구운 버섯의 질감과 고운 국물이 보인다.",
         "suggestion": "320과 1440에서 왼쪽 흐림을 테 밖으로 좁혀 식탁과 그릇의 대비를 높인다. 양쪽 여백이 유지되도록 배율을 조정한다."
       },
-      "userVerdict": null,
+      "userVerdict": "FAIL",
       "screens": {
         "320": "reviews/B-68/2026-12-18-batch/fsk-37-v03-7d89a99e179d-320.png",
         "390": "reviews/B-68/2026-12-18-batch/fsk-37-v03-7d89a99e179d-390.png",
@@ -217,7 +235,10 @@
         "verdict": "보류",
         "reason": "원본에는 왼쪽 식탁이 남아 있다. 320에서 이 여백은 축소하면 한 픽셀보다 좁고 흐린 배경과 겹쳐 원본 대조 후에도 왼쪽 끝을 확정하기 어렵다.",
         "suggestion": "같은 320 화면을 기기 픽셀 비율 2배 이상으로 캡처한 자료가 필요하다. 왼쪽 흐림을 테 밖으로 옮기고 실제 식탁이 양옆에 남도록 배율과 위치를 조정한다."
-      }
+      },
+      "userFeedback": "기존 사진과 새 후보 모두 버섯이 주재료처럼 보인다. 된장국 자체와 실제 조리법을 우선한다.",
+      "viewedLayout": "fit",
+      "choiceTime": "2026-12-18T08:45:35.459Z"
     },
     {
       "recipe": "fsk-37",
@@ -236,13 +257,16 @@
         "reason": "왼쪽 여백이 극히 얇아 원본과 대조했다. 네 화면 모두 테가 이어지고 좁은 화면에서도 버섯 주름과 국물의 잔입자가 보인다.",
         "suggestion": "더 확대하지 말고 왼쪽 식탁 여백을 약간 늘린다. 1440은 하단 그라데이션을 낮춰 굽을 더 잘 보이게 한다."
       },
-      "userVerdict": null,
+      "userVerdict": "FAIL",
       "screens": {
         "320": "reviews/B-68/2026-12-18-batch/fsk-37-v03-7d89a99e179d-fit-320.png",
         "390": "reviews/B-68/2026-12-18-batch/fsk-37-v03-7d89a99e179d-fit-390.png",
         "430": "reviews/B-68/2026-12-18-batch/fsk-37-v03-7d89a99e179d-fit-430.png",
         "1440": "reviews/B-68/2026-12-18-batch/fsk-37-v03-7d89a99e179d-fit-1440.png"
-      }
+      },
+      "userFeedback": "기존 사진과 새 후보 모두 버섯이 주재료처럼 보인다. 된장국 자체와 실제 조리법을 우선한다.",
+      "viewedLayout": "fit",
+      "choiceTime": "2026-12-18T08:45:35.459Z"
     }
   ]
 }

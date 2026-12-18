@@ -92,3 +92,12 @@ summary{cursor:pointer;font-weight:680;padding:13px 0}
   #batch{gap:10px}#batch button{flex:1;flex-direction:column;font-size:14px;gap:3px;padding:10px 0 6px}
   #save{padding:0 10px}
 }
+#versions{display:flex;gap:16px;border-bottom:1px solid var(--edge)}
+#versions button{color:var(--muted);padding:10px 0;text-decoration:none;border-bottom:2px solid transparent}
+#versions [aria-pressed=true]{font-weight:700;color:var(--green);border-color:var(--green)}
+#prompt{max-width:1024px}
+#prompt section{padding:14px 0;display:grid;grid-template-columns:165px 1fr;border-bottom:1px solid var(--edge);gap:8px}
+#prompt h3{margin:0;font-size:14px;line-height:1.75;color:var(--green)}
+#prompt p:only-child{grid-column:1/-1}
+#prompt p{overflow-wrap:anywhere}
+@media(max-width:720px){#prompt section{display:block}#prompt h3{margin-bottom:4px}}

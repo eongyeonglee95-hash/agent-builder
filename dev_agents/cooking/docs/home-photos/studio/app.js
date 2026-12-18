@@ -90,13 +90,41 @@ function load(id){
   pick=value?.pick||null;
   note.value=value?.note||'';
   history.replaceState(null,'','#'+current.id);
-  $('#script').hidden=!current.prompt;
-  $('#version').textContent='내장 ImageGen · '+current.name+' '+current.photos.at(-1).version;
-  $('#prompt').textContent=current.prompt||'';
+  showBrief(false);
   $('#gemini').hidden=current.id!=='seaweed-wtable'||current.photos.at(-1).version!=='v09';
-  $('#copyPrompt').textContent='문구 복사';
   mark();paint();
+  if(current.tab){
+    const parent=$('#batch'),left=current.tab.offsetLeft-parent.offsetLeft;
+    if(left<parent.scrollLeft||left+current.tab.offsetWidth>parent.scrollLeft+parent.clientWidth)
+      parent.scrollLeft=Math.max(0,left-15);
+  }
 }
+let originalBrief=false;
+const visibleBrief=()=>originalBrief?current.prompt:current.nextPrompt;
+function showBrief(original){
+  originalBrief=original&&Boolean(current.prompt);
+  $('#script').hidden=false;
+  $('#originalBrief').hidden=!current.prompt;
+  $('#originalBrief').setAttribute('aria-pressed',String(originalBrief));
+  $('#nextBrief').setAttribute('aria-pressed',String(!originalBrief));
+  $('#version').textContent=current.name+' · '+(originalBrief?'내장 ImageGen '+current.photos.at(-1).version:'다음 홈 사진용 기본 문구');
+  $('#copyPrompt').textContent='문구 복사';
+  const output=$('#prompt');
+  output.replaceChildren();
+  for(const part of visibleBrief().split(/\n\n(?=\[)/)){
+    const match=/^\[([^\n]+)\]\n/.exec(part);
+    const block=document.createElement('section');
+    if(match){
+      const title=document.createElement('h3');
+      title.textContent=match[1];block.append(title);
+    }
+    const text=document.createElement('p');
+    text.textContent=part.slice(match?.[0].length||0);
+    block.append(text);output.append(block);
+  }
+}
+$('#nextBrief').onclick=()=>showBrief(false);
+$('#originalBrief').onclick=()=>showBrief(true);
 menu.onchange=()=>load(menu.value);
 window.onhashchange=()=>{if(!busy)load(location.hash.slice(1))};
 size.onchange=paint;
@@ -131,7 +159,7 @@ $('#copy').onclick=async()=>{
 };
 $('#ref').onclick=()=>zoom('/reference/chicken.jpg','공통 참고 사진 · 간장 닭다리구이');
 $('#copyPrompt').onclick=async()=>{
-  try{await navigator.clipboard.writeText(current.prompt);$('#copyPrompt').textContent='복사했어요'}
+  try{await navigator.clipboard.writeText(visibleBrief());$('#copyPrompt').textContent='복사했어요'}
   catch{window.getSelection().selectAllChildren($('#prompt'));$('#copyPrompt').textContent='선택한 문구를 복사하세요'}
 };
 fetch('/api/catalog').then(r=>r.json()).then(records=>{
@@ -150,4 +178,8 @@ fetch('/api/catalog').then(r=>r.json()).then(records=>{
     }
   }catch{}
   load(location.hash.slice(1));
+  if(new URLSearchParams(location.search).get('prompt')==='next'){
+    $('#script').open=true;
+    $('#script').scrollIntoView();
+  }
 }).catch(()=>{$('#compare').textContent='로컬 사진 목록을 열지 못했어요. 서버를 확인해 주세요.'});

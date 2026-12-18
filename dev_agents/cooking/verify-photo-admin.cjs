@@ -151,9 +151,9 @@ async function review(){
   assert.equal(requests.length,2);
   assert.match(requests[0],/윤기 줄이기/);
   for(const prompt of requests){
-    assert.match(prompt,/Keep the entire vessel, including its rim and any handles, and all food inside the frame/);
-    assert.match(prompt,/narrow strip of visible tabletop on both sides/);
-    assert.match(prompt,/whole plate or bowl and let it fill nearly the full width/);
+    assert.match(prompt,/음식과 그릇 테두리, 굽, 손잡이까지 상하좌우가 전부 보이/);
+    assert.match(prompt,/양옆 각각 약 \d+%는 실제 나무 식탁이 이어진다/);
+    assert.match(prompt,/세로 3:4, 오늘 한끼 메인용/);
   }
   for(const word of ['닭갈비볶음면','닭가슴살','삶은 라면','메뉴 불일치','닭고기 결'])assert.ok(requests[1].includes(word));
   await a.goto(base+'/admin/photos');await a.waitForSelector('#library');

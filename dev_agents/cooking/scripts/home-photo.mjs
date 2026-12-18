@@ -1,8 +1,7 @@
 // Keep the shared brief in PHOTO_GUIDE.md. This command has no network side effects.
 import { readFile, access } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
-import { soupPreset } from '../lib/soup-photo.mjs';
-import { homeTemplate, homePhotoBrief, dishReference, dishStyle } from '../lib/dish-photo.mjs';
+import { mealPreset, homeTemplate, homePhotoBrief, dishReference, dishStyle } from '../lib/dish-photo.mjs';
 
 const {positionals, values} = parseArgs({options:{appearance:{type:'string'},main:{type:'boolean'},legacy:{type:'boolean'},request:{type:'boolean'}},allowPositionals:true});
 if (values.legacy && values.main) throw Error('--legacy와 --main은 함께 쓸 수 없습니다.');
@@ -19,8 +18,9 @@ if (main) {
   const trial = JSON.parse(await readFile(new URL('../docs/home-photos/trial-01.json',import.meta.url),'utf8'));
   for (const entry of trial.photos) appearances.set(entry.dish.replace(/\s+/g,''),entry.appearance);
 }
-const appearance = values.appearance?.trim() || appearances.get(dish?.replace(/\s+/g, ''));
-if (positionals.length !== 1 || !dish || (!appearance && !(main && soupPreset(dish)))) {
+const preset = main && dish && mealPreset(dish);
+const appearance = values.appearance?.trim() || (preset ? undefined : appearances.get(dish?.replace(/\s+/g, '')));
+if (positionals.length !== 1 || !dish || (!appearance && !preset)) {
   console.error('메뉴명과 완성 모습을 입력해 주세요. 예) npm run photo:home -- "감자조림" --appearance "간장에 졸인 감자를 백자 접시에 담는다."');
   process.exit(1);
 }
