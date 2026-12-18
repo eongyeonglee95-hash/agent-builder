@@ -1,0 +1,18 @@
+/* Only the full-height TD-01 examples. Keep the original photograph across the viewport. */
+.lead-dish:has(.photo-frame.blend){background:#000}
+.lead-photo:has(.photo-frame.blend){mask-image:none}
+.photo-frame.blend{
+  mask-image:linear-gradient(to bottom, #000 60%,#000000fc 66%,#000000de 72%,#00000096 79%,#0000003a 86%,#0000000a 92%,transparent 96%);
+}
+.photo-frame.blend::before{content:none}
+.lead-photo .photo-frame.blend img{
+  width:100cqw;top:min(46cqh, 66.66667cqw);transform:translate(-50%,-50%);
+  mask-image:none
+}
+.lead-photo:has(.photo-frame.blend)::after{
+  background:linear-gradient(to bottom,#000b, #0005 52px, #0001 92px, transparent 130px)
+}
+@media(max-height:724px) {
+  .photo-frame.blend + .cover-source {top:calc(68px + env(safe-area-inset-top)); right:12px}
+  .lead-photo .photo-frame.blend img{top:min(44cqh, 66.66667cqw)}
+}

@@ -1,0 +1,10 @@
+/* Applied to the isolated home preview after compare-b64.css. */
+.photo-frame.blend{mask-image:linear-gradient(#000 74%,#000e 82%,transparent 98%)}
+@media(max-height:760px){
+  .photo-frame.blend + .cover-source{top:calc(var(--photo-height)*.653);right:9px}
+  .lead-photo .photo-frame.blend img{top:46cqh}
+}
+@media(max-height:760px) and (min-width:821px){
+  .photo-frame.blend + .cover-source{top:calc(var(--photo-height)*.726)}
+  .lead-photo .photo-frame.blend img{top:50.6cqh}
+}

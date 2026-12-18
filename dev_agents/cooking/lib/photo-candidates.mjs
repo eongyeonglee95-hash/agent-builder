@@ -1,6 +1,7 @@
 import {randomBytes} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {basename} from 'node:path';
+import {soupPhoto} from './soup-photo.mjs';
 import {homePhotoBrief,dishPhotoSpec,chickenReference} from './dish-photo.mjs';
 
 const version=()=>randomBytes(16).toString('hex');
@@ -25,11 +26,17 @@ function brief(item,recipe,name,kind,feedback){
     const steps=recipe.external?'':recipe.steps?.map(s=>s.text).join(' ').slice(0,1200);
     food+=' Recipe ingredients: '+ingredients+'. '+(steps?'Follow this cooking method, showing only its finished result: '+steps:'');
   }
+  // For catalogue photos match the recipe ID, never a name shared by other dishes.
+  if(item.recipes.length===1 && item.recipes[0].id==='fsk-137'){
+    const {reference,prompt}=soupPhoto('된장 두부찌개',{square:!portrait});
+    return {size:portrait?'1152x1536':'1024x1024',references:[reference],
+      prompt:[prompt,food,direction].join('\n')};
+  }
   if(portrait){
     const main=homePhotoBrief(name,food);
     return {size:'1152x1536',references:main.references,prompt:main.prompt+'\n'+direction};
   }
-  const square=dishPhotoSpec(name);
+  const square=dishPhotoSpec(name,{matchByName:false});
   return {size:'1024x1024',references:[square.reference,chickenReference],
     prompt:square.prompt+' Use only the light and natural texture of reference two. Do not imitate its cropped plate. '+food+' '+direction};
 }

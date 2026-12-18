@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리집 한끼 · 두 사진 비교</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f7;color:#282523;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.022em;word-break:keep-all}
+main{width:min(1040px,96%);padding:0 22px 20px;margin:auto}header,nav,.top,.options,footer,.votes,.side,figcaption{display:flex;align-items:center;gap:10px}
+header,.top,footer,figcaption{justify-content:space-between}header,footer{padding:13px 0;font-size:14px}header{border-bottom:1px solid #ddd9d4}
+nav{gap:18px}a,button,select{color:inherit;font:inherit;letter-spacing:inherit;text-decoration:none;cursor:pointer}
+nav a{color:#746d67;padding:5px 0;border-bottom:2px solid transparent}
+nav a[aria-current]{color:#85371f;border-color:#b54e30}
+h1{font-size:clamp(24px,3vw,32px);font-weight:520;letter-spacing:-.05em;line-height:1.25;margin:0}
+.top{margin:17px 0 12px}p{margin:4px 0 0;font-size:14px;color:#6b655e}
+button,select{background:transparent;border:1px solid #d8d3cd;border-radius:8px;padding:8px 13px;font-size:14px}
+button:hover,nav a:hover{color:#8f3e20}button[aria-pressed=true]{background:#302b28;color:white;border-color:#302b28}
+.options,.votes{gap:5px}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;width:min(100%,calc((100svh - 322px) * 2 * var(--ratio) + 18px));min-width:min(440px,100%);margin:0 auto}
+figure{margin:0}figcaption{font-size:14px;margin-bottom:6px;gap:3px;color:#655f58}
+i{font:italic 22px/1.2 Georgia,serif;color:#8b422b}img{width:100%;display:block;border-radius:5px}
+figure a{display:block;cursor:zoom-in}footer{margin-top:14px;border-top:1px solid #ddd9d4;flex-wrap:wrap}
+.side{gap:12px}#answer{padding:8px 0;border:0;text-decoration:underline;text-underline-offset:4px}
+#copy{background:white}#msg{font-size:13px;min-height:21px}
+[hidden]{display:none!important}
+@media(max-width:710px){
+ main{width:100%;padding-inline:14px}header,.top{flex-wrap:wrap;gap:8px}header{font-size:13px;padding:9px 0}nav{gap:11px}
+ .top{margin-top:13px}.options{width:100%}select{margin-left:auto;max-width:44%}button,select,figcaption,p{font-size:13px}button,select{padding:8px 10px}
+ .votes{flex:1}.votes button{flex:1;white-space:nowrap}.side{gap:10px}#copy{margin-left:auto}footer{gap:8px;margin-top:10px;padding-block:10px}
+ section{width:100%;gap:10px;min-width:0}i{font-size:20px}figcaption span{font-size:12px}
+}
+@media(max-width:375px){header span{display:none}nav{width:100%;justify-content:space-around}.votes{min-width:100%}.side{width:100%}}
+</style>
+<main>
+<header><span>우리집 한끼　/　사진 비교</span><nav><a href="#3">③ 소고기미역국</a><a href="#4">④ 된장 두부찌개</a></nav></header>
+<div class="top">
+ <div><h1></h1><p>어느 쪽이 집에서 끓인 음식처럼 보여요?</p></div>
+ <div class="options"><button id="app">홈 화면</button><button id="raw">원본</button>
+ <select aria-label="앱 화면 크기"><option value="320">320 × 640</option><option value="390" selected>390 × 844</option><option value="430">430 × 932</option><option value="1440">PC · 1440 × 738</option></select></div>
+</div>
+<section aria-label="왼쪽과 오른쪽 비교"></section>
+<footer>
+ <div class="votes"><button>A</button><button>B</button><button>둘 다 좋아요</button><button>둘 다 아쉬워요</button></div>
+ <div class="side"><button id="answer">출처 보기</button><button id="copy">결과 복사</button><a id="next"></a></div>
+</footer>
+<p id="msg" role="status"></p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const prefix=location.protocol==='file:'?'../../reviews/':'/reviews/';
+const root=prefix+'B-67/2026-12-18-compare/',base=prefix+'B-64/2026-12-18-round/';
+const labels={3:'소고기미역국',4:'된장 두부찌개'};
+const data={'3a':[root+'seaweed.png','Nano Banana 3'],'3b':[base+'seaweed-wtable.png','ImageGen'],'4a':[base+'fsk-137.png','ImageGen'],'4b':[root+'tofu.png','Nano Banana 3']};
+let reveal=false,raw=false,choices={};
+const key='hankki-B67-20261218-1';
+try{choices=JSON.parse(localStorage.getItem(key))||{}}catch{}
+const current=()=>location.hash==='#4'?4:3;
+const show=()=>{
+ const i=current(),w=$('select').value,other=i===3?4:3;
+ $('h1').textContent=labels[i];
+ for(const a of document.querySelectorAll('nav a')){if(a.hash==='#'+i)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ $('#raw').setAttribute('aria-pressed',String(raw));$('#app').setAttribute('aria-pressed',String(!raw));$('select').hidden=raw;
+ $('#next').href='#'+other;$('#next').textContent=(i===3?'두부찌개':'미역국')+' →';
+ $('#answer').textContent=reveal?'출처 가리기':'출처 보기';
+ $('section').style.setProperty('--ratio',raw ? .75 : ({320:.5,390:390/844,430:430/932,1440:480/738})[w]);
+ $('section').innerHTML=['a','b'].map(l=>{
+   const id=i+l, [original,provider]=data[id], letter=l.toUpperCase();
+   const url=raw?original:root+id+'-'+w+'.png';
+   return '<figure><figcaption><i>'+letter+'</i><span>'+(reveal?provider:'')+'</span></figcaption><a href="'+url+'" target="_blank" rel="noopener"><img alt="'+labels[i]+' '+letter+' '+(raw?'원본':'홈 화면')+'" src="'+url+'"></a></figure>'
+ }).join('');
+ for(const b of document.querySelectorAll('.votes button'))b.setAttribute('aria-pressed',String(choices[i]===b.textContent));
+ $('#msg').textContent=reveal?'기존 내장 ImageGen과 Gemini 웹에서 만든 사진이에요. 생성 문구는 서로 달라요.':'사진을 누르면 크게 열려요. 선택은 이 브라우저에만 남아요.';
+};
+for(const b of document.querySelectorAll('.votes button'))b.onclick=()=>{
+ const i=current();if(choices[i]===b.textContent)delete choices[i];else choices[i]=b.textContent;show();
+ try{localStorage.setItem(key,JSON.stringify(choices))}catch{$('#msg').textContent='창을 닫기 전에 결과를 복사해 주세요.'}
+};
+$('#app').onclick=()=>{raw=false;show()};$('#raw').onclick=()=>{raw=true;show()};
+$('select').onchange=show;$('#answer').onclick=()=>{reveal=!reveal;show()};
+$('#copy').onclick=async()=>{
+ const result='오늘 한끼 · B-67 · '+[3,4].map(i=>labels[i]+' '+(choices[i]||'미선택')).join(' / ');
+ try{await navigator.clipboard.writeText(result);$('#msg').textContent='복사했어요. '+result}catch{$('#msg').textContent=result}
+};
+window.onhashchange=()=>{reveal=false;show();scrollTo(0,0)};show();
+</script>
+</html>
