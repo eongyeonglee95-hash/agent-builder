@@ -1,0 +1,23 @@
+{
+  "project": "retire-together",
+  "limit": 4,
+  "maxFailures": 2,
+  "leaseSeconds": 900,
+  "jobs": [
+    {
+      "id": "RB-STATUS", "role": "data", "title": "리밸런싱 상태 표시",
+      "writes": ["backend/rebalance_status.py", "backend/workbook.py", "web/src/workbook/RebalancePlan.tsx", "tests/test_rebalance_status.py", "tests/test_workbook.py"],
+      "check": "계산하지 못한 묶음과 묶음 없는 계좌를 따로 표시한다. 워크북·화면·도구의 요약이 같은지 가상 자료로 검사한다."
+    },
+    {
+      "id": "REG-POOL-LINK", "role": "ui", "title": "연금 계좌와 자산 묶음 연결",
+      "writes": ["web/src/register.tsx", "web/src/model.ts", "backend/registration.py", "backend/portfolio.py", "tools/assets.py", "tests/test_registration_api.py", "web/e2e/registration-pool.spec.ts"],
+      "check": "가상 연금 계좌를 등록하면서 관리할 묶음을 정하고 워크북에서 확인한다. 현금 계좌는 이 단계를 건너뛴다."
+    },
+    {
+      "id": "RET-COMPARE", "role": "ui", "title": "은퇴 생활비 비교",
+      "writes": ["backend/retirement.py", "web/src/workbook/retirement.tsx", "web/src/retirement/PlanDialog.tsx", "web/src/retirement/retirement-layout.css", "web/src/model.ts", "tests/test_retirement_api.py"],
+      "check": "가상 계획 두 개를 비교하고, 저장 전에는 기존 값이 바뀌지 않는지 검사한다. 계산은 기존 함수를 사용한다."
+    }
+  ]
+}
