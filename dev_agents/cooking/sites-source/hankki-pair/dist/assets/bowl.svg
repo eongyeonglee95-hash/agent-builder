@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="glaze">
+      <stop stop-color="#80a199"/><stop offset=".09" stop-color="#bacec4"/><stop offset=".24" stop-color="#e0ece4"/><stop offset=".39" stop-color="#ccddd3"/><stop offset=".69" stop-color="#adc7bc"/><stop offset=".92" stop-color="#7b9f97"/><stop offset="1" stop-color="#a6bfb5"/>
+    </linearGradient>
+    <radialGradient id="top" cx=".32" cy=".35" r=".75">
+      <stop stop-color="#f4f7ed"/><stop offset=".46" stop-color="#d6e4d9"/><stop offset=".86" stop-color="#a5bfb5"/><stop offset="1" stop-color="#76998f"/>
+    </radialGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#123d35" stop-opacity=".66"/><stop offset=".13" stop-color="#497f78" stop-opacity=".12"/>
+      <stop offset=".4" stop-color="#f0f3ee" stop-opacity=".06"/><stop offset=".8" stop-color="#284d44" stop-opacity=".04"/><stop offset="1" stop-color="#183c33" stop-opacity=".6"/>
+    </linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+  <ellipse cx="123" cy="200" rx="68" ry="9" opacity=".15" filter="url(#blur)" fill="#362c24"/>
+  <path fill="url(#glaze)" d="M64 179v15c0 13 112 13 112 0v-15Z"/>
+  <path id="b" fill="url(#glaze)" d="M16 85q0 89 58 105c22 7 70 7 92 0q58-16 58-105z"/>
+  <use href="#b" fill="url(#shade)" opacity=".3"/>
+  <path fill="url(#shade)" d="M17 85c-7 84 42 111 103 111s110-27 103-111z"/>
+  <path fill="#567e77" d="M14 77h212v12c-2 29-210 29-212 0z"/>
+  <path fill="url(#glaze)" d="M10 76h220v8c-1 31-219 31-220 0z"/>
+  <ellipse cx="120" cy="77" rx="110" ry="23" fill="url(#top)" stroke="#e0eae0" stroke-width="1.2"/>
+  <path fill="url(#top)" d="M17 76c4-8 43-31 103-31s99 23 103 31c-10 23-194 23-206 0Z"/>
+  <ellipse cx="121" cy="60" rx="23" ry="6.5" fill="#1a594b" opacity=".3" filter="url(#blur)"/>
+  <path d="M100 37h40l-6 19c-1 7-27 7-28 0Z" fill="url(#glaze)"/>
+  <ellipse cx="120" cy="37" rx="20" ry="6.5" fill="url(#top)" stroke="#d4e4dd"/>
+  <path d="M28 113q1 22 12 39" fill="none" stroke="#fff" stroke-width="6" opacity=".38" filter="url(#blur)"/>
+</svg>

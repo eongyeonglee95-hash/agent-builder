@@ -4,6 +4,22 @@
 
 [달항아리 네 시안과 자개문](moon-table.md) · [직접 눌러 보기](http://127.0.0.1:4176/prototypes/moon-table/)
 
+## 식재료와 양념 추가 · B-61 · 2026년 12월 18일
+
+[두 안 비교](https://hankki-pair.eongyeonglee95.chatgpt.site/) · [양념 비교](https://hankki-pair.eongyeonglee95.chatgpt.site/#spices) · [화면 검수](../reviews/B-61.json) · [시안 소스와 검증 코드](../sites-source/hankki-pair/)
+
+B-59의 첫째와 셋째 안을 골라 장 본 날과 요리 직전의 흐름을 나눴다. 두 시안은 같은 탭 안에서 재고를 공유한다. 보관할 재료를 추가하는 버튼은 아래 왼쪽, 지금 고른 재료로 요리를 찾는 버튼은 아래 오른쪽에 고정했다.
+
+| 시안 | 재료를 넣을 때 | 양념과 함께 요리를 찾을 때 |
+| --- | --- | --- |
+| [① 자개문](https://hankki-pair.eongyeonglee95.chatgpt.site/#door) · [닫힌 문](https://hankki-pair.eongyeonglee95.chatgpt.site/#closed) | [여러 가지 담기](https://hankki-pair.eongyeonglee95.chatgpt.site/#batch)에서 소고기, 양파를 고른 뒤 양념 탭에서 들기름을 더한다. 보관 장소와 잔량을 보고 한 번에 저장한다. | 식재료에서 두부를 선택하고 양념에서 고추장을 누른다. 두 가지 이름이 아래 버튼에 표시된다. |
+| [③ 오늘의 재료](https://hankki-pair.eongyeonglee95.chatgpt.site/#today) | [한 가지 바로 담기](https://hankki-pair.eongyeonglee95.chatgpt.site/#quick)에서 사과를 골라 바로 담는다. 양과 소비기한은 필요할 때만 입력한다. 저장한 사과가 크게 뜬다. | 아래 사진이나 전체 보기에서 두부를 골라 양념 탭을 연다. 상단의 ‘두부 함께 쓰기’를 끄면 양념만 고를 수 있다. |
+
+- 달항아리에 이름을 쓰고 부족한 양념에만 ‘조금 남음’이나 ‘다 씀’을 붙였다. ①의 관리 또는 ③의 전체 보기에서 연필을 누르면 넉넉해요, 적당해요, 조금 남음, 다 썼어요 중 하나로 바꿀 수 있다.
+- 기한이 지났거나 다 쓴 항목은 재고를 고친 뒤 고를 수 있다. 요리 찾기는 고른 항목이 모두 들어가는 예시 16가지 중에서 더 필요한 재료가 적은 순으로 보여준다. 두부와 고추장으로는 고추장 두부조림이 나온다.
+- 사진이 있는 식재료 100종과 양념 20종을 검색할 수 있다. 식재료를 직접 입력하면 사진 대신 청자 그릇을 표시한다. 같은 이름을 다시 입력하면 기존 재고를 수정한다.
+- 13·40·100개 예시별로 현재 브라우저 탭에 재고를 임시 저장한다. 초기화는 선택한 예시만 지운다. 실제 가족 재고와 운영 추천에는 연결하지 않았다. 기존 세 시안과 앱, Stitch는 변경하지 않았다.
+
 ## 냉장고 세 가지 · B-59 · 2026년 12월 18일
 
 [문을 연 상태로 비교](https://hankki-fridge.eongyeonglee95.chatgpt.site/#inside) · [세 안을 한 장으로 보기](../reviews/B-59/2026-12-18-fridge/chromium-1390-door13.png) · [화면 검수](../reviews/B-59.json) · [시안 소스](../sites-source/hankki-fridge/)
