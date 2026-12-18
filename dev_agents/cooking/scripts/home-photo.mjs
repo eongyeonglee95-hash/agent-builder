@@ -2,7 +2,7 @@
 import { readFile, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { isGroundTofu } from '../lib/soup-photo.mjs';
+import { soupPreset } from '../lib/soup-photo.mjs';
 import { homeTemplate, homePhotoBrief, dishStyle } from '../lib/dish-photo.mjs';
 
 const {positionals, values} = parseArgs({options:{appearance:{type:'string'},main:{type:'boolean'},legacy:{type:'boolean'},request:{type:'boolean'}},allowPositionals:true});
@@ -21,7 +21,7 @@ if (main) {
   for (const entry of trial.photos) appearances.set(entry.dish.replace(/\s+/g,''),entry.appearance);
 }
 const appearance = values.appearance?.trim() || appearances.get(dish?.replace(/\s+/g, ''));
-if (positionals.length !== 1 || !dish || (!appearance && !(main && isGroundTofu(dish)))) {
+if (positionals.length !== 1 || !dish || (!appearance && !(main && soupPreset(dish)))) {
   console.error('메뉴명과 완성 모습을 입력해 주세요. 예) npm run photo:home -- "감자조림" --appearance "간장에 졸인 감자를 백자 접시에 담는다."');
   process.exit(1);
 }

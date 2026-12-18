@@ -1,7 +1,7 @@
 import {randomBytes} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {basename} from 'node:path';
-import {soupPhoto} from './soup-photo.mjs';
+import {soupPhoto,soupNameForRecipe} from './soup-photo.mjs';
 import {homePhotoBrief,dishPhotoSpec,chickenReference} from './dish-photo.mjs';
 
 const version=()=>randomBytes(16).toString('hex');
@@ -27,8 +27,9 @@ function brief(item,recipe,name,kind,feedback){
     food+=' Recipe ingredients: '+ingredients+'. '+(steps?'Follow this cooking method, showing only its finished result: '+steps:'');
   }
   // For catalogue photos match the recipe ID, never a name shared by other dishes.
-  if(item.recipes.length===1 && item.recipes[0].id==='fsk-137'){
-    const {reference,prompt}=soupPhoto('된장 두부찌개',{square:!portrait});
+  const soupName = item.recipes.length===1 && soupNameForRecipe(item.recipes[0].id);
+  if(soupName){
+    const {reference,prompt}=soupPhoto(soupName,{square:!portrait});
     return {size:portrait?'1152x1536':'1024x1024',references:[reference],
       prompt:[prompt,food,direction].join('\n')};
   }
