@@ -153,8 +153,8 @@
   }
   function foodPhoto(kind, name, {source='', credit='', large=false, generate=true}={}) {
     const basic = window.FoodPhotos.preset(kind, name);
-    const src = source || basic || window.FoodPhotos.basket;
-    const caption = source ? credit : basic ? 'AI 예시' : '기본 이미지';
+    const src = window.FoodPhotos.allowed(source || basic) || window.FoodPhotos.basket;
+    const caption = src===window.FoodPhotos.basket ? '기본 이미지' : source ? credit : 'AI 예시';
     const request = source || basic || !name ? '' : (generate ? 'data-generate-photo' : 'data-lookup-photo');
     const classes = kind === 'ingredient' ? 'market-item-photo' : 'recipe-thumb' + (large ? ' recipe-thumb-large' : '');
     return `<span class="${classes}" data-food-photo data-kind="${kind}" data-name="${esc(name)}" ${request}><img src="${esc(src)}" alt="${esc(caption==='기본 이미지'?'기본 장바구니 사진':name+' '+(caption||'사진'))}" loading="lazy" decoding="async">${kind==='dish'&&caption?`<span class="thumb-credit">${caption}</span>`:''}</span>`;
@@ -233,7 +233,7 @@
     return `<section class="priority" aria-labelledby="priority-title">
       <h2 id="priority-title">3일 안에 끝나는 재료 <span>${items.length}개</span></h2>
       <div class="priority-items">${items.map(({i,f})=>{
-        const src=window.FoodPhotos.preset('ingredient',i.name);
+        const src=window.FoodPhotos.allowed(window.FoodPhotos.preset('ingredient',i.name));
         return `<a href="#results?from=ingredient&q=${encodeURIComponent(i.name)}" class="${f.left<=1?'urgent':''}" aria-label="${esc(i.name)} · ${P.remainingLabel(f)} · 레시피">
           ${src?`<img src="${src}" alt=""> `:icon('fridge')}<span>${esc(i.name)}</span>
           <time datetime="${esc(f.useBy)}">${f.guess?'예상 ':''}${f.left?'D-'+f.left:'오늘'}</time></a>`;
@@ -430,7 +430,7 @@
   const moon=window.createMoonSpice({
     get:()=>state,commit,render,toast,esc,icon,recipeTime,
     recipes:()=>all().filter(r=>!F.assess(r,state.family,eaters).blocked),
-    recipePhoto:r=>(r.public&&window.FoodPhotos.tableSample(r.dish||r.title))||thumbnail(r)||window.FoodPhotos.preset('dish',r.dish||r.title)
+    recipePhoto:r=>window.FoodPhotos.allowed((r.public&&window.FoodPhotos.tableSample(r.dish||r.title))||thumbnail(r)||window.FoodPhotos.preset('dish',r.dish||r.title))
   });
   function cabinetPage(){
     const p=state.pantry;
@@ -728,10 +728,10 @@
   }
   function homePhoto(item,history){
     const r=item.recipe,family=Meals.familyPhoto(r,history);
-    const src=family||window.FoodPhotos.homeSource(item.key,item.dish,thumbnail(r),r.id);
+    const src=family||window.FoodPhotos.allowed(window.FoodPhotos.homeSource(item.key,item.dish,thumbnail(r),r.id))||'';
     const sample=!family&&src.startsWith('assets/')&&!src.startsWith('assets/market/');
     const caption=family?'우리 집 사진':sample?'AI 예시':'레시피 사진';
-    const ingredient=r.ingredients.find(i=>window.FoodPhotos.preset('ingredient',i.name));
+    const ingredient=r.ingredients.find(i=>window.FoodPhotos.allowed(window.FoodPhotos.preset('ingredient',i.name)));
     const fallback=ingredient?window.FoodPhotos.preset('ingredient',ingredient.name):'';
     return `<a class="lead-photo${family?'':' cover-photo'}" href="${homeRecipe(r)}" aria-label="${esc(item.dish)} 레시피 보기">
       ${src?`<span class="photo-frame"><img src="${esc(src)}" alt="${esc(item.dish)} ${caption}" referrerpolicy="no-referrer"></span>${sample?'<span class="cover-source">AI 예시</span>':''}`:''}
@@ -1946,5 +1946,7 @@
     if(typing)document.querySelector(`#${CSS.escape(field.id)}`)?.focus({preventScroll:true});
   }
   document.addEventListener('focusout',()=>{if(sharedPending)setTimeout(()=>{if(sharedPending)showShared();},0);});
-  window.TableSync?.start({get:()=>state,apply:applyShared,ready:()=>{if(route().page==='pantry'&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||''))render({focus:false,scroll:false});}});
+  window.TableSync?.start({get:()=>state,apply:applyShared,
+    photos:list=>{if(window.FoodPhotos.setExcluded(list))showShared();},
+    ready:()=>{if(route().page==='pantry'&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||''))render({focus:false,scroll:false});}});
 })();

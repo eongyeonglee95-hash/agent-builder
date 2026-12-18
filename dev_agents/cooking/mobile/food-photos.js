@@ -1,6 +1,19 @@
 /* The browser and server consult the same photo shelf before requesting any artwork. */
 (function (root) {
   const market = 'assets/market/';
+  const policyKey = 'hankki-photo-exclusions-v1';
+  let excluded = new Set();
+  if (typeof window !== 'undefined') {
+    try { excluded = new Set(JSON.parse(window.localStorage.getItem(policyKey) || '[]')); } catch {}
+  }
+  const allowed = src => excluded.has(src) ? '' : src;
+  function setExcluded(list) {
+    if (!Array.isArray(list) || list.some(src=>typeof src!=='string')) return false;
+    if (excluded.size===list.length && list.every(src=>excluded.has(src))) return false;
+    excluded=new Set(list);
+    try { window.localStorage.setItem(policyKey,JSON.stringify(list)); } catch {}
+    return true;
+  }
   const ingredients = new Map();
   const groups = {
     rice: ['쌀', '백미'], beef: ['소고기', '쇠고기'], chicken: ['닭다리살'], radish: ['무'],
@@ -93,7 +106,7 @@
     style.setProperty('--fit-height', 68 / ((bottom - top) / 100) * img.naturalWidth / img.naturalHeight + 'cqh');
     style.setProperty('--scene', 'url(' + JSON.stringify(src) + ')');
   }
-  const api = { key, preset, tableSample, tableSurface, hasLocalPhoto, thumbnail, homeSource, homeFiles, framePhoto, basket: market + 'basket.jpg' };
+  const api = { key, preset, tableSample, tableSurface, hasLocalPhoto, thumbnail, homeSource, homeFiles, framePhoto, allowed, setExcluded, basket: market + 'basket.jpg' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.FoodPhotos = api;
 })(typeof window !== 'undefined' ? window : typeof self !== 'undefined' ? self : null);

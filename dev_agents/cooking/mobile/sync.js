@@ -103,14 +103,28 @@
     el.querySelector('#gate-passcode').focus();
   }
 
+  // Share only exclusion paths. Administrator notes and ratings never enter family sync.
+  let photoStream;
+  function stopPhotos(){ photoStream?.close();photoStream=null; }
+  function watchPhotos(){
+    if(!options.photos||photoStream||document.visibilityState==='hidden')return;
+    if(!root.EventSource){
+      request('api/photo-exclusions').then(r=>r.ok?r.json():null).then(options.photos).catch(()=>{});
+      return;
+    }
+    photoStream=new root.EventSource('api/photo-exclusions');
+    photoStream.onmessage=event=>options.photos(JSON.parse(event.data));
+    photoStream.onerror=stopPhotos;
+  }
   async function cycle(){
     if(!api.active)return;
     if(busy){again=true;return;}
     busy=true;again=false;
     try{
       const head=await request('api/versions');
-      if(head.status===401){gate();return;}
+      if(head.status===401){stopPhotos();gate();return;}
       if(!head.ok)return;
+      watchPhotos();
       const versions=await head.json(),state=options.get();
       const wanted=NAMES.filter(name=>(versions[name]||0)!==(meta[name]?meta[name].version:0));
       let remote={};
@@ -155,7 +169,9 @@
     if(!config){if(!Object.keys(meta).length)return;config={sharing:true,login:false,signedIn:true};}
     if(!config||!config.sharing)return;
     api.active=true;options.ready?.();
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cycle();});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cycle();else stopPhotos();});
+    root.addEventListener('pagehide',stopPhotos);
+    root.addEventListener('pageshow',()=>{if(!photoStream)cycle();});
     window.addEventListener('online',cycle);
     setInterval(()=>{if(document.visibilityState==='visible')cycle();},15000);
     if(config.login&&!config.signedIn)gate();else cycle();

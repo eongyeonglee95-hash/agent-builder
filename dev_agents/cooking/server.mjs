@@ -9,6 +9,8 @@ import { PantryScanner, MAX_IMAGE_CHARS } from './lib/scan.mjs';
 import { Store, SECTIONS } from './lib/store.mjs';
 import { Thumbnails } from './lib/thumbnails.mjs';
 import { Gate } from './lib/gate.mjs';
+import { PhotoReview } from './lib/photo-review.mjs';
+import { randomBytes } from 'node:crypto';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const site = resolve(root, 'mobile');
@@ -35,6 +37,12 @@ const store = sharing ? new Store(resolve(root, env.DATA_DIR || '.data')) : null
 const gate = new Gate(passcode, store ? store.secret() : 'local');
 const scanner = new PantryScanner(env);
 const thumbnails = new Thumbnails(env, resolve(root, env.DATA_DIR || '.data'));
+const reviews = new PhotoReview(site, thumbnails);
+const adminCode = (env.PHOTO_ADMIN_PASSCODE || '').trim();
+if (adminCode && (adminCode === passcode || adminCode.length < 16 || adminCode.length > 200)) throw Error('Use a distinct photo admin passcode (16–200 characters)');
+const admin = new Gate(adminCode, 'photo-review/' + (store?.secret() || randomBytes(32).toString('hex')), {
+  cookie:'hankki_photo_admin', lifetime:8*3600*1000
+});
 const usage = { day: '', count: 0 };
 const MAX_STATE_CHARS = 8_000_000;
 
@@ -81,6 +89,36 @@ async function api(request, response, url) {
   const write = method !== 'GET' && method !== 'HEAD';
   if (write && (!sameOrigin(request) || !String(request.headers['content-type'] || '').startsWith('application/json'))) return send(response, 405, { error: 'not_allowed' });
   const signedIn = gate.valid(request.headers.cookie);
+  if (url.pathname.startsWith('/api/photo-admin/')) {
+    if (!admin.enabled) return send(response, 404, {error:'unconfigured'});
+    if (write && (request.headers['sec-fetch-site'] === 'cross-site' ||
+        (production && request.headers.origin !== 'https://' + request.headers.host))) return send(response,403,{error:'not_allowed'});
+    if (url.pathname === '/api/photo-admin/login' && method === 'POST') {
+      const input=await body(request,2000);
+      const result=admin.check(input?.passcode,request.headers['fly-client-ip'] || request.socket.remoteAddress);
+      if(result!=='ok')return fail(response,result==='locked'?'locked':'wrong_passcode');
+      return send(response,200,{ok:true},{'set-cookie':admin.cookie(secure(request))});
+    }
+    if (!admin.valid(request.headers.cookie)) return send(response,401,{error:'admin_required'});
+    if (url.pathname === '/api/photo-admin/logout' && method === 'POST')
+      return send(response,200,{ok:true},{'set-cookie':admin.clear(secure(request))});
+    if (url.pathname === '/api/photo-admin/photos' && method === 'GET')
+      return send(response,200,{items:reviews.list()});
+    if (url.pathname === '/api/photo-admin/review' && method === 'POST') {
+      try { reviews.change(await body(request,24000)); }
+      catch(error){
+        if(error.message==='review_conflict')return send(response,409,{error:error.message});
+        throw error;
+      }
+      return send(response,200,{items:reviews.list()});
+    }
+    const generated=/^\/api\/photo-admin\/image\/([a-f0-9]{64})\.webp$/.exec(url.pathname);
+    if (generated && method==='GET') {
+      const image=thumbnails.image(generated[1]);
+      if(image)return response.writeHead(200,{'content-type':'image/webp','cache-control':'private, no-store'}).end(image);
+    }
+    return send(response,404,{error:'not_found'});
+  }
 
   if (url.pathname === '/api/config' && method === 'GET') return send(response, 200, { sharing, login: gate.enabled, signedIn });
   if (url.pathname === '/api/login' && method === 'POST') {
@@ -90,10 +128,17 @@ async function api(request, response, url) {
   }
   if (url.pathname === '/api/logout' && method === 'POST') return send(response, 200, { signedIn: false }, { 'set-cookie': gate.clear(secure(request)) });
   if (!signedIn) return fail(response, 'login_required');
+  if (url.pathname === '/api/photo-exclusions' && method === 'GET') {
+    if (request.headers.accept === 'text/event-stream') return reviews.stream(response);
+    return send(response,200,[...reviews.excluded()]);
+  }
 
   if (url.pathname === '/api/thumbnails' && method === 'POST') {
     const { kind, name, lookupOnly, course, appearance } = await body(request, 3000);
-    try { return send(response, 200, { url: await thumbnails.resolve(kind, name, lookupOnly !== true, {course, appearance}) }); }
+    try {
+      const src = await thumbnails.resolve(kind, name, lookupOnly !== true, {course, appearance});
+      return send(response, 200, {url:reviews.excluded().has(src)?null:src});
+    }
     catch (error) {
       const status = {invalid_request:400, api_key_missing:503, thumbnail_limit:429, thumbnail_busy:429}[error.message] || 502;
       return send(response, status, { error: 'thumbnail_unavailable' });
@@ -101,9 +146,10 @@ async function api(request, response, url) {
   }
   const imageId = /^\/api\/thumbnails\/([a-f0-9]{64})\.webp$/.exec(url.pathname)?.[1];
   if (imageId && (method === 'GET' || method === 'HEAD')) {
+    if (reviews.excluded().has(url.pathname.slice(1))) return send(response,404,{error:'not_found'});
     const image = thumbnails.image(imageId);
     if (!image) return send(response, 404, { error: 'not_found' });
-    response.writeHead(200, { 'content-type': 'image/webp', 'cache-control': 'private, max-age=86400' });
+    response.writeHead(200, { 'content-type': 'image/webp', 'cache-control': 'private, no-store' });
     return response.end(method === 'HEAD' ? undefined : image);
   }
   if (url.pathname === '/api/pantry/scan' && method === 'POST') {
@@ -140,6 +186,15 @@ const server = createServer(async (request, response) => {
     }
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') return send(response, 405, { error: 'not_allowed' });
+  const page = /^\/admin\/photos(?:\.(js|css))?$/.exec(url.pathname);
+  if (page) {
+    const ext=page[1]||'html';
+    const file=readFileSync(resolve(root,'lib/photo-admin.'+ext));
+    response.writeHead(200,{'content-type':types['.'+ext],'cache-control':'private, no-store',
+      'referrer-policy':'no-referrer','x-robots-tag':'noindex, nofollow','x-content-type-options':'nosniff',
+      'content-security-policy':"default-src 'self'; img-src 'self' data: https://www.foodsafetykorea.go.kr; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});
+    return response.end(request.method==='HEAD'?undefined:file);
+  }
   let path;
   try { path = resolve(site, `.${decodeURIComponent(url.pathname)}`); } catch { path = ''; }
   if (path === site) path = resolve(site, 'index.html');

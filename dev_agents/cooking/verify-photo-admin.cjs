@@ -1,0 +1,108 @@
+// Never target a live server. Independently authenticated browsers and a throwaway DB.
+const {spawn}=require('node:child_process');
+const {mkdtempSync,readFileSync,rmSync}=require('node:fs');
+const {tmpdir}=require('node:os');
+const {join}=require('node:path');
+const {createHash,randomBytes}=require('node:crypto');
+const {DatabaseSync}=require('node:sqlite');
+const assert=require('node:assert/strict');
+const {once}=require('node:events');
+const {createServer}=require('node:net');
+const {expect,chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'../retire-together/web/node_modules/@playwright/test');
+const engine=process.env.BROWSER==='webkit'?webkit:chromium;
+const directory=mkdtempSync(join(tmpdir(),'photo-check-'));
+const admin=randomBytes(24).toString('hex'),family=randomBytes(24).toString('hex');
+const generated=createHash('sha256').update('dish/소갈비찜').digest('hex');
+const thumb='api/thumbnails/'+generated+'.webp';
+const file='assets/home/recipes/house-beef-galbijjim.webp';
+const src=readFileSync(join('mobile',file));
+const db=new DatabaseSync(join(directory,'food-photos.sqlite'));
+db.exec('CREATE TABLE photos (id TEXT PRIMARY KEY, image BLOB NOT NULL)');
+db.prepare('INSERT INTO photos VALUES (?,?)').run(generated,src);
+db.close();
+let child,browser,base;
+const errors=[];
+async function start(passcode){
+  const socket=createServer().listen(0,'127.0.0.1');await once(socket,'listening');
+  const port=String(socket.address().port);socket.close();await once(socket,'close');
+  base='http://127.0.0.1:'+port;
+  child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:port,HOST:'127.0.0.1',NODE_ENV:'development',
+    OPENAI_API_KEY:'',FAMILY_PASSCODE:family,PHOTO_ADMIN_PASSCODE:passcode,DATA_DIR:directory},stdio:['ignore','pipe','inherit']});
+  await once(child.stdout,'data');
+}
+async function stop(){if(child){child.kill();await once(child,'exit');child=null;}}
+const login=(page,passcode)=>page.request.post(base+'/api/login',{data:{passcode}});
+const adminPath=part=>base+'/api/photo-admin/'+part;
+const photo=async page=>(await (await page.request.get(adminPath('photos'))).json()).items;
+async function review(){
+  await start('');
+  assert.equal((await fetch(adminPath('photos'))).status,404);
+  await stop();await start(admin);browser=await engine.launch();
+  const newPage=async()=>{
+    const p=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block',locale:'ko-KR',timezoneId:'Asia/Seoul'});
+    p.setDefaultTimeout(8000);
+    p.on('pageerror',e=>errors.push(e.message));
+    await p.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+    return p;
+  };
+  const a=await newPage(),user=await newPage();
+  const photos=adminPath('photos'),post=adminPath('review');
+  assert.equal((await a.request.get(photos)).status(),401);
+  assert.ok((await login(user,family)).ok());
+  assert.equal((await user.request.get(photos)).status(),401);
+  assert.equal((await user.request.post(post,{data:{}})).status(),401);
+  assert.equal((await user.request.post(adminPath('login'),{data:{passcode:family}})).status(),401);
+  await a.goto(base+'/admin/photos');await a.fill('#password',admin);await a.click('#login button');await a.waitForSelector('#library');
+  assert.equal((await a.request.get(base+'/api/state')).status(),401);
+  assert.equal((await a.request.post(post,{headers:{Origin:'https://example.com'},data:{}})).status(),405);
+  const items=await photo(a),generatedItem=items.find(i=>i.src===thumb),dish=items.find(i=>i.src===file);
+  assert.equal(items.length,new Set(items.map(i=>i.src)).size);
+  assert.equal(items.find(i=>i.src==='assets/tableware/sprout-rice.jpg').recipes.length,8);
+  assert.equal(items.filter(i=>i.areas.includes('오늘 한끼')).length,159);
+  assert.equal(items.filter(i=>i.source==='외부').length,400);
+  assert.ok(generatedItem&&dish);
+  assert.deepEqual(await (await user.request.get(base+'/'+thumb)).body(),src);
+  await user.clock.setFixedTime(new Date('2026-12-19T17:30:00+09:00'));
+  await user.addInitScript(()=>{
+    const family={example:true,members:[{kind:'adult',name:'나'}],maxMinutes:120};
+    const pantry={ingredients:['소갈비','무','당근','표고버섯','대파'].map(name=>({name,useBy:'2026-12-20'})),staples:[]};
+    localStorage.setItem('today-table-mobile-v1',JSON.stringify({version:1,recipes:[],entries:[],saved:[],selections:[],active:null,draft:{},feedback:{},family,pantry,shopping:[]}));
+  });
+  await user.goto(base+'/#home');
+  const cover=user.locator('.lead-photo img');
+  await expect(cover).toHaveAttribute('src',file);
+  await a.fill('#search','house-beef-galbijjim');await a.click('.view');await a.click('#like');
+  await expect(a.locator('.flag')).toHaveText('좋아요');
+  await expect(cover).toHaveAttribute('src',file);
+  const set=(photos,status,reason='')=>a.request.post(post,{data:{photos:photos.map(({id,revision})=>({id,revision})),status,reason}});
+  assert.equal((await set([generatedItem,dish],'excluded','품질 저하')).status(),409);
+  assert.equal((await set([generatedItem],'excluded','')).status(),400);
+  assert.equal((await set([{id:'arbitrary',revision:0}],'liked')).status(),400);
+  assert.equal((await photo(a)).find(i=>i.src===thumb).status,'pending');
+  await a.click('.view');await a.click('#exclude');await a.fill('#note','테스트 사유');await a.click('#submit');
+  await expect(a.locator('.flag')).toHaveText('제외됨');
+  await expect(cover).toHaveAttribute('src',/^assets\/market\//);
+  await expect(user.locator('.lead-dish h2')).toContainText('소갈비찜');
+  assert.deepEqual(await (await user.request.get(base+'/api/photo-exclusions')).json(),[file]);
+  assert.equal((await set([generatedItem],'excluded','품질 저하')).status(),200);
+  assert.equal((await user.request.get(base+'/'+thumb)).status(),404);
+  assert.equal((await user.request.post(base+'/api/thumbnails',{data:{kind:'dish',name:'소갈비찜'}}).then(r=>r.json())).url,null);
+  assert.deepEqual(await (await a.request.get(adminPath('image/'+generated+'.webp'))).body(),src);
+  await a.reload();await a.selectOption('#status','excluded');
+  await expect(a.locator('.tile')).toHaveCount(2);
+  for(const box of await a.locator('.tile input').all())await box.check();
+  await a.click('#bulk-action');await a.click('#submit');await expect(a.locator('.tile')).toHaveCount(0);
+  await expect(cover).toHaveAttribute('src',file);
+  assert.deepEqual(await (await user.request.get(base+'/'+thumb)).body(),src);
+  await a.selectOption('#status','');await a.fill('#search','소갈비찜');
+  for(const box of (await a.locator('.tile input').all()).slice(0,2))await box.check();
+  await a.click('#bulk-action');await a.click('#submit');await expect(a.locator('.excluded')).toHaveCount(2);
+  await a.click('#out');await expect(a.locator('#login')).toBeVisible();
+  assert.equal((await a.request.get(photos)).status(),401);
+  await user.close();await stop();await start(admin);
+  await a.request.post(adminPath('login'),{data:{passcode:admin}});
+  assert.equal((await photo(a)).filter(i=>i.status==='excluded').length,2);
+  assert.deepEqual(errors,[]);
+  console.log('PASS',engine.name(),items.length,'admin separation, generated cache, SSE refresh, atomic selection, stale review, restore, restart');
+}
+review().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await browser?.close();await stop();rmSync(directory,{recursive:true,force:true});});
