@@ -353,22 +353,7 @@ body:has(#order-dialog[open]) {overflow:hidden}
 [data-page="shelf"] .tabs {margin-top:16px}
 [data-page="shelf"] .button {margin-top:24px}
 
-/* FM-01 · the same family controls and editable fields as before. */
-.member-toggle > .member-avatar {
-  display:grid;place-items:center;flex:0 0 51px;height:51px;min-height:0;
-  border-radius:50%;background:var(--accent);color:var(--ink)
-}
-.member-avatar svg {width:35px;height:35px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.family-member:nth-child(3n+2) .member-avatar {background:#e0ebf3}
-.family-member:nth-child(3n) .member-avatar {background:#f7e0d4}
-.member-toggle {padding-block:15px;gap:13px}
-.member-toggle strong {font-size:16px;font-weight:670}
-.member-toggle small {font-size:13px}
-[data-page="family"] .family-list {margin-top:14px;border-top:0}
-[data-page="family"] .registration-form {margin-top:10px}
 @media(max-width:355px){
-  .member-toggle > .member-avatar {flex-basis:44px;height:44px}
-  .member-avatar svg {width:30px;height:30px}
   .meal-calendar {margin-inline:-10px}
   .meal-calendar button {min-height:44px}
   .saved-item h3 {font-size:16px}
