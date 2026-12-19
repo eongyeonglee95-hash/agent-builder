@@ -153,13 +153,17 @@
       <div class="candidate-bottom">${review.blocked||review.members.some(m=>m.allergens.length)?`<span class="review-label ${review.blocked?'danger':''}">${icon('info')}${esc(review.label)}</span>`:'<span></span>'}${!blocked?`<button class="compare-toggle" data-action="toggle-compare" data-id="${esc(r.id)}" aria-pressed="${selected}" aria-label="${esc(r.title)} 비교 ${selected?'선택 해제':'선택'}">${icon(selected?'check':'plus')}${selected?'비교 선택됨':'비교할 레시피 선택'}</button>`:''}</div>
       ${review.blocked?`<p class="field-error">${review.conflicts.map(c=>`${esc(c.name)} · ${esc(c.allergen)}`).join(', ')}</p>`:''}</article>`;
   }
+  function photoAttributes(src,large) {
+    const full=large && window.FoodPhotos.largeSource(src);
+    return full ? `src="${esc(full)}" data-photo-fallback="${esc(src)}"` : `src="${esc(src)}"`;
+  }
   function foodPhoto(kind, name, {source='', credit='', large=false, generate=true}={}) {
     const basic = window.FoodPhotos.preset(kind, name);
     const src = window.FoodPhotos.allowed(source || basic) || window.FoodPhotos.basket;
     const caption = src===window.FoodPhotos.basket ? '기본 이미지' : src.startsWith('api/photo-published/')||!source ? 'AI 예시' : credit;
     const request = source || basic || !name ? '' : (generate ? 'data-generate-photo' : 'data-lookup-photo');
     const classes = kind === 'ingredient' ? 'market-item-photo' : 'recipe-thumb' + (large ? ' recipe-thumb-large' : '');
-    return `<span class="${classes}" data-food-photo data-kind="${kind}" data-name="${esc(name)}" ${request}><img src="${esc(src)}" alt="${esc(caption==='기본 이미지'?'기본 장바구니 사진':name+' '+(caption||'사진'))}" loading="lazy" decoding="async">${kind==='dish'&&caption?`<span class="thumb-credit">${caption}</span>`:''}</span>`;
+    return `<span class="${classes}" data-food-photo data-kind="${kind}" data-name="${esc(name)}" ${request}><img ${photoAttributes(src,large)} alt="${esc(caption==='기본 이미지'?'기본 장바구니 사진':name+' '+(caption||'사진'))}" loading="lazy" decoding="async">${kind==='dish'&&caption?`<span class="thumb-credit">${caption}</span>`:''}</span>`;
   }
   function recipeImage(r, {large=false}={}) {
     const name = r.dish || r.title;
@@ -819,7 +823,7 @@
     const sample=!family&&(src.startsWith('api/photo-published/')||src.startsWith('assets/')&&!src.startsWith('assets/market/'));
     const caption=family?'우리 집 사진':sample?'AI 예시':'레시피 사진';
     return `<a class="lead-photo${family?'':' cover-photo'}" href="${homeRecipe(r)}" aria-label="${esc(item.dish)} 레시피 보기">
-      ${src?`<span class="photo-frame"><img src="${esc(src)}" alt="${esc(item.dish)} ${caption}" referrerpolicy="no-referrer"></span>${sample?'<span class="cover-source">AI 예시</span>':''}`:''}
+      ${src?`<span class="photo-frame"><img ${photoAttributes(src,!family)} alt="${esc(item.dish)} ${caption}" referrerpolicy="no-referrer"></span>${sample?'<span class="cover-source">AI 예시</span>':''}`:''}
       <template><span class="photo-frame waiting-photo">${icon('bowl')}완성 사진 준비 중</span></template></a>`;
   }
   function leadDish(plan,tip,prior,now,meal){

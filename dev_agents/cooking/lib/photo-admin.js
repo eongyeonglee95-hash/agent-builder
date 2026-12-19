@@ -30,6 +30,8 @@ function lock(){
   for(const id of ['#guidance','#step','#studio-name','#studio-error','#progress'])$(id).textContent='';
   all=[];shown=[];current=null;targets=[];selected.clear();failed.clear();
   for(const d of document.querySelectorAll('dialog'))d.close();
+  for(const panel of document.querySelectorAll('.screen'))clearScreen(panel);
+  $('#zoom-view').replaceChildren();$('#zoom-title').textContent='';
   for(const el of ['#grid','#uses','#targets','#name','#memo','#areas','#status','#size','#meta'])$(el).replaceChildren();
   $('#original').removeAttribute('src');$('#decision').reset();$('#login').reset();
   $('#search').value='';area='전체';$('#source').value='';
@@ -159,6 +161,143 @@ $('#bulk-action').onclick=()=>{
   const items=all.filter(i=>selected.has(i.id));
   ask(items,items[0].status==='excluded'?'pending':'excluded');
 };
+// The preview is a script-free viewport. It uses the app styles and its real crop algorithm,
+// never the household app, its storage, authenticated family APIs or a public draft URL.
+const screens = [[320,640],[390,844],[430,932]];
+let phone = screens[1];
+const panelData = new WeakMap();
+function fitScreen(panel){
+  const frame=panel.querySelector('iframe');
+  if(!frame)return;
+  const [width,height]=phone;
+  frame.width=width;frame.height=height;
+  frame.style.transform='scale('+Math.min(panel.clientWidth/width,panel.clientHeight/height,1)+')';
+}
+const resizer=new ResizeObserver(entries=>entries.forEach(e=>fitScreen(e.target)));
+for(const select of document.querySelectorAll('.phone-size')){
+  for(const size of screens)select.add(new Option(size.join(' × '),String(size[0])));
+  select.value=String(phone[0]);
+  select.onchange=()=>{
+    phone=screens[select.selectedIndex];
+    for(const other of document.querySelectorAll('.phone-size'))other.value=select.value;
+    document.querySelectorAll('.screen').forEach(fitScreen);
+  };
+}
+function clearScreen(panel){
+  resizer.unobserve(panel);
+  panelData.delete(panel);
+  panel.replaceChildren();
+  panel.disabled=true;
+}
+function showScreen(panel,data){
+  clearScreen(panel);
+  panelData.set(panel,data);
+  const {name,src,framing,view,ai}=data;
+  const frame=make('iframe');
+  frame.setAttribute('sandbox','allow-same-origin');
+  frame.tabIndex=-1;
+  frame.title=name+' 휴대폰 미리보기';
+  frame.style.visibility='hidden';
+  frame.onload=()=>{
+    if(!frame.isConnected)return;
+    const doc=frame.contentDocument;
+    const image=doc.querySelector('main img');
+    if(!image)return;
+    doc.querySelector('.dish-name').textContent=name;
+    const label=doc.querySelector('.cover-source,.thumb-credit');
+    if(label&&!ai)label.remove();
+    if(view==='home'){
+      const time=doc.querySelector('.menu-time');
+      for(const value of [data.recipe?.minutes,data.recipe?.portions]){
+        if(value)time.append(make('span',value));
+      }
+    }else{
+      doc.querySelector('#header [data-action=bookmark]').remove();
+      doc.querySelector('nav [aria-current]').removeAttribute('aria-current');
+      doc.querySelectorAll('nav a')[view==='recipe'?2:1].setAttribute('aria-current','page');
+      if(view==='recipe')doc.querySelector('.candidate-source').textContent=data.credit;
+    }
+    image.src=src;
+    image.decode().then(()=>{
+      if(!frame.isConnected)return;
+      if(view==='home')window.FoodPhotos.framePhoto(image,framing);
+      frame.style.visibility='visible';
+      panel.disabled=false;
+    },()=>{
+      if(!frame.isConnected)return;
+      clearScreen(panel);panel.append(make('span','화면을 불러오지 못했어요.'));
+    });
+  };
+  const styles=['styles','market','identity','moon-spice','porcelain']
+    .map(s=>'<link rel="stylesheet" href="/'+s+'.css">').join('');
+  const body=$('#phone-shell').innerHTML.replace('<main id="main"></main>',
+    '<main id="main">'+$('#'+view+'-view').innerHTML+'</main>');
+  // Only the fixed templates above enter srcdoc. Photo names and URLs are DOM properties.
+  frame.srcdoc='<!doctype html><html lang="ko"><head><meta charset="utf-8">'+styles+
+    '</head><body inert data-page="'+(view==='ingredient'?'pantry':view)+'" class="'+(view==='home'?'today-home':'')+'">'+body+'</body></html>';
+  panel.append(frame);
+  fitScreen(panel);
+  resizer.observe(panel);
+}
+function enlarge(panel,raw){
+  const data=panelData.get(panel);
+  if(!data)return;
+  const holder=$('#zoom-view');
+  clearScreen(holder);
+  holder.classList.toggle('screen',!raw);
+  $('#zoom-title').textContent=data.name+' · '+(raw?'원본':phone.join(' × '));
+  if(raw){
+    const img=make('img');img.alt=data.name;img.referrerPolicy='no-referrer';img.src=data.src;
+    img.onclick=()=>img.classList.toggle('full');
+    holder.append(img);
+  }else{
+    holder.style.setProperty('--w',phone[0]+'px');
+    holder.style.setProperty('--h',phone[1]+'px');
+    showScreen(holder,data);
+  }
+  $('#zoom').showModal();holder.scrollTo(0,0);
+}
+$('#zoom').onclose=()=>clearScreen($('#zoom-view'));
+for(const pair of document.querySelectorAll('.pictures')){
+  const screen=pair.querySelector('.screen');
+  pair.querySelector('.stage').onclick=()=>enlarge(screen,true);
+  screen.onclick=()=>enlarge(screen,false);
+}
+for(const id of ['#detail','#studio']){
+  const dialog=$(id);
+  dialog.addEventListener('close',()=>{
+    if(dialog.open)return;
+    for(const screen of dialog.querySelectorAll('.screen'))clearScreen(screen);
+  });
+}
+function viewFor(item){
+  if(item.areas.includes('식재료'))return 'ingredient';
+  if(item.areas.some(a=>a==='오늘 한끼'||a==='홈 후보'))return 'home';
+  return 'recipe';
+}
+function compareImage(img,item,version,onReady,onFailure){
+  const stage=img.parentElement,screen=stage.nextElementSibling;
+  clearScreen(screen);
+  stage.disabled=true;
+  const src=version?versionUrl(version):url({...item,published:null});
+  const large=window.FoodPhotos.largeSource(src);
+  img.onload=()=>{
+    if(!img.naturalWidth||!img.closest('dialog').open)return;
+    const view=viewFor(item);
+    const framing=version?'api/photo-published/'+version+'.webp':item.src;
+    const ai=!!version||item.source==='서버 생성'||(item.src.startsWith('assets/')&&!item.src.startsWith('assets/market/'));
+    showScreen(screen,{name:item.name,src:img.src,view,framing,ai,recipe:item.recipes[0],
+      credit:item.source==='외부'?'식품안전나라':'우리집 한끼'});
+    stage.disabled=false;
+    onReady?.();
+  };
+  img.onerror=()=>{
+    if(large&&img.src===large){img.src=src;return;}
+    img.hidden=true;screen.append(make('span','미리보기 없음'));onFailure();
+  };
+  img.src=large||src;
+}
+
 function openPhoto(item){
   current=item;
   const index=shown.indexOf(item),img=$('#original');
@@ -166,10 +305,13 @@ function openPhoto(item){
   $('#name').textContent=item.name;
   $('#meta').textContent=item.areas.join(' · ')+' · '+item.source;
   $('#size').textContent='';
-  img.hidden=false;$('.stage p').hidden=true;
-  img.onload=()=>$('#size').textContent=img.naturalWidth+' × '+img.naturalHeight+' px';
-  img.onerror=()=>{img.hidden=true;$('.stage p').hidden=false;};
-  img.src=url(item);img.alt=item.name;
+  img.hidden=false;img.alt=item.name;img.nextElementSibling.hidden=true;
+  const view=viewFor(item);
+  $('#detail .compare-head label').firstChild.textContent=({home:'오늘 한끼',recipe:'레시피',ingredient:'식재료'})[view]+' ';
+  compareImage(img,item,item.published,()=>{
+    $('#size').textContent=img.naturalWidth+' × '+img.naturalHeight+' px'+
+      (img.src===window.FoodPhotos.largeSource(item.src)?' · 큰 사진':'');
+  },()=>{img.nextElementSibling.hidden=false;});
   $('#uses').replaceChildren(...item.recipes.map(r=>make('div',r.title+' · '+r.id)));
   $('#memo').textContent=[item.reason,item.note].filter(Boolean).join(' · ');
   $('#like').hidden=item.status==='excluded';
@@ -184,6 +326,7 @@ function openPhoto(item){
 $('#prev').onclick=()=>openPhoto(shown[shown.indexOf(current)-1]);
 $('#next').onclick=()=>openPhoto(shown[shown.indexOf(current)+1]);
 $('#detail').onkeydown=e=>{
+  if(e.target.tagName==='SELECT')return;
   if(e.key==='ArrowLeft')$('#prev').click();
   if(e.key==='ArrowRight')$('#next').click();
 };
@@ -269,17 +412,20 @@ function studio(undo=false){
   $('#after-label').textContent=undo?'이전 사진 · '+states[item.prior.status]:'새 후보 · 비공개';
   const before=$('#before'),after=$('#after');
   before.hidden=false;before.nextElementSibling.hidden=true;
-  before.onerror=()=>{before.hidden=true;before.nextElementSibling.hidden=false;};
-  before.src=url(item);
+  $('#pair').classList.toggle('single',!(ready||undo));
+  compareImage(before,item,item.published,null,()=>{before.nextElementSibling.hidden=false;});
   $('#request').hidden=!editing;$('#choice').hidden=!ready;$('#accept').hidden=!undo;
   $('#publish').disabled=true;
   after.hidden=true;$('#progress').hidden=false;
   $('#progress').textContent=editing?'비교할 사진이 여기에 표시돼요':running?'한 장을 만들고 있어요':'사진 불러오는 중';
   if(ready||undo){
-    after.onload=()=>{after.hidden=false;$('#progress').hidden=true;$('#publish').disabled=false;};
-    after.onerror=()=>{$('#progress').textContent='사진을 불러오지 못했어요';};
-    after.src=undo?url({...item,published:item.prior.version}):versionUrl(job.version);
-  }else{after.onload=after.onerror=null;after.removeAttribute('src');}
+    compareImage(after,item,undo?item.prior.version:job.version,()=>{
+      after.hidden=false;$('#progress').hidden=true;$('#publish').disabled=false;
+    },()=>{$('#progress').textContent='사진을 불러오지 못했어요';});
+  }else{
+    after.onload=after.onerror=null;after.removeAttribute('src');
+    clearScreen(after.parentElement.nextElementSibling);
+  }
   $('#guidance').textContent=ready?'새 후보는 관리자만 볼 수 있어요. '+(job.feedback||''):
     running?'닫아도 계속 만들어요. 완료 후 ‘새 후보’에서 확인하세요.':
     item.areas.includes('식재료')?'식재료 전체가 보이도록 한 장을 만들어요.':
