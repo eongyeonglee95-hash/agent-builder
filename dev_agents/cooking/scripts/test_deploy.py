@@ -81,6 +81,41 @@ class DeployTest(unittest.TestCase):
         with patch("deploy.read_live", return_value=b"main old\n"), self.assertRaisesRegex(ValueError, "실제 배포 버전"):
             deploy.run("verify", "main", self.sha)
 
+    def test_family_release(self):
+        base, candidate, main = ("a" * 40, "b" * 40, "c" * 40)
+        files = (*deploy.FAMILY_FILES, *deploy.FAMILY_SHARED, "mobile/sw.js")
+        names = b"".join(f"dev_agents/cooking/{name}\0".encode() for name in files)
+        edit = b"@@ -1 +1 @@\n-old\n+family\n"
+        cache = b"const CACHE = 'new';\nFILES.push('./assets/family/setting.svg');\n"
+        photo = b"FILES.push('./photo.jpg');\n"
+
+        def fake(*args):
+            if args[0] == "rev-parse":
+                return main.encode()
+            if args[:2] == ("show", "-s"):
+                return base.encode()
+            if args[0] == "merge-base":
+                return candidate.encode()
+            if args[0] == "show":
+                ref = args[1].split(":")[0]
+                return {base: b"const CACHE = 'old';\n" + photo, candidate: worker, main: cache}[ref]
+            if "-z" in args:
+                return changed
+            if "-U0" in args:
+                return edit if main in args else edits
+            return b""
+
+        changed, edits, worker = names, edit, cache + photo
+        with patch("deploy.git", side_effect=fake), patch("deploy.verify") as verify:
+            self.assertEqual(deploy.family_release(candidate, main), main)
+            verify.assert_called_once_with(base)
+            for changed, edits, worker in [(names + b"server.mjs\0", edit, cache + photo),
+                                            (names, edit.replace(b"-1 ", b"-5 "), cache + photo),
+                                            (names, edit, cache)]:
+                with self.assertRaises(ValueError):
+                    deploy.family_release(candidate, main)
+            verify.assert_called_once_with(base)
+
     def test_moved_branch(self):
         def moved(argv, **kwargs):
             if argv[:2] == ["git", "ls-remote"]:

@@ -91,17 +91,63 @@ def photo_release(sha, main):
     return main
 
 
-def run(action, branch, sha, reviewed=None, photo_main=None):
+FAMILY_FILES = ("mobile/family.js", "mobile/porcelain.css", "mobile/assets/family/setting.svg",
+                *(f"mobile/assets/family/{name}.webp" for name in ("clean", "youth", "later", "more")))
+FAMILY_SHARED = ("mobile/app.js", "mobile/identity.css")
+
+
+def change_blocks(base, target, path):
+    """Keep the original position and exact edits, ignoring offsets from other changes on main."""
+    diff = git("diff", "--no-color", "--no-renames", "-U0", base, target, "--", path)
+    blocks = re.split(rb"^@@ -(\d+(?:,\d+)?) \+\d+(?:,\d+)? @@[^\n]*\n", diff, flags=re.M)
+    return set(zip(blocks[1::2], blocks[2::2]))
+
+
+def family_release(sha, main):
+    commit(main)
+    parents = git("show", "-s", "--format=%P", sha).decode().split()
+    require(len(parents) == 1, "가족 화면 배포본은 현재 운영 커밋에서 직접 만드세요.")
+    base = parents[0]
+    require(git("merge-base", sha, main).decode().strip() == sha, "가족 화면 배포본을 main에 병합하세요.")
+    changed = set(git("diff", "--no-renames", "--name-only", "-z", base, sha).decode().split("\0")) - {""}
+    files = (*FAMILY_FILES, *FAMILY_SHARED, "mobile/sw.js")
+    require(changed == {"dev_agents/cooking/" + name for name in files}, "가족 화면 배포 파일 목록이 다릅니다.")
+    require(not git("diff", "--name-only", sha, main, "--", *FAMILY_FILES), "가족 화면 파일이 main과 다릅니다.")
+    for path in FAMILY_SHARED:
+        edits = change_blocks(base, sha, path)
+        require(edits and edits <= change_blocks(base, main, path), f"{path}에 main과 다른 수정이 있습니다.")
+
+    # Keep all existing production cache entries, including photos absent from main.
+    def worker(ref):
+        return git("show", f"{ref}:dev_agents/cooking/mobile/sw.js").splitlines(keepends=True)
+
+    source = worker(main)
+    version, = [line for line in source if line.startswith(b"const CACHE = ")]
+    assets, = [line for line in source if line.startswith(b"FILES.push('./assets/family/")]
+    prior = worker(base)
+    expected = [version if line.startswith(b"const CACHE = ") else line for line in prior]
+    expected.insert(source.index(assets), assets)
+    require(worker(sha) == expected, "가족 캐시 외의 변경이 있습니다.")
+    verify(base)
+    return main
+
+
+def run(action, branch, sha, reviewed=None, photo_main=None, family_main=None):
     require(branch == "main", "Fly에는 운영 main만 배포합니다.")
     commit(sha)
     if action == "verify":
-        require(not reviewed and not photo_main, "verify에는 확인할 커밋만 지정하세요.")
+        require(not reviewed and not photo_main and not family_main, "verify에는 확인할 커밋만 지정하세요.")
         return verify(sha)
     require(action in ("plan", "deploy"), "알 수 없는 작업입니다.")
     require(reviewed, "로컬에서 검수한 커밋이 필요합니다.")
     require(not git("diff", "--name-only", commit(reviewed), sha, "--", *FILES),
             "운영 후보의 실행 파일이 로컬 검수본과 다릅니다.")
-    expected_main = photo_release(sha, photo_main) if photo_main else sha
+    require(not (photo_main and family_main), "한 번에 한 가지 범위만 지정하세요.")
+    expected_main = sha
+    if photo_main:
+        expected_main = photo_release(sha, photo_main)
+    if family_main:
+        expected_main = family_release(sha, family_main)
     with tempfile.TemporaryDirectory(prefix="hankki-") as tmp:
         prepare(Path(tmp), sha)
         # Inspect the candidate, not a potentially different working copy. Keep review files out of Fly.
@@ -125,7 +171,9 @@ if __name__ == "__main__":
     parser.add_argument("branch", choices=["main"])
     parser.add_argument("sha")
     parser.add_argument("reviewed", nargs="?")
-    parser.add_argument("--photo-main", help="사진 생성 기준만 배포할 때 해당 커밋을 병합한 main 전체 SHA")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--family-main", help="우리 가족 화면만 배포할 때 해당 커밋을 병합한 main 전체 SHA")
+    group.add_argument("--photo-main", help="사진 생성 기준만 배포할 때 해당 커밋을 병합한 main 전체 SHA")
     try:
         run(**vars(parser.parse_args()))
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
