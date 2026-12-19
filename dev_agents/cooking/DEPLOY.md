@@ -34,6 +34,16 @@
 
 검수 이력과 썸네일 이름은 기존 `/data/food-photos.sqlite` 안에 각각 `photo_review`와 `photo_labels`로 저장한다. 제외와 복원은 접속 중인 가족 앱에 전달한다. 오프라인에서는 마지막으로 받은 목록을 쓴다. 이전 버전으로 되돌리면 해당 버전은 이 목록을 읽지 않는다. `node verify-photo-admin.cjs`는 임시 DB에서만 제외·복원과 권한 분리를 시험한다.
 
+## <a id="family-v52"></a>2026년 12월 19일 · Fly v52 · 우리 가족 첫 등록과 캐릭터
+
+[우리 가족](https://our-table.fly.dev/#family) · [운영 버전](https://our-table.fly.dev/hankki-release.txt) · [B-65 운영 검수](reviews/B-65.json)
+
+- 운영 커밋은 `8eb437cfb239347ea59f7622a20d97b6abc8144e`이고 배포 시점 main은 `93f6ec179b7e22ef942d28a5b058214d9e53b5e4`이다. v51에서 가족 화면에 필요한 파일 10개만 반영했다. 냉장고, 메뉴 추천, 싫어하는 재료 입력과 사진 변경은 제외했다. 예시 인물 없이 첫 등록을 시작하며 나이에 따른 캐릭터와 목록·식탁 전환을 제공한다.
+- 운영 후보를 로컬 Chromium과 WebKit의 320·375·390·430·844·1440px에서 검수했다. 임시 DB 동기화와 오프라인 재실행도 통과했다. 운영에서 상태, 비로그인 설정과 버전을 확인하고 변경 파일과 index.html을 대조했다. 운영 화면은 가족 API를 차단하고 가상 가족으로 두 브라우저의 320·390px에서 검수했다. 실기기 확인은 남아 있다.
+- 테스트 재료로 본 추천 네 장은 두 브라우저 모두 배포 전후 캡처가 일치했다. 간장두부조림은 AI PASS, 달걀볶음밥은 사용자 PASS다. 기존 메인 사진 `assets/home/recipes/seaweed-wtable.webp`(소고기미역국)는 사용자 FAIL이고 `assets/beef-pot-rice.webp`(소고기 버섯솥밥)는 미검수다.
+- 최신 판정표로 다시 대조한 166개 중 사용자 PASS 2개, AI PASS 27개, 사용자 FAIL 사진 5장에 연결된 레시피 12개, 미검수 125개다. 탈락한 목록용 콩나물밥은 8개에, 메인용 소고기미역국·된장국·된장 두부찌개와 외부 닭갈비볶음면은 각 1개에 연결된다. 새 사진은 만들지 않았다.
+- 도쿄의 기존 머신 한 대와 암호화된 1GB `hankki_data`를 유지했다. v52 이미지는 `registry.fly.io/our-table:deployment-01MA627VBB8SDJA1ZZZ7ENV23Y`이고 v51 복구 이미지는 `registry.fly.io/our-table:deployment-01MA432VJV0TP5T9SY2CGYNY80`이다.
+
 ## 2026년 12월 18일 · Fly v51 · 미역국과 두부찌개 사진 생성 기준
 
 [운영 버전](https://our-table.fly.dev/hankki-release.txt) · [운영 검수](reviews/B-67.json) · [사진 비교 결과](reviews/B-67/2026-12-18-compare/verdicts.json)

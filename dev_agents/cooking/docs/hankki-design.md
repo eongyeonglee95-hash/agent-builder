@@ -6,7 +6,7 @@
 
 ## 우리 가족 · B-65 · 캐릭터 적용과 첫 등록 · 2026년 12월 19일
 
-[우리 가족 열기](http://127.0.0.1:4197/#family) · [첫 등록 전](../reviews/B-65/2026-12-19-characters/chromium-390-empty.png) · [목록](../reviews/B-65/2026-12-19-characters/chromium-390-list-six.png) · [식탁](../reviews/B-65/2026-12-19-characters/chromium-390-grandparents.png) · [그림과 생성 문구](family-art.md)
+[운영 우리 가족](https://our-table.fly.dev/#family) · [로컬](http://127.0.0.1:4197/#family) · [첫 등록 전](../reviews/B-65/2026-12-19-characters/chromium-390-empty.png) · [목록](../reviews/B-65/2026-12-19-characters/chromium-390-list-six.png) · [식탁](../reviews/B-65/2026-12-19-characters/chromium-390-grandparents.png) · [그림과 생성 문구](family-art.md)
 
 가족이 없으면 ‘가족 추가’로 시작한다. 이름과 나이를 미리 채우지 않는다. 마지막 사람을 삭제하고 저장해도 빈 상태가 유지된다. 로컬 개발기에 남은 초기 네 사람은 수정한 흔적이 전혀 없는 경우에만 정리한다. 이미 편집한 가족과 조리 설정을 보존하고, 가족 탭과 함께 먹는 사람 선택에서 ‘예시’ 문구를 뺐다.
 
@@ -14,7 +14,9 @@
 
 Stitch [목록](https://stitch.google.com/projects/747046202736251583?node-id=node_7633934354667565376) · [식탁](https://stitch.google.com/projects/747046202736251583?node-id=node_489730510625200850) · [편집](https://stitch.google.com/projects/747046202736251583?node-id=node_12430738170325432211)
 
-위 세 화면은 가상 가족으로 검수했다. 원본과 최신 변경 여부를 확인한 뒤 같은 위치에 갱신하고 다시 받았다. 393×884에서 앱과 세 캡처가 일치했다. 12월 18일의 시안과 캡처는 이전 기록이다. 운영에는 배포하지 않았다.
+위 세 화면은 가상 가족으로 검수했다. 원본과 최신 변경 여부를 확인한 뒤 같은 위치에 갱신하고 다시 받았다. 393×884에서 앱과 세 캡처가 일치했다. 12월 18일의 시안과 캡처는 이전 기록이다.
+
+[운영 v52](../DEPLOY.md#family-v52)에는 첫 등록, 캐릭터, 목록과 식탁을 반영했다. 개발기의 ‘싫어하는 재료’ 추천은 운영 대상에서 제외했다. [운영 화면 8장과 검수 결과](../reviews/B-65.json)는 가상 가족으로 확인했다.
 
 ## 우리 가족 · B-65 · 차분한 긴 생머리 · 2026년 12월 18일
 
