@@ -4,6 +4,10 @@ function decorateFamily(){
   const form=document.querySelector('#family-form');
   if(!form||form.dataset.look)return;
   form.dataset.look=look;
+  delete form.dataset.layout;
+  form.querySelector('.family-cooking').open=true;
+  form.querySelector('.family-cooking summary').hidden=true;
+  form.querySelector('.family-view')?.remove();
   const editing=form.querySelector('.member-fields:not([hidden])');
   const roster=form.querySelector('.family-cast');
   const members=[...roster.querySelectorAll('.member-toggle')];

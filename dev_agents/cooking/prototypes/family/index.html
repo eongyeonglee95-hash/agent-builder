@@ -21,18 +21,73 @@ a{color:inherit;text-decoration:none}
 iframe{display:block;width:390px;height:844px;border:0;transform-origin:top left}
 @media(max-width:990px){section{grid-template-columns:repeat(2,minmax(0,1fr))}main{max-width:800px}}
 @media(max-width:590px){body{padding:12px 10px 18px}header{margin-bottom:6px;align-items:baseline}h1{font-size:18px}header span{font-size:12px}.label{font-size:13px;gap:4px;margin-bottom:0}.label b{font-size:14px;width:23px;height:23px;border-radius:6px}.label svg{width:12px}.frame{border-radius:12px}iframe{pointer-events:none}}
+main.age {max-width:808px}
+.age section {grid-template-columns:repeat(2,minmax(0,1fr))}
+.age header {margin-bottom:12px}
+.age header a {font-size:14px;color:#5c687c}
+.age-line {border-radius:22px;background:white;padding:12px 10px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px;margin-bottom:10px}
+.age-line button {background:transparent;color:#4d5571;width:44px;height:48px;border:0;cursor:pointer;border-radius:16px}
+.age-line button:hover {background:#f1f4fa}
+.age-line button svg {height:22px}
+.age-line button:first-child svg {transform:rotate(180deg)}
+.ages {display:flex;justify-content:space-evenly;gap:4px}
+.ages figure {margin:0;text-align:center;font-size:14px;flex:auto;max-width:90px}
+.ages i {display:block;aspect-ratio:1;background-position:var(--x) var(--y);background-size:400% 202%;background-repeat:no-repeat;margin-bottom:6px}
+@media(max-width:590px){
+ .age-line {padding:8px 0;gap:0;border-radius:15px}
+ .ages figure {font-size:12px}
+ .age header a {font-size:12px}
+}
 </style>
 <main>
 <header><h1>우리 가족</h1><span>시안 이름을 누르면 크게 열려요</span></header>
 <section></section>
 </main>
+<script src="/family.js"></script>
 <script>
 const designs=[['순백 · 한 줄로','white','#305cb5'],['하늘 · 두 명씩','#d6ecff','#175e9d'],['연보라 · 목록','#e8defe','#6b499d'],['민트 · 식탁','#d2f1e7','#146153']];
+const compare=new URL(location.href).searchParams.get('compare')==='age';
+if(compare){
+  const main=document.querySelector('main');
+  main.classList.add('age');
+  document.title='우리 가족 · 나이별 모습과 두 가지 시안';
+  document.querySelector('header').innerHTML='<h1>나이별 캐릭터</h1><a href="/family/">처음 네 시안 보기 ↗</a>';
+  const timeline=document.createElement('div');
+  timeline.className='age-line';
+  const arrow='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>';
+  timeline.innerHTML='<button aria-label="이전 캐릭터">'+arrow+'</button><div class="ages" aria-live="polite"></div><button aria-label="다음 캐릭터">'+arrow+'</button>';
+  document.querySelector('section').before(timeline);
+  const ages=timeline.querySelector('.ages');
+  const faces=Object.keys(TableFamily.AVATARS);
+  let index=0;
+  function showFace(step){
+    index=(index+step+faces.length)%faces.length;
+    const face=faces[index],label=TableFamily.AVATARS[face];
+    ages.innerHTML=[7,15,35,55,75].map(age=>{
+      const cell=TableFamily.portraitCell(face,TableFamily.avatarStage({age}));
+      return `<figure aria-label="${label} ${age}세"><i style="background-image:url(/assets/family/${cell.file}.webp);background-position:${cell.position};background-size:${cell.size}"></i><figcaption>${age}세</figcaption></figure>`;
+    }).join('');
+  }
+  timeline.firstElementChild.onclick=()=>showFace(-1);
+  timeline.lastElementChild.onclick=()=>showFace(1);
+  showFace(0);
+  designs.splice(0,2);
+  designs[0][0]='목록으로 보기';
+  designs[1][0]='식탁으로 보기';
+  // Saving one example refreshes the other, unless it has an active edit.
+  window.addEventListener('storage',event=>{
+    if(event.key!=='today-table-mobile-v1')return;
+    for(const frame of document.querySelectorAll('iframe')){
+      if(frame.contentDocument?.querySelector('#family-form:not(.registration-form)')&&event.url!==frame.contentWindow.location.href)frame.contentWindow.location.reload();
+    }
+  });
+}
 const resize=new ResizeObserver(entries=>entries.forEach(({target,contentRect})=>{
   target.firstElementChild.style.transform='scale('+contentRect.width/390+')';
 }));
 designs.forEach(([name,tint,tone],i)=>{
-  const code='ABCD'[i],url='/index.html?look='+code.toLowerCase()+'#family';
+  const code=(compare?'CD':'ABCD')[i];
+  const url=compare?'/index.html?look=age#family?view='+(i?'table':'list'):'/index.html?look='+code.toLowerCase()+'#family';
   const article=document.createElement('article');
   article.innerHTML='<a class="label" style="--tint:'+tint+';--tone:'+tone+'" href="'+url+'" target="_blank" rel="noopener"><b>'+code+'</b>'+name+'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a><div class="frame"><iframe title="'+code+' '+name+'" src="'+url+'"></iframe></div>';
   document.querySelector('section').append(article);

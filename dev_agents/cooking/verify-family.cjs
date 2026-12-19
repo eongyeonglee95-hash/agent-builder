@@ -15,6 +15,25 @@ assert.equal(F.assess(sprout,family(kid(['땅콩']))).blocked,false,'Do not equa
 assert.equal(F.assess(sprout,family(kid(['대두']),{id:'adult',name:'나',allergens:[],allergyStatus:'none'}),['adult']).blocked,false,'Only selected eaters determine conflicts');
 assert.deepEqual(F.normalize({members:[null,1,'bad']}).members,[]);
 assert.equal(F.normalize(family(kid([]))).members[0].age,7);
+for(const [age,stage] of [[null,'original'],[-1,'original'],[0,'child'],[12,'child'],[13,'teen'],[19,'teen'],[20,'adult'],[44,'adult'],[45,'mature'],[64,'mature'],[65,'senior'],[100,'senior'],[101,'original'],[1.5,'original']]){
+  assert.equal(F.avatarStage({age}),stage);
+  assert.equal(F.avatarStage({age,ageAvatar:false}),'original');
+}
+assert.equal(F.kindAtAge(17),'child');
+assert.equal(F.kindAtAge(18),'adult');
+for(const phrase of ['긴 생머리','긴생머리에','긴 생머리에 앞머리 없이']){
+  assert.equal(F.faceFromText(phrase),'straight');
+}
+assert.equal(F.faceFromText('올림머리'),'knot');
+assert.equal(F.faceFromText('단발'),'bob');
+assert.equal(F.faceFromText(''),undefined);
+for(const stage of ['original','child','teen','adult','mature','senior']){
+  const cells=Object.keys(F.AVATARS).map(avatar=>F.portraitCell(avatar,stage));
+  assert.equal(new Set(cells.map(c=>c.file+' '+c.position)).size,9);
+  for(const {position} of cells)assert(position.split(' ').every(v=>parseFloat(v)>=0&&parseFloat(v)<=100));
+}
+const fixed=F.normalize(family({name:'가족',age:71,avatar:'bob',ageAvatar:false}));
+assert.equal(F.avatarStage(F.normalize(fixed).members[0]),'original');
 for(const avatar of Object.keys(F.AVATARS)){
   const profile=F.normalize(family({...kid(['대두']),avatar}));
   assert.equal(F.normalize(profile).members[0].avatar,avatar);

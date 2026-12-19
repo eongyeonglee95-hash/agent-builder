@@ -1,4 +1,5 @@
 /* B, C and D share the same sample and editor as the white version. */
+[data-look] .family-cooking summary[hidden] {display:none}
 body[data-page=family]:has([data-look=b]) .app-shell {
   --green:#1767ad;--sky:#e1f2ff;--subtle:#eff5fa;--ink:#142f47;--muted:#556b80;--line:#dfebf5
 }

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 가족 초상화 · 캐릭터 시안</title>
+<link rel="icon" href="/assets/moon.svg">
+<style>
+@font-face{font-family:Pretendard;src:url(/assets/webfonts/PretendardVariable.woff2);font-weight:100 900}
+*{box-sizing:border-box}
+:root{--ink:#282940;--muted:#606581;--violet:#604983;--line:#e3e3ee}
+body{margin:0;background:#f2f3fb;color:var(--ink);font:500 16px/1.5 Pretendard,sans-serif;letter-spacing:-.02em;word-break:keep-all}
+main{max-width:1056px;padding:24px 24px 60px;margin:auto}
+button,a,summary{cursor:pointer;touch-action:manipulation}
+button,input{color:inherit;font:inherit;letter-spacing:inherit;background:none;border:0;min-width:0;padding:0}
+button,a{min-height:44px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #785cab;outline-offset:2px}
+a{text-decoration:none;color:var(--violet)}
+h1,h2,p,figure{margin:0}
+header,section>div:first-child,.label,.bar{display:flex;align-items:center;justify-content:space-between}
+header{margin:0 2px 18px}
+h1{display:flex;gap:10px;align-items:center;font-size:29px;letter-spacing:-.05em;font-weight:740}
+h1 img{width:29px}
+header a{display:flex;align-items:center;font-size:14px;font-weight:600}
+.work{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px}
+.roster,section,details{background:white;border-radius:22px}
+.roster{display:grid;padding:12px 14px;grid-template-rows:repeat(6,1fr)}
+.roster button{position:relative;display:flex;gap:16px;align-items:center;text-align:left;padding:9px 12px;border-radius:14px}
+.roster button+button:before{position:absolute;inset:-.5px 12px auto;content:"";border-top:1px solid var(--line)}
+.roster button[aria-pressed=true]:before,.roster button[aria-pressed=true]+button:before{display:none}
+.roster button[aria-pressed=true]{background:#f0edfc;color:#513c7e}
+.roster button:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:1.7px 1.7px 0 0;transform:rotate(45deg);margin:0 6px 0 auto;opacity:.65}
+.roster b{font-size:17px;font-weight:645}
+.roster small{display:block;font-size:14px;color:var(--muted);font-weight:470}
+.face{display:block;aspect-ratio:1;background-image:url(base.webp);background-size:400% 200%;background-repeat:no-repeat}
+.face[data-sheet=custom]{background-image:url(custom.webp)}
+.face[data-sheet=straight]{background-image:url(straight.webp)}
+.roster i{border-radius:50%;width:64px}
+section{padding:22px 34px 23px}
+h2{font-size:22px;font-weight:710;letter-spacing:-.035em}
+h2 small{font-weight:520;font-size:16px;color:var(--muted);margin-left:8px}
+.medium{font-size:14px;color:var(--violet);font-weight:600}
+.pair{display:flex;justify-content:space-evenly;margin:16px auto 20px;gap:16px;position:relative}
+figure{flex:1;min-width:0;max-width:264px;text-align:center}
+figure i{width:100%;margin:auto}
+figcaption{font-size:15px;color:var(--muted);border-top:1px solid #dcddea;font-weight:540;padding-top:10px}
+#after figcaption{color:var(--violet);font-weight:680}
+.pair.solo figure{max-width:284px}
+.pair.solo figcaption{display:none}
+.pair.solo i{border-bottom:1px solid var(--line)}
+[hidden]{display:none!important}
+.label{min-height:42px}
+label{font-weight:660}
+label small{font-size:14px;font-weight:470;color:var(--muted);margin-left:6px}
+#reset{font-size:14px;color:var(--violet);font-weight:600;min-width:44px}
+#reset:disabled{color:#797c8c;cursor:default}
+input{display:block;background:#f6f6fb;outline:none;width:100%;height:50px;border-radius:11px;padding:0 14px;box-shadow:inset 0 0 0 1px var(--line)}
+input:focus{box-shadow:inset 0 0 0 2px #72609a}
+input::placeholder{color:#6a6d83}
+.choices{display:flex;align-items:center;gap:2px 7px;flex-wrap:wrap;margin-top:7px}
+.choices button{display:grid;align-items:center;font-size:14px}
+.choices span{border-radius:50px;border:1px solid #dbdce9;padding:6px 14px}
+.choices button[aria-pressed=true] span{color:white;background:#65518d;border-color:#65518d}
+#status{color:var(--muted);font-size:14px;margin-top:6px}
+details{margin-top:14px;padding:0 22px;border-radius:16px}
+summary{min-height:58px;display:flex;align-items:center;justify-content:space-between;font-weight:640;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);margin:0 4px 3px 0}
+details[open] summary:after{transform:rotate(225deg);margin-top:6px}
+details p{font-size:15px;line-height:1.65;max-width:720px;color:#474e6d;padding:0 0 18px}
+.bar{margin:26px 0 14px}
+nav{display:flex;background:#e4e5f2;border-radius:13px;padding:3px}
+nav button{font-size:15px;font-weight:595;padding:0 18px;border-radius:11px}
+nav button[aria-pressed=true]{background:white;color:var(--violet)}
+.screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:808px;margin:auto}
+.screens a{display:block;text-align:center;font-size:14px;font-weight:600;cursor:zoom-in}
+.screens img{width:100%;display:block;aspect-ratio:390/844;border:1px solid #dcdeeb;border-radius:19px;margin:9px 0 0}
+@media(min-width:761px) and (max-width:960px){.work{grid-template-columns:222px minmax(0,1fr);gap:12px}section{padding:18px 22px}.roster{padding:10px}.roster button{gap:12px}.choices span{padding-inline:10px}}
+@media(max-width:760px){
+ main{padding:12px 14px 35px;max-width:550px}
+ header{margin-bottom:10px}
+ h1{font-size:22px;gap:7px}h1 img{width:23px}
+ header a{font-size:13px}
+ .work{display:block}
+ .roster{padding:4px 0 13px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto;background:none}
+ .roster button{flex-direction:column;gap:6px;padding:0}
+ .roster button:after,.roster button+button:before,.roster small{display:none}
+ .roster i{width:80%;max-width:60px}
+ .roster button[aria-pressed=true]{background:none}
+ .roster button[aria-pressed=true] i{outline:2px solid var(--violet);outline-offset:2px}
+ .roster b{font-weight:560;font-size:13px}
+ .roster button[aria-pressed=true] b{font-weight:730}
+ section{padding:16px;border-radius:18px}
+ h2{font-size:19px}h2 small,.medium{font-size:14px}
+ .pair{margin:15px 0 7px;gap:12px}
+ figure{max-width:calc(50% - 6px)}
+ .pair.solo figure{max-width:min(55vw,230px)}
+ figcaption{font-size:14px;padding-top:6px}
+ .choices{gap:0 5px}.choices span{padding:6px 11px}
+ .choices button,#reset,label small,#status{font-size:13px}
+ input{height:46px;padding:0 10px}
+ #status{margin-top:3px}
+ details{margin-top:11px;border-radius:14px;padding:0 16px}
+ summary{min-height:50px;font-size:15px}details p{font-size:14px}
+ .bar{margin:16px 0 9px}nav button{font-size:14px;padding:0 14px}
+ .screens{gap:10px}.screens img{border-radius:10px;margin-top:5px}
+}
+@media(max-width:350px){main{padding-inline:10px}.roster b{font-size:12px}h1{font-size:20px}section{padding:12px}nav button{padding:0 9px}.choices span{padding-inline:9px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1><img src="/assets/moon.svg" alt="">우리 가족 초상화</h1><a href="?style=wash">이전 수묵담채</a></header>
+<div class="work">
+ <div class="roster" role="group" aria-label="예시 가족 선택"></div>
+ <section>
+  <div><h2 id="name"></h2><span class="medium">수묵담채 시안</span></div>
+  <div class="pair">
+    <figure><i class="face" role="img"></i><figcaption>기본 모습</figcaption></figure>
+    <figure id="after"><i class="face" role="img"></i><figcaption>한 줄 추가</figcaption></figure>
+  </div>
+  <div id="editor">
+  <div class="label"><label for="note">생김새 한 줄 <small>(선택)</small></label><button id="reset">지우기</button></div>
+  <input id="note" maxlength="46" placeholder="비워 두면 기본 모습으로 보여요" aria-describedby="status" autocomplete="off">
+  <div class="choices" role="group" aria-label="한 줄 예시"></div>
+  <p id="status" role="status"></p>
+  </div>
+ </section>
+</div>
+<details>
+ <summary>기본 생성 문구 보기</summary>
+ <p id="prompt"></p>
+</details>
+<div class="bar"><h2>앱 화면 예시</h2>
+ <nav aria-label="앱 화면 선택"><button data-view="list" aria-pressed="true">C 목록</button><button data-view="table" aria-pressed="false">D 식탁</button></nav>
+</div>
+<div class="screens">
+ <a href="list-base.png" target="_blank" rel="noopener">기본 모습 ↗<img src="list-base.png" alt="목록 · 기본 모습"></a>
+ <a href="list-custom.png" target="_blank" rel="noopener">한 줄 추가 ↗<img src="list-custom.png" alt="목록 · 한 줄 예시"></a>
+</div>
+</main>
+<script>
+// Only reviewed artwork is switched locally. Drafts stay in memory.
+const clean=new URLSearchParams(location.search).get('style')!=='wash';
+const straight=['긴 생머리','긴 생머리',0,/생머리|긴머리|일자머리|스트레이트/,'straight'];
+const people=[
+ ['나',37,'단발에 남색 줄무늬 셔츠를 입은 여성','#e7e4fb',[
+    ['앞머리','단발에 앞머리를 내리고 정면을 봐요.',0,/앞머리/],
+    ['동그란 안경','얇고 동그란 안경을 써요.',6,/안경/,'base'],
+    ['올림머리','머리를 높게 올려 묶어요.',7,/올림|올려|묶|똥머리/,'base'],
+    ['긴 웨이브','어깨까지 굽이치는 긴 웨이브 머리예요.',6,/웨이브/],
+    straight,
+    ['올림머리와 안경','머리를 올려 묶고 동그란 안경을 써요.',7,/^(?=.*안경)(?=.*(?:올림|올려|묶|똥머리))/]
+ ]],
+ ['배우자',44,'머리를 옆으로 넘기고 연녹색 셔츠를 입은 남성','#ddedf9',[
+    ['네모난 안경','검은 사각 뿔테안경을 써요.',1,/안경|뿔테/]
+ ]],
+ ['첫째',10,'곱슬머리에 멜빵바지를 입고 활짝 웃는 남자아이','#ddf1eb',[
+    ['야구 모자','남색 야구 모자를 즐겨 써요.',2,/모자|야구캡/]
+ ]],
+ ['둘째',7,'분홍색 옷을 입고 머리를 양쪽으로 묶은 여자아이','#fbe3eb',[
+    ['단발과 리본','단발머리에 빨간 리본 핀을 꽂아요.',3,/단발|리본|머리핀/]
+ ]],
+ ['할머니',70,'은빛 곱슬머리에 자주색 카디건을 입은 여성','#e7e4fb',[
+    ['자주색 안경','자주색 동그란 안경을 써요.',4,/안경|돋보기/]
+ ]],
+ ['할아버지',74,'은빛 머리에 남색 카디건을 입고 안경을 쓴 남성','#ddf1eb',[
+    ['짧은 흰 수염','하얀 콧수염과 턱수염을 짧게 길러요.',5,/수염/]
+ ]]
+];
+const $=selector=>document.querySelector(selector);
+const note=$('#note'),choices=$('.choices'),after=$('#after');
+if(clean){
+ $('.medium').textContent='캐릭터 시안';
+ people[0][2]='남색 줄무늬 셔츠를 입은 여성';
+ people[0][4]=[
+   ['단발','단발',6,/단발/,'straight'],
+   straight,
+   ['올림머리','올림머리',7,/올림|올려|묶|똥머리/,'straight']
+ ];
+ $('.screens a').firstChild.textContent='이전 수묵담채 ↗';
+ $('.screens a:last-child').firstChild.textContent='새 캐릭터 ↗';
+}else{
+ $('header a').textContent='새 캐릭터 보기';
+ $('header a').href='./';
+}
+let person=0;
+const drafts=people.map((p,i)=>clean?(i===0?straight[1]:''):p[4].at(-1)[1]);
+function face(el,index,sheet='base'){
+ el.dataset.sheet=sheet;
+ el.style.backgroundPosition=(index%4*100/3)+'% '+(index<4?0:100)+'%';
+}
+const roster=people.map(([name,age,,color],i)=>{
+ const button=document.createElement('button');
+ button.innerHTML='<i class="face"></i><b>'+name+'<small>'+age+'세</small></b>';
+ button.firstChild.style.backgroundColor=color;
+ button.onclick=()=>select(i);
+ $('.roster').append(button);
+ return button;
+});
+function update(){
+ drafts[person]=note.value;
+ const [name,age,base,,options]=people[person];
+ const text=note.value.trim(),key=text.replace(/\s+/g,'');
+ let match;
+ if(person===0&&straight[3].test(key))match=straight;
+ else if(key&&(!clean||person===0)&&!/없이|없는|벗|않|안쓰/.test(key)){
+   match=options.slice().reverse().find(item=>item[3].test(key));
+ }
+ const portrait=$('figure i');
+ if(clean){
+   const self=person===0;
+   const cell=self?(match?.[2]??6):person;
+   const description=self?(match?.[0]||'단발') : base;
+   $('.pair').classList.toggle('solo',self);
+   $('#editor').hidden=!self;
+   after.hidden=self;
+   face(roster[person].firstChild,cell,'straight');
+   face(portrait,cell,self?'straight':'base');
+   portrait.setAttribute('aria-label',name+' · '+description);
+   $('figure figcaption').textContent='이전 수묵담채';
+   face(after.firstChild,cell,'straight');
+   after.firstChild.setAttribute('aria-label',name+' · '+description);
+   $('#after figcaption').textContent='새 캐릭터';
+   $('#reset').disabled=!note.value;
+   Array.from(choices.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(options[i][2]===cell)));
+   $('#status').textContent=text&&!match?'입력한 설명은 생성 문구에 담았어요. 그림은 기본 단발로 보여요.':
+     '세 가지 머리 모양을 미리 그린 예시예요.';
+   const hair=self?(text||'단정한 단발'):'';
+   $('#prompt').textContent=age+'세의 '+base+'입니다. '+(hair?'머리 모양을 정할 때 “'+hair+'”라는 설명을 참고해 주세요. ':'')+
+     '정면을 향한 얼굴과 어깨를 정사각형 안에 담아 주세요. 머리카락은 바람에 날리거나 밖으로 뻗치지 않게 차분히 정돈해 주세요. 눈매와 머리 윤곽에만 먹선의 얇은 끝을 살리고, 피부와 옷은 붓 자국 없이 맑은 색으로 채워 주세요. 작은 원에서도 표정이 읽히도록 눈과 입은 간결하게 그려 주세요. 배경은 투명하게 두세요.';
+   return;
+ }
+ after.hidden=!match;
+ $('#reset').disabled=!note.value;
+ Array.from(choices.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(options[i]===match)));
+ $('#status').textContent=text&&!match?'아직 준비되지 않은 특징이에요. 위 예시를 눌러 보세요.':
+   '예시 단어를 입력하거나 눌러 보세요. 미리 그린 그림이 바뀌어요.';
+ if(match){
+   face(after.firstChild,match[2],match[4]||'custom');
+   after.firstChild.setAttribute('aria-label',name+' · '+match[1]);
+ }
+ face(roster[person].firstChild,match?match[2]:person,match?(match[4]||'custom'):'base');
+ $('#prompt').textContent='기준 그림 속 인물은 '+base+'입니다. '+age+'세의 자연스러운 인상을 수묵담채로 그려 주세요. 머리카락은 먹의 농담을 살린 붓질로, 눈과 입은 가는 펜 선으로 표현해 주세요. 뺨과 옷은 수채로 옅게 물들여 주세요. 정사각형에 머리부터 어깨까지 담고, 정수리부터 턱까지는 높이의 3분의 2로 맞춰 주세요. 배경은 투명하게 두고 작은 원에서도 얼굴이 또렷하게 보이게 해 주세요. '+(text?'얼굴형과 구도, 옷은 유지하고 다음 특징만 반영해 주세요. “'+text+'”':'추가 설명이 없으니 기준 그림의 특징을 유지해 주세요.');
+}
+function select(i){
+ person=i;
+ const [name,age,base,,options]=people[i];
+ roster.forEach((button,n)=>button.setAttribute('aria-pressed',String(i===n)));
+ $('#name').innerHTML=name+'<small>'+age+'세</small>';
+ const original=$('figure i');
+ face(original,i);
+ original.setAttribute('aria-label',base);
+ choices.replaceChildren(...options.map(([label,example])=>{
+   const button=document.createElement('button');
+   button.innerHTML='<span>'+label+'</span>';
+   button.onclick=()=>{note.value=example;update()};
+   return button;
+ }));
+ note.value=drafts[i];update();
+}
+roster.forEach((button,i)=>face(button.firstChild,i,clean?'straight':'base'));
+note.oninput=update;
+$('#reset').onclick=()=>{note.value='';update();note.focus()};
+select(0);
+const views=document.querySelectorAll('nav button');
+views.forEach(button=>button.onclick=()=>{
+ views.forEach(other=>other.setAttribute('aria-pressed',String(button===other)));
+ document.querySelectorAll('.screens a').forEach((a,i)=>{
+   a.href=button.dataset.view+(i?(clean?'-straight.png':'-custom.png'):'-base.png');
+   const img=a.querySelector('img');
+   img.src=a.href;
+   img.alt=button.textContent+' · '+a.firstChild.textContent;
+ });
+});
+views[0].click();
+</script>
+</body>
+</html>

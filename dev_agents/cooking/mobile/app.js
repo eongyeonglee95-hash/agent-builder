@@ -21,6 +21,8 @@
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const id = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const icons = {
+    familyList:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/>',
+    familyTable:'<path d="M3 11h18q-.8 6-7 7.5l.7 1.5H9.3l.7-1.5Q3.8 17 3 11ZM5 11a7 6 0 0 1 14 0M10 3V2m4 1V2"/>',
     bowl:'<path d="M4 12h16"/><path d="M5 12a7 7 0 0 0 14 0"/><path d="M9 19h6"/>',
     pantry:'<rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M5 10h14"/><path d="M9 6v1.5M9 13.5V16"/>',
     notes:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
@@ -141,7 +143,7 @@
   function eaterPicker(){
     const f=state.family;
     if(!f.members.length)return `<a class="family-summary compact" href="#family">${icon('people')}<div><strong>가족 입맛을 더하면</strong><p>피할 재료가 든 메뉴는 따로 보여드려요.</p></div>${icon('chevron')}</a>`;
-    return `<div class="eaters"><div class="section-heading"><span>오늘 함께 먹는 사람${f.example?' · 예시':''}</span><a class="text-button" href="#family">기준 수정</a></div><div class="quick-search">${f.members.map(m=>`<button class="chip" data-action="eater" data-id="${esc(m.id)}" aria-pressed="${!eaters.length||eaters.includes(m.id)}">${icon(m.kind==='child'?'smile':'people')}${esc(m.name)}</button>`).join('')}</div></div>`;
+    return `<div class="eaters"><div class="section-heading"><span>오늘 함께 먹는 사람</span><a class="text-button" href="#family">기준 수정</a></div><div class="quick-search">${f.members.map(m=>`<button class="chip" data-action="eater" data-id="${esc(m.id)}" aria-pressed="${!eaters.length||eaters.includes(m.id)}">${icon(m.kind==='child'?'smile':'people')}${esc(m.name)}</button>`).join('')}</div></div>`;
   }
   function resultCard(r,blocked=false,note=''){
     const review=F.assess(r,state.family,eaters),selected=compareIds.includes(r.id);
@@ -532,7 +534,7 @@
       <div class="cta-dock meal-actions">${sheet?'':recordLink(r)}<button class="button yellow" data-action="start" data-id="${esc(r.id)}" ${blocked?'disabled':''}>${blocked?'제외 재료가 있어 선택할 수 없어요':'이 레시피 선택하고 기록하기'}</button></div><p class="source-footnote">${esc(r.checkedAt)} ${r.sourceType==='video'?'영상 설명 확인':'원문 확인'}</p>${sheet?'</article>':''}`;
   }
   function availableFace(members){
-    return Object.keys(F.AVATARS).find(key=>!members.some(m=>m.avatar===key))||'bob';
+    return Object.keys(F.AVATARS).find(key=>!members.some(m=>m.avatar===key))||'straight';
   }
   function resetFamilyDraft(){
     familyDraft=null;
@@ -541,7 +543,7 @@
   }
   function getFamilyDraft(){
     if(familyDraft)return familyDraft;
-    familyDraft=structuredClone(state.family.members.length?state.family:{...F.empty(),members:[{id:'me',name:'나',kind:'adult',age:null,allergens:[],allergyStatus:'unknown',note:''},{id:'partner',name:'배우자',kind:'adult',age:null,allergens:[],allergyStatus:'unknown',note:''},{id:'child',name:'아이',kind:'child',age:7,allergens:[],allergyStatus:'unknown',note:''}]});
+    familyDraft=structuredClone(state.family);
     // Assign missing characters only in the draft. Removing someone must not renumber the others.
     for(const m of familyDraft.members)m.avatar??=availableFace(familyDraft.members);
     familyOriginal=JSON.stringify(familyDraft);
@@ -553,9 +555,17 @@
     if(input.dataset.member!=null&&input.dataset.memberKey){
       const m=f.members[Number(input.dataset.member)],key=input.dataset.memberKey;
       if(key==='dislikedIngredients'){m[key]=F.ingredientList(input.value);return;}
-      m[key]=key==='age'?(input.value===''?null:Number(input.value)):input.value;
-      if(key==='allergyStatus'&&input.value!=='specified')m.allergens=[];
-      if(key==='kind'&&input.value==='adult')m.age=null;
+      if(key==='age'){
+        // Erasing a two-digit age should not leave the role inferred from its first digit.
+        input.dataset.previousKind??=m.kind;
+        m.age=input.validity.badInput?NaN:input.value===''?null:input.valueAsNumber;
+        m.kind=F.validAge(m.age)?F.kindAtAge(m.age):input.dataset.previousKind;
+      }else if(key==='ageAvatar'){
+        if(input.checked)delete m.ageAvatar;
+        else m.ageAvatar=false;
+      }else m[key]=input.value;
+      if(key==='allergyStatus'&&m.allergyStatus!=='specified')m.allergens=[];
+      if(key==='kind'&&m.age!=null&&(!F.validAge(m.age)||m.kind!==F.kindAtAge(m.age)))m.age=null;
     }
   }
   async function sharePreview(native){
@@ -567,11 +577,50 @@
     }catch(e){if(e.name==='AbortError')return;if(status)status.innerHTML=`자동 복사를 사용할 수 없어요. 아래 주소를 길게 눌러 복사해 주세요.<br><a class="source-link" href="${url}">${url}</a>`;}
   }
   function memberSummary(m){
-    const kind=m.kind==='child'?`아이${m.age!=null?` · ${m.age}세`:''}`:'어른';
+    const kind=`${m.kind==='child'?'아이':'어른'}${F.validAge(m.age)?` · ${m.age}세`:''}`;
     const allergy=m.allergens.length?`${m.allergens.join('·')} 제외`:m.allergyStatus==='none'?'알려진 알레르기 없음':m.allergyStatus==='specified'?(m.note.trim()?'피할 재료 메모 있음':'피할 재료를 골라 주세요'):'알레르기 미입력';
     return [kind,allergy,m.dislikedIngredients?.length?'싫어하는 재료 '+m.dislikedIngredients.join(', '):''].filter(Boolean).join(' · ');
   }
-  const portrait=key=>`<i class="portrait" data-face="${key}" aria-hidden="true"></i>`;
+  function portrait(m,key=m.avatar){
+    const stage=F.avatarStage(m),cell=F.portraitCell(key,stage);
+    return `<i class="portrait" data-face="${key}" data-stage="${stage}" data-sheet="${cell.file}" style="background-position:${cell.position};background-size:${cell.size}" aria-hidden="true"></i>`;
+  }
+  function faceLabel(m,key){
+    if(!['original','senior'].includes(F.avatarStage(m))){
+      if(key==='grandma')return '웨이브 단발';
+      if(key==='grandpa')return '금테 안경';
+    }
+    return F.AVATARS[key];
+  }
+  function refreshPortraits(index,m){
+    const fields=document.querySelector(`#member-fields-${index}`);
+    document.querySelector(`#member-toggle-${index} .portrait`).outerHTML=portrait(m);
+    fields.querySelector('[data-member-key="kind"]').value=m.kind;
+    for(const item of fields.querySelectorAll('.family-faces button')){
+      item.querySelector('.portrait').outerHTML=portrait(m,item.dataset.value);
+      item.setAttribute('aria-pressed',String(item.dataset.value===m.avatar));
+      item.title=faceLabel(m,item.dataset.value);
+      item.setAttribute('aria-label',item.title);
+    }
+  }
+  function familyMemberLine(m){
+    const age=F.validAge(m.age)?`${m.age}세`:m.kind==='child'?'아이':'어른';
+    const summary=[m.allergens.length?m.allergens.join(' · ')+' 제외':'',m.note.trim()].filter(Boolean).join(' · ');
+    const text=summary||(m.allergyStatus==='none'?'알려진 알레르기 없음':F.validAge(m.age)?'알레르기 미입력':'');
+    return `<span class="member-line" aria-hidden="true"><span>${esc(text)}</span><em>${age}</em></span>`;
+  }
+  function facePicker(m,i){
+    return `<fieldset class="family-faces">
+      <legend>캐릭터</legend>
+      <label class="age-match"><input type="checkbox" data-member="${i}" data-member-key="ageAvatar" ${m.ageAvatar===false?'':'checked'}>나이에 맞추기</label>
+      <div>${Object.keys(F.AVATARS).map(key=>{
+        const label=faceLabel(m,key);
+        return `<button type="button" data-action="choose-face" data-index="${i}" data-value="${key}" aria-pressed="${m.avatar===key}" aria-label="${label}" title="${label}">${portrait(m,key)}</button>`;
+      }).join('')}</div>
+      <input class="input face-query" data-face-for="${i}" aria-label="생김새 한 줄로 캐릭터 찾기" placeholder="생김새 한 줄로 찾기 (선택)" maxlength="46" autocomplete="off" aria-describedby="face-match-${i}">
+      <span id="face-match-${i}" class="face-match" role="status"></span>
+    </fieldset>`;
+  }
   function familyChoices(f,key,title,symbol,options){
     return `<fieldset class="family-choice"><legend>${icon(symbol)}${title}</legend>
       <div>${options.map((option,i)=>`<label><input type="radio" name="${key}" id="family-${key}-${i}" data-family-key="${key}" value="${option}" ${f[key]===option?'checked':''}><span>${key==='maxMinutes'?(option===120?'제한 없음':option+'분'):option}</span></label>`).join('')}</div>
@@ -590,27 +639,36 @@
         const avoided=m.allergens.length?`${m.allergens.join(' · ')} 제외`:'';
         const line=hasDetails?[avoided,m.note.trim()].filter(Boolean).join(' · '):'';
         return `<button type="button" data-action="edit-member" data-index="${i}">
-          ${portrait(m.avatar)}<b>${esc(m.name||'이름 입력')}</b>
+          ${portrait(m)}<b>${esc(m.name||'이름 입력')}</b>
           <span>${esc(line||memberSummary(m))}</span>${icon('chevron')}</button>`;
       }).join('')}
     </details>`;
   }
   function familyPage(){
     const f=getFamilyDraft(),editing=familyOpen!==null||familyOriginal!==JSON.stringify(f);
-    return `<form id="family-form" class="${editing?'registration-form':''}" novalidate>
-      <div class="family-title"><h2>우리 가족</h2>${f.example?'<span>예시</span>':''}<span role="status"></span>
-        <button type="button" data-action="add-member" aria-label="함께 먹는 사람 추가" ${f.members.length>=6?'disabled':''}>${f.members.length>=6?'최대 6명':icon('plus')+'가족 추가'}</button>
+    const table=f.members.length>0&&route().params.get('view')==='table';
+    const minutes=f.maxMinutes===120?'제한 없음':f.maxMinutes+'분';
+    return `<form id="family-form" data-layout="${table?'table':'list'}" class="${editing?'registration-form':''}" novalidate>
+      <div class="family-title"><h2>우리 가족</h2><span role="status"></span>
+        ${f.members.length&&familyOpen===null?`<a class="family-view" href="#family?view=${table?'list':'table'}" aria-label="${table?'목록':'식탁'}으로 보기">${icon(table?'familyList':'familyTable')}${table?'목록':'식탁'}</a>`:''}
+        ${f.members.length?`<button type="button" data-action="add-member" aria-label="함께 먹는 사람 추가" ${f.members.length>=6?'disabled':''}>${f.members.length>=6?'최대 6명':icon('plus')+'가족 추가'}</button>`:''}
       </div>
+      ${!f.members.length?`<button type="button" class="family-start" data-action="add-member" aria-label="함께 먹는 사람 추가">
+        <span>${icon('plus')}가족 추가</span>함께 먹는 사람의 입맛과 피할 재료를 기록해요.
+      </button>`:''}
       <div class="family-cast" style="--seats:${f.members.length||1};--columns:${f.members.length>4?Math.ceil(f.members.length/2):f.members.length||1}">
         ${f.members.map((m,i)=>`<button id="member-toggle-${i}" class="member-toggle" style="--seat:${i+1}" type="button" data-action="edit-member" data-index="${i}" aria-expanded="${familyOpen===m.id}" aria-controls="member-fields-${i}">
-          ${portrait(m.avatar)}<span class="member-name"><strong>${esc(m.name||'이름 입력')}</strong>${icon('note')}</span><small class="sr-only">${esc(memberSummary(m))} 수정</small>
+          ${portrait(m)}<span class="member-name"><strong>${esc(m.name||'이름 입력')}</strong>${familyMemberLine(m)}${icon('note')}</span><small class="sr-only">${esc(memberSummary(m))} 수정</small>
         </button>`).join('')}
       </div>
       ${familyUndo?`<div class="inline-undo" role="status"><span>${esc(familyUndo.member.name||'가족')} 삭제됨</span><button type="button" class="text-button" data-action="undo-member">되돌리기</button></div>`:''}
       ${f.members.map((m,i)=>`<div class="member-fields" id="member-fields-${i}" ${familyOpen===m.id?'':'hidden'}>
-      <fieldset class="family-faces"><legend>캐릭터</legend><div>${Object.entries(F.AVATARS).map(([key,label])=>`<button type="button" data-action="choose-face" data-index="${i}" data-value="${key}" aria-pressed="${m.avatar===key}" aria-label="${label}" title="${label}">${portrait(key)}</button>`).join('')}</div></fieldset>
-      <div class="two-fields"><div><label class="field" for="member-name-${i}">부르는 이름</label><input class="input" id="member-name-${i}" data-member="${i}" data-member-key="name" maxlength="24" value="${esc(m.name)}" required></div><div><label class="field" for="member-kind-${i}">구성원</label><select class="input" id="member-kind-${i}" data-member="${i}" data-member-key="kind"><option value="adult" ${m.kind==='adult'?'selected':''}>어른</option><option value="child" ${m.kind==='child'?'selected':''}>아이</option></select></div></div>
-      ${m.kind==='child'?`<label class="field" for="member-age-${i}">나이 <span>선택</span></label><input class="input" id="member-age-${i}" type="number" inputmode="numeric" min="0" max="17" placeholder="7" value="${m.age??''}" data-member="${i}" data-member-key="age">`:''}
+      <div class="two-fields member-basics">
+        <div><label class="field" for="member-name-${i}">부르는 이름</label><input class="input" id="member-name-${i}" data-member="${i}" data-member-key="name" maxlength="24" value="${esc(m.name)}" required></div>
+        <div><label class="field" for="member-age-${i}">나이</label><input class="input" id="member-age-${i}" type="number" inputmode="numeric" min="0" max="100" placeholder="선택" value="${Number.isFinite(m.age)?m.age:''}" data-member="${i}" data-member-key="age"></div>
+        <div><label class="field" for="member-kind-${i}">구성원</label><select class="input" id="member-kind-${i}" data-member="${i}" data-member-key="kind"><option value="adult" ${m.kind==='adult'?'selected':''}>어른</option><option value="child" ${m.kind==='child'?'selected':''}>아이</option></select></div>
+      </div>
+      ${facePicker(m,i)}
       <label class="field" for="member-allergy-${i}">알레르기</label><select class="input" id="member-allergy-${i}" data-member="${i}" data-member-key="allergyStatus"><option value="unknown" ${m.allergyStatus==='unknown'?'selected':''}>아직 입력하지 않음</option><option value="none" ${m.allergyStatus==='none'?'selected':''}>알려진 알레르기 없음</option><option value="specified" ${m.allergyStatus==='specified'?'selected':''}>피할 재료 있음</option></select>
       ${m.allergyStatus==='specified'?`<div class="allergen-picker"><div class="taste-tags" role="group" aria-label="${esc(m.name||'가족')} 피할 재료">${F.ALLERGENS.map(a=>`<button type="button" class="chip" data-action="allergen" data-index="${i}" data-value="${a}" aria-pressed="${m.allergens.includes(a)}">${a}</button>`).join('')}</div><p class="help">목록에 없는 재료는 메모하고 원문에서 확인하세요.</p></div>`:''}
       <label class="field" for="member-dislikes-${i}">싫어하는 재료 <span>선택</span></label>
@@ -619,14 +677,15 @@
       <details class="member-note" ${m.note?'open':''}><summary>식사 메모 <span>선택</span></summary><label class="sr-only" for="member-note-${i}">${esc(m.name||'가족')} 식사 메모</label><textarea class="input" id="member-note-${i}" maxlength="500" data-member="${i}" data-member-key="note" placeholder="양념 따로 담기 등">${esc(m.note)}</textarea><p class="help">메모는 자동 제외에 사용하지 않아요.</p></details>
       <div class="member-actions"><button type="button" class="text-button muted" data-action="remove-member" data-index="${i}">${icon('trash')}가족 삭제</button><button type="button" class="text-button" data-action="member-done" data-index="${i}">접기</button></div></div>`).join('')}
       ${familyOpen===null?familySummary(f.members):''}
-      <div class="family-cooking">
+      <details class="family-cooking" ${table||editing?'open':''}>
+      <summary>요리 시간과 도구<span>${minutes} · ${esc(f.equipment)}</span>${icon('chevron')}</summary>
       ${familyChoices(f,'maxMinutes','요리 시간','clock',[20,30,60,120])}
       ${familyChoices(f,'equipment','조리도구','pan',['전체','밥솥','냄비','팬'])}
-      </div>
-      ${editing||!state.family.members.length?`<div class="${editing?'registration-footer':'family-first'}">
+      </details>
+      ${editing?`<div class="registration-footer">
         <p id="family-error" class="field-error" role="alert" tabindex="-1"></p>
-        ${editing?'<button type="button" data-action="cancel-family">취소</button>':''}
-        <button class="button" type="submit" aria-label="가족 입맛 저장하기">${editing?'저장':'가족 입맛 저장하기'}</button>
+        <button type="button" data-action="cancel-family">취소</button>
+        <button class="button" type="submit" aria-label="가족 입맛 저장하기">저장</button>
       </div>`:''}
     </form>
     <div class="family-links">
@@ -1470,11 +1529,20 @@
     if(event.target.id==='pantry-edit-useby'&&pantryEdit)pantryEdit.useBy=event.target.value;
     if(event.target.closest('#family-form')){
       updateFamilyField(event.target);
+      const faceFor=event.target.dataset.faceFor;
+      if(faceFor!=null){
+        const text=event.target.value.trim(),face=F.faceFromText(text);
+        const m=getFamilyDraft().members[Number(faceFor)];
+        if(face){m.avatar=face;refreshPortraits(faceFor,m);}
+        document.querySelector(`#face-match-${faceFor}`).textContent=!text?'':face?F.AVATARS[face]+' 선택됨 · 그림만 저장해요':'위에서 가장 닮은 캐릭터를 골라 주세요.';
+        return;
+      }
       const i=event.target.dataset.member;
       if(i!=null){
         const m=getFamilyDraft().members[Number(i)],row=document.querySelector(`#member-toggle-${i}`);
         row.querySelector('strong').textContent=m.name||'이름 입력';
         row.querySelector('small').textContent=memberSummary(m)+' 수정';
+        if(['age','ageAvatar'].includes(event.target.dataset.memberKey))refreshPortraits(i,m);
       }
       event.target.removeAttribute('aria-invalid');
       const error=document.querySelector('#family-error');
@@ -1693,8 +1761,9 @@
       const index=Number(button.dataset.index);
       const member=getFamilyDraft().members[index];
       member.avatar=value;
-      document.querySelector(`#member-toggle-${index} .portrait`).dataset.face=value;
-      for(const choice of button.parentElement.children)choice.setAttribute('aria-pressed',String(choice===button));
+      refreshPortraits(index,member);
+      button.closest('fieldset').querySelector('.face-query').value='';
+      document.querySelector(`#face-match-${index}`).textContent='';
       return;
     }
     if(action==='allergen'){const m=getFamilyDraft().members[Number(button.dataset.index)];m.allergens=m.allergens.includes(value)?m.allergens.filter(x=>x!==value):[...m.allergens,value];m.allergyStatus='specified';refreshControl(button);}
@@ -1795,15 +1864,15 @@
     }
     if(event.target.id==='family-form'){
       event.preventDefault();const draft=getFamilyDraft();
-      const invalid=draft.members.findIndex(m=>!m.name.trim()||(m.kind==='child'&&m.age!=null&&(!Number.isInteger(m.age)||m.age<0||m.age>17))||(m.allergyStatus==='specified'&&!m.allergens.length&&!m.note.trim()));
-      if(!draft.members.length||invalid>=0){
-        if(invalid>=0)familyOpen=draft.members[invalid].id;
+      const invalid=draft.members.findIndex(m=>!m.name.trim()||(m.age!=null&&!F.validAge(m.age))||(m.allergyStatus==='specified'&&!m.allergens.length&&!m.note.trim()));
+      if(invalid>=0){
+        familyOpen=draft.members[invalid].id;
         render({focus:false,scroll:false});
-        const m=draft.members[invalid],key=!m?.name.trim()?'name':m.kind==='child'&&m.age!=null&&(!Number.isInteger(m.age)||m.age<0||m.age>17)?'age':'allergy';
-        const error=document.querySelector('#family-error');error.textContent=!draft.members.length?'함께 먹는 사람을 추가해 주세요.':key==='name'?'부르는 이름을 적어주세요.':key==='age'?'아이 나이는 0–17 사이의 정수로 적어주세요.':'피할 재료를 고르거나 식사 메모에 적어주세요.';
+        const m=draft.members[invalid],key=!m?.name.trim()?'name':m.age!=null&&!F.validAge(m.age)?'age':'allergy';
+        const error=document.querySelector('#family-error');error.textContent=key==='name'?'부르는 이름을 적어주세요.':key==='age'?'나이는 0–100 사이의 정수로 적어주세요.':'피할 재료를 고르거나 식사 메모에 적어주세요.';
         const input=document.querySelector(`#member-${key}-${invalid}`);if(input){input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby','family-error');if(key==='allergy')document.querySelector(`#member-fields-${invalid} .member-note`).open=true;input.focus();}else error.focus();return;
       }
-      const f=F.normalize(draft);
+      const f=F.normalize({...draft,example:false});
       if(commit({family:f})){
         resetFamilyDraft();
         eaters=[];

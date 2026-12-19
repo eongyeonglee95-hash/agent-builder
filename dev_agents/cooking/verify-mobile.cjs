@@ -129,7 +129,7 @@ const check = async (page, name) => {
   await familyPage.getByRole('button',{name:'달래장을 곁들이는 냄비 콩나물밥 비교 선택'}).click();
   await familyPage.getByRole('button',{name:'선택한 2개 비교하기'}).click();await expect(familyPage.getByRole('table')).toBeVisible();await capture(familyPage,'v2-compare');
   await familyPage.getByRole('link',{name:'고른 레시피 자세히 보기'}).click();await expect(familyPage.getByRole('link',{name:'원문 레시피 열기',exact:true})).toHaveAttribute('href','https://www.10000recipe.com/recipe/7078149');await capture(familyPage,'v2-detail');
-  await familyPage.goto(BASE+'#family');await expect(familyPage.locator('#member-age-2')).toHaveValue('7');
+  await familyPage.goto(BASE+'#family');await require('./scripts/register-test-family.cjs')(familyPage);await expect(familyPage.locator('#member-age-2')).toHaveValue('7');
   await familyPage.getByRole('button',{name:'함께 먹는 사람 추가'}).click();await expect(familyPage.locator('#member-name-3')).toBeFocused();
   await familyPage.locator('[data-action="remove-member"][data-index="3"]').click();await expect(familyPage.locator('#member-toggle-2')).toBeFocused();await familyPage.locator('#member-toggle-2').click();
   await familyPage.locator('#member-kind-2').selectOption('adult');await expect(familyPage.locator('#member-kind-2')).toBeFocused();

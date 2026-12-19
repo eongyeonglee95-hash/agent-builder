@@ -353,12 +353,12 @@ body:has(.recipe-sheet) .app-shell {background:#f8f8f6}
 .family-cast:has([aria-expanded=true]) [aria-expanded=false] .portrait {opacity:.69}
 #family-form .portrait {
   display:block;pointer-events:none;width:100%;max-width:100px;aspect-ratio:1;
-  background:url(assets/family/portraits.webp) var(--face-x,0%) var(--face-y,0%)/400% 202% no-repeat
+  background-repeat:no-repeat
 }
-.portrait:is([data-face=glasses],[data-face=grandpa]) {--face-x:33.3333%}
-.portrait:is([data-face=curls],[data-face=knot]) {--face-x:66.6667%}
-.portrait:is([data-face=buns],[data-face=cap]) {--face-x:100%}
-.portrait:is([data-face=grandma],[data-face=grandpa],[data-face=knot],[data-face=cap]) {--face-y:99%}
+#family-form .portrait[data-sheet=clean] {background-image:url(assets/family/clean.webp)}
+#family-form .portrait[data-sheet=youth] {background-image:url(assets/family/youth.webp)}
+#family-form .portrait[data-sheet=later] {background-image:url(assets/family/later.webp)}
+#family-form .portrait[data-sheet=more] {background-image:url(assets/family/more.webp)}
 #family-form .family-overview .portrait {width:34px;flex:none;border-radius:50%;background-color:var(--subtle)}
 #family-form .family-faces .portrait {max-width:56px}
 .family-overview {border-block:1px solid var(--line);padding:3px 0}
@@ -386,7 +386,7 @@ body:has(.recipe-sheet) .app-shell {background:#f8f8f6}
 [data-page="family"] .family-links a .icon:first-child {width:20px;height:20px}
 #family-form .member-fields {border-block:1px solid var(--line);padding-bottom:6px}
 #family-form .family-faces {margin:16px 0}
-.family-faces > div {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.family-faces > div {display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:5px}
 .family-faces button {min-height:44px;display:grid;place-items:center;background:var(--subtle);padding:4px;border-radius:12px}
 .family-faces button[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--green);background:#e8effe}
 #family-form .two-fields {grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
@@ -432,76 +432,164 @@ body:has(.recipe-sheet) .app-shell {background:#f8f8f6}
   #family-form legend {margin-bottom:7px}
 }
 
-/* The table sits in front of the portraits. Names remain separate, full-size tap targets. */
-[data-page=family]:has(#family-form:not([data-look])) .app-shell {
-  --base:#f3f4fb; --paper:#fff; --subtle:#eef0f7; --line:#e7e9f1;
-  --green:#295a56; --ink:#252b40; --muted:#636a80;
+/* FM-01 · The eight characters have the same positions on every age sheet. */
+.member-line,.family-view {display:none}
+#family-form .member-basics {grid-template-columns:minmax(0,1fr) minmax(56px,.54fr) minmax(82px,.73fr);gap:8px}
+#family-form .member-basics input {padding-inline:10px}
+#family-form .member-basics select {padding-inline:10px 24px;background-position:right 8px center}
+#family-form .family-faces {position:relative;margin:17px 0 0}
+#family-form .family-faces legend {float:left;line-height:44px;margin:0}
+#family-form .family-faces>div {clear:both}
+.age-match {float:right;display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px;color:var(--green);cursor:pointer}
+.age-match input {appearance:auto;accent-color:var(--green);width:17px;height:17px;margin:0}
+[data-page=family]:has(#family-form[data-layout]) .app-shell {
+  --base:#f3f4fb;--paper:#fff;--subtle:#edeef8;--line:#e7e8f1;
+  --green:#655390;--ink:#29283f;--muted:#65667e;--tint:#eae6fa;--sky:var(--base)
 }
-[data-page=family]:has(#family-form:not([data-look])) .brand-header {background:var(--base)}
-[data-page=family]:has(#family-form:not([data-look])) #navigation [aria-current] {background:#e0efeb}
-#family-form:not([data-look]) .family-title button {color:var(--green)}
-#family-form:not([data-look]) .family-title button:disabled {color:var(--muted);opacity:1}
-#family-form:not([data-look]) .family-cast:not(:has([aria-expanded=true])) {
-  display:grid;grid-template-columns:repeat(var(--seats),minmax(0,1fr));
-  grid-template-rows:auto auto auto;row-gap:0;align-items:stretch;
-  margin:clamp(13px,2.4svh,27px) 2px 13px
+[data-page=family]:has(#family-form[data-layout=table]) .app-shell {
+  --base:#fff;--subtle:#edf6f3;--line:#dfece9;--green:#14675a;
+  --ink:#163e39;--muted:#536f6a;--tint:#dcf3ea;--sky:#d9f3ea
 }
-#family-form:not([data-look]) .family-cast:empty {display:none}
-#family-form:not([data-look]) .family-cast:not(:has([aria-expanded=true])) .member-toggle {
-  grid-row:1/4;grid-column:var(--seat);display:grid;grid-template-rows:subgrid;justify-items:center;
-  max-width:none;gap:0;padding:0;align-items:end
+[data-page=family]:has(#family-form[data-layout]) .brand-header {background:var(--sky)}
+[data-page=family]:has(#family-form[data-layout]) #navigation [aria-current] {background:var(--tint)}
+#family-form[data-layout] .family-title {gap:8px;position:relative}
+#family-form[data-layout] .family-title button {color:var(--green)}
+#family-form[data-layout] .family-view {
+  display:flex;align-items:center;gap:4px;margin-left:auto;min-height:44px;min-width:44px;
+  color:var(--green);font-size:13px;font-weight:540;text-decoration:none
 }
-#family-form:not([data-look]) .family-cast:not(:has([aria-expanded=true]))::after {
-  content:"";grid-area:2/1/3/-1;z-index:1;pointer-events:none;
-  aspect-ratio:3;margin:-13.4% -4% -7%;background:url(assets/family/table.webp) center/100% auto no-repeat
+#family-form .family-view + button {margin-left:0}
+#family-form .family-view + button::before {content:"";height:14px;border-left:1px solid currentColor;opacity:.24;margin-right:6px}
+#family-form .family-view .icon {width:17px;height:17px}
+#family-form .family-title button:disabled {color:var(--muted);opacity:1}
+#family-form .family-title:has([role=status]:not(:empty)) span:not([role]) {display:none}
+#family-form[data-layout] .member-name strong {
+  min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
 }
-#family-form:not([data-look]) .family-cast .member-name {grid-row:3;align-self:start;padding:6px 0;gap:4px}
-#family-form:not([data-look]) .family-cast .member-name .icon {width:12px;opacity:.74}
-#family-form:not([data-look]) .family-cast:has(:nth-child(5)) .member-name .icon {display:none}
-#family-form:not([data-look]) .family-cast:not(:has([aria-expanded=true])) .portrait {max-width:96px}
-#family-form:not([data-look]) .family-cast:has([aria-expanded=true]) {margin:8px 0 14px}
-#family-form:not([data-look]) .family-cast:has([aria-expanded=true]) .member-toggle {
-  flex-basis:calc(100% / var(--seats));padding:0 2px 5px;gap:0
+#family-form[data-layout] .family-cast:has([aria-expanded=true]) {margin:8px 0 14px}
+#family-form[data-layout] .family-cast:has([aria-expanded=true]) .member-toggle {
+  flex-basis:calc(100% / var(--seats));padding:0 2px 9px;gap:5px
 }
-#family-form:not([data-look]) .family-cast:has([aria-expanded=true]) .portrait {max-width:52px}
-#family-form:not([data-look]) .family-cast:has([aria-expanded=true]) .member-name .icon {display:none}
-#family-form:not([data-look]) .family-cast .member-name strong {
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+#family-form[data-layout] .family-cast:has([aria-expanded=true]) .portrait {max-width:56px}
+#family-form[data-layout] .family-cast:has([aria-expanded=true]) .member-name .icon {display:none}
+#family-form[data-layout] .family-cast:has([aria-expanded=true]) strong {font-size:14px}
+#family-form[data-layout] .family-faces button[aria-pressed=true] {background:var(--tint)}
+#family-form[data-layout] .member-fields {border:0;background:white;border-radius:20px;padding:16px 16px 4px;margin-bottom:14px}
+#family-form[data-layout] .family-choice {margin:0}
+#family-form[data-layout] .family-choice + .family-choice {margin-top:18px}
+#family-form[data-layout] .family-choice legend {margin-bottom:9px;font-size:15px}
+#family-form[data-layout] legend .icon {color:var(--green)}
+#family-form[data-layout] .family-choice > div {padding:0;gap:6px;background:none}
+#family-form[data-layout] .family-choice span {background:var(--subtle);border-radius:13px;font-size:14px}
+#family-form[data-layout] .family-choice input:checked + span {background:var(--green);color:white;box-shadow:none}
+#family-form[data-layout]+.family-links a {min-height:50px}
+#family-form[data-layout] .inline-undo {margin:0 0 12px;background:white}
+#family-form .family-start {
+  display:block;width:100%;margin:14px 0;padding:18px 17px;background:white;border-radius:20px;
+  color:var(--muted);text-align:left;font-size:14px;line-height:1.5;word-break:keep-all
 }
-#family-form:not([data-look]) .family-cast:has(:nth-child(5)) strong {font-size:clamp(12px,3.6vw,15px)}
-#family-form:not([data-look]) .family-cast:has([aria-expanded=true]) strong {font-size:14px}
-#family-form:not([data-look]) :is(.family-overview,.family-cooking,.member-fields),#family-form:not([data-look])+.family-links {
-  background:white;border:0;border-radius:20px;padding:0 17px;margin:0 0 14px
+.family-start span {display:flex;align-items:center;gap:4px;margin-bottom:5px;color:var(--green);font-size:16px;font-weight:630}
+.family-start .icon {width:18px;height:18px}
+#family-form .input.face-query {margin-top:10px}
+.face-match:not(:empty) {display:block;font-size:13px;color:var(--muted);margin-top:6px}
+#family-form[data-layout] .family-cast:not(:has(.member-toggle)) {display:none}
+#family-form[data-layout] .registration-footer {border-top:0}
+
+/* C · A profile, its note and age share one tappable row. */
+#family-form[data-layout=list] .family-overview {display:none}
+#family-form[data-layout=list] :is(.family-cooking,.family-cast:not(:has([aria-expanded=true]))),
+#family-form[data-layout=list]+.family-links {background:white;border:0;border-radius:20px;padding-inline:17px;margin:0 0 14px}
+#family-form[data-layout=list] .family-cast:not(:has([aria-expanded=true])) {display:block;margin-top:15px}
+#family-form[data-layout=list] .family-cast:empty {display:none}
+#family-form[data-layout=list] .family-cast:not(:has([aria-expanded=true])) .member-toggle {
+  max-width:none;padding:12px 0;flex-direction:row;text-align:left;gap:14px;border-bottom:1px solid var(--line)
 }
-#family-form:not([data-look]) .family-overview summary {min-height:58px;gap:6px}
-#family-form:not([data-look]) .family-overview summary span {font-size:13px}
-#family-form:not([data-look]) .family-overview button {border-top:1px solid var(--line);padding-block:9px}
-#family-form:not([data-look]) .family-overview button b {font-weight:600}
-#family-form:not([data-look]) .family-cooking {padding-block:17px}
-#family-form:not([data-look]) fieldset {margin:0}
-#family-form:not([data-look]) fieldset + fieldset {margin-top:18px}
-#family-form:not([data-look]) legend {margin-bottom:9px;font-size:15px}
-#family-form:not([data-look]) legend .icon {color:var(--green)}
-#family-form:not([data-look]) .family-choice > div {padding:0;gap:6px;background:none}
-#family-form:not([data-look]) .family-choice span {background:#f2f4f8;border-radius:12px;font-size:14px}
-#family-form:not([data-look]) .family-choice input:checked + span {background:var(--green);color:white;box-shadow:none}
-#family-form:not([data-look]) .member-fields {padding-block:15px 4px}
-#family-form:not([data-look]) .family-faces {margin:0 0 15px}
-#family-form:not([data-look]) .family-faces button[aria-pressed=true] {background:#e0efeb}
-#family-form:not([data-look])+.family-links a {min-height:50px}
-#family-form:not([data-look]) .inline-undo {margin:0 0 12px;background:white}
-#family-form:not([data-look]) .family-first {margin:0 0 14px}
-#family-form:not([data-look]) .registration-footer {border-top:0}
+#family-form[data-layout=list] .family-cast:not(:has([aria-expanded=true])) .member-toggle:last-child {border-bottom:none}
+#family-form[data-layout=list] .family-cast:not(:has([aria-expanded=true])) .portrait {
+  flex:none;width:clamp(54px,7.6svh,70px);border-radius:50%;background-color:#e7e3fa
+}
+#family-form[data-layout=list] .family-cast:not(:has([aria-expanded=true])) :nth-child(2n) .portrait {background-color:#dceefa}
+#family-form[data-layout=list] .family-cast:not(:has([aria-expanded=true])) :nth-child(3n) .portrait {background-color:#dcf2ea}
+#family-form[data-layout=list] .family-cast:not(:has([aria-expanded=true])) :nth-child(4n) .portrait {background-color:#fbe3e9}
+#family-form[data-layout=list] .family-cast:not(:has([aria-expanded=true])) .member-name {
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px
+}
+#family-form[data-layout=list] .family-cast:not(:has([aria-expanded=true])) .member-line {display:contents}
+.member-line span {grid-column:1;font-size:14px;line-height:1.4;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.member-line span:empty {display:none}
+[data-layout=list] .member-name:has(.member-line span:empty) strong {grid-row:1/3}
+.member-line em {grid-column:2;grid-row:1/3;font:500 14px var(--font);color:var(--green)}
+#family-form[data-layout=list] .member-name .icon {grid-column:3;grid-row:1/3;width:16px;height:16px;color:var(--green)}
+.family-cooking summary {display:flex;min-height:62px;align-items:center;gap:8px;font-weight:600;cursor:pointer;list-style:none}
+.family-cooking summary::-webkit-details-marker {display:none}
+.family-cooking summary span {margin-left:auto;color:var(--muted);font-size:14px;font-weight:450}
+.family-cooking summary .icon {width:16px;height:16px;transform:rotate(90deg);color:var(--muted)}
+.family-cooking[open] summary .icon {transform:rotate(-90deg)}
+#family-form[data-layout=list] .family-cooking[open] {padding-bottom:17px}
+
+/* D · Each button owns its place setting, so every family size keeps the bowls aligned. */
+#family-form[data-layout=table] .family-title {
+  background:var(--sky);margin-inline:calc(-1 * var(--gutter));padding-inline:var(--gutter);box-shadow:0 -22px var(--sky)
+}
+#family-form[data-layout=table] .family-cast {margin:0 calc(-1 * var(--gutter)) 10px;padding:13px var(--gutter) 0;background:var(--sky)}
+#family-form[data-layout=table] .family-cast:not(:has([aria-expanded=true])) {
+  --cloth:clamp(39px,11.4vw,52px);
+  display:grid;grid-template-columns:repeat(var(--seats),minmax(0,1fr));grid-template-rows:auto var(--cloth) auto;
+  align-items:stretch;row-gap:0;padding-inline:12px;background:transparent;position:relative;isolation:isolate
+}
+#family-form[data-layout=table] .family-cast:not(:has([aria-expanded=true]))::before {
+  content:"";background:var(--sky);position:absolute;inset:-13px -12px -6px;grid-area:1/1/2/-1;z-index:-1;pointer-events:none
+}
+#family-form[data-layout=table] .family-cast:not(:has([aria-expanded=true]))::after {
+  content:"";grid-area:2/1/3/-1;border-radius:6px 6px 13px 13px;z-index:-1;
+  background:linear-gradient(#ffffff47 50%,transparent 50%),linear-gradient(90deg,#ffffff47 50%,transparent 50%),#9ddaca;
+  background-size:18px 18px;box-shadow:inset 0 1px #72bda7,inset 0 -3px #518c7a33;pointer-events:none
+}
+#family-form[data-layout=table] .family-cast:not(:has([aria-expanded=true])) .member-toggle {
+  grid-row:1/4;grid-column:var(--seat);display:grid;grid-template-rows:subgrid;
+  max-width:none;gap:0;align-items:end;justify-items:center;padding:0
+}
+#family-form[data-layout=table] .family-cast:not(:has([aria-expanded=true])) .member-toggle::before {
+  content:"";grid-row:2;width:min(87%,68px);height:100%;background:url(assets/family/setting.svg) center/contain no-repeat
+}
+#family-form[data-layout=table] .family-cast:not(:has([aria-expanded=true])) .portrait {grid-row:1;max-width:104px;margin-bottom:-2px}
+#family-form[data-layout=table] .family-cast:not(:has([aria-expanded=true])) .portrait[data-stage=child] {width:86%}
+#family-form[data-layout=table] .member-name {grid-row:3;align-self:start;min-height:44px;padding:7px 0}
+#family-form[data-layout=table] .family-cast:has([aria-expanded=true]) {margin:0 calc(-1 * var(--gutter)) 2px}
+#family-form[data-layout=table] .family-cast:has([aria-expanded=true]) .member-name {min-height:0;padding:0}
+#family-form[data-layout=table] .member-name .icon {width:12px;opacity:.75}
+#family-form[data-layout=table] .family-cast:has(:nth-child(5)) .member-name .icon {display:none}
+#family-form[data-layout=table] .family-cast:has(:nth-child(5)) strong {font-size:clamp(12px,3.6vw,15px)}
+#family-form[data-layout=table] .family-overview summary {min-height:54px;gap:6px}
+#family-form[data-layout=table] .family-overview summary span {font-size:13px}
+#family-form[data-layout=table] .family-overview button {border-top:1px solid var(--line);padding-block:8px}
+#family-form[data-layout=table] .family-overview button b {font-weight:600}
+#family-form[data-layout=table] .family-cooking {padding-block:21px}
+#family-form[data-layout=table] .family-cooking summary {display:none}
+#family-form[data-layout=table] .family-choice span {border:1px solid #c6dcd6;border-radius:25px;background:white;color:#3f635c}
+#family-form[data-layout=table] .family-choice input:checked + span {background:var(--green);color:white;border-color:var(--green)}
+#family-form[data-layout=table] .member-fields {border-bottom:1px solid var(--line);border-radius:0;padding-inline:0;margin-bottom:0}
+#family-form[data-layout=table]+.family-links {margin:0}
 @media(max-width:359px){
-  #family-form:not([data-look]) :is(.family-overview,.family-cooking,.member-fields) {padding-inline:12px}
-  #family-form:not([data-look]) .family-overview summary span {font-size:12px}
-  #family-form:not([data-look]) .family-choice span {font-size:13px}
+  #family-form[data-layout] .member-fields {padding-inline:10px}
+  #family-form[data-layout] .family-cast:has([aria-expanded=true]):has(:nth-child(6)) strong {font-size:12px}
+  #family-form[data-layout] .family-faces {margin-top:7px}
+  #family-form[data-layout] .family-faces .portrait {max-width:45px}
+  #family-form[data-layout] .family-cast:has([aria-expanded=true]) .portrait {max-width:44px}
+  #family-form[data-layout] .family-cast:has([aria-expanded=true]) {margin-block:4px 8px}
+  #family-form[data-layout=list] :is(.family-cooking,.family-cast:not(:has([aria-expanded=true]))) {padding-inline:12px}
+  #family-form[data-layout] .family-overview summary span {font-size:12px}
+  #family-form[data-layout] .family-choice span,.family-cooking summary span,.member-line span {font-size:13px}
+  .family-cooking summary {font-size:15px;gap:4px}
+  #family-form .member-basics {gap:6px}
 }
 @media(max-height:680px){
-  #family-form:not([data-look]) .family-cast:not(:has([aria-expanded=true])) {margin-block:6px}
-  #family-form:not([data-look]) .family-overview summary {min-height:46px}
-  #family-form:not([data-look]) .family-cooking {padding-block:10px}
-  #family-form:not([data-look]) .family-overview {margin-bottom:9px}
-  #family-form:not([data-look]) fieldset + fieldset {margin-top:10px}
-  #family-form:not([data-look]) legend {margin-bottom:5px}
+  #family-form[data-layout=list] .family-cast:not(:has([aria-expanded=true])) .member-toggle {padding-block:7px}
+  #family-form[data-layout=list] .family-cast:not(:has([aria-expanded=true])) .portrait {width:46px}
+  #family-form[data-layout=table] .family-cast:not(:has([aria-expanded=true])) {padding-top:3px;margin-bottom:3px}
+  #family-form[data-layout=table] .family-cast:not(:has([aria-expanded=true]))::before {top:-3px}
+  #family-form[data-layout=table] .family-overview summary {min-height:44px}
+  #family-form[data-layout=table] .family-cooking {padding-block:12px}
+  #family-form[data-layout] .family-choice + .family-choice {margin-top:10px}
+  #family-form[data-layout] legend {margin-bottom:5px}
 }

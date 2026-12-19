@@ -1,7 +1,40 @@
 /* Conservative ingredient flags, never an allergy safety certification. */
 (function(root){
   const ALLERGENS=['대두','밀','우유','달걀','땅콩','호두','잣','기타 견과류','참깨','새우','게','생선','조개류','오징어','메밀','복숭아','토마토','돼지고기','닭고기','쇠고기','아황산류'];
-  const AVATARS={bob:'단발',glasses:'동그란 안경',curls:'곱슬머리',buns:'양갈래',grandma:'할머니',grandpa:'할아버지',knot:'올림머리',cap:'야구 모자'};
+  const AVATARS={straight:'긴 생머리',glasses:'동그란 안경',curls:'곱슬머리',buns:'양갈래',grandma:'할머니',grandpa:'할아버지',bob:'단발',knot:'올림머리',cap:'야구 모자'};
+  const portraitOrder=Object.keys(AVATARS);
+  function portraitCell(key,stage){
+    // The first eight profiles share the same order on all three four-column sheets.
+    const slot=portraitOrder.indexOf(key);
+    let file='clean',index=slot,columns=4,rows=2;
+    if(key==='cap'||(stage==='adult'&&slot>=2&&slot<=5)){
+      file='more';columns=rows=3;
+      index=key==='cap'?({original:5,child:4,teen:5,adult:6,mature:7,senior:8})[stage]:slot-2;
+    }else if(stage==='child'||stage==='teen'||stage==='mature'||stage==='senior'){
+      file=stage==='child'||stage==='teen'?'youth':'later';rows=4;
+      if(stage==='teen'||stage==='senior')index+=8;
+    }
+    const position=(index%columns)*100/(columns-1)+'% '+Math.floor(index/columns)*100/(rows-1)+'%';
+    return {file,position,size:columns*100+'% '+rows*100+'%'};
+  }
+  function faceFromText(value){
+    const text=value.replace(/\s+/g,'');
+    return [
+      [/양갈래|양쪽으로묶/,'buns'],[/올림머리|올려묶|똥머리/,'knot'],
+      [/단발/,'bob'],[/긴생머리|긴머리|생머리|스트레이트/,'straight'],
+      [/할머니/,'grandma'],[/할아버지/,'grandpa'],[/모자|야구캡/,'cap'],
+      [/곱슬|곱슬머리/,'curls'],[/안경|뿔테/,'glasses']
+    ].find(([pattern])=>pattern.test(text))?.[1];
+  }
+  const validAge=age=>Number.isInteger(age)&&age>=0&&age<=100;
+  const kindAtAge=age=>age<18?'child':'adult';
+  function avatarStage({age,ageAvatar}){
+    if(ageAvatar===false||!validAge(age))return 'original';
+    if(age<13)return 'child';
+    if(age<20)return 'teen';
+    if(age<45)return 'adult';
+    return age<65?'mature':'senior';
+  }
   const empty=()=>({members:[],maxMinutes:30,equipment:'전체',preferences:[],example:false});
   function ingredientList(value){
     const items=typeof value==='string'?value.split(/[,，、\n]/):Array.isArray(value)?value:[];
@@ -34,6 +67,7 @@
     const members=input.members.filter(m=>m&&typeof m==='object'&&!Array.isArray(m)).slice(0,8).map((m,i)=>({
       id:typeof m.id==='string'?m.id:`member-${i}`,
       ...(typeof m.avatar==='string'&&Object.hasOwn(AVATARS,m.avatar)?{avatar:m.avatar}:{}),
+      ...(m.ageAvatar===false?{ageAvatar:false}:{}),
       name:String(m.name||'가족').slice(0,24),
       kind:m.kind==='child'?'child':'adult',
       age:m.age===''||m.age==null?null:Math.max(0,Math.min(m.kind==='child'?17:100,Number(m.age)||0)),
@@ -84,7 +118,7 @@
     if(r.sauceSeparate)result.push('양념장을 따로 곁들여요');
     return result.length?result:[r.external?'원문 조리법을 비교해 보세요':'재료와 만드는 방법을 살펴보세요'];
   }
-  const api={ALLERGENS,AVATARS,empty,ingredientList,normalize,signals,assess,reasons};
+  const api={ALLERGENS,AVATARS,validAge,kindAtAge,avatarStage,portraitCell,faceFromText,empty,ingredientList,normalize,signals,assess,reasons};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.TableFamily=api;
 })(typeof window==='undefined'?null:window);

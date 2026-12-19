@@ -51,7 +51,7 @@ const base=process.env.BASE_URL||'http://127.0.0.1:4297/',dir=process.argv[2];
       await expect(p.locator('#member-toggle-0 .portrait')).toHaveAttribute('data-face','cap');
       await shot(p,look+'-'+width+'-edit');
       await p.locator('[data-action="cancel-family"]').tap();
-      await expect(p.locator('#member-toggle-0 .portrait')).toHaveAttribute('data-face','bob');
+      await expect(p.locator('#member-toggle-0 .portrait')).toHaveAttribute('data-face','straight');
     }
     if(look==='c')await p.locator('.meal-options summary').tap();
     await p.locator('#family-maxMinutes-0').tap();
@@ -68,6 +68,22 @@ const base=process.env.BASE_URL||'http://127.0.0.1:4297/',dir=process.argv[2];
     console.log('PASS',engine.name(),look,'320/390/430 edit, cancel, preferences, reload and family addition');
     await p.close();
   }
+  const both=await prepare(860,1130);
+  await both.goto(base+'family/?compare=age');
+  await expect(both.locator('iframe')).toHaveCount(2);
+  const [list,table]=both.frames().slice(1);
+  await expect(list.locator('#family-form')).toHaveAttribute('data-layout','list');
+  await expect(table.locator('#family-form')).toHaveAttribute('data-layout','table');
+  await both.getByLabel('다음 캐릭터').tap();
+  await expect(both.locator('.ages figure').first()).toHaveAttribute('aria-label','동그란 안경 7세');
+  await list.locator('#member-toggle-0').tap();
+  await list.locator('#member-age-0').fill('68');
+  await list.locator('#family-form [type=submit]').tap();
+  await expect(table.locator('#member-toggle-0 .portrait')).toHaveAttribute('data-stage','senior');
+  await both.setViewportSize({width:390,height:844});
+  await shot(both,'compare-age-phone');
+  await both.close();
+  console.log('PASS',engine.name(),'C/D linked example and age strip');
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

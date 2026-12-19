@@ -38,11 +38,25 @@ function seedPreview(examplePhoto){
   };
   const storageKey='today-table-mobile-v1';
   const saved=localStorage.getItem(storageKey);
+  const comparison=new URLSearchParams(location.search).has('look');
+  const demo={example:true,members:['나','배우자','첫째','둘째'].map((name,i)=>({name,kind:i<2?'adult':'child'}))};
+  const family=comparison?demo:{members:[]};
   // Upgrade the original demo only. Never reset edits, the shopping list or a saved family.
   let old;
   if(saved){
     try{old=JSON.parse(saved);}catch{return;}
-    if(!old?.entries?.some?.(e=>e.id==='preview-0')||old.homePreviewVersion)return;
+    if(!old?.entries?.some?.(e=>e.id==='preview-0'))return;
+    // Saving another tab can serialize the unchanged demo members with default fields.
+    const normalized=demo.members.map((m,i)=>({
+      id:'member-'+i,...m,age:null,allergens:[],allergyStatus:'unknown',dislikedIngredients:[],note:''
+    }));
+    const members=JSON.stringify(old.family?.members);
+    if(!comparison&&old.family?.example===true&&
+       (members===JSON.stringify(demo.members)||members===JSON.stringify(normalized))){
+      old.family={...old.family,example:false,members:[]};
+      localStorage.setItem(storageKey,JSON.stringify(old));
+    }
+    if(old.homePreviewVersion)return;
   }
   const day=offset=>{
     const d=new Date();
@@ -72,13 +86,12 @@ function seedPreview(examplePhoto){
       date:day(-10)+'T10:00:00Z',tags:[],next:'대파 두 배로',note:'애들이 파부터 다 먹었다.',
       rating:'good',servings:4,homeCooked:true,photo:examplePhoto});
   }
-  const family={example:true,members:['나','배우자','첫째','둘째'].map((name,i)=>({name,kind:i<2?'adult':'child'}))};
   localStorage.setItem(storageKey,JSON.stringify({
     version:1,recipes:[],saved:entries.slice(0,3).map(e=>e.recipeId),pantry:{
       ingredients,staples:['소금','설탕','간장','참기름','고추장','된장','후추','식초','맛술'],
       spiceStock:[{name:'간장',level:'low'}]
     },shopping:[{name:'사과'},{name:'미역'}],...old,homePreviewVersion:2,
-    family:old?.family?.members?.length?old.family:family,
+    family:old?.family??family,
     entries:[...(old?.entries||entries.slice(0,3)),...entries.slice(3)].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))
   }));
 }
@@ -114,6 +127,16 @@ createServer(async(req,res)=>{
     if(memory && (path==='/meal-memory' || path==='/api/meal-memory'))return await memory(req,path,send);
     if(path==='/api/config')return send(200,'{"sharing":false}','application/json');
     if(!['GET','HEAD'].includes(req.method)||path.startsWith('/api/'))return send(404);
+    if(/^\/family\/damchae\/(?:(?:base|custom|straight)\.webp|(?:list|table)-(?:base|custom|straight)\.png)?$/.test(path)){
+      const file=path.split('/').pop()||'index.html';
+      const root=file.endsWith('.png')?'../../reviews/B-65/2026-12-18-clean/':'../family/damchae/';
+      return send(200,await readFile(new URL(root+file,import.meta.url)),mime[extname(file)]);
+    }
+    if(/^\/family\/portraits\/(?:(?:ink|atelier|studio)\.webp|(?:list|table)-(?:ink|atelier|studio)\.png)?$/.test(path)){
+      const file=path.split('/').pop()||'index.html';
+      const root=file.endsWith('.png')?'../../reviews/B-65/2026-12-18-portraits/':'../family/portraits/';
+      return send(200,await readFile(new URL(root+file,import.meta.url)),mime[extname(file)]);
+    }
     if(['/family/','/family/looks.js','/family/looks.css'].includes(path)){
       const file=path==='/family/'?'index.html':path.slice('/family/'.length);
       return send(200,await readFile(new URL('../family/'+file,import.meta.url)),mime[extname(file)]);

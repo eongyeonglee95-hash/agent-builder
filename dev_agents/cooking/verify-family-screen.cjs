@@ -27,11 +27,57 @@ async function check(browser,width,height){
     if(output)await page.screenshot({path:path.join(output,engine.name()+'-'+width+'-'+name+'.png')});
   };
   await page.goto(base+'index.html#family');
+  await expect($('.member-toggle')).toHaveCount(0);
+  await expect($('#family-form')).not.toContainText('예시');
+  await expect($('.family-view')).toHaveCount(0);
+  await shot('empty');
+  await tap('[data-action="add-member"]');
+  await expect($('#member-name-0')).toHaveValue('');
+  await expect($('#member-name-0')).toBeFocused();
+  await $('#member-name-0').fill('나');
+  await $('#member-age-0').fill('37');
+  const query=$('.face-query:visible');
+  for(const [text,face] of [['단발','bob'],['올림머리','knot'],['긴생머리에','straight']]){
+    await query.fill(text);
+    assert.deepEqual(await portraits(),[face]);
+  }
+  await tap('#family-form [type=submit]');
+  await page.reload();
+  assert.deepEqual(await portraits(),['straight']);
+  assert(!(JSON.stringify(await saved())).includes('긴생머리에'));
+  await shot('one');
+  await tap('#member-toggle-0');
+  await tap('[data-action="remove-member"]');
+  await tap('#family-form [type=submit]');
+  await page.reload();
+  await expect($('.member-toggle')).toHaveCount(0);
+  await page.evaluate(k=>{
+    const d=JSON.parse(localStorage.getItem(k));
+    d.family={example:true,members:['나','배우자','첫째','둘째'].map((name,i)=>({name,kind:i<2?'adult':'child'}))};
+    localStorage.setItem(k,JSON.stringify(d));
+  },key);
+  await page.reload();
+  await expect($('.member-toggle')).toHaveCount(0);
+  await page.evaluate(k=>{
+    const d=JSON.parse(localStorage.getItem(k));
+    d.family=window.TableFamily.normalize({example:true,equipment:'냄비',members:['나','배우자','첫째','둘째'].map((name,i)=>({name,kind:i<2?'adult':'child'}))});
+    localStorage.setItem(k,JSON.stringify(d));
+  },key);
+  await page.reload();
+  await expect($('.member-toggle')).toHaveCount(0);
+  assert.equal((await saved()).equipment,'냄비');
+  await page.evaluate(k=>{
+    const d=JSON.parse(localStorage.getItem(k));
+    d.family={example:true,members:['나','배우자','첫째','둘째'].map((name,i)=>({name,kind:i<2?'adult':'child',...(i===0?{avatar:'straight'}:{})}))};
+    localStorage.setItem(k,JSON.stringify(d));
+  },key);
+  await page.reload();
+  await expect($('#family-form')).not.toContainText('예시');
   await expect($('.member-toggle')).toHaveCount(4);
-  assert.deepEqual(await portraits(),['bob','glasses','curls','buns']);
-  await page.evaluate(()=>Promise.all(['portraits','table'].map(name=>{
+  assert.deepEqual(await portraits(),['straight','glasses','curls','buns']);
+  await page.evaluate(()=>Promise.all(['clean.webp','youth.webp','more.webp','later.webp','setting.svg'].map(name=>{
     const image=new Image();
-    image.src='assets/family/'+name+'.webp';
+    image.src='assets/family/'+name;
     return image.decode();
   })));
   await expect($('#navigation a[aria-current]')).toHaveText('우리 가족');
@@ -44,11 +90,18 @@ async function check(browser,width,height){
     const people=await $('.family-cast .member-toggle').evaluateAll(all=>all.map(button=>{
       const face=button.querySelector('.portrait').getBoundingClientRect();
       const label=button.querySelector('.member-name').getBoundingClientRect();
-      return {top:face.top,left:face.left,right:face.right,gap:label.top-face.bottom};
+      return {top:face.bottom,bowl:getComputedStyle(button,'::before').backgroundImage.includes('setting.svg'),left:face.left,right:face.right,gap:label.top-face.bottom};
     }));
     assert.equal(people.length,count);
-    assert(people.every((p,i)=>Math.abs(p.top-people[0].top)<1&&p.gap>=32&&(!i||p.left>=people[i-1].right-1)),JSON.stringify(people));
+    assert(people.every((p,i)=>p.bowl&&Math.abs(p.top-people[0].top)<1&&p.gap>=32&&(!i||p.left>=people[i-1].right-1)),JSON.stringify(people));
   };
+  const layout=async name=>expect($('#family-form')).toHaveAttribute('data-layout',name);
+  await layout('list');
+  await shot('list');
+  await tap('.family-cooking summary');
+  await expect($('#family-maxMinutes-1')).toBeVisible();
+  await tap('.family-view');
+  await layout('table');
   await seats(4);
   await shot('family');
   if(height>=568){
@@ -58,16 +111,31 @@ async function check(browser,width,height){
   const initial=await saved();
   await tap('#member-toggle-0');
   await expect($('.member-fields:visible')).toHaveCount(1);
-  await expect($('.family-faces:visible button')).toHaveCount(8);
+  await expect($('.family-faces:visible button')).toHaveCount(9);
   for(const s of ['.family-faces:visible button','#member-kind-0','#member-allergy-0','.family-choice label']){
     assert(await $(s).evaluateAll(nodes=>nodes.every(n=>n.offsetHeight>=44&&n.offsetWidth>=44)),s+' tap size');
   }
   await shot('edit');
+  const ageField=$('#member-age-0');
+  const stage=async value=>{
+    await expect($('#member-toggle-0 .portrait')).toHaveAttribute('data-stage',value);
+    await expect($('.family-faces:visible .portrait[data-stage="'+value+'"]')).toHaveCount(9);
+  };
+  for(const [age,value] of [[0,'child'],[13,'teen'],[38,'adult'],[55,'mature'],[73,'senior'],['','original']]){
+    await ageField.fill(String(age));
+    await stage(value);
+    await expect(ageField).toBeFocused();
+    if(age!=='')await expect($('#member-kind-0')).toHaveValue(age<18?'child':'adult');
+  }
+  await expect($('#member-kind-0')).toHaveValue('adult');
+  await ageField.fill('7');
+  await ageField.fill('');
+  await expect($('#member-kind-0')).toHaveValue('adult');
   await tap('[data-index="0"][data-value="knot"]');
   assert.equal((await portraits())[0],'knot');
   await tap('[data-action="cancel-family"]');
   assert.deepEqual(await saved(),initial);
-  assert.equal((await portraits())[0],'bob');
+  assert.equal((await portraits())[0],'straight');
   await tap('#family-maxMinutes-0');
   await expect($('#navigation')).toBeHidden();
   await tap('#family-equipment-3');
@@ -81,7 +149,7 @@ async function check(browser,width,height){
   const soy='[data-index="2"][data-value="대두"]';
   await tap(soy);
   await expect($(soy)).toHaveCSS('color','rgb(255, 255, 255)');
-  await expect($(soy)).toHaveCSS('background-color','rgb(41, 90, 86)');
+  await expect($(soy)).toHaveCSS('background-color','rgb(20, 103, 90)');
   await $('#member-allergy-2').evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
   await shot('allergens');
   await tap('#member-fields-2 .member-note summary');
@@ -100,7 +168,7 @@ async function check(browser,width,height){
   await tap('[data-index="0"][data-action="remove-member"]');
   assert.deepEqual(await portraits(),['glasses','cap','buns']);
   await tap('[data-action="undo-member"]');
-  assert.deepEqual(await portraits(),['bob','glasses','cap','buns']);
+  assert.deepEqual(await portraits(),['straight','glasses','cap','buns']);
   for(const i of [4,5]){
     await tap('[data-action="add-member"]');
     await expect($('#member-name-'+i)).toBeFocused();
@@ -110,10 +178,15 @@ async function check(browser,width,height){
   await shot('six');
   await tap('[data-action="cancel-family"]');
   assert.deepEqual(await saved(),after);
+  for(const [index,years] of [38,48,14,7].entries()){
+    await tap('#member-toggle-'+index);
+    await $('#member-age-'+index).fill(String(years));
+  }
   for(const [i,face,name] of [[4,'grandma','할머니'],[5,'grandpa','할아버지']]){
     await tap('[data-action="add-member"]');
     await tap('[data-index="'+i+'"][data-value="'+face+'"]');
     await $('#member-name-'+i).fill(name);
+    await $('#member-age-'+i).fill(i===4?'68':'75');
     if(i===4){
       await tap('#member-fields-4 .member-note summary');
       await $('#member-note-4').fill('국은 싱겁게');
@@ -127,6 +200,33 @@ async function check(browser,width,height){
   await expect($('.family-overview')).toContainText('국은 싱겁게');
   await seats(6);
   await shot('grandparents');
+  const stages=()=>$('.family-cast .portrait').evaluateAll(all=>all.map(el=>el.dataset.stage));
+  assert.deepEqual(await stages(),['adult','mature','teen','child','senior','senior']);
+  await tap('.family-view');
+  await layout('list');
+  await expect($('#member-toggle-4 .member-line')).toContainText('국은 싱겁게');
+  await expect($('#member-toggle-5 .member-line')).toContainText('75세');
+  await shot('list-six');
+  await tap('#member-toggle-0');
+  await ageField.fill('73');
+  await stage('senior');
+  await shot('age');
+  await tap('#member-fields-0 .age-match');
+  await stage('original');
+  await tap('#family-form [type=submit]');
+  await page.reload();
+  await expect($('#member-toggle-0 .portrait')).toHaveAttribute('data-stage','original');
+  const family=await saved();
+  assert.equal(family.members[0].ageAvatar,false);
+  assert.equal(family.members[0].age,73);
+  assert.deepEqual(family.members[2].allergens,['대두']);
+  await tap('#member-toggle-0');
+  await tap('#member-fields-0 .age-match');
+  await stage('senior');
+  await ageField.fill('44');
+  await stage('adult');
+  await tap('[data-action="cancel-family"]');
+  assert.deepEqual(await saved(),family);
   await tap('#navigation [href="#notes"]');
   await expect($('body')).toHaveAttribute('data-page','notes');
   await expect($('.app-shell')).toHaveCSS('background-color','rgb(255, 255, 255)');
