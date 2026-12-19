@@ -81,6 +81,29 @@ class DeployTest(unittest.TestCase):
         with patch("deploy.read_live", return_value=b"main old\n"), self.assertRaisesRegex(ValueError, "실제 배포 버전"):
             deploy.run("verify", "main", self.sha)
 
+    def test_preview_release(self):
+        base, release, main = ("e" * 40, "f" * 40, "a" * 40)
+        names = b"".join(f"dev_agents/cooking/{p}\0".encode() for p in deploy.PREVIEW_FILES)
+
+        def fake(*args):
+            if args[0] == "rev-parse":
+                return main.encode()
+            if args[:2] == ("show", "-s"):
+                return base.encode()
+            if args[0] == "merge-base":
+                return release.encode()
+            if "-z" in args:
+                return changed
+            return b"@@ -11 +11 @@\n-old\n+new\n" if release in args else applied
+
+        changed, applied = names, b"@@ -11 +18 @@\n-old\n+new\n"
+        with patch("deploy.git", side_effect=fake), patch("deploy.verify") as verify:
+            self.assertEqual(deploy.preview_release(release, main), main)
+            for changed, applied in [(names + b"server.mjs\0", applied), (names, b"@@ -11 +18 @@\n-old\n+other\n")]:
+                with self.assertRaises(ValueError):
+                    deploy.preview_release(release, main)
+            verify.assert_called_once_with(base)
+
     def test_family_release(self):
         base, candidate, main = ("a" * 40, "b" * 40, "c" * 40)
         files = (*deploy.FAMILY_FILES, *deploy.FAMILY_SHARED, "mobile/sw.js")

@@ -2,21 +2,23 @@
 // 키는 .env.local의 FOODSAFETY_KEY에서 읽고, 결과 파일에는 넣지 않는다.
 // 사용: node scripts/import-foodsafety.mjs            (API에서 받기)
 //       node scripts/import-foodsafety.mjs a.json b.json (받아 둔 파일로 만들기)
+//       node scripts/import-foodsafety.mjs --photos-only pairs.json (확인한 큰 사진 경로만 추가)
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
+const photosOnly=process.argv[2]==='--photos-only';
 async function load() {
-  const files = process.argv.slice(2);
+  const files = process.argv.slice(photosOnly?3:2);
   if (files.length) return files.flatMap(f => JSON.parse(readFileSync(f, 'utf8')).COOKRCP01.row || []);
   const envFile = join(root, '.env.local');
   const key = process.env.FOODSAFETY_KEY || (existsSync(envFile) ? (readFileSync(envFile, 'utf8').match(/^FOODSAFETY_KEY=(.+)$/m) || [])[1]?.trim() : '');
   if (!key) throw new Error('.env.local에 FOODSAFETY_KEY가 없어요.');
   const rows = [];
   for (let start = 1; ; start += 1000) {
-    const res = await fetch(`http://openapi.foodsafetykorea.go.kr/api/${key}/COOKRCP01/json/${start}/${start + 999}`);
+    const res = await fetch(`https://openapi.foodsafetykorea.go.kr/api/${key}/COOKRCP01/json/${start}/${start + 999}`);
     const body = (await res.json()).COOKRCP01;
     if (!body?.row) { if (start === 1) throw new Error(body?.RESULT?.MSG || '응답이 비었어요.'); break; }
     rows.push(...body.row);
@@ -69,6 +71,14 @@ function steps(r) {
 }
 
 const rows = await load();
+// Keep the original URL as the review/exclusion key. A larger variant must belong to that row.
+const largePhotos=new Map();
+for(const r of rows){
+  const small=https(r.ATT_FILE_NO_MAIN), large=https(r.ATT_FILE_NO_MK||'');
+  if(small && large!==small && /^https:\/\/www\.foodsafetykorea\.go\.kr\/(uploadimg\/|common\/ecmFileView\.do\?)/.test(large)){
+    largePhotos.set('fsk-'+r.RCP_SEQ+'|'+small,large);
+  }
+}
 const byName = new Map();
 for (const r of rows) {
   const course = COURSE[r.RCP_PAT2];
@@ -93,9 +103,15 @@ for (const r of rows) {
     everyday: !RARE.test(title),
   });
 }
-const recipes = [...byName.values()];
+const output=join(root,'mobile/public-recipes.js');
+const recipes = photosOnly ? JSON.parse(readFileSync(output,'utf8').split('window.TABLE_PUBLIC_RECIPES=')[1].trim().replace(/;$/,'')) : [...byName.values()];
+for(const recipe of recipes){
+  const large=largePhotos.get(recipe.id+'|'+recipe.photo);
+  if(large)recipe.photoLarge=large;
+}
+if(photosOnly&&!recipes.some(r=>largePhotos.has(r.id+'|'+r.photo)))throw Error('기존 레시피와 일치하는 큰 사진이 없어요.');
 const count = recipes.reduce((m, r) => (m[r.course] = (m[r.course] || 0) + 1, m), {});
 const daily = recipes.filter(r => r.everyday).reduce((m, r) => (m[r.course] = (m[r.course] || 0) + 1, m), {});
 const header = `/* 식품안전나라 "조리식품의 레시피 DB"(COOKRCP01) 공공데이터. scripts/import-foodsafety.mjs로 만든다. 직접 고치지 말 것. */\n`;
-writeFileSync(join(root, 'mobile/public-recipes.js'), `${header}window.TABLE_PUBLIC_RECIPES=${JSON.stringify(recipes)};\n`);
+writeFileSync(output, `${header}window.TABLE_PUBLIC_RECIPES=${JSON.stringify(recipes)};\n`);
 console.log(`받은 레시피 ${rows.length}개 → 남긴 레시피 ${recipes.length}개`, count, '첫 화면 추천용', daily);

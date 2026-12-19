@@ -132,22 +132,51 @@ def family_release(sha, main):
     return main
 
 
-def run(action, branch, sha, reviewed=None, photo_main=None, family_main=None):
+PREVIEW_FILES = ("lib/photo-admin.html", "lib/photo-admin.css", "lib/photo-admin.js", "lib/photo-review.mjs",
+                 "mobile/food-photos.js", "mobile/thumbnail-view.js", "mobile/app.js", "mobile/public-recipes.js",
+                 "mobile/sw.js")
+
+
+def preview_release(sha, main):
+    """Publish the tested preview without shipping unrelated family or recommendation changes."""
+    commit(main)
+    parents = git("show", "-s", "--format=%P", sha).decode().split()
+    require(len(parents) == 1, "검수 화면은 현재 운영 커밋에서 직접 만드세요.")
+    base = parents[0]
+    require(git("merge-base", sha, main).decode().strip() == sha, "검수 화면을 main에 병합하세요.")
+    paths = set(git("diff", "--no-renames", "--name-only", "-z", base, sha).decode().split("\0")) - {""}
+    require(paths == {"dev_agents/cooking/" + p for p in PREVIEW_FILES}, "사진 검수 화면의 배포 파일이 다릅니다.")
+    for path in PREVIEW_FILES:
+        edits = change_blocks(base, sha, path)
+        applied = change_blocks(base, main, path)
+        if path == "mobile/food-photos.js":
+            # main exports an extra homeCandidate helper; the release retains the live catalogue.
+            applied = {(line, block.replace(b"thumbnail, homeCandidate, homeSource, homeFiles, largeSource,",
+                                            b"thumbnail, homeSource, homeFiles, largeSource,"))
+                       for line, block in applied}
+        require(edits and edits <= applied, f"{path}에 main과 다른 수정이 있습니다.")
+    verify(base)
+    return main
+
+
+def run(action, branch, sha, reviewed=None, photo_main=None, family_main=None, preview_main=None):
     require(branch == "main", "Fly에는 운영 main만 배포합니다.")
     commit(sha)
     if action == "verify":
-        require(not reviewed and not photo_main and not family_main, "verify에는 확인할 커밋만 지정하세요.")
+        require(not reviewed and not photo_main and not family_main and not preview_main, "verify에는 확인할 커밋만 지정하세요.")
         return verify(sha)
     require(action in ("plan", "deploy"), "알 수 없는 작업입니다.")
     require(reviewed, "로컬에서 검수한 커밋이 필요합니다.")
     require(not git("diff", "--name-only", commit(reviewed), sha, "--", *FILES),
             "운영 후보의 실행 파일이 로컬 검수본과 다릅니다.")
-    require(not (photo_main and family_main), "한 번에 한 가지 범위만 지정하세요.")
+    require(sum(map(bool, (photo_main, family_main, preview_main))) <= 1, "한 번에 한 가지 범위만 지정하세요.")
     expected_main = sha
     if photo_main:
         expected_main = photo_release(sha, photo_main)
     if family_main:
         expected_main = family_release(sha, family_main)
+    if preview_main:
+        expected_main = preview_release(sha, preview_main)
     with tempfile.TemporaryDirectory(prefix="hankki-") as tmp:
         prepare(Path(tmp), sha)
         # Inspect the candidate, not a potentially different working copy. Keep review files out of Fly.
@@ -172,6 +201,7 @@ if __name__ == "__main__":
     parser.add_argument("sha")
     parser.add_argument("reviewed", nargs="?")
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--preview-main", help="운영 사진 검수·큰 사진 변경을 병합한 main 전체 SHA")
     group.add_argument("--family-main", help="우리 가족 화면만 배포할 때 해당 커밋을 병합한 main 전체 SHA")
     group.add_argument("--photo-main", help="사진 생성 기준만 배포할 때 해당 커밋을 병합한 main 전체 SHA")
     try:
