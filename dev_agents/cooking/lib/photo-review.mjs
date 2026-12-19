@@ -35,7 +35,10 @@ function catalogue(site) {
     }
     const row=groups.get(src);
     if(area&&!row.areas.includes(area))row.areas.push(area);
-    if(r&&!row.recipes.some(x=>x.id===r.id))row.recipes.push({id:r.id,title:r.title});
+    if(r&&!row.recipes.some(x=>x.id===r.id))row.recipes.push({
+      id:r.id,title:r.title,minutes:r.minutes>0?(r.timeLabel||r.minutes+'분'+(r.external?' 이내':'')):'',
+      portions:r.public||r.external?'':(r.servings||2)+'인분'
+    });
   }
   for(const r of recipes){
     const name=r.dish||r.title,thumb=F.thumbnail(r,r.photo);

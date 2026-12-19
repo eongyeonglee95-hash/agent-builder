@@ -6,6 +6,8 @@
 <title>사진 검수 · 우리집 한끼</title>
 <link rel="icon" href="/assets/icon.svg">
 <link rel="stylesheet" href="/admin/photos.css">
+<script defer src="/public-recipes.js"></script>
+<script defer src="/food-photos.js"></script>
 <script defer src="/admin/photos.js"></script>
 </head>
 <body>
@@ -42,9 +44,15 @@
 <div class="bulk" hidden><strong id="n"></strong><button id="cancel">선택 해제</button><button class="solid" id="bulk-action"></button></div>
 <dialog id="detail" aria-labelledby="name">
   <div class="viewer">
-    <div class="stage"><img id="original" alt="" referrerpolicy="no-referrer"><p hidden>원본을 불러오지 못했어요.</p></div>
+    <section class="comparison">
+      <div class="compare-head"><strong>원본</strong><label>휴대폰 <select class="phone-size" aria-label="휴대폰 화면 크기"></select></label></div>
+      <div class="pictures">
+        <button type="button" class="stage" aria-label="원본 확대"><img id="original" alt="" referrerpolicy="no-referrer"><span hidden>원본을 불러오지 못했어요.</span></button>
+        <button type="button" class="screen" aria-label="휴대폰 화면 확대"></button>
+      </div>
+    </section>
     <div class="info">
-      <button class="close" aria-label="닫기">×</button>
+      <button class="close" aria-label="닫기" autofocus>×</button>
       <small id="position"></small><h2 id="name"></h2>
       <p id="meta"></p><p id="size"></p>
       <div id="uses"></div><p id="memo"></p>
@@ -72,11 +80,12 @@
   </form>
 </dialog>
 <dialog id="studio" aria-labelledby="studio-name">
-  <button class="close" aria-label="닫기">×</button>
+  <button class="close" aria-label="닫기" autofocus>×</button>
   <small id="step"></small><h2 id="studio-name"></h2>
+  <div class="compare-head" id="studio-size"><strong>원본과 휴대폰</strong><select class="phone-size" aria-label="후보 화면 크기"></select></div>
   <div id="pair">
-    <figure><figcaption id="before-label"></figcaption><div><img id="before" referrerpolicy="no-referrer" alt="기존 사진"><span hidden>사진을 불러오지 못했어요</span></div></figure>
-    <figure><figcaption id="after-label">새 후보 · 비공개</figcaption><div><img id="after" alt="새 후보" hidden><span id="progress"></span></div></figure>
+    <figure><figcaption id="before-label"></figcaption><div class="pictures"><button type="button" class="stage" aria-label="원본 확대"><img id="before" referrerpolicy="no-referrer" alt="기존 사진"><span hidden>사진을 불러오지 못했어요</span></button><button type="button" class="screen" aria-label="휴대폰 화면 확대"></button></div></figure>
+    <figure><figcaption id="after-label">새 후보 · 비공개</figcaption><div class="pictures"><button type="button" class="stage" aria-label="원본 확대"><img id="after" alt="새 후보" hidden><span id="progress"></span></button><button type="button" class="screen" aria-label="휴대폰 화면 확대"></button></div></figure>
   </div>
   <p id="guidance"></p>
   <form id="request">
@@ -97,5 +106,45 @@
   </div>
   <p id="studio-error" role="alert"></p>
 </dialog>
+<dialog id="zoom" aria-labelledby="zoom-title">
+  <div class="zoom-head"><strong id="zoom-title"></strong><button class="close" aria-label="확대 닫기">×</button></div>
+  <div id="zoom-view"></div>
+</dialog>
+<!-- Isolated mobile viewport. No app scripts, family state or network actions. -->
+<template id="phone-shell">
+  <div class="app-shell">
+    <header id="header" class="app-header brand-header">
+      <h1 class="brand-title"><a class="brand"><svg width="20" height="22" viewBox="154 181 400 448" fill="currentColor" aria-hidden="true"><path d="M318 197 H402 C421.9 197 421.9 226 402 226 H318 C298.1 226 298.1 197 318 197 Z M282 252 H436 Q444 252 441 260 C436 271 434 276 440 279 L457 287 C432 318 395 361 378 377 C370 384 363 385 350 388 C321 395 295 417 286 446 C277 477 296 498 328 496 C367 493 398 461 403 420 C405 404 410 398 421 385 L492 315 C523 345 541 386 540 430 C538 500 494 567 435 592 C426 596 436 613 428 613 H292 C284 613 294 597 284 594 C218 571 169 504 169 439 C169 364 218 308 280 283 Q289 280 278 260 Q275 252 282 252 Z"></path></svg>
+    <span class="brand-words">우리집 한끼</span></a></h1>
+      <button class="icon-button" data-action="toggle-search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <a class="icon-button bag-link"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.7h14l1.3 11q.3 2.5-2.5 2.5H6.2q-2.8 0-2.5-2.5L5 7.7Z"/><path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4"/></svg></a>
+      <button class="icon-button" data-action="bookmark" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/></svg></button>
+    </header>
+    <main id="main"></main>
+    <nav id="navigation" class="bottom-nav"><a aria-current="page"><span class="nav-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/><path d="M5 12a7 7 0 0 0 14 0"/><path d="M9 19h6"/></svg></span>오늘 한끼</a><a><span class="nav-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M5 10h14"/><path d="M9 6v1.5M9 13.5V16"/></svg></span>냉장고</a><a><span class="nav-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>레시피북</a><a><span class="nav-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>식사 기록</a><a><span class="nav-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 19a5 5 0 0 1 5-4.5"/></svg></span>우리 가족</a></nav>
+  </div>
+</template>
+<template id="home-view">
+  <div id="TD-01"><div class="home-feed"><section class="lead-dish">
+    <a class="lead-photo cover-photo"><span class="photo-frame"><img alt="" referrerpolicy="no-referrer"></span><span class="cover-source">AI 예시</span></a>
+    <div class="dish-info">
+      <div class="pick-heading"><p class="today-line">오늘 저녁</p><span class="pick-position"><i class="current"></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="dish-details"><h2 id="menu-title-0"><a class="dish-name"></a></h2>
+        <p class="menu-time"></p>
+      </div>
+      <div class="decision"><a class="button primary">레시피 보기 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a><button class="icon-button" data-action="next-dish"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3m0 13v5h-5m-1-6 6 6M4 4l5 5"/></svg></button></div>
+    </div>
+  </section></div></div>
+</template>
+<template id="recipe-view">
+  <span class="recipe-thumb recipe-thumb-large" data-food-photo><img alt="" referrerpolicy="no-referrer"><span class="thumb-credit">AI 예시</span></span>
+  <div class="candidate-source"></div>
+  <div class="detail-title"><h1 class="dish-name"></h1><button class="icon-button" data-action="bookmark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/></svg></button></div>
+</template>
+<template id="ingredient-view">
+  <div class="pantry-quick"><h2 class="quiet-heading">자주 사는 재료</h2>
+    <div class="quick-search"><button class="chip" data-action="pantry-quick"><span class="market-item-photo"><img alt="" referrerpolicy="no-referrer"></span><span class="dish-name"></span></button></div>
+  </div>
+</template>
 <div role="status" id="toast" hidden></div>
 </body></html>

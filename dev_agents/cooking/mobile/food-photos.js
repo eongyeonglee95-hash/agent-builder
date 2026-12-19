@@ -21,6 +21,13 @@
     try { window.localStorage.setItem(policyKey,JSON.stringify({excluded:list,replacements:Object.fromEntries(pairs)})); } catch {}
     return true;
   }
+  // Resolve after allowed(): an excluded or replaced small photo must never reappear.
+  let sizes;
+  function largeSource(src) {
+    if (!src?.startsWith('https://www.foodsafetykorea.go.kr/')) return '';
+    sizes ??= new Map((root?.TABLE_PUBLIC_RECIPES || []).filter(r=>r.photoLarge).map(r=>[r.photo,r.photoLarge]));
+    return sizes.get(src) || '';
+  }
   const ingredients = new Map();
   const groups = {
     rice: ['쌀', '백미'], beef: ['소고기', '쇠고기'], chicken: ['닭다리살'], radish: ['무'],
@@ -96,10 +103,10 @@
   function homeSource(dishKey, dish, thumbnail, recipeId) {
     return homeRecipes.get(recipeId) || examples.get(dishKey) || tableSample(dish) || thumbnail;
   }
-  function framePhoto(img) {
+  function framePhoto(img, source) {
     const frame = img.parentElement;
     if (!frame || !img.naturalWidth) return;
-    const src = img.getAttribute('src');
+    const src = source || img.getAttribute('src');
     if (src === 'assets/home/chicken.jpg' || src === root?.TABLE_SAMPLE_COVER) {
       frame.classList.add('original-portrait');
       return;
@@ -112,9 +119,9 @@
     // The serving must fit both the available width and the space above the caption.
     style.setProperty('--fit-width', 96 / ((right - left) / 100) + 'cqw');
     style.setProperty('--fit-height', 68 / ((bottom - top) / 100) * img.naturalWidth / img.naturalHeight + 'cqh');
-    style.setProperty('--scene', 'url(' + JSON.stringify(src) + ')');
+    style.setProperty('--scene', 'url(' + JSON.stringify(img.getAttribute('src')) + ')');
   }
-  const api = { key, preset, tableSample, tableSurface, hasLocalPhoto, thumbnail, homeSource, homeFiles, framePhoto, allowed, setExcluded, basket: market + 'basket.jpg' };
+  const api = { key, preset, tableSample, tableSurface, hasLocalPhoto, thumbnail, homeSource, homeFiles, largeSource, framePhoto, allowed, setExcluded, basket: market + 'basket.jpg' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.FoodPhotos = api;
 })(typeof window !== 'undefined' ? window : typeof self !== 'undefined' ? self : null);

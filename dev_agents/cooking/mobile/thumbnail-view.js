@@ -81,6 +81,16 @@
   document.addEventListener('error', event => {
     const img = event.target;
     if (img.tagName !== 'IMG') return;
+    // Intercept before the home or recipe error handler. Retry the approved thumbnail once.
+    if (img.dataset.photoFallback) {
+      const small = img.dataset.photoFallback;
+      delete img.dataset.photoFallback;
+      if (photos.allowed(small) === small) {
+        event.stopPropagation();
+        img.src = small;
+        return;
+      }
+    }
     const box = img.closest('[data-food-photo]');
     if (!box || img.getAttribute('src') === photos.basket) return;
     const preset = photos.allowed(photos.preset(box.dataset.kind, box.dataset.name));
