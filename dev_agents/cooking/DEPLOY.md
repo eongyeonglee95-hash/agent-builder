@@ -34,6 +34,15 @@
 
 검수 이력과 썸네일 이름은 기존 `/data/food-photos.sqlite` 안에 각각 `photo_review`와 `photo_labels`로 저장한다. 제외와 복원은 접속 중인 가족 앱에 전달한다. 오프라인에서는 마지막으로 받은 목록을 쓴다. 이전 버전으로 되돌리면 해당 버전은 이 목록을 읽지 않는다. `node verify-photo-admin.cjs`는 임시 DB에서만 제외·복원과 권한 분리를 시험한다.
 
+## <a id="photos-v53"></a>2026년 12월 19일 · Fly v53 · 사진 검수와 공개 레시피 큰 사진
+
+[운영 검수](<https://our-table.fly.dev/admin/photos?photo=81a4945b0d98139e4ad6f8d621683a4a6050b6f5fa37fc7176a501c146805a54>) · [화면과 결과](reviews/B-71.json) · [사진 규약](PHOTO_GUIDE.md)
+
+- 운영 및 검수 커밋은 `951663fd8e771f67f964989f07ed660f114dadd4`이고 배포 당시 main은 `5945d1a101bba5f93e0112e3dbe6ba7909696d22`이다. v52에서 관리자와 공개 사진 관련 파일 9개만 반영했다. 이 범위의 분리 배포에서는 `plan`과 `deploy`에 `--preview-main "$main_sha"`를 붙인다. 검수본의 부모, 파일별 수정 위치와 내용, main 병합 여부, 배포 직전 원격 커밋을 대조한다.
+- 운영 응답과 파일 12개, 관리자 인증 전 401 및 서버 상태를 확인했다. 두 브라우저로 운영 정적 파일을 열고 가상 목록에서 닭구이, 소고기미역국, 닭가슴살 브로콜리 만두, 간장두부조림을 홈과 대조했다. 임시 DB로 후보 비공개와 복원을 검사했다. 실제 아이폰은 미확인이다.
+- 최신 판정표와 대조한 운영 기본 경로 166개 중 사용자 PASS 2개, AI PASS 27개, 미검수 125개다. 목록용 콩나물밥 8개, 메인용 소고기미역국·된장국·된장 두부찌개와 외부 닭갈비볶음면 각 1개가 사용자 FAIL 사진에 연결되어 엄격 점검을 통과하지 못했다. 운영 검수 DB의 실제 제외·교체 내역은 포함하지 않았다.
+- 도쿄 머신 한 대와 암호화된 1GB `hankki_data`를 유지했다. 운영 이미지는 `registry.fly.io/our-table:deployment-01MA636ZAQ8TJBHZEV43RT350J`, 직전 v52는 `registry.fly.io/our-table:deployment-01MA627VBB8SDJA1ZZZ7ENV23Y`다.
+
 ## <a id="family-v52"></a>2026년 12월 19일 · Fly v52 · 우리 가족 첫 등록과 캐릭터
 
 [우리 가족](https://our-table.fly.dev/#family) · [운영 버전](https://our-table.fly.dev/hankki-release.txt) · [B-65 운영 검수](reviews/B-65.json)

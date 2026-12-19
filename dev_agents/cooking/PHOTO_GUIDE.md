@@ -10,6 +10,16 @@
 
 예전 생성 문구와 판정표, 앱 화면 캡처는 이력이다. 삭제한 원본을 재사용하지 않는다. 예전 운영 버전과 로컬은 다를 수 있다. 사진이 없는 메뉴는 ‘완성 사진 준비 중’으로 표시하고 목록 사진과 외부 이미지를 자동으로 올리지 않는다. 가족 사진과 관리자가 명시적으로 적용한 사진은 별도로 처리한다.
 
+## 원본과 휴대폰 미리보기 · B-71
+
+[닭구이](<https://our-table.fly.dev/admin/photos?photo=81a4945b0d98139e4ad6f8d621683a4a6050b6f5fa37fc7176a501c146805a54>)나 [만두](<https://our-table.fly.dev/admin/photos?photo=bd82b3d689b357e0ce917bde4fe5493f97f6ae95d449eae36c4ad1b59e552f32>)를 열면 왼쪽에 사진 전체, 오른쪽에 휴대폰 배치가 나온다. 320×640, 390×844, 430×932 중에서 고르고 양쪽을 각각 눌러 확대한다. 새 후보 비교에서는 현재 사진과 후보에 같은 화면 크기를 적용한다. 보기만 하면 사진을 생성하거나 검수 결과를 변경하지 않는다.
+
+- 홈은 앱의 스타일과 `FoodPhotos.framePhoto`를 사용한다. 레시피와 식재료 사진에는 해당 화면의 사진 영역을 보여 준다. 개인 메모와 재고, 아이폰 상태 표시줄과 하단 여백은 실기기와 다를 수 있다. 관리자 안에서 가족 앱을 실행하지 않는다.
+- [식품안전나라 COOKRCP01](https://www.foodsafetykorea.go.kr/api/newDatasetDetail.do?svc_no=COOKRCP01)의 작은 사진은 `ATT_FILE_NO_MAIN`, 큰 사진은 `ATT_FILE_NO_MK`다. 원래 URL로 제외·교체 여부를 먼저 판단한다. 목록은 작은 사진, 홈·상세·검수는 큰 사진을 우선하고 실패하면 기존 크기로 한 번 돌아간다.
+- 기존 공개 레시피 400건 중 규칙적인 파일명을 쓰는 189쌍을 내려받아 가로·세로 해상도와 장면 특징점의 기하학적 일치를 [대조했다](reviews/B-71/2026-12-19-v53/sizes.csv). 사용자 탈락 사진이 있는 fsk-305는 제외했다. 188건의 큰 사진 중 48건은 운영 기본 홈 경로에도 해당한다. 나머지 주소는 추측해 바꾸지 않았다. 큰 사진은 촬영 범위가 조금 달라질 수 있다.
+- 기존 데이터를 다시 만들지 않고 같은 ID와 작은 사진 주소에 큰 사진만 연결하려면 `node scripts/import-foodsafety.mjs --photos-only pairs.json`을 쓴다. 입력은 확인한 `COOKRCP01.row`의 `RCP_SEQ`와 두 사진 경로다. 사용자 탈락본은 적용 목록에서 뺀다. 새 데이터는 기존 가져오기 명령에서 두 경로를 읽는다.
+- `node verify-photo-preview.cjs https://our-table.fly.dev /tmp/preview`는 공개 파일과 예시 검수 목록으로 화면을 대조한다. `BROWSER=webkit`으로 한 번 더 실행한다. 실제 판정은 변경하지 않는다.
+
 ## 관리자 사진 검수 · B-60
 
 [사진 검수](https://our-table.fly.dev/admin/photos)에서 관리자 암호로 들어간다. [Stitch 예시](https://stitch.google.com/projects/747046202736251583?node-id=node_10112141138206329030)는 내장 사진 12장으로 동작을 확인하는 별도 화면이다.

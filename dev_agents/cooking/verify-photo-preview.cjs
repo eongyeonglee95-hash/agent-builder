@@ -92,7 +92,9 @@ async function main(){
       await p.setViewportSize({width,height});
       await app.setViewportSize({width,height});
       await p.selectOption('#detail select',String(width));
-      await p.waitForFunction(w=>document.querySelector('#detail iframe').contentWindow.innerWidth===w,width);
+      await p.waitForSelector('#detail iframe[width="'+width+'"]');
+      await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true)))));
+      assert.equal(await p.evaluate(()=>document.querySelector('#detail iframe').contentWindow.innerWidth),width);
       await visit('house-grilled-chicken');
       assert.equal(await app.getAttribute('.lead-photo img','src'),chicken);
       const before=await app.evaluate('('+measure+')(document)');
@@ -140,7 +142,7 @@ async function main(){
     await p.goto(base+'/admin/photos?photo=broken');
     await p.waitForSelector('#original + span:visible');assert.equal(await p.locator('#detail iframe').count(),0);
     showJob=true;await open('stew');
-    await p.waitForFunction(()=>document.querySelectorAll('#pair .screen:not(:disabled) iframe').length===2);
+    await p.locator('#pair .screen:not(:disabled) iframe').nth(1).waitFor();
     assert(await p.isEnabled('#publish'));
     await shot(p,'studio');
     await p.setViewportSize({width:390,height:844});
