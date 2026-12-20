@@ -81,6 +81,36 @@ class DeployTest(unittest.TestCase):
         with patch("deploy.read_live", return_value=b"main old\n"), self.assertRaisesRegex(ValueError, "실제 배포 버전"):
             deploy.run("verify", "main", self.sha)
 
+    def test_launch_release(self):
+        base, release, main = ("a" * 40, "b" * 40, "c" * 40)
+        files = ["assets/icon.svg", "assets/icon-black-180.png", "assets/icon-192.png", "assets/icon-512.png",
+                 "manifest.webmanifest", "index.html", "sw.js", "assets/launch/jar-1170x2532.png"]
+        def fake(*args):
+            if args[0] == "rev-parse":
+                return main.encode()
+            if args[:2] == ("show", "-s"):
+                return base.encode()
+            if args[0] == "merge-base":
+                return release.encode()
+            if args[0] == "show":
+                return b'<link rel="apple-touch-startup-image" href="assets/launch/jar-1170x2532.png">'
+            if "-z" in args:
+                return b"".join(f"dev_agents/cooking/mobile/{p}\0".encode() for p in files)
+            if "-U0" in args:
+                return b"@@ -3 +3 @@\n-old\n+black\n"
+            return mismatch
+        mismatch = b""
+        with patch("deploy.git", side_effect=fake), patch("deploy.verify") as verify:
+            self.assertEqual(deploy.launch_release(release, main), main)
+            mismatch = b"mobile/assets/icon.svg"
+            with self.assertRaises(ValueError):
+                deploy.launch_release(release, main)
+            mismatch = b""
+            files.append("app.js")
+            with self.assertRaises(ValueError):
+                deploy.launch_release(release, main)
+            verify.assert_called_once_with(base)
+
     def test_preview_release(self):
         base, release, main = ("e" * 40, "f" * 40, "a" * 40)
         names = b"".join(f"dev_agents/cooking/{p}\0".encode() for p in deploy.PREVIEW_FILES)
