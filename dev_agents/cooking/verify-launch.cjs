@@ -71,6 +71,11 @@ if(out)fs.mkdirSync(out,{recursive:true});
     await page.waitForSelector('#header .brand');
     assert.equal(await page.locator('#launch').count(),0);
     await page.waitForSelector('#main .lead-dish');
+    await page.locator('#main .lead-photo img').evaluate(async img=>{
+      await img.decode();
+      await document.fonts.ready;
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    });
     await shot('home-390');
     assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
     console.log('PASS',engine.name(),files.length,'assets, matching mark, 3 standalone sizes, no delay, home, zero writes');

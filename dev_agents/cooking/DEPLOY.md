@@ -34,6 +34,16 @@
 
 검수 이력과 썸네일 이름은 기존 `/data/food-photos.sqlite` 안에 각각 `photo_review`와 `photo_labels`로 저장한다. 제외와 복원은 접속 중인 가족 앱에 전달한다. 오프라인에서는 마지막으로 받은 목록을 쓴다. 이전 버전으로 되돌리면 해당 버전은 이 목록을 읽지 않는다. `node verify-photo-admin.cjs`는 임시 DB에서만 제외·복원과 권한 분리를 시험한다.
 
+## <a id="launch-v54"></a>2026년 12월 21일 · Fly v54 · 아이폰 홈 아이콘과 시작 화면
+
+[우리집 한끼](https://our-table.fly.dev/) · [아이콘](https://our-table.fly.dev/assets/icon-black-180.png) · [세로 시작 이미지](https://our-table.fly.dev/assets/launch/jar-1170x2532.png) · [검수 결과](reviews/B-74.json)
+
+- 아이폰용 아이콘에 남아 있던 흰 바탕과 노란 해를 앱 상단의 흰 달항아리와 검은 배경으로 교체했다. `mobile/index.html`의 `#brand-mark`를 기준으로 `node scripts/build-launch-icons.cjs`로 다시 만들 수 있다. 앱을 여는 동안만 같은 로고를 표시한다. 앱 식별자, 시작 주소와 범위는 `./`를 유지한다.
+- 운영과 검수 커밋은 `c4bb0e996e5e17ba0defb642436dd07eff9599ac`이고 배포 시점의 main은 `321b2f2a0b3db1df5be55be68d518324314021e8`이다. v53에서 앱 진입 문서, 매니페스트, 서비스 워커, 아이콘 4개와 세로 시작 이미지 13개만 바꿨다. 이 범위의 분리 배포는 `plan`과 `deploy`에 `--launch-main "$main_sha"`를 붙여 이전 버전 및 main과 파일을 대조한다.
+- 검수본의 앱 파일을 기준으로 `node verify-launch.cjs https://our-table.fly.dev`를 실행한다. WebKit과 Chromium에서 19개 파일의 일치와 세 폭의 앱 로딩 화면을 확인했다. 운영 상태, 로그인 전 접근 제한과 가상 목록을 이용한 사진 비교도 재확인했다. 사진 판정과 가족 데이터는 수정하지 않았다. v53의 기본 사진 경로 중 기존 탈락 사진에 연결된 12개와 미검수 125개는 그대로다.
+- 실제 아이폰은 미확인이다. 예전 아이콘이 남아 있으면 기존 설치와 기록을 유지한 채 Safari에서 앱 첫 주소를 열고 공유 → 홈 화면에 추가로 들어가 새 아이콘을 확인한다. 추가한 앱에서 사진과 기록도 확인한 뒤 기존 설치의 처리 여부를 결정한다.
+- 도쿄 머신 한 대와 암호화된 1GB `hankki_data`를 유지했다. 운영 이미지는 `registry.fly.io/our-table:deployment-01MAAWBMBPD7H58JAP9BP6W6HG`, 직전 v53은 `registry.fly.io/our-table:deployment-01MA636ZAQ8TJBHZEV43RT350J`다.
+
 ## <a id="photos-v53"></a>2026년 12월 19일 · Fly v53 · 사진 검수와 공개 레시피 큰 사진
 
 [운영 검수](<https://our-table.fly.dev/admin/photos?photo=81a4945b0d98139e4ad6f8d621683a4a6050b6f5fa37fc7176a501c146805a54>) · [화면과 결과](reviews/B-71.json) · [사진 규약](PHOTO_GUIDE.md)
